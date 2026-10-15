@@ -1538,7 +1538,11 @@ def cmd_apply(args):
         live[key] = LiveIssue(key, res['number'], res.get('node_id', ''), r.title, 'open', list(r.labels), list(r.assignees),
                               payload.get('milestone'), payload['body'], {})
     if created and not args.dry_run:
-        live = gh.fetch(plan)
+        time.sleep(3)
+        fresh = gh.fetch(plan)              # the issue list can lag behind a creation by a few seconds
+        for k, v in live.items():
+            fresh.setdefault(k, v)
+        live = fresh
         rd = Renderer(spec, plan, {k: v.number for k, v in live.items()})
     updated, refused = 0, []
     for key in keys:
