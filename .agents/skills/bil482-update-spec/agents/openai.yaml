@@ -1,0 +1,4 @@
+interface:
+  display_name: "BIL482 Update Spec"
+  short_description: "Keep the ECSP specification, the work split and the GitHub issues in step"
+  default_prompt: "Use $bil482-update-spec to check whether docs/bil482-spec.md, docs/responsibilities.md and the work-package issues agree, carry any issue edits into the documents and update the affected issues."
