@@ -48,6 +48,8 @@ LABELS = {
     'planned-sequencing': ('b60205', 'Planned same-day hand-over (rule GR-3)'),
     'change-request': ('e99695', 'Change request of 0.12.6'),
 }
+RATE_LIMITED = re.compile(r'rate limit|abuse|secondary|HTTP 429', re.I)
+TRANSIENT = re.compile(r'unexpected end of JSON input|unexpected EOF|connection reset|timed? ?out|HTTP 50[0234]|TLS handshake', re.I)
 KIND_LABEL = {'code': 'kind:code', 'front-end': 'kind:frontend', 'E2E tests': 'kind:e2e-tests', 'test data': 'kind:test-data'}
 MANAGED_LABEL = re.compile(r'^(work-package|planning|sprint-\d|kind:.*|planned-sequencing)$')
 
@@ -1164,12 +1166,14 @@ class GitHub:
                     return [json.loads(x) for x in p.stdout.splitlines() if x.strip()]
                 return json.loads(p.stdout) if p.stdout.strip() else None
             err = (p.stderr + p.stdout).strip()
-            if re.search(r'rate limit|abuse|secondary|HTTP 429|HTTP 50[234]', err, re.I) and attempt < 5:
-                wait = 60 * (attempt + 1)
-                print(f'  GitHub asks to slow down; waiting {wait} s', file=sys.stderr)
+            # a refused request (rate limit) is always safe to repeat; a POST that may have reached GitHub is not:
+            # rerunning the command is, because existing parts are found again by their markers
+            if attempt < 5 and (RATE_LIMITED.search(err) or (method != 'POST' and TRANSIENT.search(err))):
+                wait = 60 * (attempt + 1) if RATE_LIMITED.search(err) else 5 * (attempt + 1)
+                print(f'  GitHub: {err.splitlines()[0][:120]}; retrying in {wait} s', file=sys.stderr)
                 time.sleep(wait)
                 continue
-            sys.exit(f'error: gh api {method} {path}: {err}')
+            sys.exit(f'error: gh api {method} {path}: {err}\n(the command can be run again: parts already written are recognized by their markers)')
 
     def mutate(self, method, path, payload=None, pause=1.0):
         if self.dry:
@@ -1252,7 +1256,7 @@ def compare(r, li, milestones):
     managed = sorted(l for l in li.labels if MANAGED_LABEL.match(l))
     if managed != sorted(r.labels):
         out['meta'].append('labels')
-    if any(a not in li.assignees for a in r.assignees):
+    if any(a.lower() not in {x.lower() for x in li.assignees} for a in r.assignees):
         out['meta'].append('assignee')
     want_ms = milestones.get(r.sprint) if r.sprint is not None else None
     if want_ms != li.milestone:
@@ -1712,6 +1716,7 @@ def main():
     p.add_argument('--ref', default='origin/main')
     p.set_defaults(func=cmd_check)
     args = ap.parse_args()
+    sys.stdout.reconfigure(line_buffering=True)
     args.func(args)
 
 
