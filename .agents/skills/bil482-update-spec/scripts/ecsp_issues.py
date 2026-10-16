@@ -1661,6 +1661,9 @@ def check_all(spec, plan):
             warn.append(f'section {num} of the specification is not in the coverage map (part 9)')
     if S.c2_command() is None:
         err.append('no C2 row in 2.9.1')
+    for esc in sorted(set(re.findall(r'\\u00[89][0-9A-Fa-f]', '\n'.join(S.L)))):
+        warn.append(f'the specification contains the escape {esc}: GitHub rewrites it in issue text (the issue then shows a wrong '
+                    f'character and stays EDITED); write it as \\x{esc[-2:]} instead, as 9.5 does')
     return dict(error=err, warning=warn)
 
 

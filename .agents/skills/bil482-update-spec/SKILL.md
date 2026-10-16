@@ -70,4 +70,5 @@ Change part 5 of `docs/responsibilities.md` (and the tables of parts 4, 7 and 9 
 
 - `... not understood` about `docs/responsibilities.md`: a work-package block lost its format (`- **Owner:** Ali. **Deadline:** ... **Effort:** n EP. **Reviewer:** ... **Kind:** ...`, `- **Builds (n types):** ...`); restore it.
 - An excerpt is missing or misplaced after the specification was restructured (renumbered sections, moved code blocks): adapt the constants at the top of the script (`ITEM_ROOTS`, `NO_PACKAGE_BLOCKS`, `E2E_SUPPORT`, ...) in a pull request, then `check` and `render` and read the result before `apply`. Both copies of the skill stay identical.
+- `status` reports `EDITED` right after an `apply`, and `diff` shows a character GitHub changed (a `\u0085` escape in quoted code became `^E`): GitHub rewrites some text in issues. Write the same thing differently in the document (specification 2.5 writes `\\x85` for that reason); `check` warns about such escapes.
 - GitHub rate limits: the script waits and retries on its own.
