@@ -26,7 +26,11 @@ export default defineConfig({
       client: 'zod',
       target: './src/api/generated/zod/ecsp.zod.ts',
       clean: true,
-      override: { zod: { generate: { body: true, param: false, query: false, header: false, response: false } } },
+      override: {
+        zod: {
+          generate: { body: true, param: false, query: false, header: false, response: false },
+        },
+      },
     },
   },
 });
