@@ -6,7 +6,7 @@
 |---|---|
 | Document | **ECSP - Explainable CV Screening Pipeline - Implementation Specification** |
 | File | `bil482-spec.md` (committed as `docs/bil482-spec.md` in the `ecsp/` repository) |
-| Version | 2.4 |
+| Version | 2.5 |
 | Date | 2026-10-16 |
 | Status | Implementation baseline. Normative for the code base from its first commit. The work split and the schedule are kept in `responsibilities.md`, next to this file (19.1). |
 | Team | Singleton |
@@ -24,6 +24,7 @@
 | 2.2 | 2026-10-14 | Owner decisions of 2026-10-14 applied: everything is English only (owner directive OD-9, DEC-ENGLISH-ONLY: CVs, UI, LLM messages, OCR language `eng`, one English NER model; no language detection, no `CvLanguage`, no Turkish rules, dictionaries, sample data or UI); OQ-75 decided (hybrid anonymization with one local English NER model) and OQ-76 decided (one Docker-based dev container; no native or pixi fallback, 17.5.7); sample corpus, postings and fixtures rewritten in English with US/UK conventions (18.10); no open decision remains. |
 | 2.3 | 2026-10-15 | Owner decision of 2026-10-15 applied (owner directive OD-10): no CI service, no application image and no deployment or release; Docker only for the one dev container. The application runs inside the dev container (17.6); a git pre-commit hook and the local merge gate replace GitHub Actions (17.7); section 17 is renamed "Configuration, Security, Logging, Operations and Quality Gates". |
 | 2.4 | 2026-10-16 | Owner decision of 2026-10-16 (owner directive OD-11): the work split leaves the specification. Removed: the task list T-01..T-75 with owners and weeks, the phases and the week schedule, the Definition of Done, the review rota, the use-case labels of pull requests, the member roles and the risk owners (0.1, 0.12.6, 17.8.1, 19.1-19.3, 19.5); DEC-PLAN-01..DEC-PLAN-12 retired. The work packages, their owners and the sprint calendar (17 Oct - 10 Nov 2026) are in `responsibilities.md`, kept next to this file; section 19 is renamed "Traceability, Risks and Open Decisions". No requirement, type, signature or test changes. |
+| 2.5 | 2026-10-16 | Editorial, no behaviour change: in `TextNormalizer.BREAKS` (9.5) the NEL character U+0085 is written as the regex escape `\\x85` instead of a `\u` escape, because GitHub rewrites that escape in issue descriptions and comments, and the issues of the work packages quote the normative code verbatim (`responsibilities.md`, rule GR-12). |
 
 ## Table of Contents
 
@@ -20569,7 +20570,7 @@ public final class TextNormalizer {
     private static final Pattern INVISIBLE = Pattern.compile("[\\u200B\\u200C\\u200D\\u2060\\uFEFF\\u00AD]");
     private static final Pattern SPACES = Pattern.compile("[\\u00A0\\u2007\\u202F\\u2000-\\u200A\\u205F\\u3000]");
     private static final Pattern DASHES = Pattern.compile("[\\u2010-\\u2015\\u2212]");
-    private static final Pattern BREAKS = Pattern.compile("\\r\\n|[\\r\\u2028\\u2029\\u000B\\f\\u0085]");
+    private static final Pattern BREAKS = Pattern.compile("\\r\\n|[\\r\\u2028\\u2029\\u000B\\f\\x85]");
     private static final Pattern CONTROLS = Pattern.compile("[\\p{Cc}&&[^\\n\\t]]");
     private static final Pattern GAPS = Pattern.compile("[ \\t]{2,}");
     private static final Pattern TRAILING = Pattern.compile("[ \\t]+$", Pattern.MULTILINE);

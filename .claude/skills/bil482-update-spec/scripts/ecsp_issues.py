@@ -926,14 +926,13 @@ class Renderer:
         out.append('')
         out.append(f'Rules for every work package: {self.ref(READ_FIRST, "the READ FIRST issue")} · all work packages: {self.ref(INDEX, "the index issue")}')
         out += ['', '## Goal', '', sanitize(wp.delivers or wp.title + '.')]
+        def wp_line(d):
+            n, w = self.numbers.get(d), P.wps.get(d)
+            return f'- {f"#{n} " if n else ""}`{d}`' + (f' {sanitize(w.title)} ({w.owner}, S{w.sprint})' if w else '')
         out += ['', '## Depends on (merged in earlier sprints, or your own work)', '']
-        if wp.uses:
-            out += [f'- {self.ref(d)} `{d}` {sanitize(P.wps[d].title)} ({P.wps[d].owner}, S{P.wps[d].sprint})' if d in P.wps else f'- `{d}`' for d in wp.uses]
-        else:
-            out.append('- nothing: this work package can start at once')
+        out += [wp_line(d) for d in wp.uses] or ['- nothing: this work package can start at once']
         if wp.used_by:
-            out += ['', '## Later work that builds on this', '']
-            out += [f'- {self.ref(u)} `{u}` {sanitize(P.wps[u].title)} ({P.wps[u].owner}, S{P.wps[u].sprint})' if u in P.wps else f'- `{u}`' for u in wp.used_by]
+            out += ['', '## Later work that builds on this', ''] + [wp_line(u) for u in wp.used_by]
         out += ['', '## Deliverables', '']
         if wp.types:
             out += [f'### Types ({len(wp.types)})', '', '| Type | Package | Kind | Pattern role(s) | Responsibility | Spec |', '|---|---|---|---|---|---|']
