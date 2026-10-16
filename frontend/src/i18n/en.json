@@ -85,8 +85,14 @@
     "privacy": "The AI only ever receives anonymized text."
   },
   "status": {
-    "RECEIVED": { "label": "Received", "hint": "Import did not finish. Upload the file again." },
-    "ANONYMIZED": { "label": "Anonymized", "hint": "Ready for screening." },
+    "RECEIVED": {
+      "label": "Received",
+      "hint": "Import did not finish. Upload the file again."
+    },
+    "ANONYMIZED": {
+      "label": "Anonymized",
+      "hint": "Ready for screening."
+    },
     "NEEDS_REVIEW": {
       "label": "Needs review",
       "hint": "Check the anonymized text, then confirm or reject it."
@@ -103,7 +109,10 @@
       "label": "Screening",
       "hint": "Screening is running. This page updates automatically."
     },
-    "SCORED": { "label": "Scored", "hint": "Open the explanation to see why it got this score." },
+    "SCORED": {
+      "label": "Scored",
+      "hint": "Open the explanation to see why it got this score."
+    },
     "LLM_UNAVAILABLE": {
       "label": "AI service unavailable",
       "hint": "The AI service could not be reached. Retry later; no partial score was saved."
@@ -209,6 +218,79 @@
       "submit": "Continue",
       "required": "Enter the access token.",
       "rejected": "The token was not accepted. Check it and try again."
+    },
+    "postings": {
+      "title": "Job postings",
+      "documentTitle": "Job postings - ECSP",
+      "newPosting": "New posting",
+      "caption": "Job postings",
+      "columns": {
+        "title": "Title",
+        "requirements": "Requirements",
+        "strategy": "Strategy",
+        "applications": "Applications",
+        "scored": "Scored",
+        "needsReview": "Needs review",
+        "updated": "Updated",
+        "actions": "Actions"
+      },
+      "requirementCounts": "{{total}} ({{required}} req, {{preferred}} pref)",
+      "actionsFor": "Actions for {{title}}",
+      "menu": {
+        "ranking": "Ranking",
+        "upload": "Upload CVs",
+        "settings": "Settings",
+        "edit": "Edit posting"
+      },
+      "empty": {
+        "title": "No job postings yet",
+        "text": "Create the first posting, then upload CVs for it."
+      },
+      "saved": "Posting saved.",
+      "form": {
+        "createTitle": "New job posting",
+        "editTitle": "Edit job posting",
+        "title": "Title",
+        "description": "Description",
+        "minYears": "Minimum years of experience",
+        "minYearsHint": "0 means no minimum",
+        "requirementsHeading": "Requirements",
+        "requirementLabel": "Requirement {{n}}",
+        "kindLabel": "Kind of requirement {{n}}",
+        "removeRequirement": "Remove requirement {{n}}",
+        "addRequirement": "Add requirement",
+        "requiredHint": "At least one requirement must be Required. This is checked when you save.",
+        "create": "Create posting",
+        "save": "Save changes"
+      }
+    },
+    "settings": {
+      "title": "Scoring strategy",
+      "documentTitle": "Settings - {{title}} - ECSP",
+      "strategyGroup": "Scoring strategy",
+      "usesAi": "Uses AI",
+      "deterministic": "Deterministic",
+      "parametersHeading": "Parameters: {{label}}",
+      "noStrategySelected": "Choose a scoring strategy to see its parameters.",
+      "requirementsOfPosting": "Requirements of this posting:",
+      "resetDefaults": "Reset to defaults",
+      "discard": "Discard changes",
+      "save": "Save strategy",
+      "saved": "Strategy saved. New screenings use {{label}}.",
+      "rescore": {
+        "heading": "Re-score existing applications",
+        "text_one": "{{count}} application has a score. Re-scoring reruns Scoring and Justification with the saved strategy.",
+        "text_other": "{{count}} applications have a score. Re-scoring reruns Scoring and Justification with the saved strategy.",
+        "button_one": "Re-score {{count}} application",
+        "button_other": "Re-score {{count}} applications",
+        "dirtyHelper": "Save or discard your changes first.",
+        "jobRunning": "A screening job is running.",
+        "showJob": "Show running job",
+        "dialogTitle": "Re-score existing applications?",
+        "dialogBody_one": "{{count}} application was scored with the previous settings. Re-scoring reruns only Scoring and Justification and reuses the earlier stage results. Its current score stays unchanged until you re-score.",
+        "dialogBody_other": "{{count}} applications were scored with the previous settings. Re-scoring reruns only Scoring and Justification and reuses the earlier stage results. Their current scores stay unchanged until you re-score.",
+        "notNow": "Not now"
+      }
     }
   },
   "errors": {
@@ -221,6 +303,33 @@
       "serverTitle": "Server error",
       "server": "Something went wrong on the server. Try again; if it repeats, contact the administrator.",
       "tooLarge": "The files are too large to send together. Upload fewer files at a time."
-    }
+    },
+    "formTitle": "The changes were not saved"
+  },
+  "weights": {
+    "required": "Required requirements",
+    "requiredHint": "Share of the score from required requirements (met 1, partial 0.5, not met 0).",
+    "preferred": "Preferred requirements",
+    "preferredHint": "Share of the score from preferred requirements (met 1, partial 0.5, not met 0).",
+    "experience": "Experience",
+    "experienceHint": "Share of the score from relevant years of experience compared with the posting's minimum.",
+    "total": "Total: {{total}} %",
+    "totalWrong": "Total: {{total}} %. The weights must add up to exactly 100 %.",
+    "noPreferred": "This posting has no preferred requirements. The preferred weight is shared between required requirements and experience when scores are computed."
+  },
+  "rubric": {
+    "caption": "Rubric criteria",
+    "key": "Key",
+    "label": "Label",
+    "description": "Description",
+    "weight": "Weight %",
+    "actions": "Actions",
+    "keyOf": "Key of criterion {{n}}",
+    "labelOf": "Label of criterion {{n}}",
+    "descriptionOf": "Description of criterion {{n}}",
+    "weightOf": "Weight of criterion {{n}}",
+    "remove": "Remove criterion {{n}}",
+    "add": "Add criterion",
+    "noPreferred": "This posting has no preferred requirements. A rubric criterion about preferred skills will score 0; set its weight to 0 and move it to another criterion for a full 0-100 range."
   }
 }
