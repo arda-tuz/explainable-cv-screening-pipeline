@@ -1,0 +1,71 @@
+/* Status families (16.13.2): fg/bg come from cssVariablesResolver, the border is a decorative mix. */
+:root {
+  --ecsp-status-neutral-border: color-mix(in srgb, var(--ecsp-status-neutral-fg) 35%, transparent);
+  --ecsp-status-info-border: color-mix(in srgb, var(--ecsp-status-info-fg) 35%, transparent);
+  --ecsp-status-warning-border: color-mix(in srgb, var(--ecsp-status-warning-fg) 35%, transparent);
+  --ecsp-status-progress-border: color-mix(in srgb, var(--ecsp-status-progress-fg) 35%, transparent);
+  --ecsp-status-success-border: color-mix(in srgb, var(--ecsp-status-success-fg) 35%, transparent);
+  --ecsp-status-danger-border: color-mix(in srgb, var(--ecsp-status-danger-fg) 35%, transparent);
+  --ecsp-status-alert-border: color-mix(in srgb, var(--ecsp-status-alert-fg) 35%, transparent);
+}
+
+/* Enum badges (16.11): the family is the data-family attribute; Mantine's Badge reads these variables. */
+.ecsp-status-badge[data-family] {
+  color: var(--ecsp-status-family-fg);
+  background-color: var(--ecsp-status-family-bg);
+  border: 1px solid var(--ecsp-status-family-border);
+}
+.ecsp-status-badge[data-family='neutral'] {
+  --ecsp-status-family-fg: var(--ecsp-status-neutral-fg);
+  --ecsp-status-family-bg: var(--ecsp-status-neutral-bg);
+  --ecsp-status-family-border: var(--ecsp-status-neutral-border);
+}
+.ecsp-status-badge[data-family='info'] {
+  --ecsp-status-family-fg: var(--ecsp-status-info-fg);
+  --ecsp-status-family-bg: var(--ecsp-status-info-bg);
+  --ecsp-status-family-border: var(--ecsp-status-info-border);
+}
+.ecsp-status-badge[data-family='warning'] {
+  --ecsp-status-family-fg: var(--ecsp-status-warning-fg);
+  --ecsp-status-family-bg: var(--ecsp-status-warning-bg);
+  --ecsp-status-family-border: var(--ecsp-status-warning-border);
+}
+.ecsp-status-badge[data-family='progress'] {
+  --ecsp-status-family-fg: var(--ecsp-status-progress-fg);
+  --ecsp-status-family-bg: var(--ecsp-status-progress-bg);
+  --ecsp-status-family-border: var(--ecsp-status-progress-border);
+}
+.ecsp-status-badge[data-family='success'] {
+  --ecsp-status-family-fg: var(--ecsp-status-success-fg);
+  --ecsp-status-family-bg: var(--ecsp-status-success-bg);
+  --ecsp-status-family-border: var(--ecsp-status-success-border);
+}
+.ecsp-status-badge[data-family='danger'] {
+  --ecsp-status-family-fg: var(--ecsp-status-danger-fg);
+  --ecsp-status-family-bg: var(--ecsp-status-danger-bg);
+  --ecsp-status-family-border: var(--ecsp-status-danger-border);
+}
+.ecsp-status-badge[data-family='alert'] {
+  --ecsp-status-family-fg: var(--ecsp-status-alert-fg);
+  --ecsp-status-family-bg: var(--ecsp-status-alert-bg);
+  --ecsp-status-family-border: var(--ecsp-status-alert-border);
+}
+
+@keyframes ecsp-spin {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.ecsp-spin {
+  animation: ecsp-spin 1.2s linear infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ecsp-spin {
+    animation: none;
+  }
+}

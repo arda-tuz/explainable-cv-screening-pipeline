@@ -1,0 +1,226 @@
+{
+  "app": {
+    "name": "ECSP",
+    "tagline": "Explainable CV Screening",
+    "homeLabel": "ECSP home",
+    "skipToMain": "Skip to main content",
+    "loading": "Loading...",
+    "retry": "Retry",
+    "cancel": "Cancel",
+    "close": "Close",
+    "openMenu": "Open menu",
+    "menuTitle": "Menu",
+    "signOut": "Sign out",
+    "switchToDark": "Switch to dark theme",
+    "switchToLight": "Switch to light theme",
+    "pageNotReady": "This page is not available yet.",
+    "title": {
+      "suffix": "{{title}} - ECSP",
+      "login": "Sign in - ECSP",
+      "notFound": "Page not found - ECSP"
+    },
+    "notFound": {
+      "title": "Page not found",
+      "text": "The page you opened does not exist.",
+      "posting": "Posting {{id}} does not exist.",
+      "application": "Application {{id}} does not exist.",
+      "back": "Go to job postings"
+    },
+    "unsaved": {
+      "title": "Discard unsaved changes?",
+      "body": "Your changes have not been saved.",
+      "keep": "Keep editing",
+      "discard": "Discard"
+    },
+    "posting": {
+      "breadcrumb": "Breadcrumb",
+      "sections": "Posting sections",
+      "upload": "Upload CVs",
+      "ranking": "Ranking",
+      "settings": "Settings",
+      "strategy": "Strategy:"
+    },
+    "errorCode": "Error code",
+    "requestId": "Request id: {{requestId}}",
+    "unexpectedError": "Unexpected error",
+    "unexpectedErrorText": "Something went wrong in the page. Reload it and try again."
+  },
+  "nav": {
+    "main": "Main",
+    "postings": "Postings"
+  },
+  "header": {
+    "providerAnthropic": "Anthropic",
+    "providerFake": "Fake LLM (offline)",
+    "cost": "LLM cost {{total}} of {{limit}}",
+    "llmUnavailable": "AI service unavailable",
+    "systemInfo": "System information",
+    "systemInfoUnavailable": "System info unavailable",
+    "nerBannerTitle": "Name detection (NER) unavailable",
+    "nerBannerText": "Every new upload needs a manual review before screening.",
+    "nerBannerDetectors": "Unavailable: {{detectors}}",
+    "system": {
+      "modelLine": "Model {{model}} (transport {{transport}})",
+      "stage": "Stage",
+      "prompt": "Prompt",
+      "effort": "Effort",
+      "maxTokens": "Max tokens",
+      "ocr": "OCR",
+      "ner": "Name detection (NER)",
+      "llm": "LLM",
+      "appVersion": "App version",
+      "available": "Available",
+      "notAvailable": "Not available",
+      "unavailable": "Unavailable",
+      "stagesCaption": "Prompt versions and output budget per stage"
+    }
+  },
+  "help": {
+    "label": "Help",
+    "title": "How ECSP works",
+    "step1": "Create a posting",
+    "step2": "Upload CVs",
+    "step3": "Screen and read the ranking",
+    "step4": "Open a candidate to see why",
+    "privacy": "The AI only ever receives anonymized text."
+  },
+  "status": {
+    "RECEIVED": { "label": "Received", "hint": "Import did not finish. Upload the file again." },
+    "ANONYMIZED": { "label": "Anonymized", "hint": "Ready for screening." },
+    "NEEDS_REVIEW": {
+      "label": "Needs review",
+      "hint": "Check the anonymized text, then confirm or reject it."
+    },
+    "REJECTED_UNPARSEABLE": {
+      "label": "Unreadable file",
+      "hint": "No readable text was found. Export the CV again as a PDF with selectable text and upload it."
+    },
+    "REJECTED_BY_REVIEWER": {
+      "label": "Rejected in review",
+      "hint": "A reviewer rejected this application. It will not be screened."
+    },
+    "SCREENING": {
+      "label": "Screening",
+      "hint": "Screening is running. This page updates automatically."
+    },
+    "SCORED": { "label": "Scored", "hint": "Open the explanation to see why it got this score." },
+    "LLM_UNAVAILABLE": {
+      "label": "AI service unavailable",
+      "hint": "The AI service could not be reached. Retry later; no partial score was saved."
+    },
+    "LLM_INVALID_OUTPUT": {
+      "label": "AI output invalid",
+      "hint": "The AI answer was invalid twice. Retry; if it repeats, contact the administrator."
+    },
+    "STAGE_FAILED": {
+      "label": "Processing failed",
+      "hint": "A processing step failed. Retry screening, or upload the file again if it failed during import."
+    }
+  },
+  "jobStatus": {
+    "QUEUED": "Queued",
+    "RUNNING": "Running",
+    "COMPLETED": "Completed",
+    "COMPLETED_WITH_FAILURES": "Completed with failures",
+    "FAILED": "Failed"
+  },
+  "stageStatus": {
+    "COMPLETED": "Completed",
+    "FAILED": "Failed",
+    "NOT_RUN": "Not run"
+  },
+  "stage": {
+    "PARSING": "Parsing",
+    "ANONYMIZATION": "Anonymization",
+    "SKILL_EXTRACTION": "Skill extraction",
+    "MATCHING": "Matching",
+    "SCORING": "Scoring",
+    "JUSTIFICATION": "Justification",
+    "COMPLETED": "Final snapshot"
+  },
+  "verdict": {
+    "MET": "Met",
+    "PARTIAL": "Partially met",
+    "NOT_MET": "Not met"
+  },
+  "requirementKind": {
+    "REQUIRED": "Required",
+    "PREFERRED": "Preferred"
+  },
+  "reviewReason": {
+    "OCR_LOW_CONFIDENCE": "Low OCR confidence",
+    "ANONYMIZATION_UNCERTAIN": "Possible personal data left in the text",
+    "PII_BLOCKED_BY_GUARD": "Blocked by the privacy guard before an AI call"
+  },
+  "extractionMethod": {
+    "OFFICE_TEXT": "Document text",
+    "PDF_TEXT_LAYER": "PDF text",
+    "OCR": "OCR",
+    "MIXED": "PDF text + OCR"
+  },
+  "documentKind": {
+    "PDF": "PDF",
+    "DOCX": "Word (DOCX)",
+    "ODT": "OpenDocument (ODT)"
+  },
+  "piiDetector": {
+    "RULES": "Rules",
+    "SEED": "Seed",
+    "NER": "NER",
+    "GAZETTEER": "Gazetteer",
+    "PROPAGATION": "Propagation"
+  },
+  "skillLevel": {
+    "BEGINNER": "Beginner",
+    "INTERMEDIATE": "Intermediate",
+    "ADVANCED": "Advanced",
+    "EXPERT": "Expert",
+    "UNSPECIFIED": "Not stated"
+  },
+  "runKind": {
+    "INITIAL": "Initial run",
+    "RETRY": "Retry run",
+    "RESCORE": "Re-score run"
+  },
+  "tokenType": {
+    "CANDIDATE": "Candidate name",
+    "PERSON": "Other person name",
+    "EMAIL": "E-mail",
+    "PHONE": "Phone",
+    "ADDRESS": "Address",
+    "DATE_OF_BIRTH": "Date of birth",
+    "AGE": "Age",
+    "URL": "Link",
+    "ID_NUMBER": "ID number",
+    "PROTECTED_FIELD": "Protected field",
+    "GENDERED_TERM": "Gendered term",
+    "IMAGE": "Image"
+  },
+  "score": {
+    "ariaLabel": "Score {{score}} out of 100",
+    "notScored": "Not scored"
+  },
+  "pages": {
+    "login": {
+      "title": "Sign in to ECSP",
+      "intro": "Enter the access token you received from the administrator.",
+      "tokenLabel": "Access token",
+      "showToken": "Show token",
+      "submit": "Continue",
+      "required": "Enter the access token.",
+      "rejected": "The token was not accepted. Check it and try again."
+    }
+  },
+  "errors": {
+    "actionNotPossible": "Action no longer possible",
+    "requestFailed": "Request failed",
+    "closeNotification": "Close notification",
+    "transport": {
+      "networkTitle": "Cannot reach the ECSP server",
+      "network": "Cannot reach the ECSP server. Check that it is running, then try again.",
+      "serverTitle": "Server error",
+      "server": "Something went wrong on the server. Try again; if it repeats, contact the administrator.",
+      "tooLarge": "The files are too large to send together. Upload fewer files at a time."
+    }
+  }
+}
