@@ -13,7 +13,9 @@ export default defineConfig({
       override: {
         mutator: { path: './src/api/http.ts', name: 'httpFetch' },
         fetch: { includeHttpResponseReturnType: false },
-        query: { useQuery: true, useMutation: true, signal: true },
+        // Orval 8.38: useQuery/useMutation flags invert the hook kinds (GET -> mutation); defaults give
+        // use<OperationId> queries for GET and mutations otherwise (16.4.2 [verify at scaffold] (b)).
+        query: { signal: true },
       },
     },
   },
