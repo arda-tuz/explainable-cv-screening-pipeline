@@ -920,15 +920,16 @@ class Renderer:
         S, P = self.S, self.P
         pieces, own = self.excerpts(wp)
         out = [NOTE.format(sv=S.version, pv=P.version), '']
-        days = f' (about {wp.effort / P.ep_per_day:.1f} working days at {P.ep_per_day} EP per day)' if P.ep_per_day else ''
-        out.append(f'**Work package `{wp.id}`** · owner {self.person(wp.owner)} · {self.sprint_text(wp.sprint)} · '
-                   f'**deadline {wp.deadline}** · reviewer {self.person(wp.reviewer)} · effort {wp.effort} EP{days} · kind: {wp.kind}')
-        out.append('')
+        days = f', about {wp.effort / P.ep_per_day:.1f} working days' if P.ep_per_day else ''
+        out += ['| Owner | Reviewer | Sprint | Deadline | Effort | Kind |', '|---|---|---|---|---|---|',
+                f'| {self.person(wp.owner)} | {self.person(wp.reviewer)} | {self.sprint_text(wp.sprint)} | **{wp.deadline}** | '
+                f'{wp.effort} EP{days} | {wp.kind} |', '']
         out.append(f'Rules for every work package: {self.ref(READ_FIRST, "the READ FIRST issue")} · all work packages: {self.ref(INDEX, "the index issue")}')
         out += ['', '## Goal', '', sanitize(wp.delivers or wp.title + '.')]
-        def wp_line(d):
+        def wp_line(d):              # GitHub shows the title of a referenced issue next to its number
             n, w = self.numbers.get(d), P.wps.get(d)
-            return f'- {f"#{n} " if n else ""}`{d}`' + (f' {sanitize(w.title)} ({w.owner}, S{w.sprint})' if w else '')
+            who = f' ({w.owner}, S{w.sprint})' if w else ''
+            return f'- #{n}{who}' if n else f'- `{d}`' + (f' {sanitize(w.title)}' if w else '') + who
         out += ['', '## Depends on (merged in earlier sprints, or your own work)', '']
         out += [wp_line(d) for d in wp.uses] or ['- nothing: this work package can start at once']
         if wp.used_by:
