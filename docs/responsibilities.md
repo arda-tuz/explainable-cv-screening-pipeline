@@ -1,6 +1,6 @@
 # ECSP - Responsibilities and Schedule
 
-Version 1.2, 2026-10-16. Companion of `bil482-spec.md` (version 2.5); both are mirrored by the GitHub issues of the work packages (rule GR-12). The specification says **what** ECSP is; this file says **who** builds each part, **in which sprint**, and **how** the work is handed over. Plain numbers such as 9.22 or 13.5.1 always refer to sections of the specification; this file's own parts are written Part 1 to Part 12 (part 1.2 is the Definition of Done). Identifiers such as PAT-21, AT-03 or E2E-75 are defined in the specification.
+Version 1.3, 2026-10-19. Companion of `bil482-spec.md` (version 2.6); both are mirrored by the GitHub issues of the work packages (rule GR-12). The specification says **what** ECSP is; this file says **who** builds each part, **in which sprint**, and **how** the work is handed over. Plain numbers such as 9.22 or 13.5.1 always refer to sections of the specification; this file's own parts are written Part 1 to Part 12 (part 1.2 is the Definition of Done). Identifiers such as PAT-21, AT-03 or E2E-75 are defined in the specification.
 
 Scope: development of the product only. Reports, other documents, presentations and course assignment packages are not part of this plan (part 11).
 
@@ -28,7 +28,7 @@ Scope: development of the product only. Reports, other documents, presentations 
 - **GR-5 Shared files.** A few files are extended by several WPs ("growing types", part 6). The first WP creates the file; every later WP adds only its own members in its own region and never edits a member of another WP. The pull request lists the members it adds.
 - **GR-6 Pattern evidence travels with the code.** The L3 class, NC case and ArchUnit rule of a pattern are delivered by the WP named in part 7, normally the WP that writes the pattern's code.
 - **GR-7 End-to-end tests (ATDD).** E2E scenarios are written against the test support of S2 (base class, fake Claude). An E2E class written in S3 is merged with a class-level `@Disabled("#<issue>: pending S4 integration")`, the issue id being the WP's issue as rule ST-6 of 18.2.5 requires; so in S1-S3 no C2 run starts the application context (only L3, `NegativeCompileTest`, `ArchitectureRulesTest` and the front-end build run, and `main` stays green). Making a class green in S4 means removing that annotation in a green C2 run; at the end no `@Disabled` remains (QA-AC-01). Canonical class and method names come from 18.4 and 18.5.
-- **GR-8 Reviews.** Every pull request is approved by one other member (PO-4). The reviewer of a WP is a member whose later WPs build on it ("Reviewer" in part 5): the person who will depend on the code checks it. Among several such members, and for WPs that no later WP of another member uses, the review goes to the member with the fewest reviews so far, so that every member reviews about the same number of WPs (Ali slightly fewer, matching his six-day weeks).
+- **GR-8 Reviews.** Nobody waits for a review (PO-4, change request #84). The owner opens the pull request, checks it against the Definition of Done (part 1.2), runs the merge gate and squash merges it; no reviewer is requested. Anyone may comment on a pull request, and whoever builds on a WP reads its code when they start.
 - **GR-9 Naming.** One GitHub issue per WP, titled `<WP id>: <summary>` and assigned to the owner. Branch `wp/<wp id in lower case>-<short-summary>` (for example `wp/be2-gateway-caching-client`). Pull-request title `<WP id>: <imperative, lower-case summary>`; the squash commit on `main` is the title (17.8.1).
 - **GR-10 Late work.** An owner who sees that a WP will miss its deadline tells the team the same day. The members of the next sprint keep working against the normative code of the specification and rebase when the WP lands. If a WP is more than two days late, the owner and the members who depend on it apply the cut order of 4.3 (first PAT-19, then PAT-17, ...), never a never-cut pattern (PAT-01..PAT-09, PAT-11, PAT-12, PAT-13, PAT-20, PAT-21).
 - **GR-11 Help is not reassignment.** Pairing is welcome (add a `Co-authored-by:` trailer, 17.8.1); ownership and the deadline stay with the owner. Moving a WP to another member is a change request decided by the team (0.12.6).
@@ -38,29 +38,29 @@ Scope: development of the product only. Reports, other documents, presentations 
 
 - **API key (`.apikey`).** Every developer keeps a file named `.apikey` in the top directory of the repository. The file holds exactly one line: the API key on the first line. The application reads the API key from this file. `.apikey` is listed in `.gitignore`. It is never tracked by git and never pushed under any circumstances. The key is never leaked in any way, including logs, error messages, test output, screenshots and container images. The key is used only in requests to the Anthropic API.
 - **`AGENTS.md` and `CLAUDE.md`.** (1) AI agents never change `AGENTS.md` or `CLAUDE.md` unless the user explicitly asks for it. (2) The `.apikey` file must never be tracked by git and must never leak in any way; before every commit an AI agent checks that `.apikey` is not tracked and not part of the commit.
-- The pre-commit hook of 17.7.2 enforces the mechanical part (key file, key pattern, identical agent files, prompt pins, front-end rules); the reviewer checks the rest.
+- The pre-commit hook of 17.7.2 enforces the mechanical part (key file, key pattern, identical agent files, prompt pins, front-end rules); the owner checks the rest.
 
 ### 1.2 Definition of Done (every WP)
 
-The reviewer checks every item and writes `DoD checked` in the approving review, naming each item that does not apply with its reason (for example `DoD-12 n/a: no UI change`).
+The owner checks every item before merging and writes `DoD checked` in the pull-request description, naming each item that does not apply with its reason (for example `DoD-12 n/a: no UI change`).
 
 | # | Item | How it is checked |
 |---|---|---|
-| DoD-1 | Every type and member listed for the WP in part 5 exists with the package, kind, modifiers, record components and signatures of its section; nothing else public was added (package-private helpers allowed, 3.4). | Reviewer against 3.4 and the named sections. |
+| DoD-1 | Every type and member listed for the WP in part 5 exists with the package, kind, modifiers, record components and signatures of its section; nothing else public was added (package-private helpers allowed, 3.4). | Owner against 3.4 and the named sections. |
 | DoD-2 | Every pattern participant carries its Javadoc role line exactly as in the "Pattern role(s)" column of 3.4; non-participants carry none. | `grep -rn "Pattern:" backend/*/src/main/java` against 3.4. |
-| DoD-3 | Pattern code (`ecsp-domain`, `ecsp-application`) imports only the JDK allow-list (DEC-PAT-35); no library type, no static mutable state, constructor injection with `Objects.requireNonNull`, records copy collections, CV-derived records override `toString`, `Optional` only as a return type (J-rules of 0.8.1). | Enforcer, A2, A39, A42; reviewer. |
+| DoD-3 | Pattern code (`ecsp-domain`, `ecsp-application`) imports only the JDK allow-list (DEC-PAT-35); no library type, no static mutable state, constructor injection with `Objects.requireNonNull`, records copy collections, CV-derived records override `toString`, `Optional` only as a return type (J-rules of 0.8.1). | Enforcer, A2, A39, A42; owner. |
 | DoD-4 | C2 (`./mvnw -B -ntp -Dplaywright.install.skip=false verify`) is green on the rebased branch inside the dev container; the `BUILD SUCCESS` line, date and commit are in the description (17.7.3). Until MU4-OPS switches the SC-9 gate on in S4, C2 may run with the coverage bootstrap flags of 18.9 (2.9 C14); never after that and never in the final runs of 10 Nov. | Line in the pull-request description. |
-| DoD-5 | The pattern evidence of part 7 for this WP exists and passes (L3 cases complete, NC fixture with its diagnostic, ArchUnit rule); every E2E scenario of the WP uses the canonical method name of 18.4/18.5 (rule GR-7 for `@Disabled`). | Reviewer against sections 5 and 7. |
-| DoD-6 | No test outside DEC-TEST-16: behaviour is proven end to end; a non-E2E test is only a pattern-demonstration test that names its pattern; assertion-free tests are rejected. | Reviewer against 18.7.5. |
-| DoD-7 | Every new configuration key is in `EcspProperties` and 17.1 with its default; every new error code is thrown by code of the same pull request and is a row of 15.3.3 with its `ErrorTexts` entry, or matches `ErrorTexts.INTERNAL_PREFIXES`. | Reviewer against 15.3.3 and 17.1; `ConfigurationFailFastTest`. |
-| DoD-8 | No CV text, raw extracted text, upload file name or LLM payload is logged or persisted outside the audited places (FR-01.5, NFR-06, 14.9). | Reviewer; `LogLeakTest` (E2E-68) from S4. |
+| DoD-5 | The pattern evidence of part 7 for this WP exists and passes (L3 cases complete, NC fixture with its diagnostic, ArchUnit rule); every E2E scenario of the WP uses the canonical method name of 18.4/18.5 (rule GR-7 for `@Disabled`). | Owner against sections 5 and 7. |
+| DoD-6 | No test outside DEC-TEST-16: behaviour is proven end to end; a non-E2E test is only a pattern-demonstration test that names its pattern; assertion-free tests are rejected. | Owner against 18.7.5. |
+| DoD-7 | Every new configuration key is in `EcspProperties` and 17.1 with its default; every new error code is thrown by code of the same pull request and is a row of 15.3.3 with its `ErrorTexts` entry, or matches `ErrorTexts.INTERNAL_PREFIXES`. | Owner against 15.3.3 and 17.1; `ConfigurationFailFastTest`. |
+| DoD-8 | No CV text, raw extracted text, upload file name or LLM payload is logged or persisted outside the audited places (FR-01.5, NFR-06, 14.9). | Owner; `LogLeakTest` (E2E-68) from S4. |
 | DoD-9 | Retired: the Q&A notes file is a document (part 11). | - |
-| DoD-10 | Title and branch follow GR-9; the description lists the delivered types, the members added to shared files (GR-5) and links any deviation to a `change-request` issue. | Reviewer. |
+| DoD-10 | Title and branch follow GR-9; the description lists the delivered types, the members added to shared files (GR-5) and links any deviation to a `change-request` issue. | Owner. |
 | DoD-11 | Commits come from the owner's own GitHub account (PO-3); the owner pushes at least twice a week while the WP is open (PO-2). | GitHub history. |
-| DoD-12 | Front-end WPs satisfy the FE-AC items of their screen, show no horizontal scrolling at 390 px, pass the axe-core matrix of 18.12.1 and were reviewed in light and dark scheme at 1280x800 and 390x844, with screenshots in the pull request (pixel perfection, 18.12.3). | Reviewer; `AccessibilityAndVisualTest` from S4. |
+| DoD-12 | Front-end WPs satisfy the FE-AC items of their screen, show no horizontal scrolling at 390 px, pass the axe-core matrix of 18.12.1 and were reviewed in light and dark scheme at 1280x800 and 390x844, with screenshots in the pull request (pixel perfection, 18.12.3). | Owner; `AccessibilityAndVisualTest` from S4. |
 | DoD-13 | `.apikey` is never tracked, staged, committed or pushed, and its content appears nowhere (part 1.1). | Pre-commit hook (17.7.2); `ApiKeyLeakTest` (E2E-108) from S4. |
-| DoD-14 | `AGENTS.md` and `CLAUDE.md` are byte-identical and unchanged unless the owner asked; AI-agent work followed their rules (part 1.1). | Pre-commit hook; reviewer. |
-| DoD-15 | Code that builds or sends an LLM request follows the LLM efficiency rules of 11.0 and 10.0.1 (gateway only, `claude-haiku-5-5`, effort from configuration, cached prefix, minimal context, per-stage `max_tokens`). | `ClaudeRequestShapeTest`, `ClaudeContract` (18.3.3); reviewer. |
+| DoD-14 | `AGENTS.md` and `CLAUDE.md` are byte-identical and unchanged unless the owner asked; AI-agent work followed their rules (part 1.1). | Pre-commit hook; owner. |
+| DoD-15 | Code that builds or sends an LLM request follows the LLM efficiency rules of 11.0 and 10.0.1 (gateway only, `claude-haiku-5-5`, effort from configuration, cached prefix, minimal context, per-stage `max_tokens`). | `ClaudeRequestShapeTest`, `ClaudeContract` (18.3.3); owner. |
 
 Extra items by kind of WP:
 
@@ -77,7 +77,7 @@ Extra items by kind of WP:
 - **MI-1** `main` is always green: a pull request is merged only after C2 passes on the rebased branch and its line is in the description (17.7.3).
 - **MI-2** Configuration keys, error codes and ArchUnit rules are added in the same pull request as the code that reads, throws or is protected by them.
 - **MI-3** Until MU4-FEWIRE the committed `frontend/openapi/openapi.json` is the contract-first file of MU1-CONTRACT; `OpenApiContractTest` is written in S3 and made green in S4 after the regeneration. `src/api/generated/**` is never committed (16.4.1).
-- **MI-4** `V1__init.sql` is written completely by MU1-DB and never edited after its merge; a later schema need is a new `V2__<snake_case>.sql` file reviewed by Mustafa. Prompt changes are new version files (11.3.4).
+- **MI-4** `V1__init.sql` is written completely by MU1-DB and never edited after its merge; a later schema need is a new `V2__<snake_case>.sql` file agreed with Mustafa first. Prompt changes are new version files (11.3.4).
 - **MI-5** A sprint starts from `main` as it stands on Saturday morning. A WP merged late is picked up by a rebase the same day it lands.
 
 ## Part 2. Calendar
@@ -98,7 +98,7 @@ Working days used for the balance: weeks 1-3 have 7 days (Ali 6: Saturday to Thu
 
 ## Part 3. Members: areas, patterns and load
 
-The four members, the names used in this file and their GitHub accounts (issue assignees and reviewers):
+The four members, the names used in this file and their GitHub accounts (issue assignees):
 
 | Member | Name in this file | GitHub account |
 |---|---|---|
@@ -146,7 +146,6 @@ Target: 383 EP per working day. Every member-week is within 10 % of it and every
 - **Patterns and architectural patterns:** PAT-01 Template Method, PAT-09 Audited Step (team-defined) (template and step sequence), PAT-10 Observer (publisher and listener contract), PAT-13 Factory Method, PAT-15 Composite, PAT-18 Specification (core), PAT-20 Verified Oracle (team-defined), H-1 Template Method + Memento, H-6 Observable Audited Step, Pipes and filters architectural.
 - **Pattern evidence:** 6 L3 classes (`RuleGroupTest`, `AbstractPipelineFilterTest`, `ScreeningPipelineTest`, `PipelineEventPublisherTest`, `AbstractLlmStageFilterTest`, `VerifiedOracleTest`); NC cases NC-01, NC-08; 10 ArchUnit rules (A12, A14, A15, A16, A17, A18, A30, A31, A37, A45).
 - **E2E classes (36 scenarios):** `UC02_ScreenApplicationTest` (16), `LlmFailurePolicyTest` (4), `InjectionCvTest` (2), `UC02_PiiGuardTest` (1), `SC02_NoPiiReachesLlmTest` (2), `AnonymizationLeakTest` (1), `AnonymizationToggleTest` (3), `UC01_RobustnessTest` (1), `UC01_NeedsReviewFlowTest` (6).
-- **Reviews:** 17 work packages of others (part 5).
 
 | Sprint | Work packages | EP |
 |---|---|---|
@@ -161,7 +160,6 @@ Target: 383 EP per working day. Every member-week is within 10 % of it and every
 - **Patterns and architectural patterns:** PAT-03 Strategy (scoring strategies and the detector set), PAT-06 Singleton, PAT-07 Adapter (text, OCR, NER), PAT-16 Chain of Responsibility, PAT-17 Proxy, PAT-21 Sanitized Channel (team-defined), H-4 Strategy + Singleton, H-7 Self-describing Strategy (strategies), Ports and adapters architectural (adapter rules A4, A5, A51), Composition Root architectural (skeleton and early blocks).
 - **Pattern evidence:** 6 L3 classes (`PiiDetectorEnsembleTest`, `PrivacyGateTest`, `PageReaderChainTest`, `GuardedOcrEngineTest`, `ScoringStrategiesTest`, `StrategyRegistryTest`); NC cases NC-02, NC-03, NC-06; 13 ArchUnit rules (A4, A5, A22, A23, A24, A25, A32, A33, A34, A35, A36, A46, A51).
 - **E2E classes (18 scenarios):** `UC01_SubmitAndAnonymizeApplicationTest` (13), `TextExtractionFidelityTest` (4), `SC03_OcrSkillRecallTest` (1).
-- **Reviews:** 20 work packages of others (part 5).
 
 | Sprint | Work packages | EP |
 |---|---|---|
@@ -176,7 +174,6 @@ Target: 383 EP per working day. Every member-week is within 10 % of it and every
 - **Patterns and architectural patterns:** PAT-02 Builder, PAT-04 Memento, PAT-07 Adapter (Claude transports), PAT-08 Decorator, PAT-09 Audited Step (team-defined) (trails, sandboxed variant, generic sample), PAT-14 Abstract Factory, PAT-18 Specification (posting rules), PAT-19 Circuit Breaker, H-2 Builder + Memento, H-3 Decorator + Adapter (+ Abstract Factory), H-7 Self-describing Strategy (posting rules), Layered architecture architectural (AD-2) (global rules), Ports and adapters architectural (global rules), Value Object architectural (evidence; every owner writes records).
 - **Pattern evidence:** 7 L3 classes (`PostingRulesTest`, `CandidateProfileBuilderTest`, `ProfileMementoTest`, `ScreeningHistoryTest`, `ProviderFactoriesTest`, `LlmGatewayAssemblerTest`, `CircuitBreakerLlmClientTest`); NC cases NC-07, NC-00, NC-05; 18 ArchUnit rules (A1, A2, A3, A6, A10, A19, A20, A21, A26, A27, A28, A29, A38, A39, A40, A42, A43, A50).
 - **E2E classes (43 scenarios):** `UC03_ConfigureScoringStrategyTest` (10), `UC04_ExplainCandidateScoreTest` (10), `ExplanationApiE2ETest` (4), `MarkdownExportTest` (2), `ClaudeRequestShapeTest` (1), `ProviderFamilyTest` (3), `LlmCircuitBreakerTest` (4), `ApiKeyLeakTest` (1), `UploadIntakeTest` (1), `InputFormatMatrixTest` (2), `UploadApiE2ETest` (1), `OcrDisabledTest` (1), `OcrGuardTest` (1), `AnonymizationDegradedModeTest` (1), `ScoringStrategyMatrixTest` (1).
-- **Reviews:** 19 work packages of others (part 5).
 
 | Sprint | Work packages | EP |
 |---|---|---|
@@ -190,7 +187,6 @@ Target: 383 EP per working day. Every member-week is within 10 % of it and every
 - **Patterns and architectural patterns:** PAT-05 Facade, PAT-07 Adapter (JPA, JSON, MDC), PAT-10 Observer (job progress, MDC listener), PAT-11 Command, PAT-12 State, H-5 Facade over Pipes and Filters, Client-server architectural (AD-1), Layered architecture architectural (AD-2) (facade evidence), Repository architectural, Unit of Work architectural, Composition Root architectural (final blocks).
 - **Pattern evidence:** 4 L3 classes (`ApplicationLifecycleTest`, `ScreeningJobRunnerTest`, `ApplicationScreenerTest`, `ScreeningServiceTest`); NC cases NC-04; 8 ArchUnit rules (A7, A8, A9, A11, A13, A47, A48, A49).
 - **E2E classes (21 scenarios):** `AccessTokenGateTest` (1), `SecurityHeadersTest` (1), `LogLeakTest` (1), `ConfigurationFailFastTest` (6), `AccessibilityAndVisualTest` (2), `SupportedBrowsersSmokeTest` (1), `ClientServerBoundaryTest` (1), `ApiErrorModelE2ETest` (1), `OpenApiContractTest` (1), `PersistenceRoundTripTest` (2), `ConcurrentReviewTest` (1), `PurgePostingScriptTest` (1), `JobApiE2ETest` (1), `RestartRecoveryTest` (1).
-- **Reviews:** 18 work packages of others (part 5).
 
 | Sprint | Work packages | EP |
 |---|---|---|
@@ -258,7 +254,7 @@ Ordered by sprint and member. "Builds" lists the types (by package); "Shared-fil
 
 #### AL0-KERNEL - Shared kernel and Specification core
 
-- **Owner:** Ali. **Deadline:** Sat 17 Oct 21:00. **Effort:** 387 EP. **Reviewer:** Arda. **Kind:** code. **Issue:** [#3](https://github.com/arda-tuz/explainable-cv-screening-pipeline/issues/3).
+- **Owner:** Ali. **Deadline:** Sat 17 Oct 21:00. **Effort:** 387 EP. **Kind:** code. **Issue:** [#3](https://github.com/arda-tuz/explainable-cv-screening-pipeline/issues/3).
 - **Delivers:** Kickoff, Saturday 17 Oct, merged by 21:00. Packages `kernel` and `spec` exactly as 5.2 and 5.3. Written from 09:00 in parallel with AR0-SKEL (plain Java at the paths of 2.2.1), merged on top of the skeleton as soon as it lands. Until the merge the others compile against the kernel code of the spec locally and rebase on Saturday evening.
 - **Builds (24 types):** `kernel` (all 22 types: ApplicationId, ApplicationStatus, Decimals, ExtractionMethod, Fingerprinter, Invariants, JobId, JobStatus, JobType, LlmCallMetadata, PipelineFailure, PostingId, RequirementKind, ReviewReason, RunId, RunKind, SectionType, SkillLevel, Stage, StageStatus, TokenType, Verdict); `spec`: Specification, Violation.
 - **Specification:** 4.22, 5.2, 5.3, 5.11.
@@ -267,7 +263,7 @@ Ordered by sprint and member. "Builds" lists the types (by package); "Shared-fil
 
 #### AR0-SKEL - Repository skeleton: reactor and module POMs, Maven Wrapper, dev container, editor/VCS files, agent files, pre-commit hook
 
-- **Owner:** Arda. **Deadline:** Sat 17 Oct 15:00. **Effort:** 462 EP. **Reviewer:** Mustafa. **Kind:** code. **Issue:** [#4](https://github.com/arda-tuz/explainable-cv-screening-pipeline/issues/4).
+- **Owner:** Arda. **Deadline:** Sat 17 Oct 15:00. **Effort:** 462 EP. **Kind:** code. **Issue:** [#4](https://github.com/arda-tuz/explainable-cv-screening-pipeline/issues/4).
 - **Delivers:** Kickoff, Saturday 17 Oct, merged by 15:00. Skeleton from the normative files: `backend/pom.xml` and the five module POMs (2.4, 2.5), Maven Wrapper (2.8), `EcspApplication` (2.9.2), the dev container `.devcontainer/*` (2.9.3, 17.5.1), `scripts/dev`, `.editorconfig`, `.gitignore`, `.gitattributes`, `AGENTS.md` = `CLAUDE.md` (2.10), `scripts/git-hooks/pre-commit` and `scripts/check-prompt-lock.sh` (17.7.2) activated by `git config core.hooksPath scripts/git-hooks` in `postCreateCommand`, a first `README.md` (quick start). Exit: `./mvnw -B compile` is green with the empty modules inside the dev container and the hook refuses a staged `.apikey`.
 - **Builds (1 type):** `root`: EcspApplication.
 - **Files:** `backend/pom.xml`, the five module POMs, `backend/mvnw`, `mvnw.cmd`, `backend/.mvn/**`; `backend/ecsp-coverage/pom.xml`; `scripts/dev`; `scripts/git-hooks/pre-commit`, `scripts/check-prompt-lock.sh`; `.devcontainer/devcontainer.json`, `compose.yaml`, `Dockerfile`, `Dockerfile.dockerignore`; `.gitignore`, `.gitattributes`, `.editorconfig`; `AGENTS.md`, `CLAUDE.md`; `README.md`.
@@ -278,7 +274,7 @@ Ordered by sprint and member. "Builds" lists the types (by package); "Shared-fil
 
 #### AL1-RULES - Anonymization rule tree (Composite), PII patterns, name rules, dictionaries + BuildDictionaries
 
-- **Owner:** Ali. **Deadline:** Thu 22 Oct 23:59. **Effort:** 1719 EP. **Reviewer:** Arda. **Kind:** code. **Issue:** [#5](https://github.com/arda-tuz/explainable-cv-screening-pipeline/issues/5).
+- **Owner:** Ali. **Deadline:** Thu 22 Oct 23:59. **Effort:** 1719 EP. **Kind:** code. **Issue:** [#5](https://github.com/arda-tuz/explainable-cv-screening-pipeline/issues/5).
 - **Delivers:** The Composite rule tree and every leaf of 9.5-9.11 (normalization and folding, PII patterns and validators, protected fields, gendered terms and pronouns, candidate-name detection and propagation, third-party persons), the rule budget of 9.18 and the dictionaries of 9.14: `tools/dictionaries/BuildDictionaries.java` with its queries and supplements, run once, outputs committed under `ecsp-domain/src/main/resources/anonymization/`.
 - **Builds (29 types):** `anonymization.rules` (all 29 types: AnonymizationInput, AnonymizationRule, BudgetedText, CandidateNameDetector, CandidateNameRule, ClasspathDictionarySource, DictionaryRule, DictionarySource, GenderedTermRule, Leaves, Lexicon, NameProfile, NameSeed, NameTokenGate, NameVariants, NeutralWording, PatternRule, PiiPatterns, PronounRule, ProtectedFieldLineRule, ReferenceLineRule, RuleBudgetExceededException, RuleCatalog, RuleGroup, Span, TextFold, TextNormalizer, TextWords, Validators).
 - **Pattern evidence:** L3 `RuleGroupTest`.
@@ -289,14 +285,14 @@ Ordered by sprint and member. "Builds" lists the types (by package); "Shared-fil
 
 #### AL1-TEXTKEY - TextKey + InjectionScan (oracle helpers without dependencies)
 
-- **Owner:** Ali. **Deadline:** Thu 22 Oct 23:59. **Effort:** 124 EP. **Reviewer:** Berkay. **Kind:** code. **Issue:** [#6](https://github.com/arda-tuz/explainable-cv-screening-pipeline/issues/6).
+- **Owner:** Ali. **Deadline:** Thu 22 Oct 23:59. **Effort:** 124 EP. **Kind:** code. **Issue:** [#6](https://github.com/arda-tuz/explainable-cv-screening-pipeline/issues/6).
 - **Delivers:** `TextKey` and `InjectionScan` (11.6.1, 11.6.3). They depend only on the kernel, so they are built early for the evidence work of S3.
 - **Builds (2 types):** `oracle`: InjectionScan, TextKey.
 - **Specification:** 11.6.
 
 #### AR1-SANVAL - Sanitized Channel value types
 
-- **Owner:** Arda. **Deadline:** Fri 23 Oct 23:59. **Effort:** 139 EP. **Reviewer:** Mustafa. **Kind:** code. **Issue:** [#7](https://github.com/arda-tuz/explainable-cv-screening-pipeline/issues/7).
+- **Owner:** Arda. **Deadline:** Fri 23 Oct 23:59. **Effort:** 139 EP. **Kind:** code. **Issue:** [#7](https://github.com/arda-tuz/explainable-cv-screening-pipeline/issues/7).
 - **Delivers:** Sanitized Channel value types (9.15.5, 5.12). `PiiFingerprints` is created here without `issue(..)`; that member needs `KnownValues` and `Lexicon` and is added by AR2-ENSEMBLE (growing member).
 - **Builds (7 types):** `anonymization`: Clearance, DetectorProvenance, PiiFinding, PiiFingerprints, PrivacyScope, RedactionSpan, SanitizedText.
 - **Specification:** 4.27, 5.12, 9.15.
@@ -305,7 +301,7 @@ Ordered by sprint and member. "Builds" lists the types (by package); "Shared-fil
 
 #### AR1-PORTS - LLM port contracts + LlmException family
 
-- **Owner:** Arda. **Deadline:** Fri 23 Oct 23:59. **Effort:** 650 EP. **Reviewer:** Ali. **Kind:** code. **Issue:** [#8](https://github.com/arda-tuz/explainable-cv-screening-pipeline/issues/8).
+- **Owner:** Arda. **Deadline:** Fri 23 Oct 23:59. **Effort:** 650 EP. **Kind:** code. **Issue:** [#8](https://github.com/arda-tuz/explainable-cv-screening-pipeline/issues/8).
 - **Delivers:** The LLM-side ports of 10.3 and 11.2-11.4: `LlmClient`, `LlmRequest`, `LlmResponse`, `ModelSelection`, `PromptVariable`, `RenderedPrompt`, `PromptRenderer`, `PromptTemplate`, `PromptTemplateRepository`, `CorrectionText`, `ModelCatalog`, `PriceTable`, the gateway support ports and the `LlmException` family.
 - **Builds (28 types):** `port`: CorrectionText, LlmAvailability, LlmBudgetExhaustedException, LlmCacheStore, LlmClient, LlmException, LlmInvalidOutputException, LlmRequest, LlmRequestLog, LlmResponse, LlmSchemaViolationException, LlmTransientException, LlmTruncatedException, LlmUnavailableException, ModelCatalog, ModelSelection, PiiLeakBlockedException, PriceTable, PromptRenderer, PromptTemplate, PromptTemplateRepository, PromptVariable, RenderedPrompt, ResponseSchemaValidator, Sleeper, SpendLedger, StructuredOutputParser, UnknownModelException.
 - **Specification:** 4.27, 10.3, 10.11, 11.2, 11.3, 11.4.
@@ -314,7 +310,7 @@ Ordered by sprint and member. "Builds" lists the types (by package); "Shared-fil
 
 #### AR1-SHELL - Application shell: properties, startup guard, profiles/yml, security chain, logging, EcspConfiguration, EcspAssembly skeleton + block 1
 
-- **Owner:** Arda. **Deadline:** Fri 23 Oct 23:59. **Effort:** 877 EP. **Reviewer:** Berkay. **Kind:** code. **Issue:** [#9](https://github.com/arda-tuz/explainable-cv-screening-pipeline/issues/9).
+- **Owner:** Arda. **Deadline:** Fri 23 Oct 23:59. **Effort:** 877 EP. **Kind:** code. **Issue:** [#9](https://github.com/arda-tuz/explainable-cv-screening-pipeline/issues/9).
 - **Delivers:** Spring Boot shell: `EcspProperties` (17.1.9), `EcspStartupGuard` (17.1.10), `application.yml`, profiles and overlays (17.1.4-17.1.8), `.env.example` (17.1.11), the security chain (17.2), logging with request id, PII scrubbing and key masking plus `logback-spring.xml` (17.3), Actuator settings (17.4), `EcspConfiguration` (3.5.4) and the `EcspAssembly` skeleton: records `Ports` and `Overrides`, fields, block 1, `start()`, `close()` and accessors (3.5.2, 3.5.5).
 - **Builds (13 types):** `infrastructure.config`: EcspAssembly, EcspConfiguration, EcspProperties, EcspStartupGuard; `infrastructure.config.logging`: ApiKeyMask, ApiKeyMaskingConverter, ApiKeyMaskingThrowableConverter, PiiScrubber, PiiScrubbingMembersCustomizer, RequestIdFilter; `infrastructure.config.security`: AccessTokenFilter, ProblemAuthenticationEntryPoint, SecurityConfiguration.
 - **Shared-file parts:** ASM:skeleton, ASM:1, CFG:core.
@@ -324,7 +320,7 @@ Ordered by sprint and member. "Builds" lists the types (by package); "Shared-fil
 
 #### AR1-PLATFORM - Platform completion: dev image with Tesseract/Node/Playwright, 3-OS day-1 checks (2.12), .claude settings
 
-- **Owner:** Arda. **Deadline:** Fri 23 Oct 23:59. **Effort:** 300 EP. **Reviewer:** Ali. **Kind:** code. **Issue:** [#10](https://github.com/arda-tuz/explainable-cv-screening-pipeline/issues/10).
+- **Owner:** Arda. **Deadline:** Fri 23 Oct 23:59. **Effort:** 300 EP. **Kind:** code. **Issue:** [#10](https://github.com/arda-tuz/explainable-cv-screening-pipeline/issues/10).
 - **Delivers:** Dev image completed with the Tesseract 5.3.4 packages and `eng`/`osd` traineddata (17.5.2), Node and the Playwright browsers; the day-1 checks of 2.12 and 17.5.8 run on Ubuntu, macOS and Windows/WSL and recorded in `docs/qa-notes.md` (17.5.8); `.claude/settings.json` deny rules (17.1.11); `.github/pull_request_template.md` (17.8.1); README section on the dev container (17.5.5).
 - **Files:** `.devcontainer/devcontainer.json`, `compose.yaml`, `Dockerfile`, `Dockerfile.dockerignore`; `.claude/settings.json`; `.github/pull_request_template.md`; `README.md`.
 - **Specification:** 2.9.3, 2.12, 2.13, 8.7, 17.5.2, 17.5.5, 17.5.8, 17.11.
@@ -332,7 +328,7 @@ Ordered by sprint and member. "Builds" lists the types (by package); "Shared-fil
 
 #### AR1-APILEAF - API leaf classes, OpenAPI configuration, SPA serving
 
-- **Owner:** Arda. **Deadline:** Fri 23 Oct 23:59. **Effort:** 237 EP. **Reviewer:** Berkay. **Kind:** code. **Issue:** [#11](https://github.com/arda-tuz/explainable-cv-screening-pipeline/issues/11).
+- **Owner:** Arda. **Deadline:** Fri 23 Oct 23:59. **Effort:** 237 EP. **Kind:** code. **Issue:** [#11](https://github.com/arda-tuz/explainable-cv-screening-pipeline/issues/11).
 - **Delivers:** API leaf classes that no use case owns: `ApiJsonConfiguration`, `ValidationTexts`, `ApiErrors`, `OpenApiConfiguration` (15.9), `ApiIds`, `ApiParameterException`, `SpaForwardController` and `SpaResourceConfig` (15.11, 16.16.2).
 - **Builds (8 types):** `api`: ApiErrors, ApiIds, ApiJsonConfiguration, ApiParameterException, OpenApiConfiguration, SpaForwardController, ValidationTexts; `infrastructure.config`: SpaResourceConfig.
 - **Specification:** 15.1, 15.9, 15.11, 16.16.
@@ -341,7 +337,7 @@ Ordered by sprint and member. "Builds" lists the types (by package); "Shared-fil
 
 #### BE1-VALUES - Posting, profile and history value types + P01-P05 posting data
 
-- **Owner:** Berkay. **Deadline:** Fri 23 Oct 23:59. **Effort:** 1258 EP. **Reviewer:** Arda. **Kind:** code. **Issue:** [#12](https://github.com/arda-tuz/explainable-cv-screening-pipeline/issues/12).
+- **Owner:** Berkay. **Deadline:** Fri 23 Oct 23:59. **Effort:** 1258 EP. **Kind:** code. **Issue:** [#12](https://github.com/arda-tuz/explainable-cv-screening-pipeline/issues/12).
 - **Delivers:** Value types of 5.4-5.7: package `posting` including `PostingRules` (the PAT-18 leaf rules of 12.7), the profile parts of 5.5, the history values of 5.6, `ExplanationGap`, `GapSubject`, `UnknownStrategyException` and the sandbox values; the posting data `data/postings/P01..P05.json` (18.10.2).
 - **Builds (43 types):** `explanation`: ExplanationGap, GapSubject; `history`: ProfileMemento, RedactedSummary, ScreeningRun, StageChange, StageRecord; `posting` (all 12 types: AssignedRequirements, JobPosting, PostingRules, Requirement, RequirementDraft, Requirements, RubricCriterion, RubricParameters, StrategyBinding, StrategyConfig, StrategyParameters, WeightedParameters); `profile`: AnonymizedCv, CandidateFact, CriterionContribution, DegreeLevel, DocumentHints, EducationEntry, EmploymentType, ExperienceEntry, ExtractedText, Justification, MatchResult, PageText, ProjectEntry, ProjectHighlight, RequirementVerdict, Score, Skill, SkillCategory, SkillSet, SkillSupport; `sandbox`: CriterionDelta, PolicySubstitution, SandboxRefusedException; `scoring`: UnknownStrategyException.
 - **Pattern evidence:** L3 `PostingRulesTest`.
@@ -352,7 +348,7 @@ Ordered by sprint and member. "Builds" lists the types (by package); "Shared-fil
 
 #### BE1-BUILDER - CandidateProfileBuilder + mementos (Builder, Memento)
 
-- **Owner:** Berkay. **Deadline:** Fri 23 Oct 23:59. **Effort:** 617 EP. **Reviewer:** Mustafa. **Kind:** code. **Issue:** [#13](https://github.com/arda-tuz/explainable-cv-screening-pipeline/issues/13).
+- **Owner:** Berkay. **Deadline:** Fri 23 Oct 23:59. **Effort:** 617 EP. **Kind:** code. **Issue:** [#13](https://github.com/arda-tuz/explainable-cv-screening-pipeline/issues/13).
 - **Delivers:** `CandidateProfileBuilder`, `CandidateProfile`, `MementoState` and `MementoCodec` (7.2, 4.6, 4.8).
 - **Builds (4 types):** `profile`: CandidateProfile, CandidateProfileBuilder, MementoCodec, MementoState.
 - **Pattern evidence:** L3 `CandidateProfileBuilderTest`, `ProfileMementoTest`; NC NC-07; ArchUnit A19, A20, A21.
@@ -363,7 +359,7 @@ Ordered by sprint and member. "Builds" lists the types (by package); "Shared-fil
 
 #### BE1-TRAILS - Audit trails, screening history and runs (Audited Step trail side)
 
-- **Owner:** Berkay. **Deadline:** Fri 23 Oct 23:59. **Effort:** 425 EP. **Reviewer:** Mustafa. **Kind:** code. **Issue:** [#14](https://github.com/arda-tuz/explainable-cv-screening-pipeline/issues/14).
+- **Owner:** Berkay. **Deadline:** Fri 23 Oct 23:59. **Effort:** 425 EP. **Kind:** code. **Issue:** [#14](https://github.com/arda-tuz/explainable-cv-screening-pipeline/issues/14).
 - **Delivers:** `ReadableTrail`, `AuditTrail`, `TrailEntries`, `ScreeningHistory`, `SandboxTrail`, the missing-entry exceptions and the run model `Runs`/`OpenedRun` (7.3, 7.4).
 - **Builds (10 types):** `history`: AuditTrail, EntryOrigin, MissingRecordException, MissingSnapshotException, OpenedRun, ReadableTrail, Runs, SandboxTrail, ScreeningHistory, TrailEntries.
 - **Pattern evidence:** L3 `ScreeningHistoryTest`.
@@ -373,7 +369,7 @@ Ordered by sprint and member. "Builds" lists the types (by package); "Shared-fil
 
 #### BE1-PORTTEXT - Text and OCR ports
 
-- **Owner:** Berkay. **Deadline:** Fri 23 Oct 23:59. **Effort:** 85 EP. **Reviewer:** Ali. **Kind:** code. **Issue:** [#15](https://github.com/arda-tuz/explainable-cv-screening-pipeline/issues/15).
+- **Owner:** Berkay. **Deadline:** Fri 23 Oct 23:59. **Effort:** 85 EP. **Kind:** code. **Issue:** [#15](https://github.com/arda-tuz/explainable-cv-screening-pipeline/issues/15).
 - **Delivers:** Text and OCR ports of 8.3 and 8.7.
 - **Builds (9 types):** `port`: DocumentFacts, DocumentKind, DocumentProbe, OcrEngine, OcrFailedException, OcrHints, OcrResult, SourceDocument, TextExtractor.
 - **Specification:** 8.3.
@@ -382,7 +378,7 @@ Ordered by sprint and member. "Builds" lists the types (by package); "Shared-fil
 
 #### BE1-ARCH - ArchUnit suite and NegativeCompile harness with the global rules
 
-- **Owner:** Berkay. **Deadline:** Fri 23 Oct 23:59. **Effort:** 274 EP. **Reviewer:** Arda. **Kind:** code. **Issue:** [#16](https://github.com/arda-tuz/explainable-cv-screening-pipeline/issues/16).
+- **Owner:** Berkay. **Deadline:** Fri 23 Oct 23:59. **Effort:** 274 EP. **Kind:** code. **Issue:** [#16](https://github.com/arda-tuz/explainable-cv-screening-pipeline/issues/16).
 - **Delivers:** `ArchitectureRulesTest` (3.6.2) with the global rules and `NegativeCompileTest` with the fixture layout of 2.7.4 and the control case NC-00. Every other rule and case is added by the work package listed in part 7 (append-only, own region).
 - **Builds (2 types):** `root`: ArchitectureRulesTest, NegativeCompileTest.
 - **Pattern evidence:** NC NC-00; ArchUnit A1, A2, A3, A10, A39, A40, A42, A43.
@@ -392,7 +388,7 @@ Ordered by sprint and member. "Builds" lists the types (by package); "Shared-fil
 
 #### MU1-LIFECYCLE - Application lifecycle (State)
 
-- **Owner:** Mustafa. **Deadline:** Fri 23 Oct 23:59. **Effort:** 400 EP. **Reviewer:** Arda. **Kind:** code. **Issue:** [#17](https://github.com/arda-tuz/explainable-cv-screening-pipeline/issues/17).
+- **Owner:** Mustafa. **Deadline:** Fri 23 Oct 23:59. **Effort:** 400 EP. **Kind:** code. **Issue:** [#17](https://github.com/arda-tuz/explainable-cv-screening-pipeline/issues/17).
 - **Delivers:** Application states, transitions, `ScreeningPlan` and `LifecycleViolationException` (5.8, 4.16). Rule A47 follows in MU2-FACADE because the ArchUnit harness is built in the same sprint by another member.
 - **Builds (13 types):** `lifecycle` (all 13 types: AnonymizedState, ApplicationAction, ApplicationLifecycle, ApplicationState, ApplicationStates, LifecycleViolationException, NeedsReviewState, ReceivedState, RetryableFailureState, ScoredState, ScreeningPlan, ScreeningState, TerminalState).
 - **Pattern evidence:** L3 `ApplicationLifecycleTest`.
@@ -402,8 +398,8 @@ Ordered by sprint and member. "Builds" lists the types (by package); "Shared-fil
 
 #### MU1-DB - Flyway V1 schema + JPA entities
 
-- **Owner:** Mustafa. **Deadline:** Fri 23 Oct 23:59. **Effort:** 546 EP. **Reviewer:** Ali. **Kind:** code. **Issue:** [#18](https://github.com/arda-tuz/explainable-cv-screening-pipeline/issues/18).
-- **Delivers:** `V1__init.sql` complete (14.3.2) and the JPA entities (14.6). V1 is never edited after its merge; a later schema need is a `V2__<snake_case>.sql` reviewed by Mustafa.
+- **Owner:** Mustafa. **Deadline:** Fri 23 Oct 23:59. **Effort:** 546 EP. **Kind:** code. **Issue:** [#18](https://github.com/arda-tuz/explainable-cv-screening-pipeline/issues/18).
+- **Delivers:** `V1__init.sql` complete (14.3.2) and the JPA entities (14.6). V1 is never edited after its merge; a later schema need is a `V2__<snake_case>.sql` agreed with Mustafa first.
 - **Builds (16 types):** `infrastructure.persistence`: ApplicationEntity, CandidateProfileEntity, HeaderRow, LlmRequestLogEntity, LlmResponseCacheEntity, PersistenceLog, PostingEntity, PostingRequirementEntity, ProfileSnapshotEntity, RankingProjection, RunEntryEntity, ScreeningJobEntity, ScreeningJobItemEntity, ScreeningRunEntity, Sequences, StageRecordEntity.
 - **Files:** `backend/ecsp-infrastructure/src/main/resources/db/migration/V1__init.sql`.
 - **Specification:** 5.9, 14.0, 14.1, 14.2, 14.3, 14.6, 14.12.
@@ -411,7 +407,7 @@ Ordered by sprint and member. "Builds" lists the types (by package); "Shared-fil
 
 #### MU1-FE - Front-end foundation: toolchain, config, design system, app shell, routing, auth + login, shared components, API plumbing
 
-- **Owner:** Mustafa. **Deadline:** Fri 23 Oct 23:59. **Effort:** 1000 EP. **Reviewer:** Arda. **Kind:** front-end. **Issue:** [#19](https://github.com/arda-tuz/explainable-cv-screening-pipeline/issues/19).
+- **Owner:** Mustafa. **Deadline:** Fri 23 Oct 23:59. **Effort:** 1000 EP. **Kind:** front-end. **Issue:** [#19](https://github.com/arda-tuz/explainable-cv-screening-pipeline/issues/19).
 - **Delivers:** Front-end foundation (16.0-16.11, 16.13-16.16): toolchain and configuration files, `main.tsx`, the `app/` plumbing (router, query client, layouts, auth token, problem handling, formatting), `api/http.ts`, `api/upload.ts`, the shared components, the design system and theme, i18n with `en.json`, the Login page and the Maven frontend plugin integration (2.5.4, 16.16.1).
 - **Files:** `frontend/package.json`, `package-lock.json`, `.node-version`, `.npmrc`, `index.html`, `vite.config.ts`, `tsconfig.json`, `biome.json`, `postcss.config.cjs`; `frontend/src/main.tsx`, `src/app/**` (except `useJobPolling.ts`), `src/api/http.ts`, `src/api/upload.ts`, `src/theme/**`, `src/i18n/index.ts`, shared `src/components/**`, `src/pages/login/**`; `frontend/src/i18n/en.json` (each page package adds its strings).
 - **Specification:** 0.12.13, 2.5.4, 16.0, 16.1, 16.2, 16.3, 16.4.4, 16.4.5, 16.4.6, 16.6, 16.7, 16.8, 16.9, 16.10, 16.11, 16.12.1, 16.13, 16.14, 16.15, 16.16, 16.18.
@@ -419,7 +415,7 @@ Ordered by sprint and member. "Builds" lists the types (by package); "Shared-fil
 
 #### MU1-CONTRACT - Contract-first openapi.json from 15.4/15.5 so the client is generated before the controllers exist
 
-- **Owner:** Mustafa. **Deadline:** Fri 23 Oct 23:59. **Effort:** 250 EP. **Reviewer:** Berkay. **Kind:** front-end. **Issue:** [#20](https://github.com/arda-tuz/explainable-cv-screening-pipeline/issues/20).
+- **Owner:** Mustafa. **Deadline:** Fri 23 Oct 23:59. **Effort:** 250 EP. **Kind:** front-end. **Issue:** [#20](https://github.com/arda-tuz/explainable-cv-screening-pipeline/issues/20).
 - **Delivers:** Contract-first `frontend/openapi/openapi.json`, written from 15.4, 15.5, 15.9 and 16.5 with all 19 operationIds, plus `orval.config.ts` and the client generation (16.4). It lets the pages be built before the controllers exist; MU4-FEWIRE replaces it with the springdoc output. No mock server is introduced.
 - **Files:** `frontend/orval.config.ts`, `frontend/openapi/openapi.json`.
 - **Specification:** 15.9, 16.4.1, 16.4.2, 16.4.3, 16.5.
@@ -427,7 +423,7 @@ Ordered by sprint and member. "Builds" lists the types (by package); "Shared-fil
 
 #### MU1-FEPAGES - Pages Postings and Posting settings on the generated client
 
-- **Owner:** Mustafa. **Deadline:** Fri 23 Oct 23:59. **Effort:** 450 EP. **Reviewer:** Berkay. **Kind:** front-end. **Issue:** [#21](https://github.com/arda-tuz/explainable-cv-screening-pipeline/issues/21).
+- **Owner:** Mustafa. **Deadline:** Fri 23 Oct 23:59. **Effort:** 450 EP. **Kind:** front-end. **Issue:** [#21](https://github.com/arda-tuz/explainable-cv-screening-pipeline/issues/21).
 - **Delivers:** Pages Postings (16.12.2) and Posting settings (16.12.5) on the generated client, with `PostingFormModal`, `RequirementsEditor`, `StrategyPicker`, `StrategyParametersForm`, `WeightedParametersForm`, `RubricParametersForm` and `WeightTotal`.
 - **Files:** `frontend/src/pages/postings/**`, `src/pages/settings/**` and their components; `frontend/src/i18n/en.json` (each page package adds its strings).
 - **Specification:** 0.12.13, 16.12.2, 16.12.5.
@@ -437,7 +433,7 @@ Ordered by sprint and member. "Builds" lists the types (by package); "Shared-fil
 
 #### AL2-PIPELINE - Pipeline engine: Template Method, StepSequence, Observer
 
-- **Owner:** Ali. **Deadline:** Thu 29 Oct 23:59. **Effort:** 899 EP. **Reviewer:** Berkay. **Kind:** code. **Issue:** [#22](https://github.com/arda-tuz/explainable-cv-screening-pipeline/issues/22).
+- **Owner:** Ali. **Deadline:** Thu 29 Oct 23:59. **Effort:** 899 EP. **Kind:** code. **Issue:** [#22](https://github.com/arda-tuz/explainable-cv-screening-pipeline/issues/22).
 - **Delivers:** Pipeline engine (6.1-6.8): `PipelineFilter` and `AbstractPipelineFilter` (Template Method), `PipelineContext`, `StageOutput`, the failure families, `ScreeningPipeline` (StepSequence), the Observer types, `StageFacts` and `OcrGate` (8.11; built here because the text-extraction block of the assembly needs it in S3).
 - **Builds (16 types):** `pipeline`: AbstractPipelineFilter, InputValidationException, PipelineContext, PipelineEvent, PipelineEventPublisher, PipelineException, PipelineFilter, PipelineListener, ReviewFlag, ReviewRequiredException, ScreeningPipeline, StageFailure, StageOutput, UnparseableDocumentException; `pipeline.filters`: OcrGate, StageFacts.
 - **Pattern evidence:** L3 `AbstractPipelineFilterTest`, `ScreeningPipelineTest`, `PipelineEventPublisherTest`; NC NC-01; ArchUnit A12, A14, A15, A17, A18, A37, A45.
@@ -448,7 +444,7 @@ Ordered by sprint and member. "Builds" lists the types (by package); "Shared-fil
 
 #### AL2-ORACLE - Verified Oracle core + AbstractLlmStageFilter (Factory Method)
 
-- **Owner:** Ali. **Deadline:** Thu 29 Oct 23:59. **Effort:** 421 EP. **Reviewer:** Arda. **Kind:** code. **Issue:** [#23](https://github.com/arda-tuz/explainable-cv-screening-pipeline/issues/23).
+- **Owner:** Ali. **Deadline:** Thu 29 Oct 23:59. **Effort:** 421 EP. **Kind:** code. **Issue:** [#23](https://github.com/arda-tuz/explainable-cv-screening-pipeline/issues/23).
 - **Delivers:** `VerifiedOracle`, `VerifiedAnswer`, `OutputVerifier`, `Verification` (11.2) and `AbstractLlmStageFilter` (6.3, Factory Method).
 - **Builds (5 types):** `oracle`: OutputVerifier, Verification, VerifiedAnswer, VerifiedOracle; `pipeline`: AbstractLlmStageFilter.
 - **Pattern evidence:** L3 `AbstractLlmStageFilterTest`, `VerifiedOracleTest`; NC NC-08; ArchUnit A16, A30, A31.
@@ -459,7 +455,7 @@ Ordered by sprint and member. "Builds" lists the types (by package); "Shared-fil
 
 #### AL2-PROMPTS - Prompt repository + prompt files, JSON schemas, prompts.lock
 
-- **Owner:** Ali. **Deadline:** Thu 29 Oct 23:59. **Effort:** 549 EP. **Reviewer:** Mustafa. **Kind:** code. **Issue:** [#24](https://github.com/arda-tuz/explainable-cv-screening-pipeline/issues/24).
+- **Owner:** Ali. **Deadline:** Thu 29 Oct 23:59. **Effort:** 549 EP. **Kind:** code. **Issue:** [#24](https://github.com/arda-tuz/explainable-cv-screening-pipeline/issues/24).
 - **Delivers:** `FilePromptTemplateRepository` (11.3.3), the four prompt files and the four schema files of 11.8-11.11 (full text normative) and `prompts.lock` (11.3.4).
 - **Builds (1 type):** `infrastructure.llm`: FilePromptTemplateRepository.
 - **Files:** `backend/ecsp-infrastructure/src/main/resources/prompts/*.prompt.md`, `prompts/prompts.lock`; `backend/ecsp-infrastructure/src/main/resources/schemas/*.schema.json`.
@@ -468,7 +464,7 @@ Ordered by sprint and member. "Builds" lists the types (by package); "Shared-fil
 
 #### AL2-CORPUS - Test CV corpus content part 1: CV01-CV10, labels, adversarial set
 
-- **Owner:** Ali. **Deadline:** Thu 29 Oct 23:59. **Effort:** 400 EP. **Reviewer:** Mustafa. **Kind:** test data. **Issue:** [#25](https://github.com/arda-tuz/explainable-cv-screening-pipeline/issues/25).
+- **Owner:** Ali. **Deadline:** Thu 29 Oct 23:59. **Effort:** 400 EP. **Kind:** test data. **Issue:** [#25](https://github.com/arda-tuz/explainable-cv-screening-pipeline/issues/25).
 - **Delivers:** Corpus content part 1 (18.10.1): the content JSON of CV01-CV10 with planted values and labels, the adversarial set (prompt-injection CV, text-box DOCX and its licence note) and the SC-7 ranking labels of group G1 (18.10.4).
 - **Files:** `data/samples/` content of CV01-CV10, adversarial set; `data/labels/` G1.
 - **Specification:** 18.10.1, 18.10.4.
@@ -476,7 +472,7 @@ Ordered by sprint and member. "Builds" lists the types (by package); "Shared-fil
 
 #### AR2-ENSEMBLE - Detector ensemble (Strategy, Null Object, Decorator)
 
-- **Owner:** Arda. **Deadline:** Fri 30 Oct 23:59. **Effort:** 804 EP. **Reviewer:** Ali. **Kind:** code. **Issue:** [#26](https://github.com/arda-tuz/explainable-cv-screening-pipeline/issues/26).
+- **Owner:** Arda. **Deadline:** Fri 30 Oct 23:59. **Effort:** 804 EP. **Kind:** code. **Issue:** [#26](https://github.com/arda-tuz/explainable-cv-screening-pipeline/issues/26).
 - **Delivers:** Detector ensemble of 9.22.1-9.22.7: the `PiiDetector` Strategy family, `NormalizedDocument`, `HeaderZone`, `SeedHarvester`, `GazetteerDetector`, `UnavailableDetector` (Null Object), `PropagatingPiiDetector` (Decorator), `KnownValues`, `SpanUnion`; adds `PiiFingerprints.issue(..)`.
 - **Builds (15 types):** `anonymization`: DetectedSpan, DetectionInput, DetectorReport, DetectorStatus, GazetteerDetector, HeaderZone, KnownValues, NormalizedDocument, PiiDetector, PiiDetectorEnsemble, PropagatingPiiDetector, RuleTreeDetector, SeedHarvester, SpanUnion, UnavailableDetector.
 - **Pattern evidence:** L3 `PiiDetectorEnsembleTest`.
@@ -485,7 +481,7 @@ Ordered by sprint and member. "Builds" lists the types (by package); "Shared-fil
 
 #### AR2-ANON - Anonymizer + overlap resolution + redaction
 
-- **Owner:** Arda. **Deadline:** Fri 30 Oct 23:59. **Effort:** 359 EP. **Reviewer:** Ali. **Kind:** code. **Issue:** [#27](https://github.com/arda-tuz/explainable-cv-screening-pipeline/issues/27).
+- **Owner:** Arda. **Deadline:** Fri 30 Oct 23:59. **Effort:** 359 EP. **Kind:** code. **Issue:** [#27](https://github.com/arda-tuz/explainable-cv-screening-pipeline/issues/27).
 - **Delivers:** `Anonymizer`, `AnonymizationResult`, `OverlapResolver`, `Redactor`, `RedactionAction` and `ReviewTerms` (9.12, 9.13, 9.16, 9.17.2).
 - **Builds (6 types):** `anonymization`: AnonymizationResult, Anonymizer, OverlapResolver, RedactionAction, Redactor, ReviewTerms.
 - **Specification:** 9.1, 9.2, 9.3, 9.4, 9.12, 9.13, 9.16, 9.17, 9.18, 9.21.
@@ -494,7 +490,7 @@ Ordered by sprint and member. "Builds" lists the types (by package); "Shared-fil
 
 #### AR2-GATE - PrivacyGate (Sanitized Channel gate) + assembly block 3
 
-- **Owner:** Arda. **Deadline:** Fri 30 Oct 23:59. **Effort:** 374 EP. **Reviewer:** Berkay. **Kind:** code. **Issue:** [#28](https://github.com/arda-tuz/explainable-cv-screening-pipeline/issues/28).
+- **Owner:** Arda. **Deadline:** Fri 30 Oct 23:59. **Effort:** 374 EP. **Kind:** code. **Issue:** [#28](https://github.com/arda-tuz/explainable-cv-screening-pipeline/issues/28).
 - **Delivers:** `GuardScanner`, `Inspection`, `PrivacyGate`, `GateOutcome` (9.15.3-9.15.5, 9.22.8) and `EcspAssembly` block 3 (anonymization).
 - **Builds (4 types):** `anonymization`: GateOutcome, GuardScanner, Inspection, PrivacyGate.
 - **Shared-file parts:** ASM:3.
@@ -505,7 +501,7 @@ Ordered by sprint and member. "Builds" lists the types (by package); "Shared-fil
 
 #### AR2-REQF - LlmRequestFactory (sole minter) + prompt blocks
 
-- **Owner:** Arda. **Deadline:** Fri 30 Oct 23:59. **Effort:** 365 EP. **Reviewer:** Ali. **Kind:** code. **Issue:** [#29](https://github.com/arda-tuz/explainable-cv-screening-pipeline/issues/29).
+- **Owner:** Arda. **Deadline:** Fri 30 Oct 23:59. **Effort:** 365 EP. **Kind:** code. **Issue:** [#29](https://github.com/arda-tuz/explainable-cv-screening-pipeline/issues/29).
 - **Delivers:** `LlmRequestFactory` (the sole minter), `PromptBlocks`, `PromptJson`, `JustificationInput` and `ShortText` (11.5, 11.6.4, 11.11.2).
 - **Builds (5 types):** `oracle`: JustificationInput, LlmRequestFactory, PromptBlocks, PromptJson, ShortText.
 - **Specification:** 4.27, 11.5, 11.6, 11.11.
@@ -514,7 +510,7 @@ Ordered by sprint and member. "Builds" lists the types (by package); "Shared-fil
 
 #### AR2-NER - Local English NER adapter, models.lock, fetch script, health
 
-- **Owner:** Arda. **Deadline:** Fri 30 Oct 23:59. **Effort:** 398 EP. **Reviewer:** Mustafa. **Kind:** code. **Issue:** [#30](https://github.com/arda-tuz/explainable-cv-screening-pipeline/issues/30).
+- **Owner:** Arda. **Deadline:** Fri 30 Oct 23:59. **Effort:** 398 EP. **Kind:** code. **Issue:** [#30](https://github.com/arda-tuz/explainable-cv-screening-pipeline/issues/30).
 - **Delivers:** `OnnxNerDetector` (Adapter over OpenNLP), `NerModels`, `NerModel`, `NerModelStatus`, `NerHealthIndicator`, `ner/models.lock`, `scripts/fetch-models` and the git-ignored `models/` (9.22.4, 17.4, 17.5).
 - **Builds (5 types):** `infrastructure.config.health`: NerHealthIndicator; `infrastructure.ner` (all 4 types: NerModel, NerModelStatus, NerModels, OnnxNerDetector).
 - **Pattern evidence:** ArchUnit A51.
@@ -524,7 +520,7 @@ Ordered by sprint and member. "Builds" lists the types (by package); "Shared-fil
 
 #### AR2-LLMOUT - LLM stage output DTOs
 
-- **Owner:** Arda. **Deadline:** Fri 30 Oct 23:59. **Effort:** 281 EP. **Reviewer:** Ali. **Kind:** code. **Issue:** [#31](https://github.com/arda-tuz/explainable-cv-screening-pipeline/issues/31).
+- **Owner:** Arda. **Deadline:** Fri 30 Oct 23:59. **Effort:** 281 EP. **Kind:** code. **Issue:** [#31](https://github.com/arda-tuz/explainable-cv-screening-pipeline/issues/31).
 - **Delivers:** Stage output records of `port.llm` (11.8.3, 11.9.3, 11.10.3, 11.11.4).
 - **Builds (4 types):** `port.llm` (all 4 types: JustificationOutput, RequirementMatchingOutput, RubricScoringOutput, SkillExtractionOutput).
 - **Specification:** 11.8, 11.9, 11.10, 11.11, 11.12.
@@ -533,7 +529,7 @@ Ordered by sprint and member. "Builds" lists the types (by package); "Shared-fil
 
 #### AR2-SCORING - Scoring Strategy contract, deterministic strategies, provider, Scores, StrategyLabels
 
-- **Owner:** Arda. **Deadline:** Fri 30 Oct 23:59. **Effort:** 213 EP. **Reviewer:** Berkay. **Kind:** code. **Issue:** [#32](https://github.com/arda-tuz/explainable-cv-screening-pipeline/issues/32).
+- **Owner:** Arda. **Deadline:** Fri 30 Oct 23:59. **Effort:** 213 EP. **Kind:** code. **Issue:** [#32](https://github.com/arda-tuz/explainable-cv-screening-pipeline/issues/32).
 - **Delivers:** Strategy contract and deterministic strategies (12.1-12.4, 12.7): `ScoringStrategy`, `ScoringStrategyProvider`, `StrategyDescriptor`, `ScoringInput`, `Scores`, `WeightedSkillMatchStrategy`, `MustHaveFirstStrategy`, `RegisteredStrategyProvider` and `StrategyLabels`. Its pattern evidence is AR3-PATTESTS.
 - **Builds (9 types):** `api`: StrategyLabels; `scoring`: MustHaveFirstStrategy, RegisteredStrategyProvider, Scores, ScoringInput, ScoringStrategy, ScoringStrategyProvider, StrategyDescriptor, WeightedSkillMatchStrategy.
 - **Specification:** 4.7, 4.22, 4.28, 5.7, 12.1, 12.2, 12.3, 12.4, 12.7, 12.9, 12.11.
@@ -542,7 +538,7 @@ Ordered by sprint and member. "Builds" lists the types (by package); "Shared-fil
 
 #### BE2-E2EBASE - E2E base class, contexts, support classes, fixture packs
 
-- **Owner:** Berkay. **Deadline:** Fri 30 Oct 23:59. **Effort:** 795 EP. **Reviewer:** Arda. **Kind:** code. **Issue:** [#33](https://github.com/arda-tuz/explainable-cv-screening-pipeline/issues/33).
+- **Owner:** Berkay. **Deadline:** Fri 30 Oct 23:59. **Effort:** 795 EP. **Kind:** code. **Issue:** [#33](https://github.com/arda-tuz/explainable-cv-screening-pipeline/issues/33).
 - **Delivers:** E2E base (18.2): `E2ETestBase`, the Spring contexts, `E2eSupportConfiguration`, every support class of 18.2.4, `application-test.yml` (17.1.7), the fixture key `e2e/test.apikey`, the fixture packs (18.10.5) and the fixtures generated at test time (18.10.6).
 - **Builds (2 types):** `e2e`: E2ETestBase; `e2e.support`: E2eSupportConfiguration.
 - **Files:** `backend/ecsp-app/src/test/java/**/e2e/E2ETestBase.java`, `e2e/support/**`; `backend/ecsp-app/src/test/resources/application-test.yml`, `e2e/test.apikey`.
@@ -552,7 +548,7 @@ Ordered by sprint and member. "Builds" lists the types (by package); "Shared-fil
 
 #### BE2-FAKECLAUDE - WireMock fake Claude: transformer, contract rules, stubs, canned answers, journal
 
-- **Owner:** Berkay. **Deadline:** Fri 30 Oct 23:59. **Effort:** 500 EP. **Reviewer:** Mustafa. **Kind:** code. **Issue:** [#34](https://github.com/arda-tuz/explainable-cv-screening-pipeline/issues/34).
+- **Owner:** Berkay. **Deadline:** Fri 30 Oct 23:59. **Effort:** 500 EP. **Kind:** code. **Issue:** [#34](https://github.com/arda-tuz/explainable-cv-screening-pipeline/issues/34).
 - **Delivers:** WireMock fake Claude (18.3): `FakeClaudeTransformer`, `ClaudeContract`, `ClaudeStubs`, the canned scenario answers of 18.3.6 and the journal helpers. Kept with BE2-E2EBASE because `E2ETestBase` starts it.
 - **Files:** `backend/ecsp-app/src/test/java/**/e2e/E2ETestBase.java`, `e2e/support/**`; `backend/ecsp-app/src/test/resources/` WireMock files and `e2e/scenario-answers/`.
 - **Specification:** 18.3.
@@ -561,7 +557,7 @@ Ordered by sprint and member. "Builds" lists the types (by package); "Shared-fil
 
 #### BE2-GATEWAY - Gateway decorators (cache, budget, schema, retry, request log)
 
-- **Owner:** Berkay. **Deadline:** Fri 30 Oct 23:59. **Effort:** 226 EP. **Reviewer:** Arda. **Kind:** code. **Issue:** [#35](https://github.com/arda-tuz/explainable-cv-screening-pipeline/issues/35).
+- **Owner:** Berkay. **Deadline:** Fri 30 Oct 23:59. **Effort:** 226 EP. **Kind:** code. **Issue:** [#35](https://github.com/arda-tuz/explainable-cv-screening-pipeline/issues/35).
 - **Delivers:** Gateway decorators (10.4.2, 10.4.4-10.4.6, 10.4.8, 10.4.9): `LlmClientDecorator`, `CachingLlmClient` with `CacheKeys`, `BudgetGuardLlmClient`, `SchemaValidatingLlmClient`, `RetryingLlmClient`, `RequestLoggingLlmClient`, their settings and `LlmProviderFactory`.
 - **Builds (10 types):** `gateway`: BudgetGuardLlmClient, BudgetSettings, CacheKeys, CachingLlmClient, LlmClientDecorator, LlmProviderFactory, RequestLoggingLlmClient, RetrySettings, RetryingLlmClient, SchemaValidatingLlmClient.
 - **Pattern evidence:** NC NC-05; ArchUnit A26, A27, A28.
@@ -571,7 +567,7 @@ Ordered by sprint and member. "Builds" lists the types (by package); "Shared-fil
 
 #### BE2-ILLM - Claude/batch/fake adapters, schemas, provider factories (Abstract Factory) + assembly block 4
 
-- **Owner:** Berkay. **Deadline:** Fri 30 Oct 23:59. **Effort:** 1101 EP. **Reviewer:** Mustafa. **Kind:** code. **Issue:** [#36](https://github.com/arda-tuz/explainable-cv-screening-pipeline/issues/36).
+- **Owner:** Berkay. **Deadline:** Fri 30 Oct 23:59. **Effort:** 1101 EP. **Kind:** code. **Issue:** [#36](https://github.com/arda-tuz/explainable-cv-screening-pipeline/issues/36).
 - **Delivers:** `infrastructure.llm` (10.5-10.10, 10.12): `ClaudeLlmAdapter`, `ClaudeBatchLlmAdapter`, `MessagesJson`, `ApiKey`, `ApiKeyFile`, `SchemaFiles`, `SchemaTransformer`, `NetworkntSchemaValidator`, `FakeLlmClient`, `FakeResponses` with `fake-llm/` resources, the provider factories and model catalogs, `JacksonStructuredOutputParser` (10.8); `EcspAssembly` block 4 and the helpers `stageModels`, `selection`, `promptVersions`, `priceTable`.
 - **Builds (16 types):** `infrastructure.json`: JacksonStructuredOutputParser; `infrastructure.llm`: AnthropicProviderFactory, ApiKey, ApiKeyFile, ClaudeBatchLlmAdapter, ClaudeLlmAdapter, ClaudeSettings, ConfiguredModelCatalog, FakeLlmClient, FakeModelCatalog, FakeProviderFactory, FakeResponses, MessagesJson, NetworkntSchemaValidator, SchemaFiles, SchemaTransformer.
 - **Shared-file parts:** ASM:4, ASM:helpers.
@@ -582,7 +578,7 @@ Ordered by sprint and member. "Builds" lists the types (by package); "Shared-fil
 
 #### MU2-CORPUS - Test CV corpus content part 2: CV11-CV20, labels
 
-- **Owner:** Mustafa. **Deadline:** Fri 30 Oct 23:59. **Effort:** 400 EP. **Reviewer:** Ali. **Kind:** test data. **Issue:** [#37](https://github.com/arda-tuz/explainable-cv-screening-pipeline/issues/37).
+- **Owner:** Mustafa. **Deadline:** Fri 30 Oct 23:59. **Effort:** 400 EP. **Kind:** test data. **Issue:** [#37](https://github.com/arda-tuz/explainable-cv-screening-pipeline/issues/37).
 - **Delivers:** Corpus content part 2 (18.10.1): the content JSON of CV11-CV20 with planted values and labels and the SC-7 ranking labels of group G2 (18.10.4).
 - **Files:** `data/samples/` content of CV11-CV20; `data/labels/` G2.
 - **Specification:** 18.10.1, 18.10.4.
@@ -591,7 +587,7 @@ Ordered by sprint and member. "Builds" lists the types (by package); "Shared-fil
 
 #### MU2-REPO - Repository ports
 
-- **Owner:** Mustafa. **Deadline:** Fri 30 Oct 23:59. **Effort:** 282 EP. **Reviewer:** Berkay. **Kind:** code. **Issue:** [#38](https://github.com/arda-tuz/explainable-cv-screening-pipeline/issues/38).
+- **Owner:** Mustafa. **Deadline:** Fri 30 Oct 23:59. **Effort:** 282 EP. **Kind:** code. **Issue:** [#38](https://github.com/arda-tuz/explainable-cv-screening-pipeline/issues/38).
 - **Delivers:** Repository ports and read models (14.4.1-14.4.5, 13.2) with `TransactionRunner`.
 - **Builds (12 types):** `port`: ApplicationHeader, ApplicationRecord, ApplicationRepository, ConcurrentUpdateException, DuplicateDocumentException, HistoryRepository, NotFoundException, OfficialScore, PostingRepository, ProfileRepository, RankingEntry, TransactionRunner.
 - **Pattern evidence:** NC NC-04.
@@ -602,7 +598,7 @@ Ordered by sprint and member. "Builds" lists the types (by package); "Shared-fil
 
 #### MU2-JSON - Persistence JSON mapping
 
-- **Owner:** Mustafa. **Deadline:** Fri 30 Oct 23:59. **Effort:** 198 EP. **Reviewer:** Berkay. **Kind:** code. **Issue:** [#39](https://github.com/arda-tuz/explainable-cv-screening-pipeline/issues/39).
+- **Owner:** Mustafa. **Deadline:** Fri 30 Oct 23:59. **Effort:** 198 EP. **Kind:** code. **Issue:** [#39](https://github.com/arda-tuz/explainable-cv-screening-pipeline/issues/39).
 - **Delivers:** Persistence JSON mapping (14.5): `EcspJson`, `EcspJsonModule`, `MementoStateJson`, `DomainJson` and the mixins.
 - **Builds (6 types):** `infrastructure.json`: DomainJson, EcspJson, EcspJsonModule, MementoStateJson, MementoStateMixin, StrategyParametersMixin.
 - **Pattern evidence:** ArchUnit A8.
@@ -611,7 +607,7 @@ Ordered by sprint and member. "Builds" lists the types (by package); "Shared-fil
 
 #### MU2-PERSIST - JPA adapters, transactions, Spring port wiring
 
-- **Owner:** Mustafa. **Deadline:** Fri 30 Oct 23:59. **Effort:** 784 EP. **Reviewer:** Arda. **Kind:** code. **Issue:** [#40](https://github.com/arda-tuz/explainable-cv-screening-pipeline/issues/40).
+- **Owner:** Mustafa. **Deadline:** Fri 30 Oct 23:59. **Effort:** 784 EP. **Kind:** code. **Issue:** [#40](https://github.com/arda-tuz/explainable-cv-screening-pipeline/issues/40).
 - **Delivers:** JPA adapters (14.7 except `JpaJobRepository`), `StoredTrail`, the LLM stores, `SpringTransactionRunner` (14.8) and the Spring wiring of `EcspAssembly.Ports` in `EcspConfiguration`.
 - **Builds (9 types):** `infrastructure.persistence`: JpaApplicationRepository, JpaHistoryRepository, JpaLlmCacheStore, JpaLlmRequestLog, JpaPostingRepository, JpaProfileRepository, JpaSpendLedger, StoredTrail; `infrastructure.tx`: SpringTransactionRunner.
 - **Shared-file parts:** CFG:ports.
@@ -621,7 +617,7 @@ Ordered by sprint and member. "Builds" lists the types (by package); "Shared-fil
 
 #### MU2-APPVIEWS - Application views, commands, exceptions, error codes
 
-- **Owner:** Mustafa. **Deadline:** Fri 30 Oct 23:59. **Effort:** 285 EP. **Reviewer:** Arda. **Kind:** code. **Issue:** [#41](https://github.com/arda-tuz/explainable-cv-screening-pipeline/issues/41).
+- **Owner:** Mustafa. **Deadline:** Fri 30 Oct 23:59. **Effort:** 285 EP. **Kind:** code. **Issue:** [#41](https://github.com/arda-tuz/explainable-cv-screening-pipeline/issues/41).
 - **Delivers:** Views, commands and exceptions of 13.3 and 13.4 for postings, applications, ranking, uploads and system info, plus `ErrorCodes`.
 - **Builds (19 types):** `application`: ApplicationSummary, ApplicationView, CountBucket, CreatePostingCommand, FailureView, ImportItem, ImportResult, JobRefusedException, PostingSummary, PostingView, RankingCounts, RankingRow, RankingView, ReviewDecision, RuleViolationException, SystemInfoView, UpdatePostingCommand, UploadedFile; `application.job`: ErrorCodes.
 - **Specification:** 13.3, 13.4.
@@ -630,7 +626,7 @@ Ordered by sprint and member. "Builds" lists the types (by package); "Shared-fil
 
 #### MU2-FACADE - ScreeningService skeleton + F4/F6, error model, PostingController/ApplicationController skeletons, posting/application DTOs
 
-- **Owner:** Mustafa. **Deadline:** Fri 30 Oct 23:59. **Effort:** 679 EP. **Reviewer:** Berkay. **Kind:** code. **Issue:** [#42](https://github.com/arda-tuz/explainable-cv-screening-pipeline/issues/42).
+- **Owner:** Mustafa. **Deadline:** Fri 30 Oct 23:59. **Effort:** 679 EP. **Kind:** code. **Issue:** [#42](https://github.com/arda-tuz/explainable-cv-screening-pipeline/issues/42).
 - **Delivers:** `ScreeningService` skeleton (`Collaborators`, fields, constructor, shared private helpers) with F4 and F6; `ApiExceptionHandler` and `ErrorTexts` (15.3); `PostingController` and `ApplicationController` with their first endpoints; the DTOs of 15.4 these need (posting, requirement, strategy configuration, application summary, failure view, problem detail).
 - **Builds (20 types):** `api`: ApiConstraints, ApiExceptionHandler, ApplicationController, ApplicationSummaryDto, ErrorTexts, FailureViewDto, FieldErrorDto, HalfStep, HalfStepValidator, PostingController, PostingViewDto, ProblemDetailDto, RequirementDraftDto, RequirementDto, RubricCriterionDto, RubricParametersDto, StrategyConfigDto, StrategyParametersDto, WeightedParametersDto; `application`: ScreeningService.
 - **Shared-file parts:** SS:skeleton, F4, F6, EP:getPosting, EP:listApplications.
@@ -643,7 +639,7 @@ Ordered by sprint and member. "Builds" lists the types (by package); "Shared-fil
 
 #### AL3-EVIDENCE - EvidenceMatcher + ExperienceMonths
 
-- **Owner:** Ali. **Deadline:** Thu 5 Nov 23:59. **Effort:** 93 EP. **Reviewer:** Arda. **Kind:** code. **Issue:** [#43](https://github.com/arda-tuz/explainable-cv-screening-pipeline/issues/43).
+- **Owner:** Ali. **Deadline:** Thu 5 Nov 23:59. **Effort:** 93 EP. **Kind:** code. **Issue:** [#43](https://github.com/arda-tuz/explainable-cv-screening-pipeline/issues/43).
 - **Delivers:** `EvidenceMatcher` and `ExperienceMonths` (11.6.2, 11.6.5).
 - **Builds (2 types):** `oracle`: EvidenceMatcher, ExperienceMonths.
 - **Specification:** 4.26, 11.6.
@@ -652,7 +648,7 @@ Ordered by sprint and member. "Builds" lists the types (by package); "Shared-fil
 
 #### AL3-PARSING - ParsingFilter
 
-- **Owner:** Ali. **Deadline:** Thu 5 Nov 23:59. **Effort:** 60 EP. **Reviewer:** Mustafa. **Kind:** code. **Issue:** [#44](https://github.com/arda-tuz/explainable-cv-screening-pipeline/issues/44).
+- **Owner:** Ali. **Deadline:** Thu 5 Nov 23:59. **Effort:** 60 EP. **Kind:** code. **Issue:** [#44](https://github.com/arda-tuz/explainable-cv-screening-pipeline/issues/44).
 - **Delivers:** `ParsingFilter` (6.9.1, 8.14).
 - **Builds (1 type):** `pipeline.filters`: ParsingFilter.
 - **Specification:** 6.9, 6.12, 8.11, 8.14.
@@ -661,7 +657,7 @@ Ordered by sprint and member. "Builds" lists the types (by package); "Shared-fil
 
 #### AL3-STAGES - LLM stage filters + verifiers
 
-- **Owner:** Ali. **Deadline:** Thu 5 Nov 23:59. **Effort:** 458 EP. **Reviewer:** Arda. **Kind:** code. **Issue:** [#45](https://github.com/arda-tuz/explainable-cv-screening-pipeline/issues/45).
+- **Owner:** Ali. **Deadline:** Thu 5 Nov 23:59. **Effort:** 458 EP. **Kind:** code. **Issue:** [#45](https://github.com/arda-tuz/explainable-cv-screening-pipeline/issues/45).
 - **Delivers:** `SkillExtractionFilter`, `MatchingFilter`, `JustificationFilter` and their verifiers (11.7-11.11).
 - **Builds (6 types):** `pipeline.filters`: JustificationFilter, JustificationGroundingVerifier, MatchingFilter, RequirementCoverageVerifier, SkillEvidenceVerifier, SkillExtractionFilter.
 - **Specification:** 4.17, 4.26, 6.9, 6.12, 11.0, 11.1, 11.7, 11.8, 11.9, 11.11, 11.14, 13.9.
@@ -670,7 +666,7 @@ Ordered by sprint and member. "Builds" lists the types (by package); "Shared-fil
 
 #### AL3-FILTERS - AnonymizationFilter + ScoringFilter (the six filters stay with one owner)
 
-- **Owner:** Ali. **Deadline:** Thu 5 Nov 23:59. **Effort:** 93 EP. **Reviewer:** Berkay. **Kind:** code. **Issue:** [#46](https://github.com/arda-tuz/explainable-cv-screening-pipeline/issues/46).
+- **Owner:** Ali. **Deadline:** Thu 5 Nov 23:59. **Effort:** 93 EP. **Kind:** code. **Issue:** [#46](https://github.com/arda-tuz/explainable-cv-screening-pipeline/issues/46).
 - **Delivers:** `AnonymizationFilter` (9.4) and `ScoringFilter` (12.8), so that one member owns all six filters.
 - **Builds (2 types):** `pipeline.filters`: AnonymizationFilter, ScoringFilter.
 - **Specification:** 6.9, 6.12, 9.4, 12.8.
@@ -679,7 +675,7 @@ Ordered by sprint and member. "Builds" lists the types (by package); "Shared-fil
 
 #### AL3-CORPUS - Corpus tooling: generator, manifest, validate.py, CorpusCheck, labels check
 
-- **Owner:** Ali. **Deadline:** Thu 5 Nov 23:59. **Effort:** 900 EP. **Reviewer:** Mustafa. **Kind:** test data. **Issue:** [#47](https://github.com/arda-tuz/explainable-cv-screening-pipeline/issues/47).
+- **Owner:** Ali. **Deadline:** Thu 5 Nov 23:59. **Effort:** 900 EP. **Kind:** test data. **Issue:** [#47](https://github.com/arda-tuz/explainable-cv-screening-pipeline/issues/47).
 - **Delivers:** Corpus generation and checks (18.10, 2.11): the `tools/cv-corpus/` recipe run by the coding agents, the 20 CV files in their formats, `manifest.json`, the `gate/`, `negative/` and `adversarial/` fixtures, `validate.py` and `CorpusCheck`; optional `realworld/` CVs.
 - **Files:** `data/samples/*.pdf|docx|odt` (generated), `manifest.json`, `gate/`, `negative/`, `adversarial/`, optional `realworld/`; `tools/cv-corpus/**`.
 - **Specification:** 2.11, 8.17, 18.10.1, 18.10.2, 18.10.3, 18.10.7.
@@ -688,7 +684,7 @@ Ordered by sprint and member. "Builds" lists the types (by package); "Shared-fil
 
 #### AL3-E2E - E2E scenarios written ATDD-style against the test support (compile only until S4)
 
-- **Owner:** Ali. **Deadline:** Thu 5 Nov 23:59. **Effort:** 700 EP. **Reviewer:** Mustafa. **Kind:** E2E tests. **Issue:** [#48](https://github.com/arda-tuz/explainable-cv-screening-pipeline/issues/48).
+- **Owner:** Ali. **Deadline:** Thu 5 Nov 23:59. **Effort:** 700 EP. **Kind:** E2E tests. **Issue:** [#48](https://github.com/arda-tuz/explainable-cv-screening-pipeline/issues/48).
 - **E2E:** `UC02_ScreenApplicationTest` 16 written; `LlmFailurePolicyTest` 4 written.
 - **Specification:** 0.12.12, 18.4, 18.5.
 - **Uses:** BE2-E2EBASE, BE2-FAKECLAUDE.
@@ -696,7 +692,7 @@ Ordered by sprint and member. "Builds" lists the types (by package); "Shared-fil
 
 #### AR3-UC01 - UC-01 code: page chain, OCR proxy, text adapters, intake, importer, system facts, F5/F7/F8/F19 + endpoints + DTOs + assembly block 2
 
-- **Owner:** Arda. **Deadline:** Fri 6 Nov 23:59. **Effort:** 2246 EP. **Reviewer:** Mustafa. **Kind:** code. **Issue:** [#49](https://github.com/arda-tuz/explainable-cv-screening-pipeline/issues/49).
+- **Owner:** Arda. **Deadline:** Fri 6 Nov 23:59. **Effort:** 2246 EP. **Kind:** code. **Issue:** [#49](https://github.com/arda-tuz/explainable-cv-screening-pipeline/issues/49).
 - **Delivers:** UC-01 code: `extraction` (page chain PAT-16, OCR proxy PAT-17, text-layer gate), `infrastructure.text` adapters (PDFBox, Tika, Tesseract, `SectionSplitter` with the algorithm of 8.13.4), `application.intake`, `ApplicationImporter` (13.6), the review flow (13.7), `SystemFacts` (13.14), `OcrHealthIndicator`; Facade F5, F7, F8, F19 with their endpoints and DTOs, `SystemInfoController`; `EcspAssembly` block 2.
 - **Builds (38 types):** `api`: ApplicationViewDto, DetectorProvenanceDto, ImportItemDto, ImportResultDto, PiiFindingDto, RedactionSpanDto, ReviewDecisionDto, StageModelDto, SystemInfoController, SystemInfoViewDto, UploadRejectedException; `application`: ApplicationImporter, SystemFacts; `application.intake`: FileTypeDetector, OfficeZipGuard, UploadChecks; `extraction` (all 9 types: GuardedOcrEngine, OcrPageReader, OcrStats, PageInput, PageReader, PageReaders, TextLayerPageReader, TextLayerQualityGate, UnreadablePageReader); `infrastructure.config.health`: OcrHealthIndicator; `infrastructure.text` (all 12 types: ImagePreprocessor, OfficeTempFile, PageImageScanner, PageTextNormalizer, PdfBoxDocumentProbe, PdfBoxTextExtractor, SectionKind, SectionSplitter, TessdataLocator, TesseractOcrAdapter, TextExtractorFactory, TikaOfficeTextExtractor).
 - **Shared-file parts:** F5, F7, F8, F19, EP:importApplications, EP:getApplication, EP:reviewApplication, EP:getSystemInfo, ASM:2.
@@ -707,7 +703,7 @@ Ordered by sprint and member. "Builds" lists the types (by package); "Shared-fil
 
 #### AR3-PATTESTS - Pattern evidence of the S2 bricks: ScoringStrategiesTest, NC-02/NC-03/NC-06, rules A22/A23
 
-- **Owner:** Arda. **Deadline:** Fri 6 Nov 23:59. **Effort:** 211 EP. **Reviewer:** Ali. **Kind:** code. **Issue:** [#50](https://github.com/arda-tuz/explainable-cv-screening-pipeline/issues/50).
+- **Owner:** Arda. **Deadline:** Fri 6 Nov 23:59. **Effort:** 211 EP. **Kind:** code. **Issue:** [#50](https://github.com/arda-tuz/explainable-cv-screening-pipeline/issues/50).
 - **Delivers:** Pattern evidence of the S2 packages: `ScoringStrategiesTest` (PAT-03, H-7), NC-02, NC-03, NC-06, rules A22 and A23. Moved one sprint after the code to keep S2 within the weekly load.
 - **Pattern evidence:** L3 `ScoringStrategiesTest`; NC NC-02, NC-03, NC-06; ArchUnit A22, A23.
 - **Files:** `backend/ecsp-domain/src/test/compile-fail/NC-nn/`.
@@ -717,7 +713,7 @@ Ordered by sprint and member. "Builds" lists the types (by package); "Shared-fil
 
 #### AR3-SCORING - Rubric strategy, RubricScoreVerifier, StrategyRegistry (Singleton), F12/F13 + endpoints
 
-- **Owner:** Arda. **Deadline:** Fri 6 Nov 23:59. **Effort:** 321 EP. **Reviewer:** Berkay. **Kind:** code. **Issue:** [#51](https://github.com/arda-tuz/explainable-cv-screening-pipeline/issues/51).
+- **Owner:** Arda. **Deadline:** Fri 6 Nov 23:59. **Effort:** 321 EP. **Kind:** code. **Issue:** [#51](https://github.com/arda-tuz/explainable-cv-screening-pipeline/issues/51).
 - **Delivers:** `LlmRubricScoringStrategy`, `RubricScoreVerifier`, `ScoringServices`, `StrategyRegistry` (12.5, 12.6, 11.10.4); Facade F12, F13; `StrategyController`, the `setStrategy` endpoint and `StrategyDescriptorDto`.
 - **Builds (6 types):** `api`: StrategyController, StrategyDescriptorDto; `scoring`: LlmRubricScoringStrategy, RubricScoreVerifier, ScoringServices, StrategyRegistry.
 - **Shared-file parts:** F12, F13, EP:listStrategies, EP:setStrategy.
@@ -728,7 +724,7 @@ Ordered by sprint and member. "Builds" lists the types (by package); "Shared-fil
 
 #### AR3-E2E - E2E scenarios written ATDD-style against the test support (compile only until S4)
 
-- **Owner:** Arda. **Deadline:** Fri 6 Nov 23:59. **Effort:** 105 EP. **Reviewer:** Ali. **Kind:** E2E tests. **Issue:** [#52](https://github.com/arda-tuz/explainable-cv-screening-pipeline/issues/52).
+- **Owner:** Arda. **Deadline:** Fri 6 Nov 23:59. **Effort:** 105 EP. **Kind:** E2E tests. **Issue:** [#52](https://github.com/arda-tuz/explainable-cv-screening-pipeline/issues/52).
 - **Delivers:** The UC-01 acceptance scenarios first: E2E-01, E2E-02 (both AT-02 methods) and E2E-04 of `UC01_SubmitAndAnonymizeApplicationTest`; the other UC-01 scenarios follow in AR4-E2E.
 - **E2E:** `UC01_SubmitAndAnonymizeApplicationTest` 3 written (E2E-01, E2E-02, E2E-04).
 - **Uses:** BE2-E2EBASE, BE2-FAKECLAUDE.
@@ -736,7 +732,7 @@ Ordered by sprint and member. "Builds" lists the types (by package); "Shared-fil
 
 #### BE3-GWASM - Gateway assembly, PII guard, circuit breaker + assembly block 6
 
-- **Owner:** Berkay. **Deadline:** Fri 6 Nov 23:59. **Effort:** 387 EP. **Reviewer:** Arda. **Kind:** code. **Issue:** [#53](https://github.com/arda-tuz/explainable-cv-screening-pipeline/issues/53).
+- **Owner:** Berkay. **Deadline:** Fri 6 Nov 23:59. **Effort:** 387 EP. **Kind:** code. **Issue:** [#53](https://github.com/arda-tuz/explainable-cv-screening-pipeline/issues/53).
 - **Delivers:** `PiiGuardLlmClient`, `CircuitBreakerLlmClient` with `BreakerState` and `BreakerSettings`, `GatewayParts`, `LlmGatewayAssembler`, `LlmGateway` (10.4.3, 10.4.7, 10.4.10); `EcspAssembly` blocks 5 and 6.
 - **Builds (7 types):** `gateway`: BreakerSettings, BreakerState, CircuitBreakerLlmClient, GatewayParts, LlmGateway, LlmGatewayAssembler, PiiGuardLlmClient.
 - **Shared-file parts:** ASM:5, ASM:6.
@@ -747,7 +743,7 @@ Ordered by sprint and member. "Builds" lists the types (by package); "Shared-fil
 
 #### BE3-UC04 - ExplanationAssembler, WhatIfSandbox, export, F15/F16/F18 + endpoints + explanation DTOs
 
-- **Owner:** Berkay. **Deadline:** Fri 6 Nov 23:59. **Effort:** 939 EP. **Reviewer:** Mustafa. **Kind:** code. **Issue:** [#54](https://github.com/arda-tuz/explainable-cv-screening-pipeline/issues/54).
+- **Owner:** Berkay. **Deadline:** Fri 6 Nov 23:59. **Effort:** 939 EP. **Kind:** code. **Issue:** [#54](https://github.com/arda-tuz/explainable-cv-screening-pipeline/issues/54).
 - **Delivers:** `ExplanationAssembler` and the explanation values (7.5), `WhatIfSandbox`, `OfficialRun`, `WhatIfComparison` (7.6), `MarkdownExporter` and `RankingDocument` (14.10), `WhatIfRequest`; Facade F15, F16, F18; `ExplanationController` and the explanation DTOs of 15.4.2.
 - **Builds (46 types):** `api`: AnonymizationChangeDto, ComparisonRowDto, CriterionContributionDto, EducationEntryDto, EvidenceViewDto, ExperienceEntryDto, ExplanationController, ExplanationGapDto, ExplanationReportDto, JustificationChangeDto, JustificationDto, LlmCallMetadataDto, LlmTotalsDto, MatchingChangeDto, ParsingChangeDto, ProjectEntryDto, ProjectHighlightDto, RedactedSummaryDto, RequirementVerdictViewDto, RunSummaryDto, ScoreDto, ScoringChangeDto, SkillDto, SkillExtractionChangeDto, SnapshotViewDto, StageChangeDto, StageExplanationDto, StageRecordDto, WhatIfComparisonDto, WhatIfRequestDto, WhatIfSideDto; `application`: WhatIfRequest; `application.export`: MarkdownExporter, RankingDocument; `explanation`: ChangeDetails, ExplainedVerdict, ExplanationAssembler, ExplanationEvidence, ExplanationReport, LlmTotals, SnapshotEntry, StageExplanation, StageSummaries; `sandbox`: OfficialRun, WhatIfComparison, WhatIfSandbox.
 - **Shared-file parts:** F15, F16, F18, EP:getExplanation, EP:runWhatIf, EP:exportExplanationMarkdown.
@@ -758,7 +754,7 @@ Ordered by sprint and member. "Builds" lists the types (by package); "Shared-fil
 
 #### BE3-E2E - E2E scenarios written ATDD-style against the test support (compile only until S4)
 
-- **Owner:** Berkay. **Deadline:** Fri 6 Nov 23:59. **Effort:** 1260 EP. **Reviewer:** Ali. **Kind:** E2E tests. **Issue:** [#55](https://github.com/arda-tuz/explainable-cv-screening-pipeline/issues/55).
+- **Owner:** Berkay. **Deadline:** Fri 6 Nov 23:59. **Effort:** 1260 EP. **Kind:** E2E tests. **Issue:** [#55](https://github.com/arda-tuz/explainable-cv-screening-pipeline/issues/55).
 - **E2E:** `UC03_ConfigureScoringStrategyTest` 10 written; `UC04_ExplainCandidateScoreTest` 10 written; `ExplanationApiE2ETest` 4 written; `MarkdownExportTest` 2 written; `ClaudeRequestShapeTest` 1 written; `ProviderFamilyTest` 3 written; `LlmCircuitBreakerTest` 4 written; `ApiKeyLeakTest` 1 written; `UploadIntakeTest` 1 written.
 - **Specification:** 0.12.12, 18.4, 18.5.
 - **Uses:** BE2-E2EBASE, BE2-FAKECLAUDE.
@@ -766,7 +762,7 @@ Ordered by sprint and member. "Builds" lists the types (by package); "Shared-fil
 
 #### MU3-JOBS - Jobs (Command, Unit of Work), restart recovery, ranking, F9/F10/F11/F14 + JobController + job/ranking DTOs
 
-- **Owner:** Mustafa. **Deadline:** Fri 6 Nov 23:59. **Effort:** 1295 EP. **Reviewer:** Berkay. **Kind:** code. **Issue:** [#56](https://github.com/arda-tuz/explainable-cv-screening-pipeline/issues/56).
+- **Owner:** Mustafa. **Deadline:** Fri 6 Nov 23:59. **Effort:** 1295 EP. **Kind:** code. **Issue:** [#56](https://github.com/arda-tuz/explainable-cv-screening-pipeline/issues/56).
 - **Delivers:** Command machinery (13.8): `ScreeningJobRunner`, `ApplicationScreener`, the commands, `JobRepository` and `TransactionalJobRepository`, the progress board, `RestartRecovery`; `JpaJobRepository` (14.7.5); `RankingAssembler` (13.12); `ScreeningRequest`, `JobView`; Facade F9, F10, F11, F14; `JobController`, the `getRanking` endpoint and the job and ranking DTOs.
 - **Builds (27 types):** `api`: JobController, JobCurrentItemDto, JobItemFailureDto, JobViewDto, RankingCountsDto, RankingRowDto, RankingViewDto, ScreeningRequestDto; `application`: JobView, RankingAssembler, ScreeningRequest; `application.job`: ApplicationScreener, ItemOutcome, JobItemCommand, JobItemCommands, JobItemRow, JobProgress, JobProgressBoard, JobProgressTracker, JobRepository, MatchCoverage, RescoreApplicationCommand, RestartRecovery, ScreenApplicationCommand, ScreeningJobRunner, TransactionalJobRepository; `infrastructure.persistence`: JpaJobRepository.
 - **Shared-file parts:** F9, F10, F11, F14, EP:startScreening, EP:getJob, EP:startRescoring, EP:getRanking.
@@ -777,7 +773,7 @@ Ordered by sprint and member. "Builds" lists the types (by package); "Shared-fil
 
 #### MU3-CORE - Facade posting methods F1-F3 + endpoints + posting DTOs
 
-- **Owner:** Mustafa. **Deadline:** Fri 6 Nov 23:59. **Effort:** 253 EP. **Reviewer:** Berkay. **Kind:** code. **Issue:** [#57](https://github.com/arda-tuz/explainable-cv-screening-pipeline/issues/57).
+- **Owner:** Mustafa. **Deadline:** Fri 6 Nov 23:59. **Effort:** 253 EP. **Kind:** code. **Issue:** [#57](https://github.com/arda-tuz/explainable-cv-screening-pipeline/issues/57).
 - **Delivers:** Facade F1-F3 (create, update and list postings) with their endpoints and DTOs.
 - **Builds (3 types):** `api`: CreatePostingCommandDto, PostingSummaryDto, UpdatePostingCommandDto.
 - **Shared-file parts:** F1, F2, F3, EP:listPostings, EP:createPosting, EP:updatePosting.
@@ -787,7 +783,7 @@ Ordered by sprint and member. "Builds" lists the types (by package); "Shared-fil
 
 #### MU3-FEPAGES - Pages Upload, Ranking (job polling) and Candidate explanation
 
-- **Owner:** Mustafa. **Deadline:** Fri 6 Nov 23:59. **Effort:** 750 EP. **Reviewer:** Arda. **Kind:** front-end. **Issue:** [#58](https://github.com/arda-tuz/explainable-cv-screening-pipeline/issues/58).
+- **Owner:** Mustafa. **Deadline:** Fri 6 Nov 23:59. **Effort:** 750 EP. **Kind:** front-end. **Issue:** [#58](https://github.com/arda-tuz/explainable-cv-screening-pipeline/issues/58).
 - **Delivers:** Pages Upload (16.12.3), Ranking with job polling (16.12.4, `useJobPolling`) and Candidate explanation (16.12.6) with their components (`ReviewDrawer`, `JobProgressPanel`, `MarkdownPreviewDrawer`, `ContributionChart`, `ContributionTable`, `JsonPanel`, `EvidenceQuote`, `CvText`).
 - **Files:** `frontend/src/pages/upload/**`, `ranking/**`, `explanation/**`, `src/app/useJobPolling.ts` and their components; `frontend/src/i18n/en.json` (each page package adds its strings).
 - **Specification:** 0.12.13, 16.8, 16.12.3, 16.12.4, 16.12.6, 16.14, 16.18.
@@ -795,7 +791,7 @@ Ordered by sprint and member. "Builds" lists the types (by package); "Shared-fil
 
 #### MU3-MDC - MdcPipelineListener
 
-- **Owner:** Mustafa. **Deadline:** Fri 6 Nov 23:59. **Effort:** 14 EP. **Reviewer:** Arda. **Kind:** code. **Issue:** [#59](https://github.com/arda-tuz/explainable-cv-screening-pipeline/issues/59).
+- **Owner:** Mustafa. **Deadline:** Fri 6 Nov 23:59. **Effort:** 14 EP. **Kind:** code. **Issue:** [#59](https://github.com/arda-tuz/explainable-cv-screening-pipeline/issues/59).
 - **Delivers:** `MdcPipelineListener` (17.3.6).
 - **Builds (1 type):** `infrastructure.config.logging`: MdcPipelineListener.
 - **Specification:** 4.11, 4.14, 17.3.6.
@@ -803,7 +799,7 @@ Ordered by sprint and member. "Builds" lists the types (by package); "Shared-fil
 
 #### MU3-EVAL - ecsp-tools project: EvalRunner entry, backend launcher, REST client, manifest/labels, user-study subcommand (2.11, 18.11.8)
 
-- **Owner:** Mustafa. **Deadline:** Fri 6 Nov 23:59. **Effort:** 200 EP. **Reviewer:** Berkay. **Kind:** code. **Issue:** [#60](https://github.com/arda-tuz/explainable-cv-screening-pipeline/issues/60).
+- **Owner:** Mustafa. **Deadline:** Fri 6 Nov 23:59. **Effort:** 200 EP. **Kind:** code. **Issue:** [#60](https://github.com/arda-tuz/explainable-cv-screening-pipeline/issues/60).
 - **Delivers:** `ecsp-tools` (2.11): `tools/pom.xml`, the `EvalRunner` entry point and subcommand dispatch, the backend launcher (profile `demo`, batch or sync transport), the REST client, manifest and label loading and the `user-study` subcommand (analysis of 18.11.8 only).
 - **Files:** `tools/pom.xml`, `tools/src/**` (EvalRunner core, `user-study`).
 - **Specification:** 2.11, 18.10.7, 18.11.8.
@@ -812,7 +808,7 @@ Ordered by sprint and member. "Builds" lists the types (by package); "Shared-fil
 
 #### MU3-E2E - E2E scenarios written ATDD-style against the test support (compile only until S4)
 
-- **Owner:** Mustafa. **Deadline:** Fri 6 Nov 23:59. **Effort:** 105 EP. **Reviewer:** Ali. **Kind:** E2E tests. **Issue:** [#61](https://github.com/arda-tuz/explainable-cv-screening-pipeline/issues/61).
+- **Owner:** Mustafa. **Deadline:** Fri 6 Nov 23:59. **Effort:** 105 EP. **Kind:** E2E tests. **Issue:** [#61](https://github.com/arda-tuz/explainable-cv-screening-pipeline/issues/61).
 - **E2E:** `AccessTokenGateTest` 1 written; `SecurityHeadersTest` 1 written; `LogLeakTest` 1 written.
 - **Specification:** 18.4, 18.5.
 - **Uses:** BE2-E2EBASE, BE2-FAKECLAUDE.
@@ -821,7 +817,7 @@ Ordered by sprint and member. "Builds" lists the types (by package); "Shared-fil
 
 #### AL4-SAMPLE-VO - PAT-20 Verified Oracle generic sample + demo
 
-- **Owner:** Ali. **Deadline:** Tue 10 Nov 23:59. **Effort:** 270 EP. **Reviewer:** Arda. **Kind:** code. **Issue:** [#62](https://github.com/arda-tuz/explainable-cv-screening-pipeline/issues/62).
+- **Owner:** Ali. **Deadline:** Tue 10 Nov 23:59. **Effort:** 270 EP. **Kind:** code. **Issue:** [#62](https://github.com/arda-tuz/explainable-cv-screening-pipeline/issues/62).
 - **Delivers:** Generic sample of PAT-20 Verified Oracle (4.26) under `docs/patterns/generic/`, compiled and run by the README command (prints `ALL OK`).
 - **Builds (16 types):** `patterns.verifiedoracle` (all 16 types: Attempt, Coordinator, CorrectionNote, InvalidAnswerException, Oracle, OracleException, OracleUnavailableException, Parser, Question, RawAnswer, StructuralViolationException, TruncatedAnswerException, Verdict, VerifiedAnswer, Verifier, Violation).
 - **Files:** `docs/patterns/generic/**`.
@@ -829,14 +825,14 @@ Ordered by sprint and member. "Builds" lists the types (by package); "Shared-fil
 
 #### AL4-E2E - E2E scenarios written and made green
 
-- **Owner:** Ali. **Deadline:** Tue 10 Nov 23:59. **Effort:** 1100 EP. **Reviewer:** Mustafa. **Kind:** E2E tests. **Issue:** [#63](https://github.com/arda-tuz/explainable-cv-screening-pipeline/issues/63).
+- **Owner:** Ali. **Deadline:** Tue 10 Nov 23:59. **Effort:** 1100 EP. **Kind:** E2E tests. **Issue:** [#63](https://github.com/arda-tuz/explainable-cv-screening-pipeline/issues/63).
 - **E2E:** `UC02_ScreenApplicationTest` 16 made green; `LlmFailurePolicyTest` 4 made green; `InjectionCvTest` 2 written; `InjectionCvTest` 2 made green; `UC02_PiiGuardTest` 1 written; `UC02_PiiGuardTest` 1 made green; `SC02_NoPiiReachesLlmTest` 2 written; `SC02_NoPiiReachesLlmTest` 2 made green; `AnonymizationLeakTest` 1 written; `AnonymizationLeakTest` 1 made green; `AnonymizationToggleTest` 3 written; `AnonymizationToggleTest` 3 made green; `UC01_RobustnessTest` 1 written; `UC01_RobustnessTest` 1 made green; `UC01_NeedsReviewFlowTest` 6 written; `UC01_NeedsReviewFlowTest` 6 made green.
 - **Specification:** 9.21, 11.14, 18.4, 18.5, 18.11.4.
 - **Uses:** AL3-E2E, MU4-INTEG.
 
 #### AL4-EVAL - EvalRunner leaks subcommand + live SC-2 sweep with sc2-report.md (18.11.2)
 
-- **Owner:** Ali. **Deadline:** Tue 10 Nov 23:59. **Effort:** 200 EP. **Reviewer:** Mustafa. **Kind:** code. **Issue:** [#64](https://github.com/arda-tuz/explainable-cv-screening-pipeline/issues/64).
+- **Owner:** Ali. **Deadline:** Tue 10 Nov 23:59. **Effort:** 200 EP. **Kind:** code. **Issue:** [#64](https://github.com/arda-tuz/explainable-cv-screening-pipeline/issues/64).
 - **Delivers:** `EvalRunner leaks` (the `PiiAssertions` algorithm over a recording proxy) and the live SC-2 sweep with `sc2-report.md` (18.11.2).
 - **Files:** `tools/src/**` `leaks` subcommand.
 - **Specification:** 0.12.4, 17.7.4, 18.11.2.
@@ -844,7 +840,7 @@ Ordered by sprint and member. "Builds" lists the types (by package); "Shared-fil
 
 #### AR4-SAMPLE-SC - PAT-21 Sanitized Channel generic sample + demo
 
-- **Owner:** Arda. **Deadline:** Tue 10 Nov 23:59. **Effort:** 331 EP. **Reviewer:** Mustafa. **Kind:** code. **Issue:** [#65](https://github.com/arda-tuz/explainable-cv-screening-pipeline/issues/65).
+- **Owner:** Arda. **Deadline:** Tue 10 Nov 23:59. **Effort:** 331 EP. **Kind:** code. **Issue:** [#65](https://github.com/arda-tuz/explainable-cv-screening-pipeline/issues/65).
 - **Delivers:** Generic sample of PAT-21 Sanitized Channel (4.27) under `docs/patterns/generic/`, compiled and run by the README command (prints `ALL OK`).
 - **Builds (21 types):** `patterns.sanitizedchannel` (all 21 types: BlockedException, BoundaryAssembler, BoundaryGuard, ChannelBuilder, ChannelInput, ChannelPayload, Clearance, ClearedValue, Detector, Finding, Gatekeeper, Inspection, KeyedDigest, Message, Receipt, SanitizedDocument, Sanitizer, SanitizerResult, Scope, Sink, SinkDecorator).
 - **Files:** `docs/patterns/generic/**`.
@@ -852,14 +848,14 @@ Ordered by sprint and member. "Builds" lists the types (by package); "Shared-fil
 
 #### AR4-E2E - E2E scenarios written and made green
 
-- **Owner:** Arda. **Deadline:** Tue 10 Nov 23:59. **Effort:** 795 EP. **Reviewer:** Ali. **Kind:** E2E tests. **Issue:** [#66](https://github.com/arda-tuz/explainable-cv-screening-pipeline/issues/66).
+- **Owner:** Arda. **Deadline:** Tue 10 Nov 23:59. **Effort:** 795 EP. **Kind:** E2E tests. **Issue:** [#66](https://github.com/arda-tuz/explainable-cv-screening-pipeline/issues/66).
 - **E2E:** `UC01_SubmitAndAnonymizeApplicationTest` 10 written (E2E-11, E2E-13, E2E-14, E2E-17, E2E-18, E2E-19, E2E-97, E2E-103, E2E-104, E2E-107); `UC01_SubmitAndAnonymizeApplicationTest` 13 made green; `TextExtractionFidelityTest` 4 written; `TextExtractionFidelityTest` 4 made green; `SC03_OcrSkillRecallTest` 1 written; `SC03_OcrSkillRecallTest` 1 made green.
 - **Specification:** 0.12.12, 8.17, 18.4, 18.5.
 - **Uses:** AR3-E2E, MU4-INTEG.
 
 #### AR4-SC5 - SC-5 extension drill on branch demo/sc5-new-strategy: MinimumExperienceFirstStrategy + one registry line (12.10.2, 18.11.5)
 
-- **Owner:** Arda. **Deadline:** Tue 10 Nov 23:59. **Effort:** 126 EP. **Reviewer:** Ali. **Kind:** code. **Issue:** [#67](https://github.com/arda-tuz/explainable-cv-screening-pipeline/issues/67).
+- **Owner:** Arda. **Deadline:** Tue 10 Nov 23:59. **Effort:** 126 EP. **Kind:** code. **Issue:** [#67](https://github.com/arda-tuz/explainable-cv-screening-pipeline/issues/67).
 - **Delivers:** SC-5 drill (12.10.2, 18.11.5) on the throw-away branch `demo/sc5-new-strategy`: `MinimumExperienceFirstStrategy` plus one registry line; diff stat, build result and click-through recorded. Never merged to `main`.
 - **Builds (1 type):** `scoring`: MinimumExperienceFirstStrategy.
 - **Specification:** 0.12.4, 6.13, 12.10, 18.11.5.
@@ -867,14 +863,14 @@ Ordered by sprint and member. "Builds" lists the types (by package); "Shared-fil
 
 #### AR4-NERCAL - NER calibration on the corpus (thresholds, per-detector recall artifact)
 
-- **Owner:** Arda. **Deadline:** Tue 10 Nov 23:59. **Effort:** 150 EP. **Reviewer:** Berkay. **Kind:** code. **Issue:** [#68](https://github.com/arda-tuz/explainable-cv-screening-pipeline/issues/68).
+- **Owner:** Arda. **Deadline:** Tue 10 Nov 23:59. **Effort:** 150 EP. **Kind:** code. **Issue:** [#68](https://github.com/arda-tuz/explainable-cv-screening-pipeline/issues/68).
 - **Delivers:** NER thresholds calibrated on the corpus and the per-detector recall artifact (9.22.13).
 - **Specification:** 9.22.
 - **Uses:** MU4-INTEG.
 
 #### BE4-SAMPLE-AS - PAT-09 Audited Step generic sample + demo
 
-- **Owner:** Berkay. **Deadline:** Tue 10 Nov 23:59. **Effort:** 343 EP. **Reviewer:** Arda. **Kind:** code. **Issue:** [#69](https://github.com/arda-tuz/explainable-cv-screening-pipeline/issues/69).
+- **Owner:** Berkay. **Deadline:** Tue 10 Nov 23:59. **Effort:** 343 EP. **Kind:** code. **Issue:** [#69](https://github.com/arda-tuz/explainable-cv-screening-pipeline/issues/69).
 - **Delivers:** Generic sample of PAT-09 Audited Step (4.25) under `docs/patterns/generic/`, compiled and run by the README command (prints `ALL OK`).
 - **Builds (17 types):** `patterns.auditedstep` (all 17 types: AuditContext, AuditTrail, AuditedStep, Comparison, DurableStore, MissingEntryException, OfficialTrail, ReadableTrail, Sandbox, ScratchTrail, Snapshot, Snapshotable, Step, StepId, StepRecord, StepSequence, TrailEntries).
 - **Files:** `docs/patterns/generic/**`.
@@ -882,14 +878,14 @@ Ordered by sprint and member. "Builds" lists the types (by package); "Shared-fil
 
 #### BE4-E2E - E2E scenarios written and made green
 
-- **Owner:** Berkay. **Deadline:** Tue 10 Nov 23:59. **Effort:** 890 EP. **Reviewer:** Arda. **Kind:** E2E tests. **Issue:** [#70](https://github.com/arda-tuz/explainable-cv-screening-pipeline/issues/70).
+- **Owner:** Berkay. **Deadline:** Tue 10 Nov 23:59. **Effort:** 890 EP. **Kind:** E2E tests. **Issue:** [#70](https://github.com/arda-tuz/explainable-cv-screening-pipeline/issues/70).
 - **E2E:** `UC03_ConfigureScoringStrategyTest` 10 made green; `UC04_ExplainCandidateScoreTest` 10 made green; `ExplanationApiE2ETest` 4 made green; `MarkdownExportTest` 2 made green; `ClaudeRequestShapeTest` 1 made green; `ProviderFamilyTest` 3 made green; `LlmCircuitBreakerTest` 4 made green; `ApiKeyLeakTest` 1 made green; `UploadIntakeTest` 1 made green; `InputFormatMatrixTest` 2 written; `InputFormatMatrixTest` 2 made green; `UploadApiE2ETest` 1 written; `UploadApiE2ETest` 1 made green; `OcrDisabledTest` 1 written; `OcrDisabledTest` 1 made green; `OcrGuardTest` 1 written; `OcrGuardTest` 1 made green; `AnonymizationDegradedModeTest` 1 written; `AnonymizationDegradedModeTest` 1 made green; `ScoringStrategyMatrixTest` 1 written; `ScoringStrategyMatrixTest` 1 made green.
 - **Specification:** 8.17, 10.14, 12.9, 18.4, 18.5.
 - **Uses:** BE3-E2E, MU4-INTEG.
 
 #### BE4-F17 - Ranking Markdown export F17 + endpoint
 
-- **Owner:** Berkay. **Deadline:** Tue 10 Nov 23:59. **Effort:** 50 EP. **Reviewer:** Mustafa. **Kind:** code. **Issue:** [#71](https://github.com/arda-tuz/explainable-cv-screening-pipeline/issues/71).
+- **Owner:** Berkay. **Deadline:** Tue 10 Nov 23:59. **Effort:** 50 EP. **Kind:** code. **Issue:** [#71](https://github.com/arda-tuz/explainable-cv-screening-pipeline/issues/71).
 - **Delivers:** Facade F17 (ranking export) and the `exportRankingMarkdown` endpoint; it needs `RankingAssembler` (MU3-JOBS) and `MarkdownExporter` (BE3-UC04), both of S3.
 - **Shared-file parts:** F17, EP:exportRankingMarkdown.
 - **Specification:** 13.5, 13.13, 14.10, 15.5, 15.8, 15.10.
@@ -897,7 +893,7 @@ Ordered by sprint and member. "Builds" lists the types (by package); "Shared-fil
 
 #### BE4-LIVE - LiveLlmSmokeTest (L7) + EvalRunner metrics subcommand: SC-3, SC-6 spread, SC-7, NFR-02/06/08 live checks (18.11)
 
-- **Owner:** Berkay. **Deadline:** Tue 10 Nov 23:59. **Effort:** 300 EP. **Reviewer:** Ali. **Kind:** code. **Issue:** [#72](https://github.com/arda-tuz/explainable-cv-screening-pipeline/issues/72).
+- **Owner:** Berkay. **Deadline:** Tue 10 Nov 23:59. **Effort:** 300 EP. **Kind:** code. **Issue:** [#72](https://github.com/arda-tuz/explainable-cv-screening-pipeline/issues/72).
 - **Delivers:** `LiveLlmSmokeTest` (L7, 17.7.4) and the `EvalRunner metrics` subcommand: SC-3, the SC-6 spread, SC-7 with `Metrics.pairwise`/`Metrics.wilson`, the live NFR-02, NFR-06 and NFR-08 checks (18.11).
 - **Files:** `tools/src/**` `metrics` subcommand and `Metrics`.
 - **Specification:** 0.12.4, 11.13, 17.7.4, 17.9, 18.11.3, 18.11.6, 18.11.7, 18.11.10.
@@ -905,14 +901,14 @@ Ordered by sprint and member. "Builds" lists the types (by package); "Shared-fil
 
 #### MU4-E2E - E2E scenarios written and made green
 
-- **Owner:** Mustafa. **Deadline:** Tue 10 Nov 23:59. **Effort:** 945 EP. **Reviewer:** Berkay. **Kind:** E2E tests. **Issue:** [#73](https://github.com/arda-tuz/explainable-cv-screening-pipeline/issues/73).
+- **Owner:** Mustafa. **Deadline:** Tue 10 Nov 23:59. **Effort:** 945 EP. **Kind:** E2E tests. **Issue:** [#73](https://github.com/arda-tuz/explainable-cv-screening-pipeline/issues/73).
 - **E2E:** `AccessTokenGateTest` 1 made green; `SecurityHeadersTest` 1 made green; `LogLeakTest` 1 made green; `ConfigurationFailFastTest` 6 written; `ConfigurationFailFastTest` 6 made green; `AccessibilityAndVisualTest` 2 written; `AccessibilityAndVisualTest` 2 made green; `SupportedBrowsersSmokeTest` 1 written; `SupportedBrowsersSmokeTest` 1 made green; `ClientServerBoundaryTest` 1 written; `ClientServerBoundaryTest` 1 made green; `ApiErrorModelE2ETest` 1 written; `ApiErrorModelE2ETest` 1 made green; `OpenApiContractTest` 1 written; `OpenApiContractTest` 1 made green; `PersistenceRoundTripTest` 2 written; `PersistenceRoundTripTest` 2 made green; `ConcurrentReviewTest` 1 written; `ConcurrentReviewTest` 1 made green; `PurgePostingScriptTest` 1 written; `PurgePostingScriptTest` 1 made green; `JobApiE2ETest` 1 written; `JobApiE2ETest` 1 made green; `RestartRecoveryTest` 1 written; `RestartRecoveryTest` 1 made green.
 - **Specification:** 14.12, 15.12, 17.3.8, 18.4, 18.5, 18.11.10, 18.12.
 - **Uses:** MU3-E2E, MU4-INTEG.
 
 #### MU4-INTEG - Integration morning: EcspAssembly blocks 7-9, final EcspConfiguration beans, first full C2 run, failure triage
 
-- **Owner:** Mustafa. **Deadline:** Sat 7 Nov 12:00. **Effort:** 150 EP. **Reviewer:** Ali. **Kind:** code. **Issue:** [#74](https://github.com/arda-tuz/explainable-cv-screening-pipeline/issues/74).
+- **Owner:** Mustafa. **Deadline:** Sat 7 Nov 12:00. **Effort:** 150 EP. **Kind:** code. **Issue:** [#74](https://github.com/arda-tuz/explainable-cv-screening-pipeline/issues/74).
 - **Delivers:** Integration morning, Saturday 7 Nov, merged by 12:00: `EcspAssembly` blocks 7-9 (3.5.2), the final `EcspConfiguration` beans (3.5.4), the first full C2 run with every E2E class, and the triage of each failure to the owner of the failing part.
 - **Shared-file parts:** ASM:7, ASM:8, ASM:9, CFG:final.
 - **Specification:** 3.5, 3.8.
@@ -921,7 +917,7 @@ Ordered by sprint and member. "Builds" lists the types (by package); "Shared-fil
 
 #### MU4-FEWIRE - Front-end final wiring: C12 contract regeneration from the controllers, drift fixes, UI polish
 
-- **Owner:** Mustafa. **Deadline:** Tue 10 Nov 23:59. **Effort:** 300 EP. **Reviewer:** Berkay. **Kind:** front-end. **Issue:** [#75](https://github.com/arda-tuz/explainable-cv-screening-pipeline/issues/75).
+- **Owner:** Mustafa. **Deadline:** Tue 10 Nov 23:59. **Effort:** 300 EP. **Kind:** front-end. **Issue:** [#75](https://github.com/arda-tuz/explainable-cv-screening-pipeline/issues/75).
 - **Delivers:** `frontend/openapi/openapi.json` regenerated from the controllers with C12 (16.4.1), client regenerated, drift fixed in the pages, visual polish against 18.12.3 (pixel perfection).
 - **Files:** `frontend/orval.config.ts`, `frontend/openapi/openapi.json`.
 - **Specification:** 15.9, 16.4.1, 16.18.
@@ -929,7 +925,7 @@ Ordered by sprint and member. "Builds" lists the types (by package); "Shared-fil
 
 #### MU4-OPS - SC-9 coverage gate switched on, purge SQL (docs/ops/purge-posting.sql), README run section (17.6), final double C2 run and closure checklist (17.8.2)
 
-- **Owner:** Mustafa. **Deadline:** Tue 10 Nov 23:59. **Effort:** 250 EP. **Reviewer:** Arda. **Kind:** code. **Issue:** [#76](https://github.com/arda-tuz/explainable-cv-screening-pipeline/issues/76).
+- **Owner:** Mustafa. **Deadline:** Tue 10 Nov 23:59. **Effort:** 250 EP. **Kind:** code. **Issue:** [#76](https://github.com/arda-tuz/explainable-cv-screening-pipeline/issues/76).
 - **Delivers:** SC-9 gate switched on (bootstrap flags removed, 18.9), `docs/ops/purge-posting.sql` (17.10.4), README run section with the start of the packaged JAR in profile `demo` and its readiness check (17.6.1), the final double C2 run on `main` (SC-1), one C2 run per machine type by its owner (NFR-03: Ubuntu, macOS, Windows) and the closure checklist (17.8.2).
 - **Files:** `backend/ecsp-coverage/pom.xml`; `docs/ops/purge-posting.sql`; `README.md`.
 - **Specification:** 0.12.4, 2.5.5, 14.11, 17.6.1, 17.6.2, 17.8.2, 17.10, 17.11, 18.9, 18.11.1, 18.11.9.

@@ -45,7 +45,7 @@ To see what an unmerged change will touch: `python3 S status --ref WORKTREE` or 
 1. `python3 S status` lists the `EDITED` issues; `python3 S diff KEY` prints each edit as `-` generated and `+` GitHub lines, the excerpt it sits in (for example `[spec 13.5.2 code ScreeningService F5 F7]`) and the lines of `docs/bil482-spec.md` it quotes.
 2. Decide where each edit belongs:
    - inside a specification excerpt: change those lines of `docs/bil482-spec.md`; every other issue that quotes them follows automatically;
-   - header, goal, deliverables, dependencies, reviewer, deadline, Definition of Done or rules: change the work package's block in part 5 (or part 1, 2 or 3) of `docs/responsibilities.md`, keeping its format;
+   - header, goal, deliverables, dependencies, deadline, Definition of Done or rules: change the work package's block in part 5 (or part 1, 2 or 3) of `docs/responsibilities.md`, keeping its format;
    - wording the script itself writes (headings, the note, the "How to deliver" steps): it is not a document; tell the person, and change the script only for a reason that holds for every issue;
    - a personal note, question or status remark: ask the person to post it as a comment; descriptions hold only generated text.
    For a comment that asks for a change, map what it asks the same way.
@@ -68,7 +68,7 @@ Change part 5 of `docs/responsibilities.md` (and the tables of parts 4, 7 and 9 
 
 ## When something fails
 
-- `... not understood` about `docs/responsibilities.md`: a work-package block lost its format (`- **Owner:** Ali. **Deadline:** ... **Effort:** n EP. **Reviewer:** ... **Kind:** ...`, `- **Builds (n types):** ...`); restore it.
+- `... not understood` about `docs/responsibilities.md`: a work-package block lost its format (`- **Owner:** Ali. **Deadline:** ... **Effort:** n EP. **Kind:** ...`, `- **Builds (n types):** ...`); restore it.
 - An excerpt is missing or misplaced after the specification was restructured (renumbered sections, moved code blocks): adapt the constants at the top of the script (`ITEM_ROOTS`, `NO_PACKAGE_BLOCKS`, `E2E_SUPPORT`, ...) in a pull request, then `check` and `render` and read the result before `apply`. Both copies of the skill stay identical.
 - `status` reports `EDITED` right after an `apply`, and `diff` shows a character GitHub changed (a `\u0085` escape in quoted code became `^E`): GitHub rewrites some text in issues. Write the same thing differently in the document (specification 2.5 writes `\\x85` for that reason); `check` warns about such escapes.
 - GitHub rate limits: the script waits and retries on its own.
