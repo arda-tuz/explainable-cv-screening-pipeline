@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+  <modelVersion>4.0.0</modelVersion>
+  <parent>
+    <groupId>tr.edu.etu.singleton</groupId>
+    <artifactId>ecsp-parent</artifactId>
+    <version>0.1.0-SNAPSHOT</version>
+  </parent>
+  <artifactId>ecsp-domain</artifactId>
+  <name>ECSP domain (pure Java 21, pattern code)</name>
+
+  <!-- Intentionally no <dependencies> element: only the test baseline of the parent is inherited. -->
+
+  <build>
+    <plugins>
+      <plugin>
+        <artifactId>maven-enforcer-plugin</artifactId>
+        <executions>
+          <execution>
+            <id>enforce-jdk-only</id>
+            <goals><goal>enforce</goal></goals>
+            <configuration>
+              <rules>
+                <bannedDependencies>
+                  <searchTransitive>true</searchTransitive>
+                  <message>ecsp-domain is pure Java 21 (owner directive 4, DEC-PAT-35, DEC-BUILD-02): no compile, runtime, provided or system dependency is allowed, and test scope allows only JUnit 6 and AssertJ.</message>
+                  <excludes>
+                    <exclude>*:*:*:*:compile</exclude>
+                    <exclude>*:*:*:*:runtime</exclude>
+                    <exclude>*:*:*:*:provided</exclude>
+                    <exclude>*:*:*:*:system</exclude>
+                    <exclude>*:*:*:*:test</exclude>
+                  </excludes>
+                  <includes>
+                    <include>org.junit.jupiter:*:*:*:test</include>
+                    <include>org.junit.platform:*:*:*:test</include>
+                    <include>org.opentest4j:*:*:*:test</include>
+                    <include>org.apiguardian:*:*:*:test</include>
+                    <include>org.jspecify:*:*:*:test</include>
+                    <include>org.assertj:*:*:*:test</include>
+                    <include>net.bytebuddy:*:*:*:test</include>
+                  </includes>
+                </bannedDependencies>
+              </rules>
+            </configuration>
+          </execution>
+        </executions>
+      </plugin>
+    </plugins>
+  </build>
+</project>

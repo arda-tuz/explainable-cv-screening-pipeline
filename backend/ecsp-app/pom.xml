@@ -1,0 +1,209 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+  <modelVersion>4.0.0</modelVersion>
+  <parent>
+    <groupId>tr.edu.etu.singleton</groupId>
+    <artifactId>ecsp-parent</artifactId>
+    <version>0.1.0-SNAPSHOT</version>
+  </parent>
+  <artifactId>ecsp-app</artifactId>
+  <name>ECSP application (Spring Boot, REST API, composition root, SPA)</name>
+
+  <properties>
+    <ecsp.javac.lint>-Xlint:all,-serial,-processing,-path,-classfile</ecsp.javac.lint>
+    <spring-boot.run.skip>false</spring-boot.run.skip>
+    <!-- Same spelling as section 16.16.1 -->
+    <frontend.dir>${project.basedir}/../../frontend</frontend.dir>
+    <!-- Switches forwarded to the test JVM (sections 16, 17, 18) -->
+    <e2e.headed>false</e2e.headed>
+    <e2e.visual>false</e2e.visual>
+    <ecsp.openapi.write>false</ecsp.openapi.write>
+  </properties>
+
+  <dependencies>
+    <dependency>
+      <groupId>tr.edu.etu.singleton</groupId>
+      <artifactId>ecsp-application</artifactId>
+    </dependency>
+    <dependency>
+      <groupId>tr.edu.etu.singleton</groupId>
+      <artifactId>ecsp-infrastructure</artifactId>
+    </dependency>
+
+    <dependency>
+      <groupId>org.springframework.boot</groupId>
+      <artifactId>spring-boot-starter-webmvc</artifactId>
+    </dependency>
+    <dependency>
+      <groupId>org.springframework.boot</groupId>
+      <artifactId>spring-boot-starter-validation</artifactId>
+    </dependency>
+    <dependency>
+      <groupId>org.springframework.boot</groupId>
+      <artifactId>spring-boot-starter-security</artifactId>
+    </dependency>
+    <dependency>
+      <groupId>org.springframework.boot</groupId>
+      <artifactId>spring-boot-starter-actuator</artifactId>
+    </dependency>
+    <dependency>
+      <groupId>org.springdoc</groupId>
+      <artifactId>springdoc-openapi-starter-webmvc-ui</artifactId>
+    </dependency>
+
+    <!-- Tests: @SpringBootTest(RANDOM_PORT) + RestTestClient, Playwright for Java, axe-core, WireMock fake Claude, ArchUnit -->
+    <dependency>
+      <groupId>org.springframework.boot</groupId>
+      <artifactId>spring-boot-starter-webmvc-test</artifactId>
+      <scope>test</scope>
+    </dependency>
+    <dependency>
+      <groupId>com.microsoft.playwright</groupId>
+      <artifactId>playwright</artifactId>
+      <scope>test</scope>
+    </dependency>
+    <dependency>
+      <groupId>com.deque.html.axe-core</groupId>
+      <artifactId>playwright</artifactId>
+      <scope>test</scope>
+    </dependency>
+    <dependency>
+      <groupId>org.wiremock</groupId>
+      <artifactId>wiremock-standalone</artifactId>
+      <scope>test</scope>
+    </dependency>
+    <dependency>
+      <groupId>com.tngtech.archunit</groupId>
+      <artifactId>archunit-junit6</artifactId>
+      <scope>test</scope>
+    </dependency>
+  </dependencies>
+
+  <build>
+    <finalName>ecsp</finalName>   <!-- target/ecsp.jar -->
+    <plugins>
+      <!-- SPA build in generate-resources (DEC-BUILD-11, section 16.16.1). Execution order = declaration order. -->
+      <plugin>
+        <groupId>com.github.eirslett</groupId>
+        <artifactId>frontend-maven-plugin</artifactId>
+        <configuration>
+          <workingDirectory>${frontend.dir}</workingDirectory>
+          <installDirectory>${project.build.directory}</installDirectory>   <!-- Node lands in ecsp-app/target/node -->
+          <nodeVersion>${node.version}</nodeVersion>
+        </configuration>
+        <executions>
+          <execution>
+            <id>install-node-and-npm</id>
+            <phase>generate-resources</phase>
+            <goals><goal>install-node-and-npm</goal></goals>
+          </execution>
+          <execution>
+            <id>npm-ci</id>
+            <phase>generate-resources</phase>
+            <goals><goal>npm</goal></goals>
+            <configuration><arguments>ci --no-audit --no-fund</arguments></configuration>
+          </execution>
+          <execution>
+            <id>npm-lint</id>
+            <phase>generate-resources</phase>
+            <goals><goal>npm</goal></goals>
+            <configuration><arguments>run lint</arguments></configuration>
+          </execution>
+          <execution>
+            <id>npm-build</id>
+            <phase>generate-resources</phase>
+            <goals><goal>npm</goal></goals>
+            <configuration><arguments>run build</arguments></configuration>
+          </execution>
+        </executions>
+      </plugin>
+
+      <!-- Copy frontend/dist into the class path before tests and packaging (missing dist/ is skipped silently) -->
+      <plugin>
+        <artifactId>maven-resources-plugin</artifactId>
+        <executions>
+          <execution>
+            <id>copy-spa</id>
+            <phase>process-resources</phase>
+            <goals><goal>copy-resources</goal></goals>
+            <configuration>
+              <outputDirectory>${project.build.outputDirectory}/static</outputDirectory>
+              <resources>
+                <resource>
+                  <directory>${frontend.dir}/dist</directory>
+                  <filtering>false</filtering>
+                </resource>
+              </resources>
+            </configuration>
+          </execution>
+        </executions>
+      </plugin>
+
+      <!-- Chromium headless shell, Firefox and WebKit browser builds for Playwright (WebKit/Firefox for FE-AC-15, 16); their OS libraries
+           are baked into the dev container image (17.5), so no apt step runs here; off by default, the merge gate C2 enables it (17.7.3) -->
+      <plugin>
+        <groupId>org.codehaus.mojo</groupId>
+        <artifactId>exec-maven-plugin</artifactId>
+        <executions>
+          <execution>
+            <id>playwright-install</id>
+            <phase>process-test-classes</phase>
+            <goals><goal>exec</goal></goals>
+            <configuration>
+              <skip>${playwright.install.skip}</skip>
+              <executable>${java.home}/bin/java</executable>
+              <classpathScope>test</classpathScope>
+              <arguments>
+                <argument>-classpath</argument>
+                <classpath/>
+                <argument>com.microsoft.playwright.CLI</argument>
+                <argument>install</argument>
+                <argument>--only-shell</argument>
+                <argument>chromium</argument>
+                <argument>firefox</argument>
+                <argument>webkit</argument>
+              </arguments>
+            </configuration>
+          </execution>
+        </executions>
+      </plugin>
+
+      <!-- Test JVM switches used by the E2E suite (section 18) -->
+      <plugin>
+        <artifactId>maven-surefire-plugin</artifactId>
+        <configuration>
+          <systemPropertyVariables>
+            <ecsp.e2e.data-dir>${maven.multiModuleProjectDirectory}/../data</ecsp.e2e.data-dir>
+            <ecsp.e2e.artifacts-dir>${project.build.directory}/e2e-artifacts</ecsp.e2e.artifacts-dir>
+            <e2e.headed>${e2e.headed}</e2e.headed>
+            <e2e.visual>${e2e.visual}</e2e.visual>
+            <ecsp.openapi.write>${ecsp.openapi.write}</ecsp.openapi.write>
+          </systemPropertyVariables>
+        </configuration>
+      </plugin>
+
+      <!-- Executable JAR, build-info for /actuator/info, spring-boot:run (DEC-BUILD-13) -->
+      <plugin>
+        <groupId>org.springframework.boot</groupId>
+        <artifactId>spring-boot-maven-plugin</artifactId>
+        <configuration>
+          <mainClass>tr.edu.etu.singleton.ecsp.EcspApplication</mainClass>
+          <workingDirectory>${maven.multiModuleProjectDirectory}/..</workingDirectory>
+          <jvmArguments>-Djava.awt.headless=true -Dfile.encoding=UTF-8 -Dstdout.encoding=UTF-8 -Dstderr.encoding=UTF-8</jvmArguments>
+        </configuration>
+        <executions>
+          <execution>
+            <id>repackage</id>
+            <goals><goal>repackage</goal></goals>
+          </execution>
+          <execution>
+            <id>build-info</id>
+            <goals><goal>build-info</goal></goals>
+          </execution>
+        </executions>
+      </plugin>
+    </plugins>
+  </build>
+</project>

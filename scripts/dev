@@ -1,0 +1,19 @@
+#!/bin/sh
+# Runs one command inside the ECSP dev container from the host (Linux, macOS or WSL 2), for example:
+#   scripts/dev ./mvnw -B verify      (./mvnw runs in backend/, where the Maven Wrapper lives)
+#   scripts/dev tesseract --version
+# Every other command runs in the container directory that matches the caller's current directory.
+set -eu
+root="$(cd "$(dirname "$0")/.." && pwd)"
+case "$PWD/" in
+  "$root"/*) rel="${PWD#"$root"}" ;;
+  *) rel="" ;;
+esac
+dir="/workspaces/ecsp$rel"
+if [ "${1:-}" = "./mvnw" ] && [ ! -f "$PWD/mvnw" ]; then dir="/workspaces/ecsp/backend"; fi
+compose_file="$root/.devcontainer/compose.yaml"
+if [ -z "$(docker compose -f "$compose_file" ps --status running -q dev 2>/dev/null)" ]; then
+  docker compose -f "$compose_file" up -d --build dev
+fi
+if [ -t 0 ] && [ -t 1 ]; then tty=""; else tty="-T"; fi
+exec docker compose -f "$compose_file" exec $tty -w "$dir" dev "$@"

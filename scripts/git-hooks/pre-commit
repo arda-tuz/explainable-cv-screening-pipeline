@@ -1,0 +1,24 @@
+#!/bin/sh
+# scripts/git-hooks/pre-commit - fast repository checks before every commit (17.7.2).
+# Needs only git, grep and bash, so it behaves the same on the host and inside the dev container.
+# Activated once per clone: git config core.hooksPath scripts/git-hooks (dev container postCreateCommand, 17.5.1).
+set -eu
+fail() { echo "pre-commit: $1" >&2; exit 1; }
+
+# 1. DEC-SECRETS-APIKEY: .apikey is never tracked or staged; no staged file contains a key
+if git ls-files --error-unmatch .apikey >/dev/null 2>&1; then fail ".apikey is tracked or staged (run: git rm --cached .apikey)"; fi
+if git grep --cached -qIE 'sk-ant-[A-Za-z0-9_-]{20,}'; then fail "a staged file contains an Anthropic key pattern"; fi
+
+# 2. DEC-AGENT-FILES: the staged AGENTS.md and CLAUDE.md are byte-identical
+[ "$(git rev-parse -q --verify :AGENTS.md || true)" = "$(git rev-parse -q --verify :CLAUDE.md || true)" ] \
+  || fail "AGENTS.md and CLAUDE.md differ"
+
+# 3. DEC-STG-03: released prompt and schema pins are unchanged (no network access, 11.3.4)
+bash scripts/check-prompt-lock.sh || fail "a released prompt or schema pin was changed or removed"
+
+# 4. Front-end presentation-only rules (FE-AC-02, 16.16.1 rule 6); the generated client is git-ignored
+if git grep --cached -nE '\.sort\(|\.toSorted\(' -- frontend/src/pages frontend/src/components; then fail "sorting in a page or component"; fi
+if git grep --cached -lE '(^|[^A-Za-z])fetch\(' -- frontend/src | grep -vx 'frontend/src/api/http.ts'; then fail "fetch( outside src/api/http.ts"; fi
+if git grep --cached -n 'dangerouslySetInnerHTML' -- frontend/src; then fail "dangerouslySetInnerHTML in the front-end"; fi
+if git grep --cached -nE 'localStorage|indexedDB' -- frontend/src; then fail "browser storage in the front-end"; fi
+exit 0

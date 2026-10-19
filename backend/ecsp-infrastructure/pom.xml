@@ -1,0 +1,95 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+  <modelVersion>4.0.0</modelVersion>
+  <parent>
+    <groupId>tr.edu.etu.singleton</groupId>
+    <artifactId>ecsp-parent</artifactId>
+    <version>0.1.0-SNAPSHOT</version>
+  </parent>
+  <artifactId>ecsp-infrastructure</artifactId>
+  <name>ECSP infrastructure (Adapters: persistence, LLM transport, JSON, text/OCR, NER, transactions)</name>
+
+  <properties>
+    <!-- processing/path/classfile lint report on third-party jars, not on ECSP code (DEC-BUILD-04) -->
+    <ecsp.javac.lint>-Xlint:all,-serial,-processing,-path,-classfile</ecsp.javac.lint>
+  </properties>
+
+  <dependencies>
+    <dependency>
+      <groupId>tr.edu.etu.singleton</groupId>
+      <artifactId>ecsp-domain</artifactId>
+    </dependency>
+    <dependency>
+      <groupId>tr.edu.etu.singleton</groupId>
+      <artifactId>ecsp-application</artifactId>
+    </dependency>
+
+    <!-- Persistence: JPA (Hibernate 7.4.5, HikariCP, spring-tx; the starter also brings Spring Data, but no repository interface is declared, DEC-DB-03), Flyway 12.11.0, H2 2.5.252 -->
+    <dependency>
+      <groupId>org.springframework.boot</groupId>
+      <artifactId>spring-boot-starter-data-jpa</artifactId>
+    </dependency>
+    <dependency>
+      <groupId>org.springframework.boot</groupId>
+      <artifactId>spring-boot-starter-flyway</artifactId>
+    </dependency>
+    <dependency>
+      <groupId>com.h2database</groupId>
+      <artifactId>h2</artifactId>
+      <scope>runtime</scope>
+    </dependency>
+
+    <!-- JSON (Jackson 3, Boot-managed) for MessagesJson, JacksonStructuredOutputParser, MementoStateJson -->
+    <dependency>
+      <groupId>tools.jackson.core</groupId>
+      <artifactId>jackson-databind</artifactId>
+    </dependency>
+    <!-- JSON Schema draft 2020-12 validation (NetworkntSchemaValidator); YAML reader excluded in dependencyManagement -->
+    <dependency>
+      <groupId>com.networknt</groupId>
+      <artifactId>json-schema-validator</artifactId>
+    </dependency>
+
+    <!-- PDF, DOCX/ODT and OCR Adaptees (infrastructure.text) -->
+    <dependency>
+      <groupId>org.apache.pdfbox</groupId>
+      <artifactId>pdfbox</artifactId>
+    </dependency>
+    <dependency>
+      <groupId>org.apache.pdfbox</groupId>
+      <artifactId>jbig2-imageio</artifactId>
+    </dependency>
+    <dependency>
+      <groupId>org.apache.tika</groupId>
+      <artifactId>tika-core</artifactId>
+    </dependency>
+    <dependency>
+      <groupId>org.apache.tika</groupId>
+      <artifactId>tika-parser-microsoft-module</artifactId>
+    </dependency>
+    <dependency>
+      <groupId>org.apache.tika</groupId>
+      <artifactId>tika-parser-miscoffice-module</artifactId>
+    </dependency>
+    <dependency>
+      <groupId>net.sourceforge.tess4j</groupId>
+      <artifactId>tess4j</artifactId>
+    </dependency>
+
+    <!-- NER Adaptee (infrastructure.ner): OpenNLP NameFinderDL on ONNX Runtime (version from dependencyManagement) -->
+    <dependency>
+      <groupId>org.apache.opennlp</groupId>
+      <artifactId>opennlp-tools</artifactId>
+    </dependency>
+    <dependency>
+      <groupId>org.apache.opennlp</groupId>
+      <artifactId>opennlp-dl</artifactId>
+    </dependency>
+    <dependency>
+      <groupId>org.apache.opennlp</groupId>
+      <artifactId>opennlp-models-sentdetect-en</artifactId>
+    </dependency>
+  </dependencies>
+</project>
