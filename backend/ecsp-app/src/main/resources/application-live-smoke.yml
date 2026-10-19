@@ -1,0 +1,21 @@
+# backend/ecsp-app/src/main/resources/application-live-smoke.yml
+# Only for LiveLlmSmokeTest on a developer machine inside the dev container (17.7.4), with the developer's own .apikey
+# (default path, repository root). Synthetic CV only.
+spring:
+  datasource:
+    url: jdbc:h2:mem:ecsp-live;DB_CLOSE_DELAY=-1
+ecsp:
+  data-dir: ${java.io.tmpdir}/ecsp-live
+  security:
+    access-token: live-smoke-token-0123456789abcdef0123456789
+  privacy:
+    hmac-key: live-smoke-hmac-0123456789abcdef0123456789abcd
+  llm:
+    provider: anthropic
+    api-key-file: ../../.apikey                     # Surefire working directory is backend/ecsp-app
+    anthropic:
+      base-url: https://api.anthropic.com
+    budget:
+      max-usd-total: ${ECSP_LLM_BUDGET_MAX_USD_TOTAL:1}
+    circuit:
+      enabled: false

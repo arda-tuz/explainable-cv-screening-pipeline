@@ -1,0 +1,218 @@
+# backend/ecsp-app/src/main/resources/application.yml
+# Shared defaults. Profile files override. Never put a literal at sign in this file (Maven resource filtering).
+spring:
+  application:
+    name: ecsp
+  profiles:
+    default: dev                       # DEC-OPS-02: no profile given -> safe offline profile
+  threads:
+    virtual:
+      enabled: false                   # sequential batch (NFR-02); virtual threads are a stretch goal
+  datasource:
+    url: jdbc:h2:file:${ecsp.data-dir}/ecsp;DB_CLOSE_ON_EXIT=FALSE;WRITE_DELAY=0
+    username: sa
+    password: ""
+    hikari:
+      maximum-pool-size: 5
+  jpa:
+    open-in-view: false
+    show-sql: false                    # SQL text and binds may contain anonymized CV text
+    hibernate:
+      ddl-auto: validate               # Flyway owns the schema
+    properties:
+      hibernate:
+        jdbc:
+          time_zone: UTC
+  flyway:
+    enabled: true
+    locations: classpath:db/migration
+  h2:
+    console:
+      enabled: false
+  servlet:
+    multipart:
+      enabled: true
+      max-file-size: 25MB              # container limit per part; the 10 MB per-file limit (0.12.8) is checked per file in code
+      max-request-size: 200MB          # one batch upload
+      file-size-threshold: 11MB        # accepted CVs (<= 10 MB) stay in memory (FR-01.5); the one exception is the private
+                                       # temp file of a DOCX/ODT (OfficeZipGuard, OfficeTempFile; deleted in finally, DEC-EXT-15)
+  mvc:
+    log-request-details: false
+    problemdetails:
+      enabled: true
+  lifecycle:
+    timeout-per-shutdown-phase: 30s    # web phase; then EcspAssembly.close() gives the job item 30 s more (NFR-05, DEC-OPS-15)
+
+server:
+  address: ${SERVER_ADDRESS:127.0.0.1} # loopback only: CVs are personal data. The dev container and the runtime
+                                       # container set 0.0.0.0 (published on the host's 127.0.0.1 only, 17.5.1, 17.6)
+  port: ${SERVER_PORT:8080}
+  shutdown: graceful
+  error:
+    whitelabel:
+      enabled: false
+    include-message: never
+    include-stacktrace: never
+    include-binding-errors: never
+  tomcat:
+    max-swallow-size: 256MB            # let the 413 problem response reach the browser for oversized batches
+    max-part-count: 64                 # Tomcat default (10) would reject a 20-file batch
+    max-part-header-size: 2KB          # long UTF-8 (accented) file names in part headers
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
+  endpoint:
+    health:
+      probes:
+        enabled: true
+      show-details: never
+      show-components: always
+      group:
+        readiness:
+          include: readinessState,db        # not "ner": degraded anonymization is allowed (DEC-OPS-09)
+          # TODO(AR3-UC01): add ocr back with OcrHealthIndicator, a missing group member stops the startup
+        liveness:
+          include: livenessState
+  health:
+    diskspace:
+      enabled: true
+      path: ${ecsp.data-dir}
+      threshold: 100MB
+  info:
+    env:
+      enabled: true
+    java:
+      enabled: true
+    build:
+      enabled: true                    # build-info goal of spring-boot-maven-plugin
+
+info:
+  app:
+    name: ECSP - Explainable CV Screening Pipeline
+    team: Singleton (BIL482, TOBB ETU)
+
+springdoc:
+  api-docs:
+    enabled: true                      # /v3/api-docs feeds OpenApiContractTest and the front-end contract
+  swagger-ui:
+    enabled: false
+  paths-to-match: /api/**              # only the REST API is in the contract (15.9 O-3)
+  writer-with-order-by-keys: true      # sorted keys: /v3/api-docs equals frontend/openapi/openapi.json byte for byte (15.9 O-3)
+  default-produces-media-type: application/json   # 15.9
+
+logging:
+  level:
+    root: INFO
+    tr.edu.etu.singleton.ecsp: INFO
+    org.springframework: INFO
+    org.springframework.security: WARN
+    org.springframework.web: WARN
+    org.hibernate.SQL: OFF
+    org.hibernate.orm.jdbc.bind: OFF
+    org.hibernate.orm.jdbc.extract: OFF
+    org.apache.pdfbox: ERROR
+    org.apache.fontbox: ERROR
+    net.sourceforge.tess4j: WARN
+    net.sourceforge.lept4j: WARN
+    org.apache.tika: WARN
+    org.apache.poi: ERROR
+    opennlp: WARN
+    ai.onnxruntime: WARN
+    com.networknt: WARN               # validator DEBUG output can contain instance values (LLM output)
+    com.zaxxer.hikari: WARN
+    org.flywaydb: INFO
+    org.apache.catalina: WARN
+    org.apache.tomcat: WARN
+  pattern:
+    level: "%5p [%X{requestId:-}] [%X{applicationId:-}] [%X{stage:-}]"
+  exception-conversion-word: "%maskedEx"   # stack traces through ApiKeyMaskingThrowableConverter (17.3.7), every profile
+
+ecsp:
+  data-dir: ${ECSP_DATA_DIR:./ecsp-data}
+  security:
+    access-token: ${ECSP_ACCESS_TOKEN:}
+  upload:
+    max-file-bytes: 10485760
+    max-pages: 10
+  ocr:
+    enabled: true
+    tessdata-path: ${ECSP_OCR_TESSDATA_PATH:}
+    languages: eng
+    dpi: 300
+    confidence-threshold: 80
+    min-words-per-page: 50
+    min-total-letters: 40
+    min-text-chars-per-page: 25
+    max-concurrency: 1
+    page-timeout: 60s
+  privacy:
+    hmac-key: ${ECSP_PII_HMAC_KEY:}
+  anonymization:
+    disabled-rules: []
+    ner:
+      enabled: true
+      models-dir: models               # git-ignored; filled by scripts/fetch-models (SHA-256 checked)
+      per-threshold: 0.5
+      gate-per-threshold: 0.3
+      timeout: 60s
+  llm:
+    # provider: set by the profile files (dev: fake, demo/test/live-smoke: anthropic)
+    model: claude-haiku-5-5            # the only accepted value (G10, DEC-LLM-MODEL)
+    api-key-file: .apikey              # path only; the key itself is never written into YAML (DEC-SECRETS-APIKEY)
+    effort: high                       # sent explicitly as output_config.effort (DEC-LLM-EFFORT)
+    anthropic:
+      base-url: https://api.anthropic.com
+      api-version: "2023-06-01"
+      transport: sync                  # sync = Messages API; batch = Message Batches API, set only by EvalRunner (DEC-GW-16)
+      batch:
+        poll-interval: 30s
+        max-wait: 24h                  # the provider's own expiry of a batch
+    timeout: 300s                      # per attempt; effort high with adaptive thinking (DEC-GW-09)
+    connect-timeout: 10s
+    retry:
+      max-attempts: 3
+      initial-backoff: 1s
+      max-backoff: 30s
+      jitter: 0.2
+    cache:
+      enabled: true
+    request-log:
+      enabled: true
+    prompt-cache:
+      enabled: true
+    budget:
+      max-usd-total: ${ECSP_LLM_BUDGET_MAX_USD_TOTAL:50}
+    circuit:
+      enabled: true
+      failure-threshold: 3
+      open-duration: 60s
+    fake:
+      simulated-latency: 0ms
+    stages:                            # effort "" = inherit ecsp.llm.effort; max-tokens = answer size + thinking headroom
+      skill-extraction:
+        effort: ""
+        max-tokens: 16000
+        prompt-version: 1
+      requirement-matching:
+        effort: ""
+        max-tokens: 12000
+        prompt-version: 1
+      rubric-scoring:
+        effort: ""
+        max-tokens: 8000
+        prompt-version: 1
+      justification:
+        effort: ""
+        max-tokens: 8000
+        prompt-version: 1
+    pricing:                           # USD per million tokens, prompts <= 100k tokens (Anthropic list prices, Oct 2026)
+      claude-haiku-5-5:                # above 100k input tokens: 0.50 / 2.50 (event llm.price.long-prompt, 10.13)
+        input-per-mtok: 0.10
+        output-per-mtok: 0.50          # thinking tokens are billed as output
+        cache-read-per-mtok: 0.01      # 0.1 x input
+        cache-write-per-mtok: 0.125    # 5-minute cache write, 1.25 x input
+  jobs:
+    executor-threads: 1
