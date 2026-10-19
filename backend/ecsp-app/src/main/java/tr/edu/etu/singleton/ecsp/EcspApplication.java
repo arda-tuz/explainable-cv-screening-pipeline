@@ -2,6 +2,7 @@ package tr.edu.etu.singleton.ecsp;
 
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
+import org.springframework.boot.security.autoconfigure.UserDetailsServiceAutoConfiguration;
 
 /**
  * Spring Boot entry point of ECSP (ARC-01). Not a pattern participant: the pattern objects are
@@ -11,7 +12,8 @@ import org.springframework.boot.autoconfigure.SpringBootApplication;
  * extra annotations (there are no Spring Data repository interfaces, DEC-DB-03); domain and
  * application classes carry no Spring annotations, so scanning them finds nothing.
  */
-@SpringBootApplication
+@SpringBootApplication(
+    exclude = UserDetailsServiceAutoConfiguration.class) // no in-memory user (17.2.3)
 public class EcspApplication {
 
   /**

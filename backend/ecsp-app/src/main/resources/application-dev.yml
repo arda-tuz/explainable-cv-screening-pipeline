@@ -1,0 +1,28 @@
+# backend/ecsp-app/src/main/resources/application-dev.yml
+# Offline development. Synthetic data only. Not for real CVs.
+spring:
+  config:
+    import: optional:file:./.env[.properties]   # repo-root .env (working directory = repo root, 17.5.4)
+
+ecsp:
+  security:
+    access-token: ${ECSP_ACCESS_TOKEN:ecsp-dev-token-not-a-secret-00000000}
+  privacy:
+    hmac-key: ${ECSP_PII_HMAC_KEY:ecsp-dev-hmac-key-not-a-secret-0000000}
+  llm:
+    provider: ${ECSP_LLM_PROVIDER:fake}
+    fake:
+      simulated-latency: 400ms        # makes the stage-by-stage job progress visible in the UI
+
+management:
+  endpoint:
+    health:
+      show-details: always
+
+springdoc:
+  swagger-ui:
+    enabled: true                     # http://localhost:8080/swagger-ui.html (dev only)
+
+logging:
+  level:
+    tr.edu.etu.singleton.ecsp: DEBUG
