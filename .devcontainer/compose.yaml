@@ -1,0 +1,35 @@
+name: ecsp-dev
+services:
+  dev:
+    build:
+      context: .                  # ONLY .devcontainer/ is sent to the daemon, never the repository root (.apikey cannot enter the build)
+      dockerfile: Dockerfile
+    image: ecsp-dev:local
+    init: true                    # reaps zombie browser processes
+    shm_size: "1gb"               # Chromium crashes with the 64 MB default /dev/shm
+    command: sleep infinity
+    working_dir: /workspaces/ecsp
+    environment:
+      TZ: UTC
+      LANG: C.UTF-8
+      ECSP_DEVENV: "1"
+      SERVER_ADDRESS: 0.0.0.0     # the backend listens on every container interface; the host sees it only on 127.0.0.1 (ports below)
+      CHOKIDAR_USEPOLLING: "${ECSP_POLL:-false}"   # Vite file-watch polling (16.2.1); set ECSP_POLL=true only if HMR misses host-side edits
+      # never put an API key here: the key lives only in the file .apikey (DEC-SECRETS-APIKEY)
+    volumes:
+      - ..:/workspaces/ecsp                                   # repository root (on the Linux file system: native Linux or inside WSL 2)
+      - m2:/home/ubuntu/.m2                                   # Maven repository and wrapper distributions
+      - node_modules:/workspaces/ecsp/frontend/node_modules   # no host/container node_modules collision, fast npm I/O on macOS
+      - pw-browsers:/home/ubuntu/.cache/ms-playwright         # Playwright browser builds
+      - claude-config:/home/ubuntu/.claude                    # Claude Code login and settings
+      - codex-config:/home/ubuntu/.codex                      # Codex login and config (optional)
+    ports:                        # loopback only, so peers on campus Wi-Fi cannot reach the dev servers
+      - "127.0.0.1:8080:8080"     # Spring Boot
+      - "127.0.0.1:5173:5173"     # Vite
+      - "127.0.0.1:5005:5005"     # JDWP (remote debugging)
+volumes:
+  m2:
+  node_modules:
+  pw-browsers:
+  claude-config:
+  codex-config:

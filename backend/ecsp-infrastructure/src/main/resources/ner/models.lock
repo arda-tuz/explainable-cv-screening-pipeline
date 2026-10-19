@@ -1,0 +1,4 @@
+# English NER: dslim/distilbert-NER @ dfa2838a127384aabb82ed7719e16dab84c42a2a (Apache-2.0, fp32 ONNX, 260,926,482 bytes)
+4440f9fc64cd28ac75d83a38d89716f25947799640cd0e5f1f9f6e57b9c14160 models/en-distilbert-ner/model.onnx   https://huggingface.co/dslim/distilbert-NER/resolve/dfa2838a127384aabb82ed7719e16dab84c42a2a/onnx/model.onnx
+eeaa9875b23b04b4c54ef759d03db9d1ba1554838f8fb26c5d96fa551df93d02 models/en-distilbert-ner/vocab.txt    https://huggingface.co/dslim/distilbert-NER/resolve/dfa2838a127384aabb82ed7719e16dab84c42a2a/vocab.txt
+50c882556c3e52ce6112a5685c260030118f7a278261f4f3f0020dd9cf533957 models/en-distilbert-ner/config.json  https://huggingface.co/dslim/distilbert-NER/resolve/dfa2838a127384aabb82ed7719e16dab84c42a2a/config.json

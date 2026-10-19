@@ -1,0 +1,23 @@
+{
+  "name": "ecsp",
+  "dockerComposeFile": "compose.yaml",
+  "service": "dev",
+  "workspaceFolder": "/workspaces/ecsp",
+  "shutdownAction": "stopCompose",
+  "remoteUser": "ubuntu",
+  "updateRemoteUserUID": true,      // Linux hosts: container UID follows the host UID (verified by day-1 check D4)
+  "features": {
+    "ghcr.io/anthropics/devcontainer-features/claude-code:1.0": {}
+  },
+  "containerEnv": {
+    "CLAUDE_CONFIG_DIR": "/home/ubuntu/.claude"   // no key, no secret: only the config location
+  },
+  // node_modules volume is created root-owned on first use; the pre-commit hook is activated (17.7.2); models are fetched once (SHA-256 checked)
+  "postCreateCommand": "sudo chown ubuntu:ubuntu frontend/node_modules && git config --global --add safe.directory /workspaces/ecsp && git config core.hooksPath scripts/git-hooks && scripts/fetch-models",
+  "customizations": {
+    "vscode": {
+      "extensions": ["vscjava.vscode-java-pack", "vmware.vscode-boot-dev-pack", "biomejs.biome"],
+      "settings": { "java.jdt.ls.java.home": "/opt/java/openjdk" }
+    }
+  }
+}

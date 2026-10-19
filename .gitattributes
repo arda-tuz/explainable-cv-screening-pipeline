@@ -1,0 +1,12 @@
+* text=auto eol=lf
+*.cmd text eol=crlf
+*.bat text eol=crlf
+*.pdf binary
+*.docx binary
+*.odt binary
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.onnx binary
+*.traineddata binary
+*.jar binary

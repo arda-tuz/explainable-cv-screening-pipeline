@@ -1,3 +1,28 @@
+# Repository .gitignore (17.1.11 and 2.10.2)
+.apikey
+.apikey.*
+.env
+.env.*
+!.env.example
+models/
+ecsp-data/
+ecsp-rehearsal-data/
+ecsp-data-*.tgz
+backend/**/target/
+frontend/node/
+frontend/node_modules/
+frontend/dist/
+*.log
+.idea/
+*.iml
+.vscode/
+.DS_Store
+# build outputs outside backend/**/target
+tools/target/
+# Maven Wrapper binary (only-script wrapper: must never be committed)
+backend/.mvn/wrapper/maven-wrapper.jar
+# static/ is generated from frontend/dist at build time; never commit a copy into the sources
+backend/ecsp-app/src/main/resources/static/
+# Python caches of the repository skills
 __pycache__/
 *.pyc
-.apikey
