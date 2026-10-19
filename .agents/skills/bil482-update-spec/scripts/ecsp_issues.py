@@ -445,7 +445,6 @@ class WorkPackage:
     owner: str = ''
     deadline: str = ''
     effort: int = 0
-    reviewer: str = ''
     kind: str = 'code'
     delivers: str = ''
     types: list = dataclasses.field(default_factory=list)
@@ -538,11 +537,11 @@ class Plan:
             field, value = m.group(1), m.group(2).strip()
             items = lambda v: [x.strip() for x in v.rstrip('.').split(', ') if x.strip()]
             if field == 'Owner':
-                o = re.match(r'^(\w+)\. \*\*Deadline:\*\* (.+?)\. \*\*Effort:\*\* (\d+) EP\. \*\*Reviewer:\*\* (\w+)\. '
+                o = re.match(r'^(\w+)\. \*\*Deadline:\*\* (.+?)\. \*\*Effort:\*\* (\d+) EP\. '
                              r'\*\*Kind:\*\* ([\w -]+?)\.', value)
                 if not o:
                     sys.exit(f'error: {RESP_PATH}: owner line of {cur.id} not understood: {line}')
-                cur.owner, cur.deadline, cur.effort, cur.reviewer, cur.kind = o.group(1), o.group(2), int(o.group(3)), o.group(4), o.group(5)
+                cur.owner, cur.deadline, cur.effort, cur.kind = o.group(1), o.group(2), int(o.group(3)), o.group(4)
             elif field == 'Delivers':
                 cur.delivers = value
             elif field == 'Builds':
@@ -921,8 +920,8 @@ class Renderer:
         pieces, own = self.excerpts(wp)
         out = [NOTE.format(sv=S.version, pv=P.version), '']
         days = f', about {wp.effort / P.ep_per_day:.1f} working days' if P.ep_per_day else ''
-        out += ['| Owner | Reviewer | Sprint | Deadline | Effort | Kind |', '|---|---|---|---|---|---|',
-                f'| {self.person(wp.owner)} | {self.person(wp.reviewer)} | {self.sprint_text(wp.sprint)} | **{wp.deadline}** | '
+        out += ['| Owner | Sprint | Deadline | Effort | Kind |', '|---|---|---|---|---|',
+                f'| {self.person(wp.owner)} | {self.sprint_text(wp.sprint)} | **{wp.deadline}** | '
                 f'{wp.effort} EP{days} | {wp.kind} |', '']
         out.append(f'Rules for every work package: {self.ref(READ_FIRST, "the READ FIRST issue")} · all work packages: {self.ref(INDEX, "the index issue")}')
         out += ['', '## Goal', '', sanitize(wp.delivers or wp.title + '.')]
@@ -1010,7 +1009,7 @@ class Renderer:
                 f'2. Work and test only inside the dev container. Before the pull request, rebase on `main` and run C2 of 2.9.1 from `backend/`: `{c2}` (17.7.3).',
                 f'3. Open the pull request titled `{wp.id}: <imperative, lower-case summary>` with `Closes #{self.numbers.get(wp.id, "<this issue>")}`, '
                 'the C2 `BUILD SUCCESS` line with date and commit, and the lists of delivered types and of the members added to shared files (DoD-10).',
-                f'4. Reviewer: {self.person(wp.reviewer)} checks the Definition of Done and approves with `DoD checked` (GR-8). Squash merge; the squash commit is the pull-request title.',
+                '4. Check the Definition of Done yourself (no review is requested), write `DoD checked` in the description and squash merge (GR-8); the squash commit is the pull-request title.',
                 f'5. Deadline: **{wp.deadline}** (GR-2).', '']
         out += ['## Definition of Done (responsibilities part 1.2)', '']
         for did, item, how in P.dod:
@@ -1061,9 +1060,9 @@ class Renderer:
                f'Rules for every work package: {self.ref(READ_FIRST, "the READ FIRST issue")}. One issue per work package; the description of each '
                'issue is complete for its owner (GR-12).', '']
         for s in sorted({w.sprint for w in P.wps.values()}):
-            out += [f'## {self.sprint_text(s)}', '', '| Issue | Work package | Owner | Reviewer | Deadline | Effort (EP) |', '|---|---|---|---|---|---|']
+            out += [f'## {self.sprint_text(s)}', '', '| Issue | Work package | Owner | Deadline | Effort (EP) |', '|---|---|---|---|---|']
             for w in [w for w in P.wps.values() if w.sprint == s]:
-                out.append(f'| {self.ref(w.id, "-")} | `{w.id}` {sanitize(w.title)} | {w.owner} | {w.reviewer} | {w.deadline} | {w.effort} |')
+                out.append(f'| {self.ref(w.id, "-")} | `{w.id}` {sanitize(w.title)} | {w.owner} | {w.deadline} | {w.effort} |')
             out.append('')
         out += ['## Members', '', '| Member | GitHub | Work packages | Effort (EP) |', '|---|---|---|---|']
         for short, m in P.members.items():
@@ -1598,9 +1597,8 @@ def check_all(spec, plan):
     err, warn = [], []
     owners = collections.defaultdict(list)
     for w in P.wps.values():
-        for who in (w.owner, w.reviewer):
-            if who not in P.members:
-                err.append(f'{w.id}: member {who} has no row in the member table of part 3')
+        if w.owner not in P.members:
+            err.append(f'{w.id}: member {w.owner} has no row in the member table of part 3')
         for t in w.types:
             owners[t].append(w.id)
             if t not in S.type_code and not S.inv_row(t):
