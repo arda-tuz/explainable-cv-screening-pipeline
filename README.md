@@ -13,6 +13,39 @@ Everything is built, tested and run inside one dev container (`.devcontainer/`);
 
 From a host terminal, `scripts/dev <command>` runs one command inside the container, for example `scripts/dev ./mvnw -B -Pbackend-only verify`.
 
+## Dev container: one-time setup per OS
+
+The dev container is the only supported toolchain (spec 17.5.7); these steps follow spec 17.5.5. Every command after the setup runs in the container terminal, or from a host terminal through `scripts/dev`.
+
+**Ubuntu 24.04**
+
+1. Install Docker Engine from Docker's apt repository (`docker-ce`, `docker-ce-cli`, `containerd.io`, `docker-buildx-plugin`, `docker-compose-plugin`), not the snap.
+2. `sudo usermod -aG docker $USER`, then log out and in.
+3. Install VS Code and the "Dev Containers" extension.
+4. `git clone <repo> ~/src/ecsp`; create `.apikey` in `~/src/ecsp` (one line, the key; `chmod 600 .apikey`).
+5. `code ~/src/ecsp`, then "Dev Containers: Reopen in Container". The first build downloads the base image, LibreOffice, Node and the Playwright libraries (several minutes, once); `postCreateCommand` fetches the NER model files (about 260 MB, once).
+
+**macOS (Apple Silicon or Intel)**
+
+1. Install Docker Desktop (the build for your chip) or OrbStack and start it; keep the defaults (Apple Virtualization framework, VirtioFS); Resources: at least 6 GB RAM and 4 CPUs.
+2. Install VS Code and the "Dev Containers" extension.
+3. `git clone <repo> ~/src/ecsp` (not under Desktop, Documents or any iCloud-synced folder); create `.apikey`.
+4. `code ~/src/ecsp`, then "Dev Containers: Reopen in Container". Apple Silicon uses the native arm64 images (no emulation).
+5. Only if Vite hot reload misses edits made by a host-side tool: set `ECSP_POLL=true` before the container starts.
+
+**Windows 11**
+
+1. Enable CPU virtualization in BIOS/UEFI; Windows 11 23H2 or later.
+2. In an administrator PowerShell: `wsl --install -d Ubuntu-24.04`; reboot; create the Linux user.
+3. Install Docker Desktop with the WSL 2 backend; Settings > Resources > WSL integration: enable `Ubuntu-24.04` (optionally cap the memory in `%UserProfile%\.wslconfig`, `[wsl2] memory=8GB`).
+4. In the Ubuntu terminal: `git config --global core.autocrlf input`, then `git clone <repo> ~/src/ecsp` inside WSL (never under `/mnt/c`), and create `.apikey` there with an editor that saves LF.
+5. Install VS Code on Windows with the "WSL" and "Dev Containers" extensions; from the WSL terminal run `code ~/src/ecsp`, then "Dev Containers: Reopen in Container".
+6. Run Claude Code and Codex only in the container terminal, never on the Windows side for this repository.
+
+**IntelliJ IDEA (any OS).** IntelliJ IDEA Ultimate opens `.devcontainer/devcontainer.json` natively, so the IDE, its terminal and the build run in the container. With the free edition, edit on the host, build and test with `scripts/dev` and debug through "Remote JVM Debug" on `localhost:5005`.
+
+After the setup, run the day-1 checks of spec 17.5.8 once and record them in [`docs/qa-notes.md`](docs/qa-notes.md).
+
 ## Agent skills
 
 This repository ships two skills at project scope, so Claude Code and Codex load them automatically when started in this folder. Each skill exists twice with the same content, under `.claude/skills/` (Claude Code) and `.agents/skills/` (Codex); update both copies together.

@@ -1,0 +1,60 @@
+# QA notes
+
+## Day-1 checks (spec 2.12, 17.5.8)
+
+Everyone runs these once on their own machine and adds a section below. Mark a check `pass`, `fail` (with what you did about it) or `later` (needs code from a later work package).
+
+### Arda - Ubuntu 24.04, amd64 (i7-10750H, 16 GB), Docker Engine 29.9.1 - 19 Oct
+
+Dev image `ecsp-dev:local` built from `.devcontainer/` on Docker Engine (no Docker Desktop). Temurin 21.0.12.1, Maven 3.9.16 through the wrapper.
+
+| # | Result | Notes |
+|---|---|---|
+| D1 | later | `tesseract --version` is 5.3.4, `--list-langs` lists `eng` and `osd`. The real check needs `UC01_SubmitAndAnonymizeApplicationTest` (AR3-UC01). |
+| D2 | pass | `git ls-files --eol` shows `i/lf w/lf` for `backend/mvnw` and the scripts. Also tried a clone with `core.autocrlf=true` (what a Windows-side clone would do): scripts stay LF, only `mvnw.cmd` is CRLF. |
+| D3 | pass | First C2 put `chromium_headless_shell`, `firefox`, `webkit` and `ffmpeg` into the `pw-browsers` volume, the second C2 downloaded nothing. |
+| D4 | pass | `scripts/dev touch .d4-probe` gives a file owned by my host user. |
+| D5 | pass (fetch only) | `scripts/fetch-models` prints `models ok`. The `ner` health detail needs `NerHealthIndicator` (AR2-NER). |
+| D6 | pass | `.apikey` not tracked, `git check-ignore .apikey` prints it, `cmp AGENTS.md CLAUDE.md` ok. |
+| D7 | pass | Started the jar with a 30-char `sk-ant-` value as a bad property, the log shows `sk-ant-***` and never the value. |
+| S-BLD-01 | fail (criterion) | `./mvnw -B -Pbackend-only clean verify` is green and `ecsp.jar` has the module jars. But Flyway warns that H2 2.5.252 is newer than what it was verified with (2.3.232). The fallback (Boot-managed H2 2.4.240, Flyway 12.4.0) gives the same warning, so I kept the pinned versions. The warning is harmless, the criterion should change. |
+| S-BLD-02 | pass | `spring-context` and `mockito-core` in `ecsp-domain`, `commons-lang3` in `ecsp-application` all stop at `validate` with the module message. Test tree of the two modules: only JUnit, AssertJ and their own dependencies. |
+| S-BLD-03 | pass | Lombok in `ecsp-app` stops at `validate`. |
+| S-BLD-04 | later | No tests yet. |
+| S-BLD-05 | later | Needs `LiveLlmSmokeTest`. |
+| S-BLD-06 | pass | `-DskipTests`, `-Dmaven.test.skip=true`, `-Djacoco.skip=true`, `-DskipE2e`, `-Pbackend-only` all green. |
+| S-BLD-07 | pass (backend part) | `-Dskip.npm` builds without Node. `frontend/` does not exist yet. |
+| S-BLD-08 | later | Needs tests and coverage data. |
+| S-BLD-09 | pass | A Javadoc with a stray `<` fails (`malformed HTML`), `{@code <}` passes. |
+| S-BLD-10 | pass | `spotless:check` green after `spotless:apply`. |
+| S-BLD-11 | later | Needs a `locale-sensitive` test. |
+| S-BLD-12 | pass | `spring-boot:run -pl ecsp-app` starts only the app, `ecsp-data/` is created at the repository root, JVM arguments include `-Djava.awt.headless=true`. |
+| S-BLD-13 | pass | C2 with `-Dplaywright.install.skip=false` is green, no `apt-get` call, Maven continues after `exec:exec`. |
+| S-BLD-14 | later | Needs `NegativeCompileTest`. |
+| S-BLD-15 | pass | No banned artifact. Playwright 1.63.0, Jackson databind 3.1.5, JUnit 6.0.3, PDFBox 3.0.8, ONNX Runtime 1.29.0. |
+| S-BLD-16 | pass | `versions:set` rewrote all six POMs (reverted after). |
+| S-BLD-17 | later | Needs the OCR adapter and CV07. |
+| S-BLD-18 | later | Needs the NER adapter and CV01. |
+
+Host side: `scripts/dev`, `scripts/fetch-models` and the pre-commit hook pass `dash -n`, `bash --posix -n` and `shellcheck -s sh`, so they should behave the same with macOS `/bin/sh` and the WSL shell.
+
+### Arda - arm64 under QEMU on the same machine - 19 Oct
+
+Stand-in for Apple Silicon until someone runs it on a Mac: the dev image built with `docker build --platform linux/arm64` (Docker Engine + `qemu-user-static`), checks run inside it. Everything is slow under emulation (verify about 5 min, app start about 80 s), a real M-series Mac runs native arm64 images.
+
+| # | Result | Notes |
+|---|---|---|
+| D1 | later | `tesseract 5.3.4`, `eng` and `osd` listed. Same as amd64 for the rest. |
+| D3 / S-BLD-13 | pass | C2 green, `chromium_headless_shell`, `firefox`, `webkit`, `ffmpeg` installed for arm64. |
+| D5 | pass (fetch only) | `models ok`. |
+| D7 | pass | `sk-ant-***` only. |
+| S-BLD-01 | pass (build) | `clean verify` green; Temurin 21.0.12.1, Maven 3.9.16, Node 24.21.0. Same Flyway warning as amd64. |
+| app start | pass | jar starts with the dev profile, `/api/...` without token gives 401 `ERR-AUTH-REQUIRED`, health `UP`. |
+
+### macOS (Apple Silicon)
+
+Not run yet on a real Mac.
+
+### Windows 11 + WSL 2
+
+Not run yet.
