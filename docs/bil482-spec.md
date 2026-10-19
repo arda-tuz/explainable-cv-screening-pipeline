@@ -6,7 +6,7 @@
 |---|---|
 | Document | **ECSP - Explainable CV Screening Pipeline - Implementation Specification** |
 | File | `bil482-spec.md` (committed as `docs/bil482-spec.md` in the `ecsp/` repository) |
-| Version | 2.6 |
+| Version | 2.7 |
 | Date | 2026-10-19 |
 | Status | Implementation baseline. Normative for the code base from its first commit. The work split and the schedule are kept in `responsibilities.md`, next to this file (19.1). |
 | Team | Singleton |
@@ -26,6 +26,7 @@
 | 2.4 | 2026-10-16 | Owner decision of 2026-10-16 (owner directive OD-11): the work split leaves the specification. Removed: the task list T-01..T-75 with owners and weeks, the phases and the week schedule, the Definition of Done, the review rota, the use-case labels of pull requests, the member roles and the risk owners (0.1, 0.12.6, 17.8.1, 19.1-19.3, 19.5); DEC-PLAN-01..DEC-PLAN-12 retired. The work packages, their owners and the sprint calendar (17 Oct - 10 Nov 2026) are in `responsibilities.md`, kept next to this file; section 19 is renamed "Traceability, Risks and Open Decisions". No requirement, type, signature or test changes. |
 | 2.5 | 2026-10-16 | Editorial, no behaviour change: in `TextNormalizer.BREAKS` (9.5) the NEL character U+0085 is written as the regex escape `\\x85` instead of a `\u` escape, because GitHub rewrites that escape in issue descriptions and comments, and the issues of the work packages quote the normative code verbatim (`responsibilities.md`, rule GR-12). |
 | 2.6 | 2026-10-19 | Change request #84: owners check and merge their own pull requests, no review is requested (PO-4, 0.12.6, DEC-OPS-12, 17.7.1, 17.8.1 with the pull-request template, R-10). Process only, no behaviour change. |
+| 2.7 | 2026-10-19 | Change requests #86-#93: change requests need no team vote (0.12.6); S-BLD-01 accepts Flyway's "newer than verified" note for H2 (2.12); `EnumFeature.FAIL_ON_NUMBERS_FOR_ENUMS` (15.2.2, J-API-10); the readiness group starts without `ocr` until AR3-UC01 (17.1.4); `check-prompt-lock.sh` never fetches and checks the staged lock file (11.3.4); Dockerfile `ARG` comments on their own lines (17.5.1). |
 
 ## Table of Contents
 
@@ -869,12 +870,11 @@ Everyone must be able to explain the whole project; ownership does not mean excl
 | Piazza | as needed | course-wide questions (primary course channel per syllabus) |
 | Instructor Dr. Çiğdem Avcı | office hours Fri 13:15-14:15, Z-60 (book by e-mail); e-mail for official matters | clarifying requirements and deadlines; one member chosen by the team contacts the instructor on behalf of the team |
 
-**Change management.** A "change request" in this specification is this five-step process:
+**Change management.** A "change request" in this specification is this four-step process (no team vote, change request #93):
 1. **Request** - any member opens a GitHub issue labelled `change-request` describing the change, the reason and the affected IDs (UC/FR/ARC/PAT) and work packages.
-2. **Impact analysis** - the owner of the affected area estimates effort and cost impact and lists the affected documents, work packages, classes, prompts and tests.
-3. **Decision** - discussed at the next weekly meeting; accepted by majority (3 of 4). Changes affecting scope or deadlines are confirmed with the instructor if required. If time is short, stretch items (1.5) are dropped before any core item changes.
-4. **Implementation** - done on a branch referencing the issue; documents are updated in the same pull request. Prompt templates are versioned: a change creates a new version so that earlier scores stay explainable (file naming of this specification: DEC-LLM-PROMPTS, 11.3).
-5. **Record** - each document's version line and the issue record the change; the updated files are committed to GitHub and the PDF copy on Drive is replaced. Changes requested within one week of a deadline are deferred unless they fix a defect.
+2. **Impact** - the same member lists the affected documents, work packages, classes, prompts and tests in the issue. Changes affecting scope or deadlines are confirmed with the instructor if required. If time is short, stretch items (1.5) are dropped before any core item changes.
+3. **Implementation** - done on a branch referencing the issue; documents are updated in the same pull request. Prompt templates are versioned: a change creates a new version so that earlier scores stay explainable (file naming of this specification: DEC-LLM-PROMPTS, 11.3).
+4. **Record** - each document's version line and the issue record the change; the updated files are committed to GitHub and the PDF copy on Drive is replaced. Changes requested within one week of a deadline are deferred unless they fix a defect.
 
 #### 0.12.7 Product functions
 
@@ -3524,7 +3524,7 @@ Every item marked **[verify at scaffold]** in this section is collected here. Ev
 
 | # | Check | Pass criterion | Fallback |
 |---|---|---|---|
-| S-BLD-01 | `./mvnw -B clean verify` inside the dev container (Temurin 21.0.12.1+1) with an empty skeleton (one class per module, one trivial test in `ecsp-domain`, one `e2e` test that loads `/`; the skeleton's `ecsp-domain` class lives in package `pipeline`, because the `require-coverage-data` rule needs `tr/edu/etu/singleton/ecsp/pipeline`) and `-Dcoverage.minimum=0.0 -Dcoverage.package.minimum=0.0` | green; Flyway logs no "newer than supported" warning for H2 2.5.252; `ecsp.jar` contents as in 2.5.4 rule 1 | remove `h2.version` / `flyway.version` (Boot-managed 2.4.240 / 12.4.0) |
+| S-BLD-01 | `./mvnw -B clean verify` inside the dev container (Temurin 21.0.12.1+1) with an empty skeleton (one class per module, one trivial test in `ecsp-domain`, one `e2e` test that loads `/`; the skeleton's `ecsp-domain` class lives in package `pipeline`, because the `require-coverage-data` rule needs `tr/edu/etu/singleton/ecsp/pipeline`) and `-Dcoverage.minimum=0.0 -Dcoverage.package.minimum=0.0` | green; Flyway applies the migrations without error (its note that H2 is newer than the versions it was verified with is expected for both the pinned and the Boot-managed H2 and is accepted, change request #86); `ecsp.jar` contents as in 2.5.4 rule 1 | a Flyway error with the pinned H2: remove `h2.version` / `flyway.version` (Boot-managed 2.4.240 / 12.4.0) |
 | S-BLD-02 | Whitelist enforcement: (a) add `spring-context` to `ecsp-domain`; (b) add `mockito-core` (test) to `ecsp-domain`; (c) add `commons-lang3` to `ecsp-application`; (d) `dependency:tree` of both modules | (a), (b), (c) fail at `validate` with the module's message; (d) shows only the whitelisted test groups | adjust the include list by exact group id only (2.5.1) |
 | S-BLD-03 | Global bans: add `org.projectlombok:lombok` (provided) to `ecsp-app` | fails at `validate` | - |
 | S-BLD-04 | Empty `<groups>` | `./mvnw verify -Pbackend-only` runs the untagged tests | move `<groups>` into the `live-llm-smoke` profile (2.4 note 3) |
@@ -28224,8 +28224,8 @@ Adding a version: `cd backend/ecsp-infrastructure/src/main/resources && sha256su
 # scripts/check-prompt-lock.sh - DEC-STG-03: lines of prompts.lock that exist on main are immutable.
 set -euo pipefail
 LOCK=backend/ecsp-infrastructure/src/main/resources/prompts/prompts.lock
-git fetch --quiet origin main
-if git diff --unified=0 origin/main -- "$LOCK" | grep -E '^-[0-9a-f]{64}  ' ; then
+git rev-parse --verify --quiet origin/main >/dev/null || exit 0     # nothing released yet (before the first push)
+if git diff --cached --unified=0 origin/main -- "$LOCK" | grep -E '^-[0-9a-f]{64}  ' ; then
   echo "ERR-PROMPT-LOCK: a released prompt or schema pin was changed or removed; create a new version instead." >&2
   exit 1
 fi
@@ -36584,7 +36584,7 @@ The persistence conventions JS-1..JS-8 of 5.10 apply to every DTO with the follo
 | J-API-7 | Maps: `Map<TokenType,Integer>` and `Map<String,String>` facts are JSON objects in domain iteration order (JS-7); zero counts are absent (5.5.2). |
 | J-API-8 | Discriminated unions (JS-8): `StrategyParameters` carries `"type": "WEIGHTED" \| "RUBRIC"` as its **first** property; `StageChange` carries `"kind": "<Stage name>"` first. In Java both are sealed DTO interfaces whose records hold the discriminator as an explicit first component (`@JsonTypeInfo(use = Id.NAME, include = As.EXISTING_PROPERTY, property = ..., visible = true)` + `@JsonSubTypes`), so Jackson selects the subtype on input and writes the component on output; springdoc emits `oneOf` + `discriminator` (15.9). |
 | J-API-9 | Opaque JSON: `SnapshotView.state` is the stored snapshot document emitted as a **raw JSON value** (`@JsonRawValue`), never as a quoted string; `null` stays `null` (DEC-MEM-10). `LlmCallMetadata.responseJson` stays a JSON **string** (the UI parses it, 16.0 P5). |
-| J-API-10 | Input strictness (DEC-API-10): `DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES`, `FAIL_ON_NUMBERS_FOR_ENUMS`, `FAIL_ON_TRAILING_TOKENS` enabled, `ACCEPT_FLOAT_AS_INT` disabled; absent nullable properties read as `null`. |
+| J-API-10 | Input strictness (DEC-API-10): `DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES`, `FAIL_ON_TRAILING_TOKENS` and `EnumFeature.FAIL_ON_NUMBERS_FOR_ENUMS` enabled, `ACCEPT_FLOAT_AS_INT` disabled; absent nullable properties read as `null`. |
 
 ```java
 package tr.edu.etu.singleton.ecsp.api;
@@ -36624,8 +36624,8 @@ public class ApiJsonConfiguration {
         return builder -> builder
                 .addModule(module)
                 .enable(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES,
-                        DeserializationFeature.FAIL_ON_NUMBERS_FOR_ENUMS,
                         DeserializationFeature.FAIL_ON_TRAILING_TOKENS)
+                .enable(EnumFeature.FAIL_ON_NUMBERS_FOR_ENUMS)                  // EnumFeature since Jackson 3
                 .disable(DeserializationFeature.ACCEPT_FLOAT_AS_INT)
                 .enable(StreamWriteFeature.WRITE_BIGDECIMAL_AS_PLAIN)
                 .withCoercionConfig(LogicalType.Integer, c -> c.setCoercion(CoercionInputShape.String, CoercionAction.Fail))
@@ -41281,7 +41281,8 @@ management:
       show-components: always
       group:
         readiness:
-          include: readinessState,db,ocr    # not "ner": degraded anonymization is allowed (DEC-OPS-09)
+          include: readinessState,db        # not "ner": degraded anonymization is allowed (DEC-OPS-09)
+          # AR3-UC01 appends ",ocr" together with OcrHealthIndicator: a group member that does not exist stops the startup
         liveness:
           include: livenessState
   health:
@@ -42558,13 +42559,17 @@ backend/.mvn/jvm.config        # encoding, time zone and locale of the Maven JVM
 # syntax=docker/dockerfile:1
 # ECSP dev container image (DEC-DEVENV). Build context = .devcontainer/ only (Dockerfile.dockerignore = "*").
 # NOTE: there is intentionally no COPY/ADD of the repository and no ARG/ENV that carries a secret.
-ARG TEMURIN_TAG=21.0.12.1_1-jdk-noble       # Temurin 21.0.12.1+1 (DEC-STACK), Ubuntu 24.04, amd64 + arm64
+# Temurin 21.0.12.1+1 (DEC-STACK), Ubuntu 24.04, amd64 + arm64
+ARG TEMURIN_TAG=21.0.12.1_1-jdk-noble
 FROM eclipse-temurin:${TEMURIN_TAG}
 
 ARG DEBIAN_FRONTEND=noninteractive
-ARG NODE_VERSION=24.21.0                    # = frontend-maven-plugin nodeVersion (2.4) and frontend/.node-version
-ARG PLAYWRIGHT_VERSION=1.63.0               # = playwright.version of the POM (2.4)
-ARG INSTALL_CODEX=false                     # optional Codex CLI; Claude Code comes from the devcontainer feature
+# = frontend-maven-plugin nodeVersion (2.4) and frontend/.node-version
+ARG NODE_VERSION=24.21.0
+# = playwright.version of the POM (2.4)
+ARG PLAYWRIGHT_VERSION=1.63.0
+# optional Codex CLI; Claude Code comes from the devcontainer feature
+ARG INSTALL_CODEX=false
 
 ENV LANG=C.UTF-8 LC_ALL=C.UTF-8 TZ=UTC \
     TESSDATA_PREFIX=/usr/share/tesseract-ocr/5/tessdata \

@@ -1,6 +1,6 @@
 # ECSP - Responsibilities and Schedule
 
-Version 1.3, 2026-10-19. Companion of `bil482-spec.md` (version 2.6); both are mirrored by the GitHub issues of the work packages (rule GR-12). The specification says **what** ECSP is; this file says **who** builds each part, **in which sprint**, and **how** the work is handed over. Plain numbers such as 9.22 or 13.5.1 always refer to sections of the specification; this file's own parts are written Part 1 to Part 12 (part 1.2 is the Definition of Done). Identifiers such as PAT-21, AT-03 or E2E-75 are defined in the specification.
+Version 1.4, 2026-10-19. Companion of `bil482-spec.md` (version 2.7); both are mirrored by the GitHub issues of the work packages (rule GR-12). The specification says **what** ECSP is; this file says **who** builds each part, **in which sprint**, and **how** the work is handed over. Plain numbers such as 9.22 or 13.5.1 always refer to sections of the specification; this file's own parts are written Part 1 to Part 12 (part 1.2 is the Definition of Done). Identifiers such as PAT-21, AT-03 or E2E-75 are defined in the specification.
 
 Scope: development of the product only. Reports, other documents, presentations and course assignment packages are not part of this plan (part 11).
 
@@ -31,7 +31,7 @@ Scope: development of the product only. Reports, other documents, presentations 
 - **GR-8 Reviews.** Nobody waits for a review (PO-4, change request #84). The owner opens the pull request, checks it against the Definition of Done (part 1.2), runs the merge gate and squash merges it; no reviewer is requested. Anyone may comment on a pull request, and whoever builds on a WP reads its code when they start.
 - **GR-9 Naming.** One GitHub issue per WP, titled `<WP id>: <summary>` and assigned to the owner. Branch `wp/<wp id in lower case>-<short-summary>` (for example `wp/be2-gateway-caching-client`). Pull-request title `<WP id>: <imperative, lower-case summary>`; the squash commit on `main` is the title (17.8.1).
 - **GR-10 Late work.** An owner who sees that a WP will miss its deadline tells the team the same day. The members of the next sprint keep working against the normative code of the specification and rebase when the WP lands. If a WP is more than two days late, the owner and the members who depend on it apply the cut order of 4.3 (first PAT-19, then PAT-17, ...), never a never-cut pattern (PAT-01..PAT-09, PAT-11, PAT-12, PAT-13, PAT-20, PAT-21).
-- **GR-11 Help is not reassignment.** Pairing is welcome (add a `Co-authored-by:` trailer, 17.8.1); ownership and the deadline stay with the owner. Moving a WP to another member is a change request decided by the team (0.12.6).
+- **GR-11 Help is not reassignment.** Pairing is welcome (add a `Co-authored-by:` trailer, 17.8.1); ownership and the deadline stay with the owner. Moving a WP to another member is a change request (0.12.6) agreed with that member.
 - **GR-12 Issues mirror the documents.** Every WP has one GitHub issue generated from the specification and this file: title `<WP id>: <summary>`, assignee = owner (GitHub accounts in part 3), labels `work-package`, `sprint-N` and `kind:*`, milestone of the sprint. Two more generated issues are pinned: "READ FIRST" with the binding rules and the index of all WP issues. The descriptions and excerpt comments of these issues are generated views of the two documents (each part starts with a hidden `bil482-update-spec` marker); discussion goes into new comments. When the specification or this file changes on `main`, the author of the change runs the repository skill `bil482-update-spec` (`.claude/skills/bil482-update-spec/`, the same copy under `.agents/skills/` for Codex), which rewrites every affected issue. When a generated issue is edited on GitHub, the same skill carries the edit into the specification (or into this file) through a pull request and then regenerates the issues. If an issue and the documents disagree, the documents prevail (GR-4).
 
 ### 1.1 Security rules (binding for every member and every AI coding agent)
@@ -94,7 +94,7 @@ Working days used for the balance: weeks 1-3 have 7 days (Ali 6: Saturday to Thu
 
 **Kickoff day (S0, Saturday 17 Oct).** 09:00 start. Arda builds the skeleton (AR0-SKEL) and merges it by 15:00. Ali writes the kernel from 09:00 in parallel (plain Java at the paths of 2.2.1) and merges it on top of the skeleton by 21:00. Meanwhile Berkay prepares the posting data `data/postings/P01..P05.json` and, from 15:00, the ArchUnit harness of BE1-ARCH; Mustafa starts the front-end foundation (MU1-FE) and the contract-first API file (MU1-CONTRACT), which do not need the kernel. Everybody rebases on Saturday evening.
 
-**Integration morning (S4, Saturday 7 Nov).** Mustafa writes `EcspAssembly` blocks 7-9 and the final `EcspConfiguration` beans (MU4-INTEG), runs the first full C2 with every E2E class and merges by 12:00. The composition root can only be completed now: its blocks 7-9 wire objects that three members finish in S3. Until 12:00 the others write the E2E scenarios still open in their S4 WPs (they only need the test support to compile); from 12:00 everyone makes their scenarios green and fixes the defects reported to them.
+**Integration morning (S4, Saturday 7 Nov).** Mustafa puts `EcspAssembly` together (skeleton, block 1, blocks 7-9, plus blocks 2-6 that their owners hand over) with the final `EcspConfiguration` beans (MU4-INTEG), runs the first full C2 with every E2E class and merges by 12:00. The composition root can only be compiled now: its `Ports` record and fields use types that MU3-JOBS and others finish in S3 (change request #89). Until 12:00 the others write the E2E scenarios still open in their S4 WPs (they only need the test support to compile); from 12:00 everyone makes their scenarios green and fixes the defects reported to them.
 
 ## Part 3. Members: areas, patterns and load
 
@@ -164,7 +164,7 @@ Target: 383 EP per working day. Every member-week is within 10 % of it and every
 | Sprint | Work packages | EP |
 |---|---|---|
 | S0 | `AR0-SKEL` Repository skeleton: reactor and module POMs, Maven Wrapper, dev container, editor/VCS files, agent files, pre-commit hook | 462 |
-| S1 | `AR1-SANVAL` Sanitized Channel value types; `AR1-PORTS` LLM port contracts + LlmException family; `AR1-SHELL` Application shell: properties, startup guard, profiles/yml, security chain, logging, EcspConfiguration, EcspAssembly skeleton + block 1; `AR1-PLATFORM` Platform completion: dev image with Tesseract/Node/Playwright, 3-OS day-1 checks (2.12), .claude settings; `AR1-APILEAF` API leaf classes, OpenAPI configuration, SPA serving | 2203 |
+| S1 | `AR1-SANVAL` Sanitized Channel value types; `AR1-PORTS` LLM port contracts + LlmException family; `AR1-SHELL` Application shell: properties, startup guard, profiles/yml, security chain, logging, EcspConfiguration core; `AR1-PLATFORM` Platform completion: dev image with Tesseract/Node/Playwright, 3-OS day-1 checks (2.12), .claude settings; `AR1-APILEAF` API leaf classes, OpenAPI configuration, SPA serving | 2203 |
 | S2 | `AR2-ENSEMBLE` Detector ensemble (Strategy, Null Object, Decorator); `AR2-ANON` Anonymizer + overlap resolution + redaction; `AR2-GATE` PrivacyGate (Sanitized Channel gate) + assembly block 3; `AR2-REQF` LlmRequestFactory (sole minter) + prompt blocks; `AR2-NER` Local English NER adapter, models.lock, fetch script, health; `AR2-LLMOUT` LLM stage output DTOs; `AR2-SCORING` Scoring Strategy contract, deterministic strategies, provider, Scores, StrategyLabels | 2794 |
 | S3 | `AR3-UC01` UC-01 code: page chain, OCR proxy, text adapters, intake, importer, system facts, F5/F7/F8/F19 + endpoints + DTOs + assembly block 2; `AR3-PATTESTS` Pattern evidence of the S2 bricks: ScoringStrategiesTest, NC-02/NC-03/NC-06, rules A22/A23; `AR3-SCORING` Rubric strategy, RubricScoreVerifier, StrategyRegistry (Singleton), F12/F13 + endpoints; `AR3-E2E` E2E scenarios written ATDD-style against the test support (compile only until S4) | 2883 |
 | S4 | `AR4-SAMPLE-SC` PAT-21 Sanitized Channel generic sample + demo; `AR4-E2E` E2E scenarios written and made green; `AR4-SC5` SC-5 extension drill on branch demo/sc5-new-strategy: MinimumExperienceFirstStrategy + one registry line (12.10.2, 18.11.5); `AR4-NERCAL` NER calibration on the corpus (thresholds, per-detector recall artifact) | 1402 |
@@ -193,7 +193,7 @@ Target: 383 EP per working day. Every member-week is within 10 % of it and every
 | S1 | `MU1-LIFECYCLE` Application lifecycle (State); `MU1-DB` Flyway V1 schema + JPA entities; `MU1-FE` Front-end foundation: toolchain, config, design system, app shell, routing, auth + login, shared components, API plumbing; `MU1-CONTRACT` Contract-first openapi.json from 15.4/15.5 so the client is generated before the controllers exist; `MU1-FEPAGES` Pages Postings and Posting settings on the generated client | 2646 |
 | S2 | `MU2-CORPUS` Test CV corpus content part 2: CV11-CV20, labels; `MU2-REPO` Repository ports; `MU2-JSON` Persistence JSON mapping; `MU2-PERSIST` JPA adapters, transactions, Spring port wiring; `MU2-APPVIEWS` Application views, commands, exceptions, error codes; `MU2-FACADE` ScreeningService skeleton + F4/F6, error model, PostingController/ApplicationController skeletons, posting/application DTOs | 2628 |
 | S3 | `MU3-JOBS` Jobs (Command, Unit of Work), restart recovery, ranking, F9/F10/F11/F14 + JobController + job/ranking DTOs; `MU3-CORE` Facade posting methods F1-F3 + endpoints + posting DTOs; `MU3-FEPAGES` Pages Upload, Ranking (job polling) and Candidate explanation; `MU3-MDC` MdcPipelineListener; `MU3-EVAL` ecsp-tools project: EvalRunner entry, backend launcher, REST client, manifest/labels, user-study subcommand (2.11, 18.11.8); `MU3-E2E` E2E scenarios written ATDD-style against the test support (compile only until S4) | 2617 |
-| S4 | `MU4-E2E` E2E scenarios written and made green; `MU4-INTEG` Integration morning: EcspAssembly blocks 7-9, final EcspConfiguration beans, first full C2 run, failure triage; `MU4-FEWIRE` Front-end final wiring: C12 contract regeneration from the controllers, drift fixes, UI polish; `MU4-OPS` SC-9 coverage gate switched on, purge SQL (docs/ops/purge-posting.sql), README run section (17.6), final double C2 run and closure checklist (17.8.2) | 1645 |
+| S4 | `MU4-E2E` E2E scenarios written and made green; `MU4-INTEG` Integration morning: EcspAssembly (skeleton, block 1, blocks 7-9, merge of all blocks), final EcspConfiguration beans, first full C2 run, failure triage; `MU4-FEWIRE` Front-end final wiring: C12 contract regeneration from the controllers, drift fixes, UI polish; `MU4-OPS` SC-9 coverage gate switched on, purge SQL (docs/ops/purge-posting.sql), README run section (17.6), final double C2 run and closure checklist (17.8.2) | 1645 |
 
 ## Part 4. Sprint plans
 
@@ -213,7 +213,7 @@ Planned sequencing (GR-3): AL0-KERNEL is merged on top of AR0-SKEL on the same d
 | Member | Work packages (deadline) | EP |
 |---|---|---|
 | Ali | `AL1-RULES` [#5](https://github.com/arda-tuz/explainable-cv-screening-pipeline/issues/5) Anonymization rule tree (Composite), PII patterns, name rules, dictionaries + BuildDictionaries (Thu 22 Oct 23:59)<br>`AL1-TEXTKEY` [#6](https://github.com/arda-tuz/explainable-cv-screening-pipeline/issues/6) TextKey + InjectionScan (oracle helpers without dependencies) (Thu 22 Oct 23:59) | 1843 |
-| Arda | `AR1-SANVAL` [#7](https://github.com/arda-tuz/explainable-cv-screening-pipeline/issues/7) Sanitized Channel value types (Fri 23 Oct 23:59)<br>`AR1-PORTS` [#8](https://github.com/arda-tuz/explainable-cv-screening-pipeline/issues/8) LLM port contracts + LlmException family (Fri 23 Oct 23:59)<br>`AR1-SHELL` [#9](https://github.com/arda-tuz/explainable-cv-screening-pipeline/issues/9) Application shell: properties, startup guard, profiles/yml, security chain, logging, EcspConfiguration, EcspAssembly skeleton + block 1 (Fri 23 Oct 23:59)<br>`AR1-PLATFORM` [#10](https://github.com/arda-tuz/explainable-cv-screening-pipeline/issues/10) Platform completion: dev image with Tesseract/Node/Playwright, 3-OS day-1 checks (2.12), .claude settings (Fri 23 Oct 23:59)<br>`AR1-APILEAF` [#11](https://github.com/arda-tuz/explainable-cv-screening-pipeline/issues/11) API leaf classes, OpenAPI configuration, SPA serving (Fri 23 Oct 23:59) | 2203 |
+| Arda | `AR1-SANVAL` [#7](https://github.com/arda-tuz/explainable-cv-screening-pipeline/issues/7) Sanitized Channel value types (Fri 23 Oct 23:59)<br>`AR1-PORTS` [#8](https://github.com/arda-tuz/explainable-cv-screening-pipeline/issues/8) LLM port contracts + LlmException family (Fri 23 Oct 23:59)<br>`AR1-SHELL` [#9](https://github.com/arda-tuz/explainable-cv-screening-pipeline/issues/9) Application shell: properties, startup guard, profiles/yml, security chain, logging, EcspConfiguration core (Fri 23 Oct 23:59)<br>`AR1-PLATFORM` [#10](https://github.com/arda-tuz/explainable-cv-screening-pipeline/issues/10) Platform completion: dev image with Tesseract/Node/Playwright, 3-OS day-1 checks (2.12), .claude settings (Fri 23 Oct 23:59)<br>`AR1-APILEAF` [#11](https://github.com/arda-tuz/explainable-cv-screening-pipeline/issues/11) API leaf classes, OpenAPI configuration, SPA serving (Fri 23 Oct 23:59) | 2203 |
 | Berkay | `BE1-VALUES` [#12](https://github.com/arda-tuz/explainable-cv-screening-pipeline/issues/12) Posting, profile and history value types + P01-P05 posting data (Fri 23 Oct 23:59)<br>`BE1-BUILDER` [#13](https://github.com/arda-tuz/explainable-cv-screening-pipeline/issues/13) CandidateProfileBuilder + mementos (Builder, Memento) (Fri 23 Oct 23:59)<br>`BE1-TRAILS` [#14](https://github.com/arda-tuz/explainable-cv-screening-pipeline/issues/14) Audit trails, screening history and runs (Audited Step trail side) (Fri 23 Oct 23:59)<br>`BE1-PORTTEXT` [#15](https://github.com/arda-tuz/explainable-cv-screening-pipeline/issues/15) Text and OCR ports (Fri 23 Oct 23:59)<br>`BE1-ARCH` [#16](https://github.com/arda-tuz/explainable-cv-screening-pipeline/issues/16) ArchUnit suite and NegativeCompile harness with the global rules (Fri 23 Oct 23:59) | 2659 |
 | Mustafa | `MU1-LIFECYCLE` [#17](https://github.com/arda-tuz/explainable-cv-screening-pipeline/issues/17) Application lifecycle (State) (Fri 23 Oct 23:59)<br>`MU1-DB` [#18](https://github.com/arda-tuz/explainable-cv-screening-pipeline/issues/18) Flyway V1 schema + JPA entities (Fri 23 Oct 23:59)<br>`MU1-FE` [#19](https://github.com/arda-tuz/explainable-cv-screening-pipeline/issues/19) Front-end foundation: toolchain, config, design system, app shell, routing, auth + login, shared components, API plumbing (Fri 23 Oct 23:59)<br>`MU1-CONTRACT` [#20](https://github.com/arda-tuz/explainable-cv-screening-pipeline/issues/20) Contract-first openapi.json from 15.4/15.5 so the client is generated before the controllers exist (Fri 23 Oct 23:59)<br>`MU1-FEPAGES` [#21](https://github.com/arda-tuz/explainable-cv-screening-pipeline/issues/21) Pages Postings and Posting settings on the generated client (Fri 23 Oct 23:59) | 2646 |
 
@@ -242,7 +242,7 @@ Planned sequencing (GR-3): AL0-KERNEL is merged on top of AR0-SKEL on the same d
 | Ali | `AL4-SAMPLE-VO` [#62](https://github.com/arda-tuz/explainable-cv-screening-pipeline/issues/62) PAT-20 Verified Oracle generic sample + demo (Tue 10 Nov 23:59)<br>`AL4-E2E` [#63](https://github.com/arda-tuz/explainable-cv-screening-pipeline/issues/63) E2E scenarios written and made green (Tue 10 Nov 23:59)<br>`AL4-EVAL` [#64](https://github.com/arda-tuz/explainable-cv-screening-pipeline/issues/64) EvalRunner leaks subcommand + live SC-2 sweep with sc2-report.md (18.11.2) (Tue 10 Nov 23:59) | 1570 |
 | Arda | `AR4-SAMPLE-SC` [#65](https://github.com/arda-tuz/explainable-cv-screening-pipeline/issues/65) PAT-21 Sanitized Channel generic sample + demo (Tue 10 Nov 23:59)<br>`AR4-E2E` [#66](https://github.com/arda-tuz/explainable-cv-screening-pipeline/issues/66) E2E scenarios written and made green (Tue 10 Nov 23:59)<br>`AR4-SC5` [#67](https://github.com/arda-tuz/explainable-cv-screening-pipeline/issues/67) SC-5 extension drill on branch demo/sc5-new-strategy: MinimumExperienceFirstStrategy + one registry line (12.10.2, 18.11.5) (Tue 10 Nov 23:59)<br>`AR4-NERCAL` [#68](https://github.com/arda-tuz/explainable-cv-screening-pipeline/issues/68) NER calibration on the corpus (thresholds, per-detector recall artifact) (Tue 10 Nov 23:59) | 1402 |
 | Berkay | `BE4-SAMPLE-AS` [#69](https://github.com/arda-tuz/explainable-cv-screening-pipeline/issues/69) PAT-09 Audited Step generic sample + demo (Tue 10 Nov 23:59)<br>`BE4-E2E` [#70](https://github.com/arda-tuz/explainable-cv-screening-pipeline/issues/70) E2E scenarios written and made green (Tue 10 Nov 23:59)<br>`BE4-F17` [#71](https://github.com/arda-tuz/explainable-cv-screening-pipeline/issues/71) Ranking Markdown export F17 + endpoint (Tue 10 Nov 23:59)<br>`BE4-LIVE` [#72](https://github.com/arda-tuz/explainable-cv-screening-pipeline/issues/72) LiveLlmSmokeTest (L7) + EvalRunner metrics subcommand: SC-3, SC-6 spread, SC-7, NFR-02/06/08 live checks (18.11) (Tue 10 Nov 23:59) | 1583 |
-| Mustafa | `MU4-E2E` [#73](https://github.com/arda-tuz/explainable-cv-screening-pipeline/issues/73) E2E scenarios written and made green (Tue 10 Nov 23:59)<br>`MU4-INTEG` [#74](https://github.com/arda-tuz/explainable-cv-screening-pipeline/issues/74) Integration morning: EcspAssembly blocks 7-9, final EcspConfiguration beans, first full C2 run, failure triage (Sat 7 Nov 12:00)<br>`MU4-FEWIRE` [#75](https://github.com/arda-tuz/explainable-cv-screening-pipeline/issues/75) Front-end final wiring: C12 contract regeneration from the controllers, drift fixes, UI polish (Tue 10 Nov 23:59)<br>`MU4-OPS` [#76](https://github.com/arda-tuz/explainable-cv-screening-pipeline/issues/76) SC-9 coverage gate switched on, purge SQL (docs/ops/purge-posting.sql), README run section (17.6), final double C2 run and closure checklist (17.8.2) (Tue 10 Nov 23:59) | 1645 |
+| Mustafa | `MU4-E2E` [#73](https://github.com/arda-tuz/explainable-cv-screening-pipeline/issues/73) E2E scenarios written and made green (Tue 10 Nov 23:59)<br>`MU4-INTEG` [#74](https://github.com/arda-tuz/explainable-cv-screening-pipeline/issues/74) Integration morning: EcspAssembly (skeleton, block 1, blocks 7-9, merge of all blocks), final EcspConfiguration beans, first full C2 run, failure triage (Sat 7 Nov 12:00)<br>`MU4-FEWIRE` [#75](https://github.com/arda-tuz/explainable-cv-screening-pipeline/issues/75) Front-end final wiring: C12 contract regeneration from the controllers, drift fixes, UI polish (Tue 10 Nov 23:59)<br>`MU4-OPS` [#76](https://github.com/arda-tuz/explainable-cv-screening-pipeline/issues/76) SC-9 coverage gate switched on, purge SQL (docs/ops/purge-posting.sql), README run section (17.6), final double C2 run and closure checklist (17.8.2) (Tue 10 Nov 23:59) | 1645 |
 
 Planned sequencing (GR-3): every other S4 WP that runs the application starts its green phase after MU4-INTEG (Saturday 12:00); until then its owner writes the scenarios that are still open.
 
@@ -308,12 +308,12 @@ Ordered by sprint and member. "Builds" lists the types (by package); "Shared-fil
 - **Uses:** AL0-KERNEL, AR1-SANVAL.
 - **Used by:** AL2-ORACLE, AL2-PIPELINE, AL2-PROMPTS, BE2-E2EBASE, BE2-GATEWAY, BE2-ILLM, MU2-APPVIEWS, MU2-PERSIST, AL3-EVIDENCE, AL3-STAGES, BE3-GWASM, BE3-UC04.
 
-#### AR1-SHELL - Application shell: properties, startup guard, profiles/yml, security chain, logging, EcspConfiguration, EcspAssembly skeleton + block 1
+#### AR1-SHELL - Application shell: properties, startup guard, profiles/yml, security chain, logging, EcspConfiguration core
 
 - **Owner:** Arda. **Deadline:** Fri 23 Oct 23:59. **Effort:** 877 EP. **Kind:** code. **Issue:** [#9](https://github.com/arda-tuz/explainable-cv-screening-pipeline/issues/9).
-- **Delivers:** Spring Boot shell: `EcspProperties` (17.1.9), `EcspStartupGuard` (17.1.10), `application.yml`, profiles and overlays (17.1.4-17.1.8), `.env.example` (17.1.11), the security chain (17.2), logging with request id, PII scrubbing and key masking plus `logback-spring.xml` (17.3), Actuator settings (17.4), `EcspConfiguration` (3.5.4) and the `EcspAssembly` skeleton: records `Ports` and `Overrides`, fields, block 1, `start()`, `close()` and accessors (3.5.2, 3.5.5).
-- **Builds (13 types):** `infrastructure.config`: EcspAssembly, EcspConfiguration, EcspProperties, EcspStartupGuard; `infrastructure.config.logging`: ApiKeyMask, ApiKeyMaskingConverter, ApiKeyMaskingThrowableConverter, PiiScrubber, PiiScrubbingMembersCustomizer, RequestIdFilter; `infrastructure.config.security`: AccessTokenFilter, ProblemAuthenticationEntryPoint, SecurityConfiguration.
-- **Shared-file parts:** ASM:skeleton, ASM:1, CFG:core.
+- **Delivers:** Spring Boot shell: `EcspProperties` (17.1.9), `EcspStartupGuard` (17.1.10), `application.yml`, profiles and overlays (17.1.4-17.1.8), `.env.example` (17.1.11), the security chain (17.2), logging with request id, PII scrubbing and key masking plus `logback-spring.xml` (17.3), Actuator settings (17.4), and the core of `EcspConfiguration` (3.5.4): properties registration, startup guard bean and `ecspJobIds`. The readiness group starts as `readinessState,db` (AR3-UC01 adds `ocr`).
+- **Builds (12 types):** `infrastructure.config`: EcspConfiguration, EcspProperties, EcspStartupGuard; `infrastructure.config.logging`: ApiKeyMask, ApiKeyMaskingConverter, ApiKeyMaskingThrowableConverter, PiiScrubber, PiiScrubbingMembersCustomizer, RequestIdFilter; `infrastructure.config.security`: AccessTokenFilter, ProblemAuthenticationEntryPoint, SecurityConfiguration.
+- **Shared-file parts:** CFG:core.
 - **Files:** `backend/ecsp-app/src/main/resources/application*.yml`, `logback-spring.xml`; `.env.example`.
 - **Specification:** 3.5, 8.15, 10.10, 14.2, 17.0, 17.1.1, 17.1.2, 17.1.3, 17.1.4, 17.1.5, 17.1.6, 17.1.8, 17.1.9, 17.1.10, 17.1.11, 17.2, 17.3.2, 17.3.3, 17.3.4, 17.3.5, 17.3.7, 17.3.8, 17.4, 17.6.3, 17.11.
 - **Used by:** BE2-E2EBASE, BE2-FAKECLAUDE.
@@ -330,7 +330,7 @@ Ordered by sprint and member. "Builds" lists the types (by package); "Shared-fil
 
 - **Owner:** Arda. **Deadline:** Fri 23 Oct 23:59. **Effort:** 237 EP. **Kind:** code. **Issue:** [#11](https://github.com/arda-tuz/explainable-cv-screening-pipeline/issues/11).
 - **Delivers:** API leaf classes that no use case owns: `ApiJsonConfiguration`, `ValidationTexts`, `ApiErrors`, `OpenApiConfiguration` (15.9), `ApiIds`, `ApiParameterException`, `SpaForwardController` and `SpaResourceConfig` (15.11, 16.16.2).
-- **Builds (8 types):** `api`: ApiErrors, ApiIds, ApiJsonConfiguration, ApiParameterException, OpenApiConfiguration, SpaForwardController, ValidationTexts; `infrastructure.config`: SpaResourceConfig.
+- **Builds (9 types):** `api`: ApiErrors, ApiIds, ApiJsonConfiguration, ApiParameterException, FieldErrorDto, OpenApiConfiguration, SpaForwardController, ValidationTexts; `infrastructure.config`: SpaResourceConfig.
 - **Specification:** 15.1, 15.9, 15.11, 16.16.
 - **Uses:** AL0-KERNEL, AR0-SKEL.
 - **Used by:** BE3-UC04, MU3-JOBS.
@@ -491,7 +491,7 @@ Ordered by sprint and member. "Builds" lists the types (by package); "Shared-fil
 #### AR2-GATE - PrivacyGate (Sanitized Channel gate) + assembly block 3
 
 - **Owner:** Arda. **Deadline:** Fri 30 Oct 23:59. **Effort:** 374 EP. **Kind:** code. **Issue:** [#28](https://github.com/arda-tuz/explainable-cv-screening-pipeline/issues/28).
-- **Delivers:** `GuardScanner`, `Inspection`, `PrivacyGate`, `GateOutcome` (9.15.3-9.15.5, 9.22.8) and `EcspAssembly` block 3 (anonymization).
+- **Delivers:** `GuardScanner`, `Inspection`, `PrivacyGate`, `GateOutcome` (9.15.3-9.15.5, 9.22.8) and `EcspAssembly` block 3 (anonymization, merged on the integration morning (6.3)).
 - **Builds (4 types):** `anonymization`: GateOutcome, GuardScanner, Inspection, PrivacyGate.
 - **Shared-file parts:** ASM:3.
 - **Pattern evidence:** L3 `PrivacyGateTest`; ArchUnit A32, A33, A34, A35, A36, A46.
@@ -568,7 +568,7 @@ Ordered by sprint and member. "Builds" lists the types (by package); "Shared-fil
 #### BE2-ILLM - Claude/batch/fake adapters, schemas, provider factories (Abstract Factory) + assembly block 4
 
 - **Owner:** Berkay. **Deadline:** Fri 30 Oct 23:59. **Effort:** 1101 EP. **Kind:** code. **Issue:** [#36](https://github.com/arda-tuz/explainable-cv-screening-pipeline/issues/36).
-- **Delivers:** `infrastructure.llm` (10.5-10.10, 10.12): `ClaudeLlmAdapter`, `ClaudeBatchLlmAdapter`, `MessagesJson`, `ApiKey`, `ApiKeyFile`, `SchemaFiles`, `SchemaTransformer`, `NetworkntSchemaValidator`, `FakeLlmClient`, `FakeResponses` with `fake-llm/` resources, the provider factories and model catalogs, `JacksonStructuredOutputParser` (10.8); `EcspAssembly` block 4 and the helpers `stageModels`, `selection`, `promptVersions`, `priceTable`.
+- **Delivers:** `infrastructure.llm` (10.5-10.10, 10.12): `ClaudeLlmAdapter`, `ClaudeBatchLlmAdapter`, `MessagesJson`, `ApiKey`, `ApiKeyFile`, `SchemaFiles`, `SchemaTransformer`, `NetworkntSchemaValidator`, `FakeLlmClient`, `FakeResponses` with `fake-llm/` resources, the provider factories and model catalogs, `JacksonStructuredOutputParser` (10.8); `EcspAssembly` block 4 and the helpers `stageModels`, `selection`, `promptVersions`, `priceTable` (merged on the integration morning, 6.3).
 - **Builds (16 types):** `infrastructure.json`: JacksonStructuredOutputParser; `infrastructure.llm`: AnthropicProviderFactory, ApiKey, ApiKeyFile, ClaudeBatchLlmAdapter, ClaudeLlmAdapter, ClaudeSettings, ConfiguredModelCatalog, FakeLlmClient, FakeModelCatalog, FakeProviderFactory, FakeResponses, MessagesJson, NetworkntSchemaValidator, SchemaFiles, SchemaTransformer.
 - **Shared-file parts:** ASM:4, ASM:helpers.
 - **Pattern evidence:** L3 `ProviderFactoriesTest`; ArchUnit A6, A29, A50.
@@ -608,9 +608,9 @@ Ordered by sprint and member. "Builds" lists the types (by package); "Shared-fil
 #### MU2-PERSIST - JPA adapters, transactions, Spring port wiring
 
 - **Owner:** Mustafa. **Deadline:** Fri 30 Oct 23:59. **Effort:** 784 EP. **Kind:** code. **Issue:** [#40](https://github.com/arda-tuz/explainable-cv-screening-pipeline/issues/40).
-- **Delivers:** JPA adapters (14.7 except `JpaJobRepository`), `StoredTrail`, the LLM stores, `SpringTransactionRunner` (14.8) and the Spring wiring of `EcspAssembly.Ports` in `EcspConfiguration`.
+- **Delivers:** JPA adapters (14.7 except `JpaJobRepository`), `StoredTrail`, the LLM stores, `SpringTransactionRunner` (14.8), the `MementoStateJson` and `DomainJson` beans of `EcspConfiguration`, and the Spring wiring of `EcspAssembly.Ports` (merged on the integration morning (6.3)).
 - **Builds (9 types):** `infrastructure.persistence`: JpaApplicationRepository, JpaHistoryRepository, JpaLlmCacheStore, JpaLlmRequestLog, JpaPostingRepository, JpaProfileRepository, JpaSpendLedger, StoredTrail; `infrastructure.tx`: SpringTransactionRunner.
-- **Shared-file parts:** CFG:ports.
+- **Shared-file parts:** CFG:json, CFG:ports.
 - **Pattern evidence:** ArchUnit A7, A11.
 - **Specification:** 3.5, 4.11, 5.9, 10.11, 13.16, 14.0, 14.1, 14.7, 14.8, 14.12.
 - **Uses:** AL0-KERNEL, AR1-PORTS, AR1-SANVAL, BE1-BUILDER, BE1-TRAILS, BE1-VALUES, MU1-DB, MU1-LIFECYCLE, MU2-JSON, MU2-REPO.
@@ -628,7 +628,7 @@ Ordered by sprint and member. "Builds" lists the types (by package); "Shared-fil
 
 - **Owner:** Mustafa. **Deadline:** Fri 30 Oct 23:59. **Effort:** 679 EP. **Kind:** code. **Issue:** [#42](https://github.com/arda-tuz/explainable-cv-screening-pipeline/issues/42).
 - **Delivers:** `ScreeningService` skeleton (`Collaborators`, fields, constructor, shared private helpers) with F4 and F6; `ApiExceptionHandler` and `ErrorTexts` (15.3); `PostingController` and `ApplicationController` with their first endpoints; the DTOs of 15.4 these need (posting, requirement, strategy configuration, application summary, failure view, problem detail).
-- **Builds (20 types):** `api`: ApiConstraints, ApiExceptionHandler, ApplicationController, ApplicationSummaryDto, ErrorTexts, FailureViewDto, FieldErrorDto, HalfStep, HalfStepValidator, PostingController, PostingViewDto, ProblemDetailDto, RequirementDraftDto, RequirementDto, RubricCriterionDto, RubricParametersDto, StrategyConfigDto, StrategyParametersDto, WeightedParametersDto; `application`: ScreeningService.
+- **Builds (19 types):** `api`: ApiConstraints, ApiExceptionHandler, ApplicationController, ApplicationSummaryDto, ErrorTexts, FailureViewDto, HalfStep, HalfStepValidator, PostingController, PostingViewDto, ProblemDetailDto, RequirementDraftDto, RequirementDto, RubricCriterionDto, RubricParametersDto, StrategyConfigDto, StrategyParametersDto, WeightedParametersDto; `application`: ScreeningService.
 - **Shared-file parts:** SS:skeleton, F4, F6, EP:getPosting, EP:listApplications.
 - **Pattern evidence:** ArchUnit A9, A13, A47, A48, A49.
 - **Specification:** 4.9, 13.0, 13.1, 13.5, 13.18, 15.0, 15.1, 15.2, 15.3, 15.4, 15.5, 15.10, 15.12.
@@ -693,7 +693,7 @@ Ordered by sprint and member. "Builds" lists the types (by package); "Shared-fil
 #### AR3-UC01 - UC-01 code: page chain, OCR proxy, text adapters, intake, importer, system facts, F5/F7/F8/F19 + endpoints + DTOs + assembly block 2
 
 - **Owner:** Arda. **Deadline:** Fri 6 Nov 23:59. **Effort:** 2246 EP. **Kind:** code. **Issue:** [#49](https://github.com/arda-tuz/explainable-cv-screening-pipeline/issues/49).
-- **Delivers:** UC-01 code: `extraction` (page chain PAT-16, OCR proxy PAT-17, text-layer gate), `infrastructure.text` adapters (PDFBox, Tika, Tesseract, `SectionSplitter` with the algorithm of 8.13.4), `application.intake`, `ApplicationImporter` (13.6), the review flow (13.7), `SystemFacts` (13.14), `OcrHealthIndicator`; Facade F5, F7, F8, F19 with their endpoints and DTOs, `SystemInfoController`; `EcspAssembly` block 2.
+- **Delivers:** UC-01 code: `extraction` (page chain PAT-16, OCR proxy PAT-17, text-layer gate), `infrastructure.text` adapters (PDFBox, Tika, Tesseract, `SectionSplitter` with the algorithm of 8.13.4), `application.intake`, `ApplicationImporter` (13.6), the review flow (13.7), `SystemFacts` (13.14), `OcrHealthIndicator` together with the `ocr` member of the readiness group in `application.yml` (17.1.4); Facade F5, F7, F8, F19 with their endpoints and DTOs, `SystemInfoController`; `EcspAssembly` block 2 (merged on the integration morning, 6.3).
 - **Builds (38 types):** `api`: ApplicationViewDto, DetectorProvenanceDto, ImportItemDto, ImportResultDto, PiiFindingDto, RedactionSpanDto, ReviewDecisionDto, StageModelDto, SystemInfoController, SystemInfoViewDto, UploadRejectedException; `application`: ApplicationImporter, SystemFacts; `application.intake`: FileTypeDetector, OfficeZipGuard, UploadChecks; `extraction` (all 9 types: GuardedOcrEngine, OcrPageReader, OcrStats, PageInput, PageReader, PageReaders, TextLayerPageReader, TextLayerQualityGate, UnreadablePageReader); `infrastructure.config.health`: OcrHealthIndicator; `infrastructure.text` (all 12 types: ImagePreprocessor, OfficeTempFile, PageImageScanner, PageTextNormalizer, PdfBoxDocumentProbe, PdfBoxTextExtractor, SectionKind, SectionSplitter, TessdataLocator, TesseractOcrAdapter, TextExtractorFactory, TikaOfficeTextExtractor).
 - **Shared-file parts:** F5, F7, F8, F19, EP:importApplications, EP:getApplication, EP:reviewApplication, EP:getSystemInfo, ASM:2.
 - **Pattern evidence:** L3 `PageReaderChainTest`, `GuardedOcrEngineTest`; ArchUnit A4, A5.
@@ -733,7 +733,7 @@ Ordered by sprint and member. "Builds" lists the types (by package); "Shared-fil
 #### BE3-GWASM - Gateway assembly, PII guard, circuit breaker + assembly block 6
 
 - **Owner:** Berkay. **Deadline:** Fri 6 Nov 23:59. **Effort:** 387 EP. **Kind:** code. **Issue:** [#53](https://github.com/arda-tuz/explainable-cv-screening-pipeline/issues/53).
-- **Delivers:** `PiiGuardLlmClient`, `CircuitBreakerLlmClient` with `BreakerState` and `BreakerSettings`, `GatewayParts`, `LlmGatewayAssembler`, `LlmGateway` (10.4.3, 10.4.7, 10.4.10); `EcspAssembly` blocks 5 and 6.
+- **Delivers:** `PiiGuardLlmClient`, `CircuitBreakerLlmClient` with `BreakerState` and `BreakerSettings`, `GatewayParts`, `LlmGatewayAssembler`, `LlmGateway` (10.4.3, 10.4.7, 10.4.10); `EcspAssembly` blocks 5 and 6 (merged on the integration morning (6.3)).
 - **Builds (7 types):** `gateway`: BreakerSettings, BreakerState, CircuitBreakerLlmClient, GatewayParts, LlmGateway, LlmGatewayAssembler, PiiGuardLlmClient.
 - **Shared-file parts:** ASM:5, ASM:6.
 - **Pattern evidence:** L3 `LlmGatewayAssemblerTest`, `CircuitBreakerLlmClientTest`.
@@ -906,11 +906,12 @@ Ordered by sprint and member. "Builds" lists the types (by package); "Shared-fil
 - **Specification:** 14.12, 15.12, 17.3.8, 18.4, 18.5, 18.11.10, 18.12.
 - **Uses:** MU3-E2E, MU4-INTEG.
 
-#### MU4-INTEG - Integration morning: EcspAssembly blocks 7-9, final EcspConfiguration beans, first full C2 run, failure triage
+#### MU4-INTEG - Integration morning: EcspAssembly (skeleton, block 1, blocks 7-9, merge of all blocks), final EcspConfiguration beans, first full C2 run, failure triage
 
 - **Owner:** Mustafa. **Deadline:** Sat 7 Nov 12:00. **Effort:** 150 EP. **Kind:** code. **Issue:** [#74](https://github.com/arda-tuz/explainable-cv-screening-pipeline/issues/74).
-- **Delivers:** Integration morning, Saturday 7 Nov, merged by 12:00: `EcspAssembly` blocks 7-9 (3.5.2), the final `EcspConfiguration` beans (3.5.4), the first full C2 run with every E2E class, and the triage of each failure to the owner of the failing part.
-- **Shared-file parts:** ASM:7, ASM:8, ASM:9, CFG:final.
+- **Delivers:** Integration morning, Saturday 7 Nov, merged by 12:00: `EcspAssembly` (3.5.2) with its skeleton (constants, records `Ports` and `Overrides`, fields, constructor head, `start()`, `close()`, accessors), block 1 and blocks 7-9, merged together with blocks 2-6 from their owners; the final `EcspConfiguration` beans (3.5.4) including `ecspClock` and the `EcspAssembly` bean, the first full C2 run with every E2E class, and the triage of each failure to the owner of the failing part.
+- **Builds (1 type):** `infrastructure.config`: EcspAssembly.
+- **Shared-file parts:** ASM:skeleton, ASM:1, ASM:7, ASM:8, ASM:9, CFG:final.
 - **Specification:** 3.5, 3.8.
 - **Uses:** AL3-CORPUS, AL3-E2E, AL3-EVIDENCE, AL3-FILTERS, AL3-PARSING, AL3-STAGES, AR3-E2E, AR3-PATTESTS, AR3-SCORING, AR3-UC01, BE3-E2E, BE3-GWASM, BE3-UC04, MU3-CORE, MU3-E2E, MU3-EVAL, MU3-FEPAGES, MU3-JOBS, MU3-MDC.
 - **Used by:** AL4-E2E, AL4-EVAL, AR4-E2E, AR4-NERCAL, BE4-E2E, BE4-LIVE.
@@ -975,22 +976,25 @@ The owner of an F-method also writes its endpoint, the DTOs of 15.4 it needs and
 
 ### 6.3 `EcspAssembly` (3.5.2) and `EcspConfiguration` (3.5.4)
 
+`EcspAssembly` compiles only when the types of its `Ports` record and fields exist, and some of them come in S3 (MU3-JOBS). So the class is merged once, on the integration morning, in the MU4-INTEG pull request (change request #89; GR-3 allows that morning). Each block is still written and tested by the WP named below and handed to MU4-INTEG before the morning.
+
 | Part | Content | WP | Sprint |
 |---|---|---|---|
-| ASM:skeleton | constants, records `Ports` and `Overrides`, fields, constructor head, `start()`, `close()`, accessors | AR1-SHELL (Arda) | S1 |
-| ASM:1 | block 1: kernel services (clock, sleeper, random, fingerprinter) | AR1-SHELL (Arda) | S1 |
-| ASM:2 | block 2: text extraction (OCR adapter, proxy, page chain, extractors, OCR gate) | AR3-UC01 (Arda) | S3 |
-| ASM:3 | block 3: anonymization (rule trees, NER models, detector ensemble, anonymizer, gate) | AR2-GATE (Arda) | S2 |
-| ASM:4 | block 4: LLM provider family (HTTP client, provider factory switch, model catalog, prices) | BE2-ILLM (Berkay) | S2 |
-| ASM:helpers | `stageModels`, `selection`, `promptVersions`, `priceTable` | BE2-ILLM (Berkay) | S2 |
-| ASM:5 | block 5: prompt-version check (needs `LlmRequestFactory.promptIdOf`, S2) | BE3-GWASM (Berkay) | S3 |
-| ASM:6 | block 6: gateway chain (guard, cache, budget, schema, breaker, retry, request log) | BE3-GWASM (Berkay) | S3 |
+| ASM:skeleton | constants, records `Ports` and `Overrides`, fields, constructor head, `start()`, `close()`, accessors | MU4-INTEG (Mustafa) | S4 |
+| ASM:1 | block 1: kernel services (clock, sleeper, random, fingerprinter) | MU4-INTEG (Mustafa) | S4 |
+| ASM:2 | block 2: text extraction (OCR adapter, proxy, page chain, extractors, OCR gate) | AR3-UC01 (Arda) | S3, merged S4 |
+| ASM:3 | block 3: anonymization (rule trees, NER models, detector ensemble, anonymizer, gate) | AR2-GATE (Arda) | S2, merged S4 |
+| ASM:4 | block 4: LLM provider family (HTTP client, provider factory switch, model catalog, prices) | BE2-ILLM (Berkay) | S2, merged S4 |
+| ASM:helpers | `stageModels`, `selection`, `promptVersions`, `priceTable` | BE2-ILLM (Berkay) | S2, merged S4 |
+| ASM:5 | block 5: prompt-version check (needs `LlmRequestFactory.promptIdOf`, S2) | BE3-GWASM (Berkay) | S3, merged S4 |
+| ASM:6 | block 6: gateway chain (guard, cache, budget, schema, breaker, retry, request log) | BE3-GWASM (Berkay) | S3, merged S4 |
 | ASM:7 | block 7: Verified Oracle, request factory, strategy registry binding | MU4-INTEG (Mustafa) | S4 |
 | ASM:8 | block 8: the six-filter pipeline | MU4-INTEG (Mustafa) | S4 |
 | ASM:9 | block 9: application layer (importer, screener, job runner, recovery, sandbox, explanation, system facts, Facade) | MU4-INTEG (Mustafa) | S4 |
-| CFG:core | `EcspConfiguration`: properties, guard, JSON mappers, clock, job ids, `EcspAssembly` bean | AR1-SHELL (Arda) | S1 |
-| CFG:ports | `EcspConfiguration`: the JPA adapters as `EcspAssembly.Ports` | MU2-PERSIST (Mustafa) | S2 |
-| CFG:final | `EcspConfiguration`: `ScreeningService`, `OcrEngine`, `NerModels` beans and `start()` call | MU4-INTEG (Mustafa) | S4 |
+| CFG:core | `EcspConfiguration`: properties, guard, job ids | AR1-SHELL (Arda) | S1 |
+| CFG:json | `EcspConfiguration`: `MementoStateJson` and `DomainJson` beans | MU2-PERSIST (Mustafa) | S2 |
+| CFG:ports | `EcspConfiguration`: the JPA adapters as `EcspAssembly.Ports` | MU2-PERSIST (Mustafa) | S2, merged S4 |
+| CFG:final | `EcspConfiguration`: `ecspClock`, the `EcspAssembly` bean, `ScreeningService`, `OcrEngine`, `NerModels` beans and `start()` call | MU4-INTEG (Mustafa) | S4 |
 
 ### 6.4 Other shared files
 
