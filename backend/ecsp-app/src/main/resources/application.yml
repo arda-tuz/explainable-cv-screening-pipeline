@@ -73,7 +73,7 @@ management:
       group:
         readiness:
           include: readinessState,db        # not "ner": degraded anonymization is allowed (DEC-OPS-09)
-          # TODO(AR3-UC01): add ocr back with OcrHealthIndicator, a missing group member stops the startup
+          # AR3-UC01 appends ",ocr" together with OcrHealthIndicator: a group member that does not exist stops the startup
         liveness:
           include: livenessState
   health:
