@@ -1,0 +1,226 @@
+package tr.edu.etu.singleton.ecsp;
+
+import static com.tngtech.archunit.base.DescribedPredicate.not;
+import static com.tngtech.archunit.core.domain.JavaClass.Predicates.resideInAPackage;
+import static com.tngtech.archunit.lang.syntax.ArchRuleDefinition.classes;
+import static com.tngtech.archunit.lang.syntax.ArchRuleDefinition.noClasses;
+import static com.tngtech.archunit.lang.syntax.ArchRuleDefinition.noFields;
+import static com.tngtech.archunit.library.Architectures.layeredArchitecture;
+import static com.tngtech.archunit.library.dependencies.SlicesRuleDefinition.slices;
+
+import com.tngtech.archunit.core.domain.JavaClass;
+import com.tngtech.archunit.core.importer.ImportOption;
+import com.tngtech.archunit.junit.AnalyzeClasses;
+import com.tngtech.archunit.junit.ArchTest;
+import com.tngtech.archunit.lang.ArchRule;
+import com.tngtech.archunit.library.GeneralCodingRules;
+import com.tngtech.archunit.library.dependencies.SliceAssignment;
+import com.tngtech.archunit.library.dependencies.SliceIdentifier;
+import java.util.Arrays;
+import java.util.List;
+
+/**
+ * ArchUnit suite of section 3.6 (L5, 18.8). Demonstrates Layered architecture; Ports and adapters;
+ * Composition Root; PAT-01; PAT-06 and, through the rules added by later work packages, every
+ * pattern of the rule catalogue 3.6.1 (each rule names the pattern it demonstrates).
+ *
+ * <p>BE1-ARCH writes the harness and the global rules A1, A2, A3, A10, A39, A40, A42, A43. Every
+ * other rule is added by the work package of responsibilities part 7.4, one field per rule, in its
+ * section below (GR-5: append only, never edit a rule of another work package).
+ */
+@AnalyzeClasses(
+    packages = "tr.edu.etu.singleton.ecsp",
+    importOptions = ImportOption.DoNotIncludeTests.class)
+class ArchitectureRulesTest {
+
+  static final String ROOT = "tr.edu.etu.singleton.ecsp";
+  static final String[] DOMAIN = {
+    ROOT + ".kernel..",
+    ROOT + ".spec..",
+    ROOT + ".posting..",
+    ROOT + ".history..",
+    ROOT + ".profile..",
+    ROOT + ".lifecycle..",
+    ROOT + ".anonymization..",
+    ROOT + ".port..",
+    ROOT + ".gateway..",
+    ROOT + ".oracle..",
+    ROOT + ".scoring..",
+    ROOT + ".pipeline..",
+    ROOT + ".extraction..",
+    ROOT + ".explanation..",
+    ROOT + ".sandbox.."
+  };
+  static final String APPLICATION = ROOT + ".application..";
+  static final String[] PURE = concat(DOMAIN, APPLICATION);
+  static final String API = ROOT + ".api..";
+  static final String COMPOSITION = ROOT + ".infrastructure.config..";
+  static final String INFRA = ROOT + ".infrastructure..";
+  static final String ASSEMBLY = "tr.edu.etu.singleton.ecsp.infrastructure.config.EcspAssembly";
+
+  // Declared before the rules: a static initializer may not forward-reference a later static field
+  // (javac "illegal forward reference"), and no_cycles below uses ECSP_SLICES.
+  /** Slices = rows of the dependency table 3.3.1 (DEC-ARC-11). Longest prefix first. */
+  static final List<String> SLICE_ROOTS =
+      List.of(
+          "anonymization.rules",
+          "anonymization",
+          "pipeline",
+          "port",
+          "application",
+          "infrastructure.config",
+          "infrastructure.persistence",
+          "infrastructure.json",
+          "infrastructure.llm",
+          "infrastructure.text",
+          "infrastructure.ner",
+          "infrastructure.tx",
+          "kernel",
+          "spec",
+          "posting",
+          "history",
+          "profile",
+          "lifecycle",
+          "gateway",
+          "oracle",
+          "scoring",
+          "extraction",
+          "explanation",
+          "sandbox",
+          "api");
+
+  static final SliceAssignment ECSP_SLICES =
+      new SliceAssignment() {
+        @Override
+        public SliceIdentifier getIdentifierOf(JavaClass c) {
+          String p = c.getPackageName();
+          if (p.equals(ROOT)) return SliceIdentifier.of("root");
+          if (!p.startsWith(ROOT + ".")) return SliceIdentifier.ignore();
+          String rel = p.substring(ROOT.length() + 1);
+          for (String s : SLICE_ROOTS) {
+            if (rel.equals(s) || rel.startsWith(s + ".")) return SliceIdentifier.of(s);
+          }
+          return SliceIdentifier.of(rel); // an unlisted package is its own slice
+        }
+
+        @Override
+        public String getDescription() {
+          return "ECSP slices of section 3.3.1";
+        }
+      };
+
+  // ---------------------------------------------------------------- A. layers, modules, libraries
+  // A1 layers - Layered architecture (BE1-ARCH)
+  // Temporary deviation from 3.6.2 (change request #95):
+  // Application and Infrastructure are optional layers because in S1 neither holds a class and
+  // ArchUnit fails an empty layer ("Layer 'Application' is empty"). This relaxes only the
+  // "layer is not empty" check; the access rules of both layers apply unchanged once they hold
+  // classes. Switch both back to .layer(..) when S2 adds their first classes.
+  @ArchTest
+  static final ArchRule layers =
+      layeredArchitecture()
+          .consideringOnlyDependenciesInLayers()
+          .layer("Composition")
+          .definedBy(resideInAPackage(COMPOSITION).or(resideInAPackage(ROOT)))
+          .layer("Api")
+          .definedBy(API)
+          .optionalLayer("Application")
+          .definedBy(APPLICATION)
+          .layer("Domain")
+          .definedBy(DOMAIN)
+          .optionalLayer("Infrastructure")
+          .definedBy(resideInAPackage(INFRA).and(not(resideInAPackage(COMPOSITION))))
+          .whereLayer("Composition")
+          .mayNotBeAccessedByAnyLayer()
+          .whereLayer("Api")
+          .mayOnlyBeAccessedByLayers("Composition")
+          .whereLayer("Application")
+          .mayOnlyBeAccessedByLayers("Api", "Composition", "Infrastructure")
+          .whereLayer("Infrastructure")
+          .mayOnlyBeAccessedByLayers("Composition")
+          .whereLayer("Domain")
+          .mayOnlyBeAccessedByLayers("Application", "Api", "Infrastructure", "Composition");
+
+  // A2 domain_imports_only_jdk - Ports and adapters (pure core, OD-4) (BE1-ARCH)
+  @ArchTest
+  static final ArchRule domain_imports_only_jdk =
+      classes()
+          .that()
+          .resideInAnyPackage(PURE)
+          .should()
+          .onlyDependOnClassesThat()
+          .resideInAnyPackage(concat(PURE, "java..", "javax.crypto.."));
+
+  // A3 restricted_jdk_apis_stay_out_of_pure_code - Ports and adapters (BE1-ARCH)
+  @ArchTest
+  static final ArchRule restricted_jdk_apis_stay_out_of_pure_code =
+      noClasses()
+          .that()
+          .resideInAnyPackage(PURE)
+          .should()
+          .dependOnClassesThat()
+          .resideInAnyPackage(
+              "java.net.http..", "java.sql..", "java.util.logging..", "java.beans..", "java.rmi..");
+
+  // A10 ports_do_not_know_application - Ports and adapters (BE1-ARCH)
+  @ArchTest
+  static final ArchRule ports_do_not_know_application =
+      noClasses()
+          .that()
+          .resideInAPackage(ROOT + ".port..")
+          .should()
+          .dependOnClassesThat()
+          .resideInAPackage(APPLICATION);
+
+  // ---------------------------------------------------------------- B. Template Method, Audited
+  // Step, Memento, Builder (rules of part 7.4 added by their work packages)
+
+  // ---------------------------------------------------------------- C. Strategy, Singleton
+  // (rules of part 7.4 added by their work packages)
+
+  // ---------------------------------------------------------------- D. Decorator, Abstract
+  // Factory, Verified Oracle, Sanitized Channel (rules of part 7.4 added by their work packages)
+
+  // ---------------------------------------------------------------- E. Observer, Sandboxed
+  // variant, general
+
+  // A39 no_static_mutable_fields - PAT-06 (the enum instance is the only static state, J-5)
+  // (BE1-ARCH)
+  @ArchTest
+  static final ArchRule no_static_mutable_fields =
+      noFields()
+          .that()
+          .areDeclaredInClassesThat()
+          .resideInAnyPackage(PURE)
+          .and()
+          .areStatic()
+          .should()
+          .notBeFinal();
+
+  // A40 no_cycles - Layered architecture (BE1-ARCH)
+  @ArchTest
+  static final ArchRule no_cycles = slices().assignedFrom(ECSP_SLICES).should().beFreeOfCycles();
+
+  // A41 no_system_streams and A44 no_jul are retired (DEC-TEST-16): logging hygiene, not a
+  // pattern; review rule 17.3 L4.
+  // A42 no_field_injection - Composition Root (BE1-ARCH)
+  @ArchTest
+  static final ArchRule no_field_injection =
+      GeneralCodingRules.NO_CLASSES_SHOULD_USE_FIELD_INJECTION;
+
+  // A43 no_generic_exceptions - PAT-01 (typed, coded failures feed the template's exhaustive
+  // mapping, 6.6) (BE1-ARCH)
+  @ArchTest
+  static final ArchRule no_generic_exceptions =
+      GeneralCodingRules.NO_CLASSES_SHOULD_THROW_GENERIC_EXCEPTIONS;
+
+  // ---------------------------------------------------------------- F. rules requested by
+  // sections 6, 9, 14, 15 (rules of part 7.4 added by their work packages)
+
+  // ---------------------------------------------------------------- helpers
+  static String[] concat(String[] first, String... more) {
+    String[] all = Arrays.copyOf(first, first.length + more.length);
+    System.arraycopy(more, 0, all, first.length, more.length);
+    return all;
+  }
+}

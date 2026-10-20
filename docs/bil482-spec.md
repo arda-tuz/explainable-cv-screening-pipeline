@@ -6,8 +6,8 @@
 |---|---|
 | Document | **ECSP - Explainable CV Screening Pipeline - Implementation Specification** |
 | File | `bil482-spec.md` (committed as `docs/bil482-spec.md` in the `ecsp/` repository) |
-| Version | 2.7 |
-| Date | 2026-10-19 |
+| Version | 2.8 |
+| Date | 2026-10-21 |
 | Status | Implementation baseline. Normative for the code base from its first commit. The work split and the schedule are kept in `responsibilities.md`, next to this file (19.1). |
 | Team | Singleton |
 | Course | BIL482 Design Patterns, Fall 2026, TOBB ETU (TOBB University of Economics and Technology); instructor Dr. Çiğdem Avcı |
@@ -27,6 +27,7 @@
 | 2.5 | 2026-10-16 | Editorial, no behaviour change: in `TextNormalizer.BREAKS` (9.5) the NEL character U+0085 is written as the regex escape `\\x85` instead of a `\u` escape, because GitHub rewrites that escape in issue descriptions and comments, and the issues of the work packages quote the normative code verbatim (`responsibilities.md`, rule GR-12). |
 | 2.6 | 2026-10-19 | Change request #84: owners check and merge their own pull requests, no review is requested (PO-4, 0.12.6, DEC-OPS-12, 17.7.1, 17.8.1 with the pull-request template, R-10). Process only, no behaviour change. |
 | 2.7 | 2026-10-19 | Change requests #86-#93: change requests need no team vote (0.12.6); S-BLD-01 accepts Flyway's "newer than verified" note for H2 (2.12); `EnumFeature.FAIL_ON_NUMBERS_FOR_ENUMS` (15.2.2, J-API-10); the readiness group starts without `ocr` until AR3-UC01 (17.1.4); `check-prompt-lock.sh` never fetches and checks the staged lock file (11.3.4); Dockerfile `ARG` comments on their own lines (17.5.1). |
+| 2.8 | 2026-10-21 | Change requests #95 and #97: A1 `layers` declares `Application` and `Infrastructure` as optional layers until both hold classes, because ArchUnit fails an empty layer (3.6.2); S1 bootstrap of the merge gate: until `main` holds the front-end and the first `pipeline` classes, the gate is C3 with `clean` (2.9.1, 17.7.3). Process and test harness only, no behaviour change. |
 
 ## Table of Contents
 
@@ -3280,7 +3281,7 @@ These commands supersede any differing recipe in sections 16.16.3 and 17.5; wher
 | # | Purpose | Command | What runs / result |
 |---|---|---|---|
 | C1 | Full build | `./mvnw -B clean verify` | enforcer, SPA build + Biome, compile with lint, all tests incl. Playwright E2E and the tr-locale execution, ArchUnit, Spotless, coverage gate; `ecsp-app/target/ecsp.jar` |
-| C2 | Merge gate (17.7.3; run on the rebased branch before every merge) | `./mvnw -B -ntp -Dplaywright.install.skip=false verify` | C1 plus the download of the Playwright browser builds (their OS libraries are in the image) |
+| C2 | Merge gate (17.7.3; run on the rebased branch before every merge; S1 bootstrap: C3 with `clean` until the front-end and the first `pipeline` classes are on `main`, 17.7.3) | `./mvnw -B -ntp -Dplaywright.install.skip=false verify` | C1 plus the download of the Playwright browser builds (their OS libraries are in the image) |
 | C3 | Fast backend loop | `./mvnw verify -Pbackend-only` | no Node, no SPA, no E2E, no gate; pattern tests, NegativeCompileTest, ArchUnit, Spotless, lint |
 | C4 | Everything except E2E | `./mvnw verify -DskipE2e` | like C1 without `e2e` tests and without the gate |
 | C5 | Executable JAR quickly | `./mvnw package -DskipTests` | `ecsp.jar` with SPA; no tests |
@@ -4943,12 +4944,13 @@ class ArchitectureRulesTest {
     };
 
     // ---------------------------------------------------------------- A. layers, modules, libraries
+    // Application and Infrastructure are optional while they hold no class (CR #95, scaffold check 4 below)
     @ArchTest static final ArchRule layers = layeredArchitecture().consideringOnlyDependenciesInLayers()
             .layer("Composition").definedBy(resideInAPackage(COMPOSITION).or(resideInAPackage(ROOT)))
             .layer("Api").definedBy(API)
-            .layer("Application").definedBy(APPLICATION)
+            .optionalLayer("Application").definedBy(APPLICATION)
             .layer("Domain").definedBy(DOMAIN)
-            .layer("Infrastructure").definedBy(resideInAPackage(INFRA).and(not(resideInAPackage(COMPOSITION))))
+            .optionalLayer("Infrastructure").definedBy(resideInAPackage(INFRA).and(not(resideInAPackage(COMPOSITION))))
             .whereLayer("Composition").mayNotBeAccessedByAnyLayer()
             .whereLayer("Api").mayOnlyBeAccessedByLayers("Composition")
             .whereLayer("Application").mayOnlyBeAccessedByLayers("Api", "Composition", "Infrastructure")
@@ -5225,7 +5227,7 @@ class ArchitectureRulesTest {
 }
 ```
 
-Scaffold checks for this class: (1) the primitive and array dependencies of records are reported by ArchUnit as `java.lang` / component types, so A2 needs no extra allowance **[verify at scaffold]**; (2) `try`-with-resources in a filter would add a synthetic `catch (Throwable)` and trip A17: filters do not hold resources (adapters do), so the rule stays as written; (3) `A2` must also pass for `ecsp-application` classes that reference `kernel` and other domain types: they are inside `PURE`.
+Scaffold checks for this class: (1) the primitive and array dependencies of records are reported by ArchUnit as `java.lang` / component types, so A2 needs no extra allowance **[verify at scaffold]**; (2) `try`-with-resources in a filter would add a synthetic `catch (Throwable)` and trip A17: filters do not hold resources (adapters do), so the rule stays as written; (3) `A2` must also pass for `ecsp-application` classes that reference `kernel` and other domain types: they are inside `PURE`; (4) ArchUnit fails an empty layer ("Layer 'Application' is empty"), and in S1 neither `application` nor `infrastructure` (minus `config`) holds a class, so A1 declares those two layers with `optionalLayer` (change request #95). This relaxes only the "layer is not empty" check; the access rules of both layers apply unchanged. Once `main` holds classes in both layers, they are switched back to `layer` (responsibilities part 7.4).
 
 ### 3.7 Components ARC-01..ARC-09 mapped to code
 
@@ -42926,6 +42928,8 @@ Check 3 runs `scripts/check-prompt-lock.sh` (11.3.4), which compares the staged 
 #### 17.7.3 Merge gate: `./mvnw verify` in the dev container
 
 Before a pull request is merged, its author rebases the branch on `main` and runs, in the container terminal, command C2 of 2.9.1: `cd backend && ./mvnw -B -ntp -Dplaywright.install.skip=false verify` (with the two coverage bootstrap flags of C14 while 18.9 allows them). The run must end with `BUILD SUCCESS`; the author pastes that line, the date and the commit id into the pull-request description (template of 17.8.1). The reviewer may run C2 again on the same commit; a red run blocks the merge. `main` therefore stays green (PO-5).
+
+**S1 bootstrap (change request #97).** C2 can't pass before `main` holds the front-end (`frontend/` with its lock file, MU1-FE: `npm ci` fails) and the first `pipeline` classes (AL2-PIPELINE: the `ecsp-coverage` enforcer `require-coverage-data` fails; the C14 flags lower only the thresholds). Until `main` holds both, the merge gate is C3 with `clean`: `cd backend && ./mvnw -B -ntp -Pbackend-only clean verify`; the pull request names this rule, says which condition is still missing and pastes the `BUILD SUCCESS` line, date and commit as above. From the first `main` that holds both, C2 applies again without exception.
 
 What `./mvnw verify` must include for the merge gate to mean "green" (owned by the Build and Testing sections, listed here so the gate's contract is explicit): Spotless `check`; enforcer rules; front-end `npm ci`, `npm run lint`, `npm run build` (which runs `tsc --noEmit`, 16.1.1) through frontend-maven-plugin (Front-end section 16.16.1); the pattern-demonstration tests of `ecsp-domain`, `ecsp-application` and `ecsp-infrastructure` (L3, 18.7); ArchUnit rules; the Playwright-for-Java E2E suite (AT-01..AT-10, Chromium headless shell, Firefox and WebKit installed by the `playwright-install` exec execution (Firefox/WebKit for the FE-AC-15 smoke) when `-Dplaywright.install.skip=false`; the browser system libraries are already in the dev image); the `tr-TR` locale Surefire execution `tr-locale` (DEC-BUILD-06); the JaCoCo coverage gate in module `ecsp-coverage` (SC-9, NFR-07: LINE >= 0.70 for `pipeline`, `scoring`, `history`, DEC-BUILD-08); `NegativeCompileTest` (NC-00..NC-08). Compiler warnings are errors on every machine (DEC-BUILD-04); the local escape hatch `-Decsp.failOnWarning=false` is never part of the merge gate. The normative mapping of these items to POM executions is sections 2.5.4 and 2.6.
 
