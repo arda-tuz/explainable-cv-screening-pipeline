@@ -1,6 +1,6 @@
 # ECSP - Responsibilities and Schedule
 
-Version 1.4, 2026-10-19. Companion of `bil482-spec.md` (version 2.7); both are mirrored by the GitHub issues of the work packages (rule GR-12). The specification says **what** ECSP is; this file says **who** builds each part, **in which sprint**, and **how** the work is handed over. Plain numbers such as 9.22 or 13.5.1 always refer to sections of the specification; this file's own parts are written Part 1 to Part 12 (part 1.2 is the Definition of Done). Identifiers such as PAT-21, AT-03 or E2E-75 are defined in the specification.
+Version 1.5, 2026-10-21. Companion of `bil482-spec.md` (version 2.8); both are mirrored by the GitHub issues of the work packages (rule GR-12). The specification says **what** ECSP is; this file says **who** builds each part, **in which sprint**, and **how** the work is handed over. Plain numbers such as 9.22 or 13.5.1 always refer to sections of the specification; this file's own parts are written Part 1 to Part 12 (part 1.2 is the Definition of Done). Identifiers such as PAT-21, AT-03 or E2E-75 are defined in the specification.
 
 Scope: development of the product only. Reports, other documents, presentations and course assignment packages are not part of this plan (part 11).
 
@@ -49,7 +49,7 @@ The owner checks every item before merging and writes `DoD checked` in the pull-
 | DoD-1 | Every type and member listed for the WP in part 5 exists with the package, kind, modifiers, record components and signatures of its section; nothing else public was added (package-private helpers allowed, 3.4). | Owner against 3.4 and the named sections. |
 | DoD-2 | Every pattern participant carries its Javadoc role line exactly as in the "Pattern role(s)" column of 3.4; non-participants carry none. | `grep -rn "Pattern:" backend/*/src/main/java` against 3.4. |
 | DoD-3 | Pattern code (`ecsp-domain`, `ecsp-application`) imports only the JDK allow-list (DEC-PAT-35); no library type, no static mutable state, constructor injection with `Objects.requireNonNull`, records copy collections, CV-derived records override `toString`, `Optional` only as a return type (J-rules of 0.8.1). | Enforcer, A2, A39, A42; owner. |
-| DoD-4 | C2 (`./mvnw -B -ntp -Dplaywright.install.skip=false verify`) is green on the rebased branch inside the dev container; the `BUILD SUCCESS` line, date and commit are in the description (17.7.3). Until MU4-OPS switches the SC-9 gate on in S4, C2 may run with the coverage bootstrap flags of 18.9 (2.9 C14); never after that and never in the final runs of 10 Nov. | Line in the pull-request description. |
+| DoD-4 | C2 (`./mvnw -B -ntp -Dplaywright.install.skip=false verify`) is green on the rebased branch inside the dev container; the `BUILD SUCCESS` line, date and commit are in the description (17.7.3). Until MU4-OPS switches the SC-9 gate on in S4, C2 may run with the coverage bootstrap flags of 18.9 (2.9 C14); never after that and never in the final runs of 10 Nov. S1 bootstrap (change request #97, 17.7.3): until `main` holds the front-end (MU1-FE) and the first `pipeline` classes (AL2-PIPELINE), the gate is `./mvnw -B -ntp -Pbackend-only clean verify`, and the description names this rule and the missing condition. | Line in the pull-request description. |
 | DoD-5 | The pattern evidence of part 7 for this WP exists and passes (L3 cases complete, NC fixture with its diagnostic, ArchUnit rule); every E2E scenario of the WP uses the canonical method name of 18.4/18.5 (rule GR-7 for `@Disabled`). | Owner against sections 5 and 7. |
 | DoD-6 | No test outside DEC-TEST-16: behaviour is proven end to end; a non-E2E test is only a pattern-demonstration test that names its pattern; assertion-free tests are rejected. | Owner against 18.7.5. |
 | DoD-7 | Every new configuration key is in `EcspProperties` and 17.1 with its default; every new error code is thrown by code of the same pull request and is a row of 15.3.3 with its `ErrorTexts` entry, or matches `ErrorTexts.INTERNAL_PREFIXES`. | Owner against 15.3.3 and 17.1; `ConfigurationFailFastTest`. |
@@ -74,7 +74,7 @@ Extra items by kind of WP:
 
 ### 1.3 Merge and integration rules
 
-- **MI-1** `main` is always green: a pull request is merged only after C2 passes on the rebased branch and its line is in the description (17.7.3).
+- **MI-1** `main` is always green: a pull request is merged only after C2 passes on the rebased branch and its line is in the description (17.7.3; S1 bootstrap of DoD-4 until the front-end and the first `pipeline` classes are on `main`).
 - **MI-2** Configuration keys, error codes and ArchUnit rules are added in the same pull request as the code that reads, throws or is protected by them.
 - **MI-3** Until MU4-FEWIRE the committed `frontend/openapi/openapi.json` is the contract-first file of MU1-CONTRACT; `OpenApiContractTest` is written in S3 and made green in S4 after the regeneration. `src/api/generated/**` is never committed (16.4.1).
 - **MI-4** `V1__init.sql` is written completely by MU1-DB and never edited after its merge; a later schema need is a new `V2__<snake_case>.sql` file agreed with Mustafa first. Prompt changes are new version files (11.3.4).
@@ -1117,6 +1117,8 @@ A41 and A44 are retired (3.6.1). Every other rule is enabled by the WP below, in
 | A22, A23 | Arda | AR3-PATTESTS | S3 |
 | A24, A25 | Arda | AR3-SCORING | S3 |
 | A38 | Berkay | BE3-UC04 | S3 |
+
+A1 starts with `Application` and `Infrastructure` as optional layers (change request #95, 3.6.2 scaffold check 4). Berkay switches both back to `layer` in his first pull request after `main` holds classes in both layers.
 
 ### 7.5 End-to-end classes (18.4, 18.5, 18.1.3)
 
