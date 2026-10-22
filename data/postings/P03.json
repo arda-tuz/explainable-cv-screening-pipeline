@@ -1,0 +1,47 @@
+{
+  "title": "Test Automation Engineer",
+  "description": "We are looking for a test automation engineer for the quality assurance team of our payments platform. You will automate web UI and service tests and make them run in the CI pipeline.",
+  "minYearsExperience": 3,
+  "requirements": [
+    {
+      "id": null,
+      "text": "Web UI test automation with Selenium or Playwright",
+      "kind": "REQUIRED"
+    },
+    {
+      "id": null,
+      "text": "Writing test automation code in Java or Python",
+      "kind": "REQUIRED"
+    },
+    {
+      "id": null,
+      "text": "REST API test automation (Postman, REST Assured or similar)",
+      "kind": "REQUIRED"
+    },
+    {
+      "id": null,
+      "text": "Running automated tests in a CI pipeline (Jenkins, GitLab CI)",
+      "kind": "REQUIRED"
+    },
+    {
+      "id": null,
+      "text": "Test planning and defect tracking (Jira or similar)",
+      "kind": "REQUIRED"
+    },
+    {
+      "id": null,
+      "text": "Performance testing with JMeter or k6",
+      "kind": "PREFERRED"
+    },
+    {
+      "id": null,
+      "text": "Behaviour-driven development with Cucumber",
+      "kind": "PREFERRED"
+    },
+    {
+      "id": null,
+      "text": "Preparing test environments with Docker",
+      "kind": "PREFERRED"
+    }
+  ]
+}

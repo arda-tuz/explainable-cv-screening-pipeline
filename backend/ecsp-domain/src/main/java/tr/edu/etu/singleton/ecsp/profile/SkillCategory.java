@@ -1,0 +1,13 @@
+package tr.edu.etu.singleton.ecsp.profile;
+
+public enum SkillCategory {
+  PROGRAMMING_LANGUAGE,
+  FRAMEWORK_OR_LIBRARY,
+  TOOL_OR_PLATFORM,
+  DATABASE,
+  METHOD_OR_PRACTICE,
+  DOMAIN_KNOWLEDGE,
+  LANGUAGE_SKILL,
+  SOFT_SKILL,
+  OTHER
+}

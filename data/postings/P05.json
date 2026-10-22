@@ -1,0 +1,32 @@
+{
+  "title": "Software Engineering Intern",
+  "description": "We are looking for computer engineering students for our summer internship programme. You will be paired with an experienced engineer and work in a real product team. No prior work experience is required.",
+  "minYearsExperience": 0,
+  "requirements": [
+    {
+      "id": null,
+      "text": "Basic proficiency in a programming language such as Java, Python or C#",
+      "kind": "REQUIRED"
+    },
+    {
+      "id": null,
+      "text": "Basic knowledge of data structures and algorithms",
+      "kind": "REQUIRED"
+    },
+    {
+      "id": null,
+      "text": "Basic familiarity with version control in Git",
+      "kind": "REQUIRED"
+    },
+    {
+      "id": null,
+      "text": "Undergraduate student in computer engineering or a related field",
+      "kind": "REQUIRED"
+    },
+    {
+      "id": null,
+      "text": "Clear written communication in English within a team",
+      "kind": "REQUIRED"
+    }
+  ]
+}
