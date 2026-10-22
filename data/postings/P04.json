@@ -1,0 +1,52 @@
+{
+  "title": "Frontend Developer (React + TypeScript)",
+  "description": "Join a product team that builds the merchant dashboard of a payments platform. You will build accessible, well-tested React interfaces and work closely with designers and backend engineers.",
+  "minYearsExperience": 3,
+  "requirements": [
+    {
+      "id": null,
+      "text": "Production experience with React",
+      "kind": "REQUIRED"
+    },
+    {
+      "id": null,
+      "text": "Strong TypeScript skills",
+      "kind": "REQUIRED"
+    },
+    {
+      "id": null,
+      "text": "Semantic HTML and responsive CSS",
+      "kind": "REQUIRED"
+    },
+    {
+      "id": null,
+      "text": "Integrating front ends with REST or GraphQL APIs",
+      "kind": "REQUIRED"
+    },
+    {
+      "id": null,
+      "text": "Git-based collaboration and code review",
+      "kind": "REQUIRED"
+    },
+    {
+      "id": null,
+      "text": "Next.js or another server-side rendering framework",
+      "kind": "PREFERRED"
+    },
+    {
+      "id": null,
+      "text": "Component and unit testing (Jest, Testing Library)",
+      "kind": "PREFERRED"
+    },
+    {
+      "id": null,
+      "text": "Accessibility practice (WCAG)",
+      "kind": "PREFERRED"
+    },
+    {
+      "id": null,
+      "text": "Design-system or Storybook experience",
+      "kind": "PREFERRED"
+    }
+  ]
+}

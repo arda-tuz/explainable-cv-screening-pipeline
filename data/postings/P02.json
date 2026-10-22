@@ -1,0 +1,47 @@
+{
+  "title": "Data Analyst",
+  "description": "We are looking for a Data Analyst to support the product and sales decisions of our retail teams with data. You will build dashboards, run ad hoc analyses and present your findings to the business units in plain language.",
+  "minYearsExperience": 2,
+  "requirements": [
+    {
+      "id": null,
+      "text": "Querying and analysing data with SQL",
+      "kind": "REQUIRED"
+    },
+    {
+      "id": null,
+      "text": "Data cleaning and analysis with Python (pandas)",
+      "kind": "REQUIRED"
+    },
+    {
+      "id": null,
+      "text": "Reporting and dashboard development with Power BI or Tableau",
+      "kind": "REQUIRED"
+    },
+    {
+      "id": null,
+      "text": "Basic statistics (distributions, hypothesis tests)",
+      "kind": "REQUIRED"
+    },
+    {
+      "id": null,
+      "text": "Presenting findings clearly to non-technical stakeholders",
+      "kind": "REQUIRED"
+    },
+    {
+      "id": null,
+      "text": "Data pipeline (ETL/ELT) experience with dbt or Airflow",
+      "kind": "PREFERRED"
+    },
+    {
+      "id": null,
+      "text": "Cloud data warehouse experience such as BigQuery or Snowflake",
+      "kind": "PREFERRED"
+    },
+    {
+      "id": null,
+      "text": "A/B test design and analysis",
+      "kind": "PREFERRED"
+    }
+  ]
+}

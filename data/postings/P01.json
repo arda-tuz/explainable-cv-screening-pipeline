@@ -1,0 +1,52 @@
+{
+  "title": "Senior Java Backend Developer",
+  "description": "We build the card-payment platform behind a network of online shops. You will design, build and operate Java services in a team of six, own services end to end and mentor junior engineers.",
+  "minYearsExperience": 5,
+  "requirements": [
+    {
+      "id": null,
+      "text": "Professional Java backend development experience (Java 17 or newer)",
+      "kind": "REQUIRED"
+    },
+    {
+      "id": null,
+      "text": "Hands-on experience building REST APIs with Spring Boot",
+      "kind": "REQUIRED"
+    },
+    {
+      "id": null,
+      "text": "Solid SQL and relational database experience (schema design, query tuning)",
+      "kind": "REQUIRED"
+    },
+    {
+      "id": null,
+      "text": "Automated testing practice (unit and integration tests, for example JUnit)",
+      "kind": "REQUIRED"
+    },
+    {
+      "id": null,
+      "text": "Version control with Git and work in a CI pipeline",
+      "kind": "REQUIRED"
+    },
+    {
+      "id": null,
+      "text": "Containers and orchestration (Docker, Kubernetes)",
+      "kind": "PREFERRED"
+    },
+    {
+      "id": null,
+      "text": "Event streaming or messaging (Kafka, RabbitMQ)",
+      "kind": "PREFERRED"
+    },
+    {
+      "id": null,
+      "text": "Cloud platform experience (AWS, Azure or GCP)",
+      "kind": "PREFERRED"
+    },
+    {
+      "id": null,
+      "text": "Performance tuning and observability (metrics, tracing)",
+      "kind": "PREFERRED"
+    }
+  ]
+}
