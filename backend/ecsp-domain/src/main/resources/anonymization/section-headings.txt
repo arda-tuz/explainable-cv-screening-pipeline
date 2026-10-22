@@ -1,0 +1,37 @@
+# Every other CV heading (zone end, header zone of 9.22.2, header and pair filters); aligned with section 8.
+# Team-curated (spec 9.14.1, 9.14.3). One entry per line, natural spelling; folded at load time (Lexicon.entryKey).
+Summary
+Profile
+Professional Summary
+About Me
+Objective
+Career Objective
+Experience
+Work Experience
+Professional Experience
+Employment History
+Education
+Academic Background
+Skills
+Technical Skills
+Core Competencies
+Projects
+Certificates
+Certifications
+Courses
+Languages
+Awards
+Honors
+Publications
+Volunteering
+Volunteer Experience
+Hobbies
+Interests
+Personal Information
+Personal Details
+Contact
+Contact Information
+Memberships
+Activities
+Internships
+Internship
