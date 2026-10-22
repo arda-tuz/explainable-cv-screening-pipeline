@@ -1002,7 +1002,7 @@ The owner of an F-method also writes its endpoint, the DTOs of 15.4 it needs and
 |---|---|---|
 | `ArchitectureRulesTest` | BE1-ARCH (harness and global rules) | every WP with ArchUnit rules in part 7.4, one field per rule |
 | `NegativeCompileTest` and `compile-fail/` | BE1-ARCH (harness, NC-00) | the WPs of part 7.3, one fixture directory and one table row per case |
-| `ApiExceptionHandler`, `ErrorTexts`, `ErrorCodes` | MU2-FACADE, MU2-APPVIEWS (with the texts of every code already on `main`, change request #101) | every WP that introduces an error code adds its mapping and text (DoD-7) |
+| `ApiExceptionHandler`, `ErrorTexts`, `ErrorCodes` | MU2-FACADE, MU2-APPVIEWS (with the texts of every code already on `main`, change request #101) | every WP that introduces an error code after `ErrorTexts` exists on `main` adds its mapping and text (DoD-7) |
 | `PostingController`, `ApplicationController` | MU2-FACADE | see 6.2 |
 | `frontend/src/i18n/en.json` | MU1-FE | MU1-FEPAGES, MU3-FEPAGES (strings of their pages) |
 | `frontend/openapi/openapi.json` | MU1-CONTRACT (contract-first) | MU4-FEWIRE (regenerated), then every endpoint change (1.2, REST kind) |
