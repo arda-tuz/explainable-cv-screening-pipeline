@@ -1,0 +1,7 @@
+# Headings that open a references zone (person-reference-line, 9.11.3).
+# Team-curated (spec 9.14.1, 9.14.3). One entry per line, natural spelling; folded at load time (Lexicon.entryKey).
+References
+Reference
+Referees
+Referee
+Professional References

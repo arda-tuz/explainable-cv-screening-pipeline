@@ -1,0 +1,28 @@
+# File-name and metadata words that are never names (seed filter, 9.22.3).
+# Team-curated (spec 9.14.1, 9.14.3). One entry per line, natural spelling; folded at load time (Lexicon.entryKey).
+cv
+resume
+final
+new
+latest
+updated
+copy
+draft
+document
+untitled
+file
+user
+admin
+administrator
+owner
+microsoft
+office
+word
+libreoffice
+windows
+author
+unknown
+pc
+docx
+odt
+pdf

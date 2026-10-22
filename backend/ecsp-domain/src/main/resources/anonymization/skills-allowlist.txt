@@ -1,0 +1,64 @@
+# Skill and domain phrases that are never names (NER filter, gazetteer, gate bigram heuristic of 9.22); initial content, extended by the spike of 9.22.13.
+# Team-curated (spec 9.14.1, 9.14.3). One entry per line, natural spelling; folded at load time (Lexicon.entryKey).
+spring boot
+spring framework
+machine learning
+deep learning
+data science
+data engineering
+big data
+computer vision
+natural language processing
+power bi
+visual studio
+google cloud
+amazon web services
+microsoft azure
+react native
+node js
+unit testing
+test automation
+ci cd
+rest api
+scrum master
+product owner
+agile
+kanban
+jira
+confluence
+figma
+sketch
+adobe xd
+photoshop
+illustrator
+tableau
+excel
+sap
+oracle database
+sql server
+postgresql
+mongodb
+elasticsearch
+kubernetes
+terraform
+prometheus
+grafana
+selenium
+cypress
+playwright
+android studio
+xcode
+swiftui
+jetpack compose
+unity
+unreal engine
+linux
+windows server
+active directory
+cisco
+fortinet
+palo alto
+splunk
+wireshark
+metasploit
+burp suite
