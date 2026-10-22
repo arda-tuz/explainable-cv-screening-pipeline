@@ -8,6 +8,17 @@ import tr.edu.etu.singleton.ecsp.spec.Violation;
  * Pattern: Specification (ConcreteSpecification catalog) - PAT-18; Self-describing Strategy - H-7.
  * static final fields hold immutable lambdas (J-5). ORDER MATTERS: leaves first, composites last
  * (JLS 8.3.3). Messages are for the UI / RFC 9457 only and never contain CV text.
+ *
+ * <p>Teaching points (4.22): every posting and scoring-parameter rule is a first-class object with
+ * a name, an error code and a field path, so the same rules guard {@code createPosting}, {@code
+ * updatePosting}, {@code setStrategy} and the what-if sandbox instead of an {@code if} ladder that
+ * would be copied into each of them and drift, and every scoring strategy brings its own rule set
+ * through {@code parameterRules()} (H-7). Of the three uses of a Specification (validation,
+ * selection, building to order) ECSP uses validation only. {@code and} never short-circuits, so one
+ * answer lists every broken rule in composition order; only the type gate {@code parametersOf}
+ * stops the rules of the wrong parameter type. The combinators build a tree of rules as Composite
+ * does (compare PAT-15); the tree is built in code, not parsed from a language, which is why
+ * Interpreter is not used.
  */
 public final class PostingRules {
   private PostingRules() {}

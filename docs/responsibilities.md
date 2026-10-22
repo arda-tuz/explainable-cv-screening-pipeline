@@ -1,6 +1,6 @@
 # ECSP - Responsibilities and Schedule
 
-Version 1.5, 2026-10-21. Companion of `bil482-spec.md` (version 2.8); both are mirrored by the GitHub issues of the work packages (rule GR-12). The specification says **what** ECSP is; this file says **who** builds each part, **in which sprint**, and **how** the work is handed over. Plain numbers such as 9.22 or 13.5.1 always refer to sections of the specification; this file's own parts are written Part 1 to Part 12 (part 1.2 is the Definition of Done). Identifiers such as PAT-21, AT-03 or E2E-75 are defined in the specification.
+Version 1.6, 2026-10-22. Companion of `bil482-spec.md` (version 2.8); both are mirrored by the GitHub issues of the work packages (rule GR-12). The specification says **what** ECSP is; this file says **who** builds each part, **in which sprint**, and **how** the work is handed over. Plain numbers such as 9.22 or 13.5.1 always refer to sections of the specification; this file's own parts are written Part 1 to Part 12 (part 1.2 is the Definition of Done). Identifiers such as PAT-21, AT-03 or E2E-75 are defined in the specification.
 
 Scope: development of the product only. Reports, other documents, presentations and course assignment packages are not part of this plan (part 11).
 
@@ -52,7 +52,7 @@ The owner checks every item before merging and writes `DoD checked` in the pull-
 | DoD-4 | C2 (`./mvnw -B -ntp -Dplaywright.install.skip=false verify`) is green on the rebased branch inside the dev container; the `BUILD SUCCESS` line, date and commit are in the description (17.7.3). Until MU4-OPS switches the SC-9 gate on in S4, C2 may run with the coverage bootstrap flags of 18.9 (2.9 C14); never after that and never in the final runs of 10 Nov. S1 bootstrap (change request #97, 17.7.3): until `main` holds the front-end (MU1-FE) and the first `pipeline` classes (AL2-PIPELINE), the gate is `./mvnw -B -ntp -Pbackend-only clean verify`, and the description names this rule and the missing condition. | Line in the pull-request description. |
 | DoD-5 | The pattern evidence of part 7 for this WP exists and passes (L3 cases complete, NC fixture with its diagnostic, ArchUnit rule); every E2E scenario of the WP uses the canonical method name of 18.4/18.5 (rule GR-7 for `@Disabled`). | Owner against sections 5 and 7. |
 | DoD-6 | No test outside DEC-TEST-16: behaviour is proven end to end; a non-E2E test is only a pattern-demonstration test that names its pattern; assertion-free tests are rejected. | Owner against 18.7.5. |
-| DoD-7 | Every new configuration key is in `EcspProperties` and 17.1 with its default; every new error code is thrown by code of the same pull request and is a row of 15.3.3 with its `ErrorTexts` entry, or matches `ErrorTexts.INTERNAL_PREFIXES`. | Owner against 15.3.3 and 17.1; `ConfigurationFailFastTest`. |
+| DoD-7 | Every new configuration key is in `EcspProperties` and 17.1 with its default; every new error code is thrown by code of the same pull request and is a row of 15.3.3 with its `ErrorTexts` entry, or matches `ErrorTexts.INTERNAL_PREFIXES`. Until `ErrorTexts` exists on `main` (change request #101), the row of 15.3.3 is enough and the description lists the codes; the WP that creates `ErrorTexts` writes the entries of every code already on `main` (15.3.5). | Owner against 15.3.3 and 17.1; `ConfigurationFailFastTest`. |
 | DoD-8 | No CV text, raw extracted text, upload file name or LLM payload is logged or persisted outside the audited places (FR-01.5, NFR-06, 14.9). | Owner; `LogLeakTest` (E2E-68) from S4. |
 | DoD-9 | Retired: the Q&A notes file is a document (part 11). | - |
 | DoD-10 | Title and branch follow GR-9; the description lists the delivered types, the members added to shared files (GR-5) and links any deviation to a `change-request` issue. | Owner. |
@@ -1002,7 +1002,7 @@ The owner of an F-method also writes its endpoint, the DTOs of 15.4 it needs and
 |---|---|---|
 | `ArchitectureRulesTest` | BE1-ARCH (harness and global rules) | every WP with ArchUnit rules in part 7.4, one field per rule |
 | `NegativeCompileTest` and `compile-fail/` | BE1-ARCH (harness, NC-00) | the WPs of part 7.3, one fixture directory and one table row per case |
-| `ApiExceptionHandler`, `ErrorTexts`, `ErrorCodes` | MU2-FACADE, MU2-APPVIEWS | every WP that introduces an error code adds its mapping and text (DoD-7) |
+| `ApiExceptionHandler`, `ErrorTexts`, `ErrorCodes` | MU2-FACADE, MU2-APPVIEWS (with the texts of every code already on `main`, change request #101) | every WP that introduces an error code adds its mapping and text (DoD-7) |
 | `PostingController`, `ApplicationController` | MU2-FACADE | see 6.2 |
 | `frontend/src/i18n/en.json` | MU1-FE | MU1-FEPAGES, MU3-FEPAGES (strings of their pages) |
 | `frontend/openapi/openapi.json` | MU1-CONTRACT (contract-first) | MU4-FEWIRE (regenerated), then every endpoint change (1.2, REST kind) |
