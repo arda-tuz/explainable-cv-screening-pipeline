@@ -8,7 +8,9 @@ import static com.tngtech.archunit.lang.syntax.ArchRuleDefinition.noFields;
 import static com.tngtech.archunit.library.Architectures.layeredArchitecture;
 import static com.tngtech.archunit.library.dependencies.SlicesRuleDefinition.slices;
 
+import com.tngtech.archunit.base.DescribedPredicate;
 import com.tngtech.archunit.core.domain.JavaClass;
+import com.tngtech.archunit.core.domain.JavaConstructorCall;
 import com.tngtech.archunit.core.importer.ImportOption;
 import com.tngtech.archunit.junit.AnalyzeClasses;
 import com.tngtech.archunit.junit.ArchTest;
@@ -18,6 +20,11 @@ import com.tngtech.archunit.library.dependencies.SliceAssignment;
 import com.tngtech.archunit.library.dependencies.SliceIdentifier;
 import java.util.Arrays;
 import java.util.List;
+import java.util.Set;
+import java.util.stream.Collectors;
+import tr.edu.etu.singleton.ecsp.profile.CandidateProfile;
+import tr.edu.etu.singleton.ecsp.profile.CandidateProfileBuilder;
+import tr.edu.etu.singleton.ecsp.profile.MementoState;
 
 /**
  * ArchUnit suite of section 3.6 (L5, 18.8). Demonstrates Layered architecture; Ports and adapters;
@@ -175,6 +182,43 @@ class ArchitectureRulesTest {
   // ---------------------------------------------------------------- B. Template Method, Audited
   // Step, Memento, Builder (rules of part 7.4 added by their work packages)
 
+  // A19 wide_mementos_are_private - PAT-04 (BE1-BUILDER)
+  @ArchTest
+  static final ArchRule wide_mementos_are_private =
+      classes()
+          .that()
+          .resideInAPackage(ROOT + ".profile")
+          .and()
+          .areNestedClasses()
+          .and()
+          .haveSimpleNameEndingWith("Snapshot")
+          .should()
+          .bePrivate();
+
+  // A20 only_persistence_opens_mementos - PAT-04 (BE1-BUILDER)
+  @ArchTest
+  static final ArchRule only_persistence_opens_mementos =
+      noClasses()
+          .that()
+          .resideOutsideOfPackages(
+              ROOT + ".profile",
+              ROOT + ".infrastructure.persistence..",
+              ROOT + ".infrastructure.json..")
+          .should()
+          .dependOnClassesThat()
+          .belongToAnyOf(CandidateProfileBuilder.MementoCodec.class, MementoState.class);
+
+  // A21 profiles_only_from_builder - PAT-02 (BE1-BUILDER)
+  @ArchTest
+  static final ArchRule profiles_only_from_builder =
+      noClasses()
+          .that()
+          .doNotHaveFullyQualifiedName(CandidateProfileBuilder.class.getName())
+          .and()
+          .resideOutsideOfPackage(ROOT + ".infrastructure.json..")
+          .should()
+          .callConstructorWhere(constructs(CandidateProfile.class));
+
   // ---------------------------------------------------------------- C. Strategy, Singleton
   // (rules of part 7.4 added by their work packages)
 
@@ -218,6 +262,14 @@ class ArchitectureRulesTest {
   // sections 6, 9, 14, 15 (rules of part 7.4 added by their work packages)
 
   // ---------------------------------------------------------------- helpers
+  // constructs: used by A21 (BE1-BUILDER) and later rules
+  static DescribedPredicate<JavaConstructorCall> constructs(Class<?>... types) {
+    Set<String> names =
+        Arrays.stream(types).map(Class::getName).collect(Collectors.toUnmodifiableSet());
+    return DescribedPredicate.describe(
+        "constructs one of " + names, call -> names.contains(call.getTargetOwner().getName()));
+  }
+
   static String[] concat(String[] first, String... more) {
     String[] all = Arrays.copyOf(first, first.length + more.length);
     System.arraycopy(more, 0, all, first.length, more.length);
