@@ -6,8 +6,8 @@
 |---|---|
 | Document | **ECSP - Explainable CV Screening Pipeline - Implementation Specification** |
 | File | `bil482-spec.md` (committed as `docs/bil482-spec.md` in the `ecsp/` repository) |
-| Version | 2.8 |
-| Date | 2026-10-21 |
+| Version | 2.9 |
+| Date | 2026-10-22 |
 | Status | Implementation baseline. Normative for the code base from its first commit. The work split and the schedule are kept in `responsibilities.md`, next to this file (19.1). |
 | Team | Singleton |
 | Course | BIL482 Design Patterns, Fall 2026, TOBB ETU (TOBB University of Economics and Technology); instructor Dr. Çiğdem Avcı |
@@ -28,6 +28,7 @@
 | 2.6 | 2026-10-19 | Change request #84: owners check and merge their own pull requests, no review is requested (PO-4, 0.12.6, DEC-OPS-12, 17.7.1, 17.8.1 with the pull-request template, R-10). Process only, no behaviour change. |
 | 2.7 | 2026-10-19 | Change requests #86-#93: change requests need no team vote (0.12.6); S-BLD-01 accepts Flyway's "newer than verified" note for H2 (2.12); `EnumFeature.FAIL_ON_NUMBERS_FOR_ENUMS` (15.2.2, J-API-10); the readiness group starts without `ocr` until AR3-UC01 (17.1.4); `check-prompt-lock.sh` never fetches and checks the staged lock file (11.3.4); Dockerfile `ARG` comments on their own lines (17.5.1). |
 | 2.8 | 2026-10-21 | Change requests #95 and #97: A1 `layers` declares `Application` and `Infrastructure` as optional layers until both hold classes, because ArchUnit fails an empty layer (3.6.2); S1 bootstrap of the merge gate: until `main` holds the front-end and the first `pipeline` classes, the gate is C3 with `clean` (2.9.1, 17.7.3). Process and test harness only, no behaviour change. |
+| 2.9 | 2026-10-22 | Change request #102: `OcrResult` and `OcrHints` carry no role line in 8.7.1, matching 3.4.1 and section 4.21 (they are vocabulary of the PAT-07 Target and the PAT-17 Subject, not participants). Javadoc only, no behaviour change. |
 
 ## Table of Contents
 
@@ -19353,7 +19354,7 @@ package tr.edu.etu.singleton.ecsp.port;
 import java.util.Objects;
 
 /**
- * Pattern: Adapter (Target vocabulary) - PAT-07; Proxy (Subject vocabulary) - PAT-17. Result value of OcrEngine.recognize.
+ * Result value of OcrEngine.recognize (vocabulary of the PAT-07 Target and the PAT-17 Subject; not a participant, 3.4.1).
  * text: recognised text, lines separated by "\n", paragraphs by one blank line, stripped.
  * confidence: 0-100, character-weighted mean of the line confidences (0.0 when nothing was recognised).
  * characters: non-whitespace code points of text. words: maximal letter-or-digit runs containing a letter (PageText.wordCount).
@@ -19372,7 +19373,7 @@ public record OcrResult(String text, double confidence, int characters, int word
 package tr.edu.etu.singleton.ecsp.port;
 
 /**
- * Pattern: Adapter (Target vocabulary) - PAT-07; Proxy (Subject vocabulary) - PAT-17. Where the page image comes from.
+ * Where the page image comes from (vocabulary of the PAT-07 Target and the PAT-17 Subject; not a participant, 3.4.1).
  * One value since image uploads were removed (DEC-INPUT-FORMATS); kept so the port signature stays stable.
  */
 public enum OcrHints { PDF_PAGE }
