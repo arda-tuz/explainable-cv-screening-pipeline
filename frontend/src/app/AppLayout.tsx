@@ -3,9 +3,9 @@ import {
   Alert,
   Anchor,
   AppShell,
+  Box,
   Burger,
   Button,
-  Container,
   Drawer,
   Group,
   Stack,
@@ -153,9 +153,10 @@ export function AppLayout() {
       </Drawer>
       <AppShell.Main id="main" tabIndex={-1} style={{ outline: 'none' }}>
         <DegradedBanner />
-        <Container size="xl" px={{ base: 'lg', xs: 'xl' }} py="xl">
+        {/* Full width (16.10.1): pages place their own regions; reading text keeps ~68ch (.ecsp-reading). */}
+        <Box px={{ base: 'lg', sm: 'xl', lg: '2.5rem' }} py="xl">
           <Outlet />
-        </Container>
+        </Box>
       </AppShell.Main>
       <RouteFocus />
     </AppShell>

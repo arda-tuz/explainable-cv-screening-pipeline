@@ -1,4 +1,4 @@
-import { Button, Paper, Stack, Text, Title } from '@mantine/core';
+import { Box, Button, Stack, Text, Title } from '@mantine/core';
 import { Link } from 'react-router';
 
 export interface EmptyStateProps {
@@ -7,11 +7,11 @@ export interface EmptyStateProps {
   action?: { label: string; onClick?: () => void; to?: string };
 }
 
-/** Text-only empty state with at most one primary action (16.11.3, 16.13.5). */
+/** Text-only empty state with at most one primary action (16.11.3, 16.13.5); a rule above, no card. */
 export function EmptyState({ title, text, action }: EmptyStateProps) {
   return (
-    <Paper withBorder p="xl">
-      <Stack gap="sm" align="flex-start">
+    <Box py="xl" style={{ borderTop: '1px solid var(--ecsp-border-subtle)' }}>
+      <Stack gap="sm" align="flex-start" maw="60ch">
         <Title order={3}>{title}</Title>
         <Text>{text}</Text>
         {action !== undefined &&
@@ -23,6 +23,6 @@ export function EmptyState({ title, text, action }: EmptyStateProps) {
             <Button onClick={action.onClick}>{action.label}</Button>
           ))}
       </Stack>
-    </Paper>
+    </Box>
   );
 }
