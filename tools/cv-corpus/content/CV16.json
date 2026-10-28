@@ -1,0 +1,215 @@
+{
+  "id": "CV16",
+  "format": "docx",
+  "generator": "python-docx",
+  "layout": "table-sidebar",
+  "language": "en",
+  "conventions": "UK",
+  "photo": {
+    "present": false
+  },
+  "headerPii": true,
+  "primaryPosting": "P03",
+  "rankGroup": null,
+  "goldRank": null,
+  "intent": 31.0,
+  "pii": {
+    "fullName": "Callum Achterberg",
+    "nameParts": [
+      "Callum",
+      "Achterberg"
+    ],
+    "extraForms": [
+      "ACHTERBERG Callum",
+      "Achterberg, Callum",
+      "C. Achterberg",
+      "C.A.",
+      "Achterberg's",
+      "Callum's"
+    ],
+    "email": "callum.achterberg@example.co.uk",
+    "phone": "+44 7700 900116",
+    "phoneDigits": "447700900116",
+    "address": "7 Dummy Close, Bristol BS1 9ZZ",
+    "birthDate": "1993-02-14",
+    "birthDateDisplay": "14/02/1993",
+    "nationalId": "QQ 55 44 33 C",
+    "urls": [
+      "https://blog.example.org/achterberg"
+    ],
+    "metadataAuthor": "Callum Achterberg",
+    "metadataTitle": "CV - Callum Achterberg"
+  },
+  "protected": {
+    "titles": [
+      "Mr"
+    ],
+    "pronouns": [
+      "he",
+      "his"
+    ]
+  },
+  "employers": [
+    "Example Developer Tools Ltd",
+    "Sample Open Source Foundation"
+  ],
+  "skills": [
+    {
+      "id": "technical-writing",
+      "canonical": "Technical writing",
+      "aliases": [
+        "documentation"
+      ],
+      "mustExtract": true
+    },
+    {
+      "id": "markdown",
+      "canonical": "Markdown",
+      "aliases": [],
+      "mustExtract": true
+    },
+    {
+      "id": "python",
+      "canonical": "Python",
+      "aliases": [],
+      "mustExtract": true
+    },
+    {
+      "id": "selenium",
+      "canonical": "Selenium",
+      "aliases": [
+        "Selenium WebDriver"
+      ],
+      "mustExtract": true
+    },
+    {
+      "id": "jira",
+      "canonical": "Jira",
+      "aliases": [],
+      "mustExtract": true
+    },
+    {
+      "id": "git",
+      "canonical": "Git",
+      "aliases": [],
+      "mustExtract": true
+    },
+    {
+      "id": "docs-as-code",
+      "canonical": "Docs as code",
+      "aliases": [
+        "static site generators"
+      ],
+      "mustExtract": false
+    },
+    {
+      "id": "public-speaking",
+      "canonical": "Public speaking",
+      "aliases": [
+        "conference talks"
+      ],
+      "mustExtract": false
+    }
+  ],
+  "forbiddenSkills": [
+    "postman",
+    "rest assured",
+    "rest api test automation",
+    "jmeter",
+    "cucumber"
+  ],
+  "expectedSections": [
+    "profile",
+    "experience",
+    "education",
+    "skills"
+  ],
+  "sectionHeadings": {
+    "profile": "Profile",
+    "experience": "Experience",
+    "education": "Education",
+    "skills": "Skills"
+  },
+  "readingOrderProbes": [
+    "Skills",
+    "Profile",
+    "Experience",
+    "Education"
+  ],
+  "ocr": null,
+  "expected": {
+    "outcome": "processed",
+    "status": "ANONYMIZED",
+    "extractionMethod": "OFFICE_TEXT"
+  },
+  "document": {
+    "headerLines": [
+      "Callum Achterberg",
+      "+44 7700 900116",
+      "callum.achterberg@example.co.uk"
+    ],
+    "headline": "Technical Writer and Developer Advocate",
+    "contact": [
+      "7 Dummy Close, Bristol BS1 9ZZ",
+      "https://blog.example.org/achterberg"
+    ],
+    "personal": [
+      "Date of birth: 14/02/1993",
+      "National Insurance: QQ 55 44 33 C"
+    ],
+    "summary": "Technical writer and developer advocate. He writes tutorials and reference documentation in Markdown, keeps code samples running in Python and once automated screenshot checks for the docs site with Selenium. His testing work has always been about documentation, never about services.",
+    "experience": [
+      {
+        "role": "Developer Advocate",
+        "employer": "Example Developer Tools Ltd",
+        "location": "Bristol",
+        "start": "2021-04",
+        "end": null,
+        "bullets": [
+          "Write getting-started guides and video walkthroughs for the SDKs.",
+          "Run the docs-as-code pipeline; doc changes are reviewed in Git like code.",
+          "Track documentation bugs in Jira and close them with the product teams.",
+          "Gave eight conference talks about developer onboarding."
+        ]
+      },
+      {
+        "role": "Technical Writer",
+        "employer": "Sample Open Source Foundation",
+        "location": "Remote",
+        "start": "2017-09",
+        "end": "2021-03",
+        "bullets": [
+          "Maintained the user guide of a desktop application (900 pages).",
+          "Automated visual checks of the docs website with Selenium WebDriver and Python."
+        ]
+      }
+    ],
+    "education": [
+      {
+        "degree": "BA (Hons) English Language",
+        "institution": "Placeholder University of the West",
+        "start": "2011-09",
+        "end": "2014-06"
+      }
+    ],
+    "skills": [
+      {
+        "group": "Skills",
+        "items": [
+          "Technical writing",
+          "Markdown",
+          "Docs as code",
+          "Python",
+          "Selenium",
+          "Jira",
+          "Git",
+          "Public speaking"
+        ]
+      }
+    ],
+    "languages": [
+      "English (native)",
+      "Dutch (conversational)"
+    ]
+  }
+}

@@ -1,0 +1,216 @@
+{
+  "id": "CV14",
+  "format": "docx",
+  "generator": "soffice",
+  "layout": "table-sidebar",
+  "language": "en",
+  "conventions": "UK",
+  "photo": {
+    "present": true,
+    "kind": "synthetic-avatar",
+    "altText": "Photo of Oluwaseun Pemberton"
+  },
+  "headerPii": false,
+  "primaryPosting": "P01",
+  "rankGroup": "G1",
+  "goldRank": 5,
+  "intent": 18.0,
+  "pii": {
+    "fullName": "Oluwaseun Pemberton",
+    "nameParts": [
+      "Oluwaseun",
+      "Pemberton"
+    ],
+    "extraForms": [
+      "PEMBERTON Oluwaseun",
+      "Pemberton, Oluwaseun",
+      "O. Pemberton",
+      "O.P.",
+      "Pemberton's",
+      "Oluwaseun's"
+    ],
+    "email": "o.pemberton@example.co.uk",
+    "phone": "+44 7700 900114",
+    "phoneDigits": "447700900114",
+    "address": "33 Fixture Gardens, Leeds LS1 9ZZ",
+    "birthDate": "1987-12-09",
+    "birthDateDisplay": "09/12/1987",
+    "nationalId": "QQ 98 76 54 B",
+    "urls": [
+      "https://linkedin.example.com/in/oluwaseun-pemberton"
+    ],
+    "metadataAuthor": "Oluwaseun Pemberton",
+    "metadataTitle": "CV - Oluwaseun Pemberton"
+  },
+  "protected": {
+    "titles": [
+      "Mr"
+    ],
+    "pronouns": [
+      "he",
+      "his"
+    ],
+    "careerGapReason": "Career break 2019: parental leave"
+  },
+  "employers": [
+    "Example Retail Group plc",
+    "Sample Travel Ltd"
+  ],
+  "skills": [
+    {
+      "id": "product-management",
+      "canonical": "Product management",
+      "aliases": [
+        "product ownership"
+      ],
+      "mustExtract": true
+    },
+    {
+      "id": "roadmapping",
+      "canonical": "Roadmapping",
+      "aliases": [
+        "product roadmaps"
+      ],
+      "mustExtract": true
+    },
+    {
+      "id": "jira",
+      "canonical": "Jira",
+      "aliases": [],
+      "mustExtract": true
+    },
+    {
+      "id": "sql",
+      "canonical": "SQL",
+      "aliases": [
+        "basic SQL"
+      ],
+      "mustExtract": true
+    },
+    {
+      "id": "user-research",
+      "canonical": "User research",
+      "aliases": [
+        "customer interviews"
+      ],
+      "mustExtract": true
+    },
+    {
+      "id": "okr",
+      "canonical": "OKRs",
+      "aliases": [
+        "objectives and key results"
+      ],
+      "mustExtract": false
+    },
+    {
+      "id": "figma",
+      "canonical": "Figma",
+      "aliases": [],
+      "mustExtract": false
+    }
+  ],
+  "forbiddenSkills": [
+    "java",
+    "spring boot",
+    "kubernetes",
+    "kafka"
+  ],
+  "expectedSections": [
+    "profile",
+    "experience",
+    "education",
+    "skills",
+    "interests"
+  ],
+  "sectionHeadings": {
+    "profile": "Profile",
+    "experience": "Career History",
+    "education": "Education",
+    "skills": "Key Skills",
+    "interests": "Interests"
+  },
+  "readingOrderProbes": [
+    "Key Skills",
+    "Interests",
+    "Profile",
+    "Career History",
+    "Education"
+  ],
+  "ocr": null,
+  "expected": {
+    "outcome": "processed",
+    "status": "ANONYMIZED",
+    "extractionMethod": "OFFICE_TEXT"
+  },
+  "document": {
+    "headline": "Senior Product Manager",
+    "contact": [
+      "Oluwaseun Pemberton",
+      "33 Fixture Gardens, Leeds LS1 9ZZ",
+      "+44 7700 900114",
+      "o.pemberton@example.co.uk",
+      "https://linkedin.example.com/in/oluwaseun-pemberton"
+    ],
+    "personal": [
+      "Date of birth: 09/12/1987",
+      "National Insurance: QQ 98 76 54 B"
+    ],
+    "summary": "Product manager who has led checkout and loyalty products for nine years. He works closely with engineering teams but does not write production code; he reads SQL well enough to answer his own questions about conversion data.",
+    "experience": [
+      {
+        "role": "Senior Product Manager",
+        "employer": "Example Retail Group plc",
+        "location": "Leeds",
+        "start": "2020-01",
+        "end": null,
+        "bullets": [
+          "Own the checkout roadmap for 14 online shops; quarterly OKRs with three engineering teams.",
+          "Ran 60 customer interviews to redesign the returns journey; returns contacts fell by 22 percent.",
+          "Wrote user stories and acceptance criteria in Jira for a payments engineering team of six."
+        ]
+      },
+      {
+        "role": "Product Owner",
+        "employer": "Sample Travel Ltd",
+        "location": "Manchester",
+        "start": "2015-05",
+        "end": "2018-12",
+        "bullets": [
+          "Product owner for the loyalty app; prioritised the backlog with marketing and engineering.",
+          "Career break 2019: parental leave."
+        ]
+      }
+    ],
+    "education": [
+      {
+        "degree": "BA (Hons) Business Management",
+        "institution": "Placeholder University of Yorkshire",
+        "start": "2006-09",
+        "end": "2009-06"
+      }
+    ],
+    "skills": [
+      {
+        "group": "Key Skills",
+        "items": [
+          "Product management",
+          "Roadmapping",
+          "User research",
+          "OKRs",
+          "Jira",
+          "SQL (reading)",
+          "Figma"
+        ]
+      }
+    ],
+    "interests": [
+      "Cycling",
+      "Community choir"
+    ],
+    "languages": [
+      "English (native)",
+      "Yoruba (fluent)"
+    ]
+  }
+}
