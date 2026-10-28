@@ -10,7 +10,21 @@ import tr.edu.etu.singleton.ecsp.kernel.Invariants;
 import tr.edu.etu.singleton.ecsp.kernel.RunId;
 import tr.edu.etu.singleton.ecsp.kernel.Stage;
 
-/** Pattern: Memento (Caretaker) - PAT-04; Audited Step (AuditTrail, official) - PAT-09. Never reads memento contents. */
+/**
+ * Pattern: Memento (Caretaker) - PAT-04; Audited Step (AuditTrail, official) - PAT-09. Never reads memento contents.
+ *
+ * <p>Teaching points (4.8, 4.25): as GoF Caretaker it stores and returns mementos without ever
+ * looking inside them (only {@code before()} and {@code applicationId()} of the narrow interface);
+ * the restorable state (snapshot before a stage) and the evidence of what the stage did (its
+ * {@code StageRecord}) are two different entries. As the official trail of Audited Step it is
+ * append-only (a second write throws, so a history that explains a score cannot be rewritten
+ * later), and the trail is a sealed interface: only this class and the scratch {@code SandboxTrail}
+ * may write, both in this package (the same-package rule of {@code permits} in the unnamed module).
+ * Replay never copies: a RETRY or RESCORE trail inherits the parent's entries before the fork point
+ * by reference, reads the fork point's snapshot from the parent until it writes its own ("own
+ * entry, else parent at the fork point"), and accepts only completed parent stages; redacted early
+ * snapshots are never replay points, so stages 1-2 are re-run only by a new upload.
+ */
 public final class ScreeningHistory implements AuditTrail {
   private final RunId runId;
   private final TrailEntries entries;
