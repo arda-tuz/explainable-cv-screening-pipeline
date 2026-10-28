@@ -104,7 +104,7 @@ export function SystemInfoBar() {
       <Badge className="ecsp-status-badge" data-family={fake ? 'warning' : 'neutral'}>
         {fake ? t('header.providerFake') : t('header.providerAnthropic')}
       </Badge>
-      <Text ff="monospace" fz="0.8125rem" visibleFrom="md">
+      <Text size="sm" c="dimmed" visibleFrom="md">
         {data.model}
       </Text>
       {!data.llmAvailable && (
