@@ -99,7 +99,7 @@ export function Component() {
       )}
       {postings.data !== undefined && postings.data.length > 0 && (
         <Table.ScrollContainer minWidth={900}>
-          <Table stickyHeader>
+          <Table>
             <Table.Caption className="ecsp-visually-hidden">
               {t('pages.postings.caption')}
             </Table.Caption>
