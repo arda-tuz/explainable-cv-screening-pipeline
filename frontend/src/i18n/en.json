@@ -82,7 +82,9 @@
     "step2": "Upload CVs",
     "step3": "Screen and read the ranking",
     "step4": "Open a candidate to see why",
-    "privacy": "The AI only ever receives anonymized text."
+    "privacy": "The AI only ever receives anonymized text.",
+    "uploadFormats": "PDF, DOCX or ODT; image-only PDFs are read with OCR.",
+    "uploadDetails": "Word and LibreOffice files are read directly. A PDF without selectable text (an image-only PDF) is read with OCR and always goes to review before screening. Legacy .doc files, macro-enabled .docm files and password-protected documents are not accepted; save them as PDF, DOCX or ODT first."
   },
   "status": {
     "RECEIVED": {
@@ -207,7 +209,23 @@
   },
   "score": {
     "ariaLabel": "Score {{score}} out of 100",
-    "notScored": "Not scored"
+    "notScored": "Not scored",
+    "criterion": "Criterion",
+    "rawValue": "Raw value",
+    "weight": "Weight",
+    "points": "Points",
+    "totalScore": "Total score",
+    "tableCaption": "Contribution by criterion",
+    "chartLabel": "Contribution by criterion: {{items}}",
+    "rawValueNote": "Raw value from 0 to 1: requirement credit (met 1, partial 0.5, not met 0), relevant experience relative to the required years (at most 1), or the AI's 0-10 rubric rating divided by 10.",
+    "roundingNote": "Points are shown rounded; the total is computed from unrounded values.",
+    "knockOut": "Knock-out",
+    "noBreakdown": "No criterion breakdown: a required requirement is not met, so the score is 0.",
+    "byCriterion": "Contribution by criterion",
+    "parameters": "Strategy parameters",
+    "justification": "Justification",
+    "strengths": "Strengths",
+    "gaps": "Gaps"
   },
   "pages": {
     "login": {
@@ -291,6 +309,88 @@
         "dialogBody_other": "{{count}} applications were scored with the previous settings. Re-scoring reruns only Scoring and Justification and reuses the earlier stage results. Their current scores stay unchanged until you re-score.",
         "notNow": "Not now"
       }
+    },
+    "upload": {
+      "title": "Upload CVs",
+      "documentTitle": "Upload CVs - {{title}} - ECSP",
+      "dropzoneLabel": "Upload CV files (PDF, DOCX or ODT)",
+      "dropHere": "Drag PDF, DOCX or ODT files here",
+      "limits": "At most {{size}} and {{pages}} pages per file; up to {{files}} files and 200 MB per upload.",
+      "browse": "Browse files",
+      "namesStayLocal": "File names stay in this browser tab. They are never sent to the server or stored.",
+      "files": "Files ({{count}})",
+      "clear": "Clear list",
+      "import_one": "Import {{count}} file",
+      "import_other": "Import {{count}} files",
+      "overLimit": "Upload at most {{files}} files and 200 MB at a time. Remove some files from the list.",
+      "importing_one": "Importing {{count}} file: extracting text and anonymizing. This can take a few minutes for image-only PDFs.",
+      "importing_other": "Importing {{count}} files: extracting text and anonymizing. This can take a few minutes for image-only PDFs.",
+      "imported": "{{created}} imported, {{rejected}} not imported.",
+      "wrongType": "Not a PDF, DOCX or ODT file. Save it as PDF, DOCX or ODT and try again.",
+      "tooLarge": "Larger than {{size}}.",
+      "notSent": "Not sent",
+      "waiting": "Waiting for result",
+      "ready": "Ready to import",
+      "notImported": "Not imported",
+      "viewExisting": "View existing",
+      "review": "Review",
+      "viewDetails": "View details",
+      "queueCaption": "Files to import and their results",
+      "columns": {
+        "file": "File (this browser only)",
+        "size": "Size",
+        "result": "Result",
+        "extraction": "Text extraction",
+        "message": "Message",
+        "action": "Action",
+        "candidate": "Candidate",
+        "reason": "Reason"
+      },
+      "waitingForReview": "Waiting for review ({{count}})",
+      "waitingCaption": "Applications waiting for review",
+      "noneWaiting": "No application of this posting is waiting for review.",
+      "goToRanking": "Go to ranking"
+    },
+    "ranking": {
+      "title": "Ranking",
+      "documentTitle": "Ranking - {{title}} - ECSP",
+      "caption": "Ranked candidates for {{title}}, highest score first",
+      "screenAll": "Screen all pending ({{count}})",
+      "export": "Export Markdown",
+      "previewExport": "Preview export",
+      "previewTitle": "Export preview",
+      "nothingScored": "Nothing scored yet.",
+      "previousStrategy": "Previous strategy",
+      "previousStrategyHint": "scored before the strategy changed",
+      "summary": {
+        "total_one": "{{count}} application",
+        "total_other": "{{count}} applications",
+        "scored": "{{count}} scored",
+        "pending": "{{count}} pending",
+        "needsReview": "{{count}} needs review",
+        "failed": "{{count}} failed",
+        "cost": "LLM cost for this posting {{cost}}"
+      },
+      "columns": {
+        "rank": "Rank",
+        "candidate": "Candidate",
+        "score": "Score",
+        "status": "Status",
+        "justification": "Justification",
+        "scoredWith": "Scored with",
+        "actions": "Actions"
+      },
+      "actions": {
+        "REVIEW": "Review",
+        "SCREEN": "Screen",
+        "RETRY": "Retry",
+        "EXPLAIN": "Explain",
+        "WHAT_IF": "What-if"
+      },
+      "empty": {
+        "title": "No applications yet",
+        "text": "Upload CVs for this posting to see a ranking."
+      }
     }
   },
   "errors": {
@@ -331,5 +431,197 @@
     "remove": "Remove criterion {{n}}",
     "add": "Add criterion",
     "noPreferred": "This posting has no preferred requirements. A rubric criterion about preferred skills will score 0; set its weight to 0 and move it to another criterion for a full 0-100 range."
+  },
+  "sectionType": {
+    "CONTACT": "Contact",
+    "EDUCATION": "Education",
+    "EXPERIENCE": "Experience",
+    "SKILLS": "Skills",
+    "OTHER": "Other"
+  },
+  "gapSubject": {
+    "SNAPSHOT_BEFORE": "snapshot before the stage",
+    "RECORD": "stage record",
+    "FINAL_SNAPSHOT": "final snapshot",
+    "PROFILE": "scored profile"
+  },
+  "reviewDetail": {
+    "NAME_NOT_FOUND": "The candidate's name was not recognized. Check the text and add the name under Additional terms to redact.",
+    "NAME_LOW_CONFIDENCE": "The candidate's name was recognized with low confidence. Check that every form of the name is redacted.",
+    "ANONYMIZER_ERROR": "Part of the automatic redaction did not finish. Check the whole text for personal data.",
+    "RESIDUAL_PII_AFTER_PASS": "Personal data is still present after redaction. Check the highlighted passages.",
+    "KNOWN_VALUE_SURVIVED": "A name that was already redacted still appears somewhere in the text. Find it, add it under Additional terms to redact and confirm.",
+    "DETECTOR_UNAVAILABLE": "A name-detection model was not available, so the automatic redaction may have missed names. Check the whole text.",
+    "DETECTOR_DISAGREEMENT": "The name detectors disagreed about some words. Check the passages whose redactions show only one detector.",
+    "OCR_ORIGIN": "The text was read with OCR from an image-only PDF. Check it for recognition errors and personal data.",
+    "OCR_CONFIDENCE_BELOW_THRESHOLD": "The text was recognized with low confidence. Check it for recognition errors and personal data.",
+    "OCR_PAGE_TOO_FEW_WORDS": "A page read with OCR produced very little text. Check that no content is missing.",
+    "ERR-PII-BLOCKED": "A request to the AI service was blocked because it still contained personal data. Open the review, redact the remaining data and confirm; then screen the application again.",
+    "ERR-PII-PROVENANCE": "A request to the AI service was blocked because it contained data of another application. Use Retry; if it repeats, report the application id."
+  },
+  "jobs": {
+    "screeningInProgress": "Screening in progress",
+    "rescoringInProgress": "Re-scoring in progress",
+    "finishedScreening": "Screening finished",
+    "finishedRescoring": "Re-scoring finished",
+    "finishedCounts": "{{succeeded}} succeeded, {{failed}} failed, {{skipped}} skipped.",
+    "done": "{{completed}} of {{total}} applications done.",
+    "now": "Now: {{id}}, {{stage}} (stage {{number}} of {{count}}).",
+    "progressLabel": "Job progress",
+    "dismiss": "Dismiss",
+    "unknownJob": "Screening job not found"
+  },
+  "json": {
+    "notValid": "Not valid JSON"
+  },
+  "export": {
+    "download": "Download Markdown"
+  },
+  "cvText": {
+    "region": "Anonymized CV text",
+    "personalData": "(personal data: {{type}})",
+    "redactedBy": "Redacted by: {{detectors}}",
+    "redactedByReviewer": "Redacted by the reviewer"
+  },
+  "review": {
+    "title": "Review {{id}}",
+    "textExtraction": "Text extraction: {{method}}",
+    "confidence": "confidence {{value}}",
+    "nerUnavailable": "The local name-detection models are not available on this server, so names may be missed. Read the whole text carefully before confirming.",
+    "why": "Why this needs review",
+    "found": "Personal data found",
+    "rule": "rule {{rule}}",
+    "textHeading": "Anonymized text (what the AI would receive)",
+    "redactions_one": "Redactions: {{count}}",
+    "redactions_other": "Redactions: {{count}}",
+    "noText": "No anonymized text is stored for this application.",
+    "notWaiting": "This application is no longer waiting for review.",
+    "extraTerms": "Additional terms to redact",
+    "extraTermsHint": "Exact words or phrases the anonymizer missed. They are replaced locally before any AI call.",
+    "stillPresent": "Some possible personal data is still present. Check the highlighted places, then confirm again or reject.",
+    "confirm": "Confirm and continue",
+    "reject": "Reject application",
+    "rejectTitle": "Reject {{id}}?",
+    "rejectBody": "It will not be screened. This cannot be undone.",
+    "confirmed": "{{id}} confirmed. It is ready for screening.",
+    "rejected": "{{id}} rejected."
+  },
+  "explanation": {
+    "title": "Candidate {{id}}",
+    "documentTitle": "{{id}} - Explanation - ECSP",
+    "strategy": "Strategy",
+    "run": "Run",
+    "finished": "Finished",
+    "models": "Models",
+    "llmTotals": "LLM calls",
+    "llmTotalsValue": "{{calls}} calls ({{cached}} from cache), {{cost}}",
+    "notScored": "This application is not scored yet. The timeline shows the stages completed so far.",
+    "gapsTitle": "Part of the history is missing or damaged. The application is flagged for re-screening.",
+    "gapsRepair": "To repair it, upload the CV again for this posting.",
+    "gapLine": "{{stage}}, {{subject}}: {{message}} ({{code}})",
+    "afterScoring": "Evidence and Score are available after scoring.",
+    "tabs": {
+      "timeline": "Timeline",
+      "evidence": "Evidence",
+      "llm": "LLM calls",
+      "score": "Score",
+      "whatIf": "What-if"
+    }
+  },
+  "timeline": {
+    "inherited": "Kept from run #{{run}}",
+    "missing": "Missing:",
+    "seeBreakdown": "See the score breakdown",
+    "readJustification": "Read the justification",
+    "llmCall": "LLM call: {{prompt}}, {{model}}, {{input}} in / {{output}} out, {{cost}}",
+    "fromCache": "(from cache)",
+    "seeCall": "See the call",
+    "legendRun": "Solid line: done in this run",
+    "legendKept": "Dotted line: kept from an earlier run"
+  },
+  "snapshot": {
+    "show": "Show {{label}}",
+    "hide": "Hide {{label}}",
+    "before": "snapshot before {{stage}}",
+    "redactedTitle": "Redacted summary (no personal data is stored)",
+    "noTextYet": "No text had been extracted yet.",
+    "sections": "Sections present",
+    "none": "none",
+    "extraction": "Text extraction",
+    "ocrConfidence": "OCR confidence",
+    "pages": "Pages",
+    "images": "Images",
+    "fingerprint": "Raw-text fingerprint",
+    "fingerprintHint": "Keyed HMAC of the original text. The text itself is never stored.",
+    "jsonTitle": "Snapshot: {{label}}"
+  },
+  "evidence": {
+    "quoteLabel": "Evidence quote:",
+    "requirements": "Requirements ({{count}})",
+    "requirementsCaption": "Requirements of the posting with the verdict for this candidate",
+    "postingEdited": "The posting (requirements or strategy) was changed after this run judged the requirements.",
+    "removed": "Requirement removed from the posting",
+    "skills": "Skills ({{count}})",
+    "skillsCaption": "Skills with evidence from the CV",
+    "dropped_one": "{{count}} skill was dropped because its evidence was not found in the CV.",
+    "dropped_other": "{{count}} skills were dropped because their evidence was not found in the CV.",
+    "noSkills": "No skills with evidence were extracted.",
+    "experience": "Experience",
+    "experienceCaption": "Relevant experience",
+    "relevantYears": "Relevant experience: {{years}} years.",
+    "years": "{{years}} years",
+    "projects": "Relevant projects",
+    "columns": {
+      "requirement": "Requirement",
+      "kind": "Kind",
+      "verdict": "Verdict",
+      "strength": "Strength",
+      "reason": "Reason",
+      "evidence": "Evidence",
+      "skill": "Skill",
+      "level": "Level",
+      "years": "Years",
+      "role": "Role",
+      "duration": "Duration"
+    }
+  },
+  "llm": {
+    "totals": "{{calls}} calls, {{cached}} from cache, {{input}} input / {{output}} output tokens, {{cost}}",
+    "fromCache": "Served from cache - no cost",
+    "failedAttempt": "Attempt of a failed stage",
+    "tokens": "Tokens",
+    "tokensValue": "{{input}} input, {{output}} output, {{cacheRead}} cache read, {{cacheWrite}} cache write",
+    "cost": "Cost",
+    "attempts": "Attempts",
+    "latency": "Latency",
+    "requestId": "Request id",
+    "inputHash": "Input hash",
+    "copyHash": "Copy input hash",
+    "copied": "Copied",
+    "noResponse": "No response stored.",
+    "responseOf": "Response of {{prompt}}",
+    "deterministic": "No LLM call: {{strategy}} is deterministic."
+  },
+  "whatIf": {
+    "intro": "Try another strategy on the saved state before Scoring. Nothing is saved.",
+    "strategy": "Strategy",
+    "costTwo": "This what-if calls the AI service about twice (scoring and justification). It costs money and can take up to a minute.",
+    "costOne": "This what-if calls the AI service once (justification). It costs money and can take up to a minute.",
+    "run": "Run what-if",
+    "running": "Running what-if...",
+    "ready": "What-if result ready. Not saved.",
+    "bannerTitle": "What-if result - not saved",
+    "bannerText": "The official score, ranking and history are unchanged.",
+    "official": "Official",
+    "variant": "What-if (not saved)",
+    "variantShort": "What-if",
+    "change": "change: {{delta}}",
+    "changeColumn": "Change",
+    "comparison": "Comparison by criterion",
+    "chartLabel": "Points per criterion, official and what-if",
+    "showDiff": "Show text differences of the justifications",
+    "hideDiff": "Hide text differences",
+    "failed": "The what-if could not be completed at {{stage}}: {{message}} ({{code}}). The official score is unchanged.",
+    "calls": "AI calls made by this what-if ({{count}}, {{cost}})"
   }
 }
