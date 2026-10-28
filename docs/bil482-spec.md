@@ -6,8 +6,8 @@
 |---|---|
 | Document | **ECSP - Explainable CV Screening Pipeline - Implementation Specification** |
 | File | `bil482-spec.md` (committed as `docs/bil482-spec.md` in the `ecsp/` repository) |
-| Version | 2.9 |
-| Date | 2026-10-22 |
+| Version | 2.10 |
+| Date | 2026-10-28 |
 | Status | Implementation baseline. Normative for the code base from its first commit. The work split and the schedule are kept in `responsibilities.md`, next to this file (19.1). |
 | Team | Singleton |
 | Course | BIL482 Design Patterns, Fall 2026, TOBB ETU (TOBB University of Economics and Technology); instructor Dr. Çiğdem Avcı |
@@ -29,6 +29,7 @@
 | 2.7 | 2026-10-19 | Change requests #86-#93: change requests need no team vote (0.12.6); S-BLD-01 accepts Flyway's "newer than verified" note for H2 (2.12); `EnumFeature.FAIL_ON_NUMBERS_FOR_ENUMS` (15.2.2, J-API-10); the readiness group starts without `ocr` until AR3-UC01 (17.1.4); `check-prompt-lock.sh` never fetches and checks the staged lock file (11.3.4); Dockerfile `ARG` comments on their own lines (17.5.1). |
 | 2.8 | 2026-10-21 | Change requests #95 and #97: A1 `layers` declares `Application` and `Infrastructure` as optional layers until both hold classes, because ArchUnit fails an empty layer (3.6.2); S1 bootstrap of the merge gate: until `main` holds the front-end and the first `pipeline` classes, the gate is C3 with `clean` (2.9.1, 17.7.3). Process and test harness only, no behaviour change. |
 | 2.9 | 2026-10-22 | Change request #102: `OcrResult` and `OcrHints` carry no role line in 8.7.1, matching 3.4.1 and section 4.21 (they are vocabulary of the PAT-07 Target and the PAT-17 Subject, not participants). Javadoc only, no behaviour change. |
+| 2.10 | 2026-10-28 | Change request #105: the role line of `AuditTrail` is the 4.8 / 3.4.1 text `Audited Step (AuditTrail, sealed) - PAT-09; Memento (Caretaker) - PAT-04` in 4.25, 7.1 and 7.3.2 too; the `localRecords()` case of `ScreeningHistoryTest` (7.7, 18.7.1) is described as in the 7.3.2 code. Javadoc and wording only, no behaviour change. |
 
 ## Table of Contents
 
@@ -10051,7 +10052,7 @@ Do **not** use it when the steps are trivial and nobody needs to explain the res
 | Snapshot (Memento) | Immutable, opaque state before a step; may be redacted (not restorable) | `ProfileMemento` (`history`, narrow interface; `isRedacted()` = not restorable) + private nested `Snapshot`, `RedactedSnapshot` (`profile`) | `Memento (Memento, narrow interface) - PAT-04; Audited Step (Snapshot) - PAT-09` | 7 |
 | StepRecord | Immutable evidence of a step, including failed attempts | `StageRecord` (`history`) | `Audited Step (StepRecord) - PAT-09` | 7 |
 | ReadableTrail | Read side for explanation and replay; never inspects snapshot contents | `ReadableTrail` (`history`) | `Audited Step (ReadableTrail) - PAT-09` | 7 |
-| AuditTrail (Caretaker, sealed) | Stores snapshots and records in step order, append-only | `AuditTrail` (`history`) | `Memento (Caretaker) - PAT-04; Audited Step (AuditTrail) - PAT-09` | 7 |
+| AuditTrail (Caretaker, sealed) | Stores snapshots and records in step order, append-only | `AuditTrail` (`history`) | `Audited Step (AuditTrail, sealed) - PAT-09; Memento (Caretaker) - PAT-04` | 7 |
 | OfficialTrail | Persisted trail; may inherit a parent's entries by reference | `ScreeningHistory` (`history`) | `Memento (Caretaker) - PAT-04; Audited Step (AuditTrail, official) - PAT-09` | 7, 14 |
 | StepSequence | Runs steps in order, halts on failure, replays from a restorable snapshot, takes the final snapshot | `ScreeningPipeline` (`pipeline`) | `Template Method (Client) - PAT-01; Audited Step (StepSequence) - PAT-09; Observer (notifier) - PAT-10; Observable Audited Step - H-6` | 6 |
 | AuditContext | Subject + trail + halt flag of one run | `PipelineContext` (`pipeline`; `builder()`, `history()`, `isFailed()`, `markFailed(..)`) | `Audited Step (AuditContext) - PAT-09` | 6 |
@@ -16080,7 +16081,7 @@ What is **not** here (cross-references, not repeated):
 |---|---|---|---|---|
 | `CandidateProfileBuilder` (+ private `Snapshot`, `RedactedSnapshot`, public `MementoCodec`) | `profile/CandidateProfileBuilder.java` | final class | `Builder (ConcreteBuilder) - PAT-02; Memento (Originator) - PAT-04; Audited Step (Snapshotable) - PAT-09; Builder + Memento - H-2` | 7.2 |
 | `ReadableTrail` | `history/ReadableTrail.java` | interface | `Audited Step (ReadableTrail) - PAT-09; Memento (Caretaker, read side) - PAT-04` | 7.3 |
-| `AuditTrail` | `history/AuditTrail.java` | sealed interface | `Memento (Caretaker) - PAT-04; Audited Step (AuditTrail) - PAT-09` | 7.3 |
+| `AuditTrail` | `history/AuditTrail.java` | sealed interface | `Audited Step (AuditTrail, sealed) - PAT-09; Memento (Caretaker) - PAT-04` | 7.3 |
 | `TrailEntries` | `history/TrailEntries.java` | package-private final class | - (shared storage of both caretakers) | 7.3 |
 | `ScreeningHistory` | `history/ScreeningHistory.java` | final class | `Memento (Caretaker) - PAT-04; Audited Step (AuditTrail, official) - PAT-09` | 7.3 |
 | `SandboxTrail` | `history/SandboxTrail.java` | final class | `Audited Step (ScratchTrail, Sandboxed variant) - PAT-09; Memento (Caretaker) - PAT-04` | 7.3 |
@@ -16468,7 +16469,7 @@ public interface ReadableTrail {
     List<StageRecord> records();
 }
 
-/** Pattern: Memento (Caretaker) - PAT-04; Audited Step (AuditTrail) - PAT-09. Append-only write side (TR-1). */
+/** Pattern: Audited Step (AuditTrail, sealed) - PAT-09; Memento (Caretaker) - PAT-04. Append-only write side (TR-1). */
 public sealed interface AuditTrail extends ReadableTrail permits ScreeningHistory, SandboxTrail {
     void saveBefore(Stage stage, ProfileMemento memento);   // IllegalStateException("ERR-HISTORY-APPEND-ONLY") on a second write
     void record(StageRecord record);                         // same rule, keyed by record.stage()
@@ -17633,7 +17634,7 @@ Pattern-demonstration tests in `ecsp-domain/src/test` (JUnit 6 + AssertJ; DEC-TE
 |---|---|
 | `CandidateProfileBuilderTest` (`profile`) | the step-protocol table of 7.2.1 row by row; `withAnonymizedCv` makes `hasExtractedText()` false; `resume(..)`; `toString()` of the builder shows part names only (4.6) |
 | `ProfileMementoTest` (`profile`) | the redaction table of 7.2.3; DEC-MEM-01 (e.g. `createMemento(SKILL_EXTRACTION)` on a builder holding skills throws `ERR-INVARIANT`); `restore` codes `ERR-REPLAY-REDACTED` / `ERR-MEMENTO-FOREIGN`; the round-trip law of 7.2.5; `changeBetween` yields the six kinds and rejects a non-adjacent pair (DEC-MEM-02) (4.8) |
-| `ScreeningHistoryTest` (`history`) | TR-1, TR-2, TR-5, TR-6; fork-point read-through of `ScreeningHistory` and `SandboxTrail`; `resume` rejects later entries (`ERR-TRAIL-NOT-CONTINUABLE`); `Runs.retry` and `Runs.rescore` inherit exactly stages 1-2 and 1-4; `localRecords()` excludes official records; `AuditTrail.class.getPermittedSubclasses()` = `[ScreeningHistory, SandboxTrail]` (AC-07-10) |
+| `ScreeningHistoryTest` (`history`) | TR-1, TR-2, TR-5, TR-6; fork-point read-through of `ScreeningHistory` and `SandboxTrail`; `resume` rejects later entries (`ERR-TRAIL-NOT-CONTINUABLE`); `Runs.retry` and `Runs.rescore` inherit exactly stages 1-2 and 1-4; `localRecords()` holds only what the sandbox wrote (stages >= fork point); `AuditTrail.class.getPermittedSubclasses()` = `[ScreeningHistory, SandboxTrail]` (AC-07-10) |
 
 The gap rules, the stage summaries and the what-if comparison rows are behaviour, not facts of a pattern, and are proven end to end (DEC-TEST-16): E2E-98 (gap rules G1, G2, G4..G9 and the "not a gap" rows of 7.5.3), E2E-45 (G3), E2E-99 (the 7.5.5 templates and examples) and E2E-44 (`rows()` alignment and `scoreDelta()` rounding of 7.6.1).
 
@@ -44065,7 +44066,7 @@ Rules: PD-1 JUnit Jupiter 6 + AssertJ only (the whitelist of DEC-BUILD-02); hand
 | `PipelineEventPublisherTest` (`pipeline`) | PAT-10; H-6 | (a) events in rule-1 order for a 2-stage run; (b) a throwing listener stops neither the second listener nor the run, trail unchanged (AC-6-07); (c) failing stage -> `StageStarted, StageFinished(FAILED), RunFinished(failure)` (AC-6-06); (d) `silent()` publishes to nobody |
 | `CandidateProfileBuilderTest` (`profile`) | PAT-02; H-2 | the step-protocol table of 7.2.1 row by row ("requires" / "must be absent" -> `IllegalStateException`); `withAnonymizedCv` makes `hasExtractedText()` false; `build()` before `withJustification` throws; `resume(..)` gives `hasAnonymizedCv()` true and `hasSkills()` false; `toString()` shows part names only (J-12) |
 | `ProfileMementoTest` (`profile`) | PAT-04; H-2; Value Object | redaction table of 7.2.3; `createMemento(SKILL_EXTRACTION)` on a builder holding skills throws `ERR-INVARIANT` (DEC-MEM-01); `restore` codes `ERR-REPLAY-REDACTED`, `ERR-MEMENTO-FOREIGN`; round-trip law of 7.2.5 (`decode(encode(m))` equal for full and redacted); memento before SCORING restored into a fresh builder: `hasMatch()` true, `hasScore()` false; `changeBetween` yields the six kinds and rejects a non-adjacent pair (DEC-MEM-02); reflection: the concrete memento classes are `private` nested types (`Modifier.isPrivate`) |
-| `ScreeningHistoryTest` (`history`) | PAT-04 (Caretaker); PAT-09 (AuditTrail, Sandboxed variant) | TR-1, TR-2, TR-5, TR-6 of 7.3.1; append-only (`ERR-HISTORY-APPEND-ONLY` on a second `saveBefore`/`record` for a stage); `recordOf` missing -> `ERR-RECORD-MISSING`; fork-point read-through of `ScreeningHistory` and `SandboxTrail`; `inherit` only on an empty trail; `resume` rejects later entries (`ERR-TRAIL-NOT-CONTINUABLE`); `Runs.retry` / `Runs.rescore` inherit exactly stages 1-2 / 1-4; `localRecords()` excludes inherited records; `AuditTrail.class.getPermittedSubclasses()` = `[ScreeningHistory, SandboxTrail]` |
+| `ScreeningHistoryTest` (`history`) | PAT-04 (Caretaker); PAT-09 (AuditTrail, Sandboxed variant) | TR-1, TR-2, TR-5, TR-6 of 7.3.1; append-only (`ERR-HISTORY-APPEND-ONLY` on a second `saveBefore`/`record` for a stage); `recordOf` missing -> `ERR-RECORD-MISSING`; fork-point read-through of `ScreeningHistory` and `SandboxTrail`; `inherit` only on an empty trail; `resume` rejects later entries (`ERR-TRAIL-NOT-CONTINUABLE`); `Runs.retry` / `Runs.rescore` inherit exactly stages 1-2 / 1-4; `localRecords()` holds only what the sandbox wrote (stages >= fork point); `AuditTrail.class.getPermittedSubclasses()` = `[ScreeningHistory, SandboxTrail]` |
 | `ScoringStrategiesTest` (`scoring`) | PAT-03; H-7 | the three strategies interchangeable behind `ScoringStrategy` on one fixed `MatchResult` (each returns a `Score` in [0, 100] carrying its own `strategyName`); deterministic ones return empty `llmCalls`; `requiresLlm()` flags; `MustHaveFirstStrategy` holds a `WeightedSkillMatchStrategy` field and is not its subclass; every catalog `NAME` is upper snake case <= 64 chars (S-1 of 12.2). The worked examples EX-1..EX-5 are E2E-50 (formula arithmetic is behaviour, DEC-TEST-16) |
 | `StrategyRegistryTest` (`scoring`) | PAT-06; H-4 | `StrategyRegistry.class.isEnum()` and `values().length == 1`; no non-final instance field; two `bind(..)` calls with different `ScoringServices` give providers whose `LLM_RUBRIC` instances are distinct (`isNotSameAs`); `StrategyRegistry.INSTANCE.bind(services).get(new StrategyConfig("NO_SUCH", WeightedParameters.DEFAULT))` throws `UnknownStrategyException` (`ERR-UNKNOWN-STRATEGY`) whose valid names are `[LLM_RUBRIC, WEIGHTED_SKILL_MATCH, MUST_HAVE_FIRST]` (the registry itself has no lookup method, 12.6.1); `defaultName()` is `LLM_RUBRIC`; the bound provider's `descriptors(true)` are in catalog order and `descriptors(false)` marks only `LLM_RUBRIC` unavailable |
 | `PostingRulesTest` (`posting`) | PAT-18; H-7 | every leaf rule with one satisfying and one violating candidate (code, path, message of 12.7.2); `WEIGHTED` on a candidate with three faults returns three violations in composition order; class initialization of `PostingRules` succeeds (no `null` composite) |
