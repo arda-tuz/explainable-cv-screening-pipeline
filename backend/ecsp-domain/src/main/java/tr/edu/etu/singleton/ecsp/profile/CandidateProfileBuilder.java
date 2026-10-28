@@ -17,7 +17,23 @@ import tr.edu.etu.singleton.ecsp.kernel.Fingerprinter;
 import tr.edu.etu.singleton.ecsp.kernel.SectionType;
 import tr.edu.etu.singleton.ecsp.kernel.Stage;
 
-/** Pattern: Builder (ConcreteBuilder) - PAT-02; Memento (Originator) - PAT-04; Audited Step (Snapshotable) - PAT-09; Builder + Memento - H-2 */
+/**
+ * Pattern: Builder (ConcreteBuilder) - PAT-02; Memento (Originator) - PAT-04; Audited Step (Snapshotable) - PAT-09; Builder + Memento - H-2
+ *
+ * <p>Teaching points (4.6, 4.8): this is the GoF Builder with one ConcreteBuilder and the Product
+ * {@code CandidateProfile}; there is no abstract Builder (one representation) and no Director class
+ * (the order is the pipeline's filter order, each step done by another filter, possibly in another
+ * request, hence the long-lived {@code resume} entry). The construction protocol also carries a
+ * non-functional rule: {@code withAnonymizedCv} drops the raw text, so personal data cannot reach
+ * stages 3-6. As Memento Originator it keeps GoF's two interfaces with the type system: the
+ * mementos are private nested records behind the narrow {@code ProfileMemento} (nest-based access
+ * instead of C++ {@code friend}); {@code ProfileMemento} cannot be sealed, so {@code restore}
+ * rejects foreign implementations at run time. A memento is the state before a stage and never
+ * holds the stage's result (that belongs in its {@code StageRecord}); sharing parts between
+ * snapshots is safe only because every part is deeply immutable. Opacity is a compile-time
+ * property, not a security boundary, and persistence needs one explicit, narrow and checkable
+ * breach: {@code MementoCodec} (ArchUnit A20).
+ */
 public final class CandidateProfileBuilder {
 
   private final ApplicationId id;

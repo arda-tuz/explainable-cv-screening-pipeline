@@ -18,7 +18,9 @@ import tr.edu.etu.singleton.ecsp.kernel.ApplicationId;
 import tr.edu.etu.singleton.ecsp.kernel.ExtractionMethod;
 import tr.edu.etu.singleton.ecsp.kernel.Fingerprinter;
 import tr.edu.etu.singleton.ecsp.kernel.SectionType;
+import tr.edu.etu.singleton.ecsp.kernel.SkillLevel;
 import tr.edu.etu.singleton.ecsp.kernel.TokenType;
+import tr.edu.etu.singleton.ecsp.kernel.Verdict;
 import tr.edu.etu.singleton.ecsp.posting.WeightedParameters;
 
 /** Demonstrates PAT-02 Builder; H-2 Builder + Memento. */
@@ -195,6 +197,74 @@ class CandidateProfileBuilderTest {
     assertThat(builder.toString())
         .isEqualTo("CandidateProfileBuilder[APP-000042, parts=[extractedText]]")
         .doesNotContain(RAW_NAME);
+  }
+
+  @Test
+  void toStringOfTheProductAndOfEveryPartContainsNoCvText() {
+    String marker = "MARKER-CV-7F3";
+    ExtractedText raw =
+        ExtractedText.of(
+            List.of(new PageText(1, marker + " Java", ExtractionMethod.PDF_TEXT_LAYER, null)),
+            Map.of(SectionType.SKILLS, marker + " Java"),
+            0);
+    AnonymizedCv cv =
+        new AnonymizedCv(
+            marker + " Java",
+            Map.of(SectionType.SKILLS, marker + " Java"),
+            ExtractionMethod.PDF_TEXT_LAYER,
+            null,
+            Map.of(),
+            0);
+    SkillSet skills =
+        new SkillSet(
+            List.of(
+                new Skill(
+                    "Java",
+                    SkillLevel.INTERMEDIATE,
+                    null,
+                    marker + " Java",
+                    SkillCategory.PROGRAMMING_LANGUAGE,
+                    SkillSupport.LISTED)),
+            List.of(),
+            0,
+            List.of(),
+            List.of(),
+            YearMonth.of(2026, 10));
+    MatchResult match =
+        new MatchResult(
+            List.of(
+                new RequirementVerdict(
+                    "R1",
+                    Verdict.MET,
+                    1.0,
+                    marker + " shows Java",
+                    marker + " Java",
+                    List.of("S1"),
+                    false)),
+            0.0,
+            List.of(),
+            "No relevant experience found",
+            List.of());
+    Score score = score();
+    Justification justification =
+        new Justification(
+            "Java is evidenced", marker + " evidences Java.", List.of(marker), List.of());
+    CandidateProfile profile =
+        CandidateProfileBuilder.start(APP, CLOCK, FINGERPRINTER)
+            .withExtractedText(raw)
+            .withAnonymizedCv(cv)
+            .withSkills(skills)
+            .withMatch(match)
+            .withScore(score)
+            .withJustification(justification)
+            .build();
+
+    assertThat(List.<Object>of(profile, raw, cv, skills, match, score, justification))
+        .allSatisfy(
+            o ->
+                assertThat(o.toString())
+                    .as("%s", o.getClass().getSimpleName())
+                    .doesNotContain(marker));
   }
 
   private static CandidateProfileBuilder upToScore(CandidateProfileBuilder b) {

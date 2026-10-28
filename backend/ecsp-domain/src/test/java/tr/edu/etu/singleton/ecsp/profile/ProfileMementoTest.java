@@ -24,8 +24,10 @@ import tr.edu.etu.singleton.ecsp.kernel.ApplicationId;
 import tr.edu.etu.singleton.ecsp.kernel.ExtractionMethod;
 import tr.edu.etu.singleton.ecsp.kernel.Fingerprinter;
 import tr.edu.etu.singleton.ecsp.kernel.SectionType;
+import tr.edu.etu.singleton.ecsp.kernel.SkillLevel;
 import tr.edu.etu.singleton.ecsp.kernel.Stage;
 import tr.edu.etu.singleton.ecsp.kernel.TokenType;
+import tr.edu.etu.singleton.ecsp.kernel.Verdict;
 import tr.edu.etu.singleton.ecsp.posting.WeightedParameters;
 import tr.edu.etu.singleton.ecsp.profile.CandidateProfileBuilder.MementoCodec;
 
@@ -42,9 +44,38 @@ class ProfileMementoTest {
 
   private static final ExtractedText RAW = raw();
   private static final AnonymizedCv CV = cv();
-  private static final SkillSet SKILLS = SkillSet.empty(2, YearMonth.of(2026, 10));
+  private static final SkillSet SKILLS =
+      new SkillSet(
+          List.of(
+              new Skill(
+                  "Java",
+                  SkillLevel.INTERMEDIATE,
+                  null,
+                  "Java developer",
+                  SkillCategory.PROGRAMMING_LANGUAGE,
+                  SkillSupport.LISTED)),
+          List.of(),
+          2,
+          List.of(),
+          List.of(),
+          YearMonth.of(2026, 10));
   private static final MatchResult MATCH =
-      new MatchResult(List.of(), 0.0, List.of(), "No relevant experience found", List.of());
+      new MatchResult(
+          List.of(
+              new RequirementVerdict(
+                  "R1", Verdict.MET, 1.0, "Java is listed", "Java developer", List.of("S1"), false),
+              new RequirementVerdict(
+                  "R2",
+                  Verdict.NOT_MET,
+                  0.0,
+                  "Kubernetes is not mentioned",
+                  null,
+                  List.of(),
+                  false)),
+          0.0,
+          List.of(),
+          "No relevant experience found",
+          List.of());
   private static final Score SCORE =
       Score.knockOut("MUST_HAVE_FIRST", WeightedParameters.DEFAULT, "Missing required: R1");
   private static final Justification JUSTIFICATION =
@@ -212,9 +243,9 @@ class ProfileMementoTest {
     assertThat(CandidateProfileBuilder.changeBetween(run.get(1), run.get(2)))
         .isEqualTo(new StageChange.Anonymization(1, 0));
     assertThat(CandidateProfileBuilder.changeBetween(run.get(2), run.get(3)))
-        .isEqualTo(new StageChange.SkillExtraction(List.of(), 2));
+        .isEqualTo(new StageChange.SkillExtraction(List.of("Java"), 2));
     assertThat(CandidateProfileBuilder.changeBetween(run.get(3), run.get(4)))
-        .isEqualTo(new StageChange.Matching(List.of(), List.of()));
+        .isEqualTo(new StageChange.Matching(List.of("R1"), List.of("R2")));
     assertThat(CandidateProfileBuilder.changeBetween(run.get(4), run.get(5)))
         .isEqualTo(new StageChange.Scoring(0.0, "MUST_HAVE_FIRST"));
     assertThat(CandidateProfileBuilder.changeBetween(run.get(5), run.get(6)))
