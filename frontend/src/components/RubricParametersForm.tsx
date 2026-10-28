@@ -42,7 +42,7 @@ export function RubricParametersForm<V>({
     <Stack gap="md">
       {noPreferredRequirements && (
         <Alert
-          color="blue"
+          color="gray"
           variant="light"
           role="note"
           icon={<IconInfoCircle aria-hidden="true" />}

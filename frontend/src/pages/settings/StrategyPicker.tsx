@@ -23,9 +23,10 @@ export function StrategyPicker({ strategies, value, error, onChange }: StrategyP
       onChange={onChange}
       error={error ?? undefined}
     >
-      <Stack gap="sm" mt="sm">
+      <Stack gap={0} mt="sm" style={{ borderBottom: '1px solid var(--ecsp-border-subtle)' }}>
         {strategies.map((strategy) => {
           const descriptionId = `strategy-${strategy.name}-description`;
+          const selected = strategy.name === value;
           return (
             <Radio.Card
               key={strategy.name}
@@ -33,7 +34,13 @@ export function StrategyPicker({ strategies, value, error, onChange }: StrategyP
               aria-label={strategy.label}
               aria-describedby={descriptionId}
               p="md"
-              radius="md"
+              radius={0}
+              withBorder={false}
+              style={{
+                borderTop: '1px solid var(--ecsp-border-subtle)',
+                background: selected ? 'var(--ecsp-bg-panel)' : 'transparent',
+                boxShadow: selected ? 'inset 3px 0 0 var(--mantine-primary-color-filled)' : 'none',
+              }}
             >
               <Group wrap="nowrap" align="flex-start" gap="md">
                 <Radio.Indicator mt={2} />

@@ -3,6 +3,7 @@ import {
   Button,
   Code,
   Divider,
+  Grid,
   Group,
   Paper,
   SimpleGrid,
@@ -172,40 +173,48 @@ function SettingsForm({ postingId, posting }: { postingId: number; posting: Post
     <Stack gap="xl">
       <form onSubmit={save} noValidate>
         <Stack gap="lg">
-          <SimpleGrid cols={{ base: 1, md: 2 }} spacing="xl">
-            <StrategyPicker
-              strategies={strategies.data}
-              value={values.strategyName}
-              error={form.errors.strategyName as string | undefined}
-              onChange={selectStrategy}
-            />
-            <Paper p="lg">
-              {descriptor === undefined ? (
-                <Text c="dimmed">{t('pages.settings.noStrategySelected')}</Text>
-              ) : (
-                <Stack gap="md">
-                  <Title order={3}>
-                    {t('pages.settings.parametersHeading', { label: descriptor.label })}
-                  </Title>
-                  {descriptor.parametersType === 'RUBRIC' && <RequirementsLine posting={posting} />}
-                  <StrategyParametersForm
-                    parametersType={descriptor.parametersType}
-                    form={form}
-                    basePath="parameters"
-                    noPreferredRequirements={noPreferred}
-                  />
-                  <Group>
-                    <Button
-                      variant="default"
-                      onClick={() => form.setFieldValue('parameters', descriptor.defaultParameters)}
-                    >
-                      {t('pages.settings.resetDefaults')}
-                    </Button>
-                  </Group>
-                </Stack>
-              )}
-            </Paper>
-          </SimpleGrid>
+          <Grid gap="xl">
+            <Grid.Col span={{ base: 12, lg: 5 }}>
+              <StrategyPicker
+                strategies={strategies.data}
+                value={values.strategyName}
+                error={form.errors.strategyName as string | undefined}
+                onChange={selectStrategy}
+              />
+            </Grid.Col>
+            <Grid.Col span={{ base: 12, lg: 7 }}>
+              <Paper p="lg" bg="var(--ecsp-bg-panel)">
+                {descriptor === undefined ? (
+                  <Text c="dimmed">{t('pages.settings.noStrategySelected')}</Text>
+                ) : (
+                  <Stack gap="md">
+                    <Title order={3}>
+                      {t('pages.settings.parametersHeading', { label: descriptor.label })}
+                    </Title>
+                    {descriptor.parametersType === 'RUBRIC' && (
+                      <RequirementsLine posting={posting} />
+                    )}
+                    <StrategyParametersForm
+                      parametersType={descriptor.parametersType}
+                      form={form}
+                      basePath="parameters"
+                      noPreferredRequirements={noPreferred}
+                    />
+                    <Group>
+                      <Button
+                        variant="default"
+                        onClick={() =>
+                          form.setFieldValue('parameters', descriptor.defaultParameters)
+                        }
+                      >
+                        {t('pages.settings.resetDefaults')}
+                      </Button>
+                    </Group>
+                  </Stack>
+                )}
+              </Paper>
+            </Grid.Col>
+          </Grid>
           <FormErrorAlert ref={alertRef} errors={formErrors} />
           <Group justify="flex-end" gap="sm">
             <Button

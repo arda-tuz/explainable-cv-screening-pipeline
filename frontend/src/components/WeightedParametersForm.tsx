@@ -52,7 +52,7 @@ export function WeightedParametersForm<V>({
       <WeightTotal values={values} />
       {noPreferredRequirements && (
         <Alert
-          color="blue"
+          color="gray"
           variant="light"
           role="note"
           icon={<IconInfoCircle aria-hidden="true" />}
