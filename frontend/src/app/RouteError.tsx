@@ -1,4 +1,4 @@
-import { Container } from '@mantine/core';
+import { Box } from '@mantine/core';
 import { isRouteErrorResponse, useRouteError } from 'react-router';
 import { ErrorState } from '@/components/ErrorState';
 import { NotFoundView } from './NotFoundPage';
@@ -7,12 +7,12 @@ import { NotFoundView } from './NotFoundPage';
 export function RouteError() {
   const error = useRouteError();
   return (
-    <Container size="xl" px={{ base: 'lg', xs: 'xl' }} py="xl">
+    <Box px={{ base: 'lg', sm: 'xl', lg: '2.5rem' }} py="xl">
       {isRouteErrorResponse(error) && error.status === 404 ? (
         <NotFoundView />
       ) : (
         <ErrorState error={error} onRetry={() => window.location.reload()} />
       )}
-    </Container>
+    </Box>
   );
 }

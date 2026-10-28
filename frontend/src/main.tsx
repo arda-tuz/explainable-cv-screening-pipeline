@@ -1,5 +1,6 @@
-import '@fontsource-variable/inter';
+import '@fontsource-variable/instrument-sans';
 import '@fontsource-variable/jetbrains-mono';
+import '@fontsource-variable/source-serif-4';
 import '@mantine/core/styles.css'; // must be the first Mantine style sheet
 import '@mantine/charts/styles.css';
 import '@mantine/code-highlight/styles.css';

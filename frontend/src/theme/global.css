@@ -19,6 +19,14 @@ table {
   font-variant-numeric: tabular-nums;
 }
 
+/* Words from the CV or from the AI (justifications, evidence quotes, anonymized text) are set in the reading serif. */
+.ecsp-reading {
+  font-family: var(--ecsp-font-reading);
+  font-size: 1.05rem;
+  line-height: 1.6;
+  max-width: 68ch;
+}
+
 /* Text for assistive technology only (table captions, absolute dates next to relative ones). */
 .ecsp-visually-hidden {
   position: absolute;
