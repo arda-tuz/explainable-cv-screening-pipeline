@@ -1,0 +1,45 @@
+# canonical	category	aliases (lower case, "|"-separated)
+Java	PROGRAMMING_LANGUAGE	java
+Python	PROGRAMMING_LANGUAGE	python
+JavaScript	PROGRAMMING_LANGUAGE	javascript
+TypeScript	PROGRAMMING_LANGUAGE	typescript
+C#	PROGRAMMING_LANGUAGE	c#
+C++	PROGRAMMING_LANGUAGE	c++
+Go	PROGRAMMING_LANGUAGE	golang
+Kotlin	PROGRAMMING_LANGUAGE	kotlin
+SQL	PROGRAMMING_LANGUAGE	sql
+Spring Boot	FRAMEWORK_OR_LIBRARY	spring boot|spring-boot
+Spring	FRAMEWORK_OR_LIBRARY	spring framework|spring mvc
+Hibernate	FRAMEWORK_OR_LIBRARY	hibernate|jpa
+React	FRAMEWORK_OR_LIBRARY	react|react.js|reactjs
+Angular	FRAMEWORK_OR_LIBRARY	angular
+Node.js	FRAMEWORK_OR_LIBRARY	node.js|nodejs
+.NET	FRAMEWORK_OR_LIBRARY	.net|asp.net
+Django	FRAMEWORK_OR_LIBRARY	django
+JUnit	FRAMEWORK_OR_LIBRARY	junit
+PostgreSQL	DATABASE	postgresql|postgres
+MySQL	DATABASE	mysql
+MongoDB	DATABASE	mongodb
+Oracle Database	DATABASE	oracle db|oracle database
+Redis	DATABASE	redis
+Docker	TOOL_OR_PLATFORM	docker
+Kubernetes	TOOL_OR_PLATFORM	kubernetes|k8s
+AWS	TOOL_OR_PLATFORM	aws|amazon web services
+Azure	TOOL_OR_PLATFORM	azure
+Git	TOOL_OR_PLATFORM	git|github|gitlab
+Linux	TOOL_OR_PLATFORM	linux
+Kafka	TOOL_OR_PLATFORM	kafka
+Jenkins	TOOL_OR_PLATFORM	jenkins
+Terraform	TOOL_OR_PLATFORM	terraform
+Maven	TOOL_OR_PLATFORM	maven
+Excel	TOOL_OR_PLATFORM	excel
+REST APIs	METHOD_OR_PRACTICE	rest api|rest apis|restful
+Microservices	METHOD_OR_PRACTICE	microservices|microservice
+CI/CD	METHOD_OR_PRACTICE	ci/cd|continuous integration|continuous delivery
+Scrum	METHOD_OR_PRACTICE	scrum|agile
+Unit testing	METHOD_OR_PRACTICE	unit test|unit testing|unit tests
+Machine learning	DOMAIN_KNOWLEDGE	machine learning|ml engineering
+English	LANGUAGE_SKILL	english
+German	LANGUAGE_SKILL	german
+Teamwork	SOFT_SKILL	teamwork|team player
+Communication	SOFT_SKILL	communication|communication skills

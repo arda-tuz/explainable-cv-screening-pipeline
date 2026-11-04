@@ -58,6 +58,12 @@ import tr.edu.etu.singleton.ecsp.pipeline.AbstractLlmStageFilter;
 import tr.edu.etu.singleton.ecsp.pipeline.AbstractPipelineFilter;
 import tr.edu.etu.singleton.ecsp.pipeline.PipelineListener;
 import tr.edu.etu.singleton.ecsp.pipeline.ScreeningPipeline;
+import tr.edu.etu.singleton.ecsp.gateway.LlmProviderFactory;
+import tr.edu.etu.singleton.ecsp.infrastructure.llm.ApiKey;
+import tr.edu.etu.singleton.ecsp.infrastructure.llm.ApiKeyFile;
+import tr.edu.etu.singleton.ecsp.infrastructure.llm.ClaudeBatchLlmAdapter;
+import tr.edu.etu.singleton.ecsp.infrastructure.llm.ClaudeLlmAdapter;
+import tr.edu.etu.singleton.ecsp.infrastructure.llm.FakeLlmClient;
 import tr.edu.etu.singleton.ecsp.port.LlmClient;
 import tr.edu.etu.singleton.ecsp.port.PromptVariable;
 import tr.edu.etu.singleton.ecsp.posting.StrategyParameters;
@@ -324,6 +330,17 @@ class ArchitectureRulesTest {
           .dependOnClassesThat()
           .resideInAPackage(APPLICATION);
 
+  // A6 http_and_schema_libraries_only_in_llm_adapters - PAT-07 (BE2-ILLM)
+  @ArchTest
+  static final ArchRule http_and_schema_libraries_only_in_llm_adapters =
+      noClasses()
+          .that()
+          .resideOutsideOfPackages(
+              ROOT + ".infrastructure.llm..", COMPOSITION) // EcspAssembly owns the HttpClient
+          .should()
+          .dependOnClassesThat()
+          .resideInAnyPackage("java.net.http..", "com.networknt..", "com.anthropic..", "okhttp3..");
+
   // A11 infrastructure_sees_only_application_ports - Ports and adapters; Layered architecture
   // (MU2-PERSIST). The allowed types are named by their full names like A28: they come with
   // MU3-JOBS, a class literal would not compile yet. belongToAnyOfNamed matches nested classes like
@@ -531,6 +548,16 @@ class ArchitectureRulesTest {
           .should()
           .callConstructorWhere(constructsStrictSubtypeOf(LlmClientDecorator.class));
 
+  // A29 transports_built_only_by_provider_factories - PAT-14; H-3; Composition Root (BE2-ILLM)
+  @ArchTest
+  static final ArchRule transports_built_only_by_provider_factories =
+      noClasses()
+          .that()
+          .doNotImplement(LlmProviderFactory.class)
+          .should()
+          .callConstructorWhere(
+              constructs(ClaudeLlmAdapter.class, ClaudeBatchLlmAdapter.class, FakeLlmClient.class));
+
   // A30 no_unverified_llm_calls - PAT-20 (AL2-ORACLE)
   @ArchTest
   static final ArchRule no_unverified_llm_calls =
@@ -616,6 +643,25 @@ class ArchitectureRulesTest {
           .should()
           .dependOnClassesThat()
           .belongToAnyOf(System.Logger.class); // also matches System.Logger.Level
+
+  // A50 api_key_only_from_key_file (part 1) - PAT-07; DEC-GW-15 (BE2-ILLM)
+  @ArchTest
+  static final ArchRule api_key_only_from_key_file =
+      noClasses()
+          .that()
+          .doNotBelongToAnyOf(ApiKeyFile.class)
+          .should()
+          .callConstructorWhere(constructs(ApiKey.class));
+
+  // A50 api_key_types_stay_in_llm_adapters (part 2) - PAT-07; DEC-GW-15 (BE2-ILLM)
+  @ArchTest
+  static final ArchRule api_key_types_stay_in_llm_adapters =
+      noClasses()
+          .that()
+          .resideOutsideOfPackages(ROOT + ".infrastructure.llm..", COMPOSITION)
+          .should()
+          .dependOnClassesThat()
+          .belongToAnyOf(ApiKeyFile.class, ApiKey.class);
 
   // ---------------------------------------------------------------- E. Observer, Sandboxed
   // variant, general
