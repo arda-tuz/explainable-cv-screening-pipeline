@@ -1,6 +1,6 @@
 # Generic pattern samples
 
-Generic forms of the three team-defined patterns (spec 4.24 - 4.31): pattern vocabulary, not ECSP classes, not part of the Maven reactor. Sources under `patterns/<name>/`, one demo program per pattern under `demo/<name>/Demo.java`; every import is `java..`. The demos use explicit checks and end with the line `ALL OK`; a failed check ends the command with a non-zero exit code. There is no CI step (OD-10): run the command by hand inside the dev container whenever a generic source changes (spec 4.31, open question 2).
+Generic forms of the three team-defined patterns (spec 4.24 - 4.31): pattern vocabulary, not ECSP classes, not part of the Maven reactor. Sources under `patterns/<name>/`, one demo program per pattern under `demo/<name>/Demo.java`. Every import of the pattern sources is `java..`; a demo imports `java..` and its own pattern package. The demos use explicit checks and end with the line `ALL OK`; a failed check ends the command with a non-zero exit code. There is no CI step (OD-10): run the command by hand inside the dev container whenever a generic source changes (spec 4.31, open question 2).
 
 | Pattern | Sources | Spec |
 |---|---|---|
