@@ -6,8 +6,8 @@
 |---|---|
 | Document | **ECSP - Explainable CV Screening Pipeline - Implementation Specification** |
 | File | `bil482-spec.md` (committed as `docs/bil482-spec.md` in the `ecsp/` repository) |
-| Version | 2.23 |
-| Date | 2026-11-21 |
+| Version | 2.24 |
+| Date | 2026-11-23 |
 | Status | Implementation baseline. Normative for the code base from its first commit. The work split and the schedule are kept in `responsibilities.md`, next to this file (19.1). |
 | Team | Singleton |
 | Course | BIL482 Design Patterns, Fall 2026, TOBB ETU (TOBB University of Economics and Technology); instructor Dr. Çiğdem Avcı |
@@ -43,6 +43,7 @@
 | 2.21 | 2026-11-22 | H2 file URL (14.x, 17.1.4): `WRITE_DELAY=100` instead of `0`. In H2 2.x `0` switches the MVStore background writer off, and `MVStore.commit()` skips its store when another store moved the version on while it waited for the lock; nothing writes the skipped commit until the next write, so a killed process could lose a commit that other requests had already read (seen once: an imported application came back as RECEIVED after `docker rm -f`, and restart recovery marked it `ERR-IMPORT-INTERRUPTED`). With 100 ms the background writer bounds that window. |
 | 2.22 | 2026-11-22 | Anonymization fixes found on the corpus: `NINO_UK` (9.7.2) and the log scrubber (17.3) accept the prefix `QQ` (and no other `Q` prefix), because the HMRC specimen `QQ 12 34 56 C` is what forms and the test CVs use and it stayed in five CVs; the ID label list (`L_ID`, 9.8) also takes a bare "National Insurance:" label. |
 | 2.23 | 2026-11-22 | Anonymization over-review found on the corpus (14 of the 15 CVs the manifest expects to pass went to review): G-4 of the gate (9.22.8, `PrivacyGate` in 9.15.5) skips a bigram without a given name only when the pair or its second word with the next word is an allowlisted phrase (`English Language`, `Power BI`), when its list name is on the first word only and an org word follows directly (`Sample Logistics Inc.`), or when an org word and `of` come directly before (`University of East Anglia`); the gazetteer's header runs (9.22.5) skip text a rule already typed as an address or contact value; `ADDRESS_EN_STREET` takes the UK street types `Close`, `Crescent`, `Mews`, `Gardens`, ... only before a comma and a town or postcode, `ADDRESS_MARKER` takes `Room` before a number and `Halls` after a capitalized word, and `FULL_DATE` takes month-first numeric dates (9.7.2, 9.7.3, 9.7.4), because four street addresses and one US date of birth stayed in the text; the NER false positives `php`, `siem`, `gitlab ci`, `cucumber`, `beng` and the subject `english language` are allowlisted (9.14.3). |
+| 2.24 | 2026-11-23 | Change request #109: the offline fake keeps its own copy of the no-evidence sentence (10.9.3 F-JU-3), as F-JU-5 does for the J-7 / J-8 lists, so it does not depend on `JustificationInput`; 10.12 counts four `MessagesJson` batch helpers. No behaviour change. |
 
 ## Table of Contents
 
@@ -27480,7 +27481,7 @@ Shared helpers (normative):
 |---|---|
 | F-JU-1 | Read from `score_json`: `breakdown` (`id`, `label`, `points`, `max_points`) and `counts` (`required_not_met`, and the four `*_met` / `*_partial` counts). `nothing` = every `*_met` and `*_partial` count is 0 (UC-02 3b). `evidence_json` is read only to confirm it is a JSON object (malformed -> `IllegalStateException`). |
 | F-JU-2 | `headline` = `Offline justification derived from the recorded score breakdown.` |
-| F-JU-3 | `summary` = (`nothing` ? `JustificationInput.NO_EVIDENCE_SENTENCE` + ` ` : ``) + (`required_not_met == 0` ? `Every required requirement has at least partial evidence in the CV.` : `Some required requirements have no evidence in the CV.`) + ` This text was generated offline by the fake provider.` (2 or 3 sentences, below 40 words; J-10 therefore never needs to repair it). |
+| F-JU-3 | `summary` = (`nothing` ? `NO_EVIDENCE_SENTENCE` + ` ` : ``) + (`required_not_met == 0` ? `Every required requirement has at least partial evidence in the CV.` : `Some required requirements have no evidence in the CV.`) + ` This text was generated offline by the fake provider.` (2 or 3 sentences, below 40 words; J-10 therefore never needs to repair it). `NO_EVIDENCE_SENTENCE` is the fake's own copy of `JustificationInput.NO_EVIDENCE_SENTENCE` (11.11.2); section 11 changes both together. |
 | F-JU-4 | `strengths` = breakdown items with `max_points > 0` and `points / max_points >= 0.6`, in breakdown order, at most 3: `{"text": "Strong result for <label>.", "refs": ["<id>"]}`. `gaps` = items with `max_points > 0` and `points / max_points < 0.5`, at most 3: `{"text": "Limited evidence for <label>.", "refs": ["<id>"]}`. The `<id>` is the breakdown id (`C:<key>`), which is in `allowedRefs` (11.11.2). An empty breakdown (Must-Have-First knock-out) gives `[]` for both. |
 | F-JU-5 | `<label>` is written as `this criterion` when it contains a digit, is longer than 60 characters, or contains (matched on `TextKey.of(label).key()` with the J-7/J-8 boundaries) any decision word or protected term of 11.11.5 J-7 / J-8; the fake keeps a copy of both lists as constants and section 11 changes them together with it. Output language is always English (DEC-STG-17). |
 
@@ -27610,7 +27611,7 @@ public final class ClaudeBatchLlmAdapter implements LlmClient {
 }
 ```
 
-`MessagesJson` adds three package-visible helpers for this adapter (same Jackson mapper, same leniency rules as 10.6.8): `String batchBody(String customId, LlmRequest request)` = `{"requests":[{"custom_id": customId, "params": toMessagesNode(request)}]}`; `String batchId(String body)` = the `id` field (blank or `type != "message_batch"` -> `LlmTransientException("ERR-LLM-IO", null)`); `String resultsUrlIfEnded(String body)` = `results_url` when `processing_status` is `ended`, else `null`; and `LlmResponse fromBatchResult(LlmRequest, String jsonLines, String customId, String batchId, long latencyMs, PriceTable)` implementing the Result row above (the batch id is passed as the provider request id). **[verify at scaffold]** the batch object field names (`processing_status`, `results_url`, `request_counts`) and the result line shape against the provider's current reference; the rules above are normative, the field access may be adjusted.
+`MessagesJson` adds four package-visible helpers for this adapter (same Jackson mapper, same leniency rules as 10.6.8): `String batchBody(String customId, LlmRequest request)` = `{"requests":[{"custom_id": customId, "params": toMessagesNode(request)}]}`; `String batchId(String body)` = the `id` field (blank or `type != "message_batch"` -> `LlmTransientException("ERR-LLM-IO", null)`); `String resultsUrlIfEnded(String body)` = `results_url` when `processing_status` is `ended`, else `null`; and `LlmResponse fromBatchResult(LlmRequest, String jsonLines, String customId, String batchId, long latencyMs, PriceTable)` implementing the Result row above (the batch id is passed as the provider request id). **[verify at scaffold]** the batch object field names (`processing_status`, `results_url`, `request_counts`) and the result line shape against the provider's current reference; the rules above are normative, the field access may be adjusted.
 
 ### 10.13 Observability (System.Logger events of this section)
 
