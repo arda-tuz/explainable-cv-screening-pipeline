@@ -40,7 +40,12 @@ AR-1 expected-violation drill (18.8), run inside the dev container on the workin
 Class <tr.edu.etu.singleton.ecsp.kernel.RunId> is annotated with <org.springframework.stereotype.Component> in (RunId.java:0)
 ```
 
-(c) `new CachingLlmClient(..)` in package `gateway` outside `LlmGatewayAssembler`: pending. Rule A28 and the `gateway` classes arrive with BE2-GATEWAY (S2, part 7.4); the drill runs in that pull request.
+(c) `new CachingLlmClient(..)` in package `gateway` outside `LlmGatewayAssembler`: run in the BE2-GATEWAY pull request (#35), 2026-11-04, with a temporary class `gateway.DrillDecoratorBuilder` (removed afterwards); A28 `decorators_built_only_by_the_assembler` fails (the same line outside `gateway` is the compile error of NC-05).
+
+```text
+[ERROR] tr.edu.etu.singleton.ecsp.ArchitectureRulesTest.decorators_built_only_by_the_assembler -- Time elapsed: 0.035 s <<< FAILURE!
+Method <tr.edu.etu.singleton.ecsp.gateway.DrillDecoratorBuilder.cached(tr.edu.etu.singleton.ecsp.port.LlmClient, tr.edu.etu.singleton.ecsp.port.LlmCacheStore)> calls constructor <tr.edu.etu.singleton.ecsp.gateway.CachingLlmClient.<init>(tr.edu.etu.singleton.ecsp.port.LlmClient, tr.edu.etu.singleton.ecsp.port.LlmCacheStore, tr.edu.etu.singleton.ecsp.gateway.CacheKeys)> in (DrillDecoratorBuilder.java:11)
+```
 
 ## 7. Accessibility and visual review
 Pending: filled in by the release run.
