@@ -40,7 +40,7 @@ AR-1 expected-violation drill (18.8), run inside the dev container on the workin
 Class <tr.edu.etu.singleton.ecsp.kernel.RunId> is annotated with <org.springframework.stereotype.Component> in (RunId.java:0)
 ```
 
-(c) `new CachingLlmClient(..)` in package `gateway` outside `LlmGatewayAssembler`: run in the BE2-GATEWAY pull request (#35), 2026-11-04, with a temporary class `gateway.DrillDecoratorBuilder` (removed afterwards); A28 `decorators_built_only_by_the_assembler` fails (the same line outside `gateway` is the compile error of NC-05).
+(c) `new CachingLlmClient(..)` in package `gateway` outside `LlmGatewayAssembler`: run in the BE2-GATEWAY work package (#35, pull request #108), 2026-11-04, with a temporary class `gateway.DrillDecoratorBuilder` (removed afterwards); A28 `decorators_built_only_by_the_assembler` fails (the same line outside `gateway` is the compile error of NC-05).
 
 ```text
 [ERROR] tr.edu.etu.singleton.ecsp.ArchitectureRulesTest.decorators_built_only_by_the_assembler -- Time elapsed: 0.035 s <<< FAILURE!
