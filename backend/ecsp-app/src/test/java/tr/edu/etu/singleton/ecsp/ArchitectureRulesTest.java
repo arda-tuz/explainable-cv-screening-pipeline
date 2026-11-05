@@ -11,6 +11,7 @@ import static com.tngtech.archunit.library.dependencies.SlicesRuleDefinition.sli
 import com.tngtech.archunit.base.DescribedPredicate;
 import com.tngtech.archunit.core.domain.JavaClass;
 import com.tngtech.archunit.core.domain.JavaConstructorCall;
+import com.tngtech.archunit.core.domain.JavaMethodCall;
 import com.tngtech.archunit.core.importer.ImportOption;
 import com.tngtech.archunit.junit.AnalyzeClasses;
 import com.tngtech.archunit.junit.ArchTest;
@@ -22,8 +23,12 @@ import java.util.Arrays;
 import java.util.List;
 import java.util.Set;
 import java.util.stream.Collectors;
+import tr.edu.etu.singleton.ecsp.anonymization.Clearance;
+import tr.edu.etu.singleton.ecsp.anonymization.PrivacyGate;
+import tr.edu.etu.singleton.ecsp.anonymization.SanitizedText;
 import tr.edu.etu.singleton.ecsp.gateway.LlmClientDecorator;
 import tr.edu.etu.singleton.ecsp.port.LlmClient;
+import tr.edu.etu.singleton.ecsp.port.PromptVariable;
 import tr.edu.etu.singleton.ecsp.profile.CandidateProfile;
 import tr.edu.etu.singleton.ecsp.profile.CandidateProfileBuilder;
 import tr.edu.etu.singleton.ecsp.profile.MementoState;
@@ -66,6 +71,8 @@ class ArchitectureRulesTest {
   static final String COMPOSITION = ROOT + ".infrastructure.config..";
   static final String INFRA = ROOT + ".infrastructure..";
   static final String ASSEMBLY = "tr.edu.etu.singleton.ecsp.infrastructure.config.EcspAssembly";
+  static final String REQUEST_FACTORY = ROOT + ".oracle.LlmRequestFactory";
+  static final String SCREENING_SERVICE = ROOT + ".application.ScreeningService";
   // by name: built in S3 (A28)
   static final String GATEWAY_ASSEMBLER = "tr.edu.etu.singleton.ecsp.gateway.LlmGatewayAssembler";
 
@@ -258,6 +265,73 @@ class ArchitectureRulesTest {
           .should()
           .callConstructorWhere(constructsStrictSubtypeOf(LlmClientDecorator.class));
 
+  // A32 trusted_variables_only_from_request_factory - PAT-21 (AR2-GATE)
+  // The factory and the facade are named by their full names, like A28: LlmRequestFactory comes
+  // with AR2-REQF and ScreeningService with MU2-FACADE, a class literal would not compile yet.
+  @ArchTest
+  static final ArchRule trusted_variables_only_from_request_factory =
+      noClasses()
+          .that()
+          .resideOutsideOfPackage(ROOT + ".port")
+          .and()
+          .doNotHaveFullyQualifiedName(REQUEST_FACTORY)
+          .should()
+          .callConstructor(
+              PromptVariable.Trusted.class,
+              String.class,
+              String.class,
+              PromptVariable.TrustedOrigin.class);
+
+  // A33 minting_only_in_request_factory - PAT-21 (AR2-GATE)
+  @ArchTest
+  static final ArchRule minting_only_in_request_factory =
+      noClasses()
+          .that()
+          .doNotHaveFullyQualifiedName(REQUEST_FACTORY)
+          .should()
+          .callMethodWhere(invokes(PrivacyGate.class, "mint", "mintDerived"));
+
+  // A34 standard_gate_only_from_assembly - PAT-21; Composition Root (AR2-GATE)
+  @ArchTest
+  static final ArchRule standard_gate_only_from_assembly =
+      noClasses()
+          .that()
+          .doNotHaveFullyQualifiedName(ASSEMBLY)
+          .should()
+          .callMethodWhere(invokes(PrivacyGate.class, "standard"));
+
+  // A35 clearance_only_from_review_or_persistence - PAT-21 (AR2-GATE)
+  @ArchTest
+  static final ArchRule clearance_only_from_review_or_persistence =
+      noClasses()
+          .that()
+          .doNotHaveFullyQualifiedName(SCREENING_SERVICE)
+          .and()
+          .resideOutsideOfPackage(ROOT + ".infrastructure.persistence..")
+          .should()
+          .callMethodWhere(invokes(Clearance.class, "confirmedByReviewer"));
+
+  // A36 sanitized_text_not_in_api_or_persistence - PAT-21 (AR2-GATE)
+  @ArchTest
+  static final ArchRule sanitized_text_not_in_api_or_persistence =
+      noClasses()
+          .that()
+          .resideInAnyPackage(
+              API, ROOT + ".infrastructure.persistence..", ROOT + ".infrastructure.json..")
+          .should()
+          .dependOnClassesThat()
+          .belongToAnyOf(SanitizedText.class);
+
+  // A46 anonymization_never_logs - PAT-21 (AR2-GATE)
+  @ArchTest
+  static final ArchRule anonymization_never_logs =
+      noClasses()
+          .that()
+          .resideInAPackage(ROOT + ".anonymization..")
+          .should()
+          .dependOnClassesThat()
+          .belongToAnyOf(System.Logger.class); // also matches System.Logger.Level
+
   // ---------------------------------------------------------------- E. Observer, Sandboxed
   // variant, general
 
@@ -295,6 +369,14 @@ class ArchitectureRulesTest {
   // sections 6, 9, 14, 15 (rules of part 7.4 added by their work packages)
 
   // ---------------------------------------------------------------- helpers
+  // invokes: used by A33-A35 (AR2-GATE) and later rules
+  static DescribedPredicate<JavaMethodCall> invokes(Class<?> owner, String... methods) {
+    Set<String> names = Set.of(methods);
+    return DescribedPredicate.describe(
+        "calls " + owner.getSimpleName() + "." + names,
+        call -> call.getTargetOwner().isEquivalentTo(owner) && names.contains(call.getName()));
+  }
+
   // constructs: used by A21 (BE1-BUILDER) and later rules
   static DescribedPredicate<JavaConstructorCall> constructs(Class<?>... types) {
     Set<String> names =
