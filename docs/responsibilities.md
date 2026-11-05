@@ -1,6 +1,6 @@
 # ECSP - Responsibilities and Schedule
 
-Version 1.9, 2026-11-04. Companion of `bil482-spec.md` (version 2.11); both are mirrored by the GitHub issues of the work packages (rule GR-12). The specification says **what** ECSP is; this file says **who** builds each part, **in which sprint**, and **how** the work is handed over. Plain numbers such as 9.22 or 13.5.1 always refer to sections of the specification; this file's own parts are written Part 1 to Part 12 (part 1.2 is the Definition of Done). Identifiers such as PAT-21, AT-03 or E2E-75 are defined in the specification.
+Version 1.10, 2026-11-05. Companion of `bil482-spec.md` (version 2.12); both are mirrored by the GitHub issues of the work packages (rule GR-12). The specification says **what** ECSP is; this file says **who** builds each part, **in which sprint**, and **how** the work is handed over. Plain numbers such as 9.22 or 13.5.1 always refer to sections of the specification; this file's own parts are written Part 1 to Part 12 (part 1.2 is the Definition of Done). Identifiers such as PAT-21, AT-03 or E2E-75 are defined in the specification.
 
 Scope: development of the product only. Reports, other documents, presentations and course assignment packages are not part of this plan (part 11).
 
@@ -994,7 +994,7 @@ The owner of an F-method also writes its endpoint, the DTOs of 15.4 it needs and
 | CFG:core | `EcspConfiguration`: properties, guard, job ids | AR1-SHELL (Arda) | S1 |
 | CFG:json | `EcspConfiguration`: `MementoStateJson` and `DomainJson` beans | MU2-PERSIST (Mustafa) | S2 |
 | CFG:ports | `EcspConfiguration`: the JPA adapters as `EcspAssembly.Ports` | MU2-PERSIST (Mustafa) | S2, merged S4 |
-| CFG:final | `EcspConfiguration`: `ecspClock`, the `EcspAssembly` bean, `ScreeningService`, `OcrEngine`, `NerModels` beans and `start()` call | MU4-INTEG (Mustafa) | S4 |
+| CFG:final | `EcspConfiguration`: `ecspClock`, the `EcspAssembly` bean, `ScreeningService`, `OcrEngine`, `NerModels` beans (this one replaces the temporary bean AR2-NER added for the health indicator) and `start()` call | MU4-INTEG (Mustafa) | S4 |
 
 ### 6.4 Other shared files
 

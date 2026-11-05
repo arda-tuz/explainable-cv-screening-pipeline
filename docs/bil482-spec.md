@@ -6,8 +6,8 @@
 |---|---|
 | Document | **ECSP - Explainable CV Screening Pipeline - Implementation Specification** |
 | File | `bil482-spec.md` (committed as `docs/bil482-spec.md` in the `ecsp/` repository) |
-| Version | 2.11 |
-| Date | 2026-11-04 |
+| Version | 2.12 |
+| Date | 2026-11-05 |
 | Status | Implementation baseline. Normative for the code base from its first commit. The work split and the schedule are kept in `responsibilities.md`, next to this file (19.1). |
 | Team | Singleton |
 | Course | BIL482 Design Patterns, Fall 2026, TOBB ETU (TOBB University of Economics and Technology); instructor Dr. Çiğdem Avcı |
@@ -31,6 +31,7 @@
 | 2.9 | 2026-10-22 | Change request #102: `OcrResult` and `OcrHints` carry no role line in 8.7.1, matching 3.4.1 and section 4.21 (they are vocabulary of the PAT-07 Target and the PAT-17 Subject, not participants). Javadoc only, no behaviour change. |
 | 2.10 | 2026-10-28 | Change request #105: the role line of `AuditTrail` is the 4.8 / 3.4.1 text `Audited Step (AuditTrail, sealed) - PAT-09; Memento (Caretaker) - PAT-04` in 4.25, 7.1 and 7.3.2 too; the `localRecords()` case of `ScreeningHistoryTest` (7.7, 18.7.1) is described as in the 7.3.2 code. Javadoc and wording only, no behaviour change. |
 | 2.11 | 2026-11-04 | Change request #107: rule A28 `decorators_built_only_by_the_assembler` (3.6.2) names `LlmGatewayAssembler` by its fully qualified name (constant `GATEWAY_ASSEMBLER`, like `ASSEMBLY`), because BE2-GATEWAY enables the rule one sprint before BE3-GWASM delivers the class. The NC-05 fixture class is `ForgedDecorator` in 2.7.4 and in the new-names table of section 2 too, as in 4.12 (0.5: section 4 wins on names). Same meaning, no behaviour change. |
+| 2.12 | 2026-11-05 | Change request #113: `DetectorProvenance` checks `"NER".equals(detector)` (9.22); `KnownValues` name phrases stop before an e-mail or URL, so a name right above the e-mail stays `[CANDIDATE]` (9.22.7); rules A32, A33 and A35 name `LlmRequestFactory` and `ScreeningService` by constant (3.6.2); the `CAPITALIZED_BIGRAM` literal is split in two (9.15.5). |
 
 ## Table of Contents
 
@@ -4922,6 +4923,8 @@ class ArchitectureRulesTest {
     static final String INFRA = ROOT + ".infrastructure..";
     static final String ASSEMBLY = "tr.edu.etu.singleton.ecsp.infrastructure.config.EcspAssembly";
     static final String GATEWAY_ASSEMBLER = "tr.edu.etu.singleton.ecsp.gateway.LlmGatewayAssembler";   // by name: built in S3 (A28)
+    static final String REQUEST_FACTORY = ROOT + ".oracle.LlmRequestFactory";                          // by name: A32 and A33 come first
+    static final String SCREENING_SERVICE = ROOT + ".application.ScreeningService";                    // by name: built in S2 by MU2-FACADE (A35)
 
     // Declared before the rules: a static initializer may not forward-reference a later static field (javac
     // "illegal forward reference"), and no_cycles below uses ECSP_SLICES.
@@ -5099,11 +5102,11 @@ class ArchitectureRulesTest {
             .should().callConstructor(Violation.class, String.class, String.class, String.class, String.class);
 
     @ArchTest static final ArchRule trusted_variables_only_from_request_factory = noClasses()
-            .that().resideOutsideOfPackage(ROOT + ".port").and().doNotHaveFullyQualifiedName(LlmRequestFactory.class.getName())
+            .that().resideOutsideOfPackage(ROOT + ".port").and().doNotHaveFullyQualifiedName(REQUEST_FACTORY)
             .should().callConstructor(PromptVariable.Trusted.class, String.class, String.class, PromptVariable.TrustedOrigin.class);
 
     @ArchTest static final ArchRule minting_only_in_request_factory = noClasses()
-            .that().doNotHaveFullyQualifiedName(LlmRequestFactory.class.getName())
+            .that().doNotHaveFullyQualifiedName(REQUEST_FACTORY)
             .should().callMethodWhere(invokes(PrivacyGate.class, "mint", "mintDerived"));
 
     @ArchTest static final ArchRule standard_gate_only_from_assembly = noClasses()
@@ -5111,7 +5114,7 @@ class ArchitectureRulesTest {
             .should().callMethodWhere(invokes(PrivacyGate.class, "standard"));
 
     @ArchTest static final ArchRule clearance_only_from_review_or_persistence = noClasses()
-            .that().doNotHaveFullyQualifiedName(ScreeningService.class.getName())
+            .that().doNotHaveFullyQualifiedName(SCREENING_SERVICE)
             .and().resideOutsideOfPackage(ROOT + ".infrastructure.persistence..")
             .should().callMethodWhere(invokes(Clearance.class, "confirmedByReviewer"));
 
@@ -23310,7 +23313,8 @@ public final class PrivacyGate {
     static final String NER_RULE = "ner-residual";
     static final String BIGRAM_RULE = "capitalized-bigram";
     private static final Pattern CAPITALIZED_BIGRAM =
-            Pattern.compile("(?<![\\p{L}\\p{N}])(\\p{Lu}\\p{Ll}{1,30})[ \\t](\\p{Lu}\\p{Ll}{1,30})(?![\\p{L}\\p{N}])");
+            Pattern.compile("(?<![\\p{L}\\p{N}])(\\p{Lu}\\p{Ll}{1,30})[ \\t]"
+                    + "(\\p{Lu}\\p{Ll}{1,30})(?![\\p{L}\\p{N}])");
     private static final List<DetectorProvenance> GAZETTEER = List.of(new DetectorProvenance(GazetteerDetector.ID, null));
 
     private final GuardScanner scanner;
@@ -24561,13 +24565,13 @@ import java.util.regex.Pattern;
 public record DetectorProvenance(String detector, Double score /* nullable */) {
 
     public static final Pattern ID = Pattern.compile("[A-Z][A-Z0-9_]{0,31}");
-    /** The six detector ids of the ensemble (16 PiiDetectorId). */
+    /** The five detector ids of the ensemble (16 PiiDetectorId). */
     public static final Set<String> DETECTORS = Set.of("RULES", "SEED", "NER", "GAZETTEER", "PROPAGATION");
 
     public DetectorProvenance {
         if (detector == null || !DETECTORS.contains(detector)) throw new IllegalArgumentException("ERR-ANON-PROVENANCE-ID");
         if (score != null && !(score >= 0.0 && score <= 1.0)) throw new IllegalArgumentException("ERR-ANON-PROVENANCE-SCORE");
-        if ((score != null) != detector.startsWith("NER_")) throw new IllegalArgumentException("ERR-ANON-PROVENANCE-SCORE");
+        if ((score != null) != "NER".equals(detector)) throw new IllegalArgumentException("ERR-ANON-PROVENANCE-SCORE");
     }
 
     /** Statistical evidence (a NER model) as opposed to a deterministic detector. */
@@ -24813,6 +24817,8 @@ public final class KnownValues {
     private static final String NB = "(?<![\\p{L}\\p{N}_])", NA = "(?![\\p{L}\\p{N}_])";
     private static final String SEP = "(?:[ \\t]{1,3}|[ \\t]{0,3}\\n[ \\t]{0,3})";
     private static final String PHONE_SEP = "[ .()/-]{0,3}";
+    // A name phrase must not run into an e-mail or URL: "Mary Carter\nmary.carter@x.org" would also match the reversed name
+    private static final String NAME_NB = NB + "(?<![\\p{L}\\p{N}_][._%+@/-])", NAME_NA = "(?![._%+@-]?[\\p{L}\\p{N}_])";
     private static final Pattern NAME_TOKEN = Pattern.compile("\\p{L}{2,40}(?:-\\p{L}{2,40}){0,2}");
     /** Academic and courtesy titles (folded) that rule spans such as person-title-before include: never part of a name value. */
     static final Set<String> TITLE_WORDS = Set.of("prof", "professor", "assoc", "asst", "dr", "mr", "mrs", "ms", "miss", "mx",
@@ -24895,7 +24901,7 @@ public final class KnownValues {
             for (String value : of(type)) {
                 String[] t = value.split(" ");
                 Set<String> singles = new HashSet<>(List.of(t));
-                for (String phrase : phrases(t)) find(folded, NB + phrase + NA, type, out);
+                for (String phrase : phrases(t)) find(folded, NAME_NB + phrase + NAME_NA, type, out);
                 for (String token : t) {
                     if (token.replace("-", "").length() < 3) continue;
                     Matcher m = Pattern.compile(NB + Pattern.quote(token) + NA).matcher(folded);
