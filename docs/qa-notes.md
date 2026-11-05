@@ -12,9 +12,9 @@ Dev image `ecsp-dev:local` built from `.devcontainer/` on Docker Engine (no Dock
 |---|---|---|
 | D1 | later | `tesseract --version` is 5.3.4, `--list-langs` lists `eng` and `osd`. The real check needs `UC01_SubmitAndAnonymizeApplicationTest` (AR3-UC01). |
 | D2 | pass | `git ls-files --eol` shows `i/lf w/lf` for `backend/mvnw` and the scripts. Also tried a clone with `core.autocrlf=true` (what a Windows-side clone would do): scripts stay LF, only `mvnw.cmd` is CRLF. |
-| D3 | pass | First C2 put `chromium_headless_shell`, `firefox`, `webkit` and `ffmpeg` into the `pw-browsers` volume, the second C2 downloaded nothing. |
+| D3 | later | Install part only: the Playwright install put `chromium_headless_shell`, `firefox`, `webkit` and `ffmpeg` into the `pw-browsers` volume and the second run downloaded nothing. The engines were not started yet, that needs `SupportedBrowsersSmokeTest` (E2E-94). |
 | D4 | pass | `scripts/dev touch .d4-probe` gives a file owned by my host user. |
-| D5 | pass (fetch only) | `scripts/fetch-models` prints `models ok`. The `ner` health detail needs `NerHealthIndicator` (AR2-NER). |
+| D5 | pass | `scripts/fetch-models` prints `models ok`; since AR2-NER `/actuator/health` shows `ner` with `model` = `AVAILABLE` (5 Nov). |
 | D6 | pass | `.apikey` not tracked, `git check-ignore .apikey` prints it, `cmp AGENTS.md CLAUDE.md` ok. |
 | D7 | pass | Started the jar with a 30-char `sk-ant-` value as a bad property, the log shows `sk-ant-***` and never the value. |
 | S-BLD-01 | fail (criterion) | `./mvnw -B -Pbackend-only clean verify` is green and `ecsp.jar` has the module jars. But Flyway warns that H2 2.5.252 is newer than what it was verified with (2.3.232). The fallback (Boot-managed H2 2.4.240, Flyway 12.4.0) gives the same warning, so I kept the pinned versions. The warning is harmless, the criterion should change. |
@@ -29,7 +29,7 @@ Dev image `ecsp-dev:local` built from `.devcontainer/` on Docker Engine (no Dock
 | S-BLD-10 | pass | `spotless:check` green after `spotless:apply`. |
 | S-BLD-11 | later | Needs a `locale-sensitive` test. |
 | S-BLD-12 | pass | `spring-boot:run -pl ecsp-app` starts only the app, `ecsp-data/` is created at the repository root, JVM arguments include `-Djava.awt.headless=true`. |
-| S-BLD-13 | pass | C2 with `-Dplaywright.install.skip=false` is green, no `apt-get` call, Maven continues after `exec:exec`. |
+| S-BLD-13 | pass (backend only) | `./mvnw -B -ntp -Pbackend-only -Dplaywright.install.skip=false verify` is green, no `apt-get` call, Maven continues after `exec:exec`. That is not the full C2: `-Pbackend-only` skips the front-end, E2E and the coverage gate. |
 | S-BLD-14 | later | Needs `NegativeCompileTest`. |
 | S-BLD-15 | pass | No banned artifact. Playwright 1.63.0, Jackson databind 3.1.5, JUnit 6.0.3, PDFBox 3.0.8, ONNX Runtime 1.29.0. |
 | S-BLD-16 | pass | `versions:set` rewrote all six POMs (reverted after). |
@@ -45,7 +45,7 @@ Stand-in for Apple Silicon until someone runs it on a Mac: the dev image built w
 | # | Result | Notes |
 |---|---|---|
 | D1 | later | `tesseract 5.3.4`, `eng` and `osd` listed. Same as amd64 for the rest. |
-| D3 / S-BLD-13 | pass | C2 green, `chromium_headless_shell`, `firefox`, `webkit`, `ffmpeg` installed for arm64. |
+| D3 / S-BLD-13 | later / pass (backend only) | `-Pbackend-only` run with the Playwright install is green, `chromium_headless_shell`, `firefox`, `webkit`, `ffmpeg` installed for arm64. Engines not started yet. |
 | D5 | pass (fetch only) | `models ok`. |
 | D7 | pass | `sk-ant-***` only. |
 | S-BLD-01 | pass (build) | `clean verify` green; Temurin 21.0.12.1, Maven 3.9.16, Node 24.21.0. Same Flyway warning as amd64. |
