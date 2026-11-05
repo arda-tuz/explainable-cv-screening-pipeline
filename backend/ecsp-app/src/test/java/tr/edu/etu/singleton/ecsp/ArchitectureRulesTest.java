@@ -22,6 +22,8 @@ import java.util.Arrays;
 import java.util.List;
 import java.util.Set;
 import java.util.stream.Collectors;
+import tr.edu.etu.singleton.ecsp.gateway.LlmClientDecorator;
+import tr.edu.etu.singleton.ecsp.port.LlmClient;
 import tr.edu.etu.singleton.ecsp.profile.CandidateProfile;
 import tr.edu.etu.singleton.ecsp.profile.CandidateProfileBuilder;
 import tr.edu.etu.singleton.ecsp.profile.MementoState;
@@ -64,6 +66,8 @@ class ArchitectureRulesTest {
   static final String COMPOSITION = ROOT + ".infrastructure.config..";
   static final String INFRA = ROOT + ".infrastructure..";
   static final String ASSEMBLY = "tr.edu.etu.singleton.ecsp.infrastructure.config.EcspAssembly";
+  // by name: built in S3 (A28)
+  static final String GATEWAY_ASSEMBLER = "tr.edu.etu.singleton.ecsp.gateway.LlmGatewayAssembler";
 
   // Declared before the rules: a static initializer may not forward-reference a later static field
   // (javac "illegal forward reference"), and no_cycles below uses ECSP_SLICES.
@@ -225,6 +229,35 @@ class ArchitectureRulesTest {
   // ---------------------------------------------------------------- D. Decorator, Abstract
   // Factory, Verified Oracle, Sanitized Channel (rules of part 7.4 added by their work packages)
 
+  // A26 llm_clients_live_in_gateway_or_adapter - PAT-08 (BE2-GATEWAY)
+  @ArchTest
+  static final ArchRule llm_clients_live_in_gateway_or_adapter =
+      classes()
+          .that()
+          .implement(LlmClient.class)
+          .should()
+          .resideInAnyPackage(ROOT + ".gateway", ROOT + ".infrastructure.llm..");
+
+  // A27 decorator_subclasses_live_in_gateway - PAT-08; PAT-21 (BE2-GATEWAY)
+  @ArchTest
+  static final ArchRule decorator_subclasses_live_in_gateway =
+      classes()
+          .that()
+          .areAssignableTo(LlmClientDecorator.class)
+          .should()
+          .resideInAPackage(ROOT + ".gateway");
+
+  // A28 decorators_built_only_by_the_assembler - PAT-08; H-3; Composition Root (BE2-GATEWAY)
+  // The assembler is named by its fully qualified name (change request #107): LlmGatewayAssembler
+  // is delivered by BE3-GWASM, so a class literal would not compile before it exists.
+  @ArchTest
+  static final ArchRule decorators_built_only_by_the_assembler =
+      noClasses()
+          .that()
+          .doNotHaveFullyQualifiedName(GATEWAY_ASSEMBLER)
+          .should()
+          .callConstructorWhere(constructsStrictSubtypeOf(LlmClientDecorator.class));
+
   // ---------------------------------------------------------------- E. Observer, Sandboxed
   // variant, general
 
@@ -268,6 +301,15 @@ class ArchitectureRulesTest {
         Arrays.stream(types).map(Class::getName).collect(Collectors.toUnmodifiableSet());
     return DescribedPredicate.describe(
         "constructs one of " + names, call -> names.contains(call.getTargetOwner().getName()));
+  }
+
+  // constructsStrictSubtypeOf: used by A28 (BE2-GATEWAY)
+  static DescribedPredicate<JavaConstructorCall> constructsStrictSubtypeOf(Class<?> base) {
+    return DescribedPredicate.describe(
+        "constructs a strict subtype of " + base.getSimpleName(),
+        call ->
+            call.getTargetOwner().isAssignableTo(base)
+                && !call.getTargetOwner().isEquivalentTo(base));
   }
 
   static String[] concat(String[] first, String... more) {

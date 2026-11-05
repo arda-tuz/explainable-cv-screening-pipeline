@@ -6,8 +6,8 @@
 |---|---|
 | Document | **ECSP - Explainable CV Screening Pipeline - Implementation Specification** |
 | File | `bil482-spec.md` (committed as `docs/bil482-spec.md` in the `ecsp/` repository) |
-| Version | 2.10 |
-| Date | 2026-10-28 |
+| Version | 2.11 |
+| Date | 2026-11-04 |
 | Status | Implementation baseline. Normative for the code base from its first commit. The work split and the schedule are kept in `responsibilities.md`, next to this file (19.1). |
 | Team | Singleton |
 | Course | BIL482 Design Patterns, Fall 2026, TOBB ETU (TOBB University of Economics and Technology); instructor Dr. Çiğdem Avcı |
@@ -30,6 +30,7 @@
 | 2.8 | 2026-10-21 | Change requests #95 and #97: A1 `layers` declares `Application` and `Infrastructure` as optional layers until both hold classes, because ArchUnit fails an empty layer (3.6.2); S1 bootstrap of the merge gate: until `main` holds the front-end and the first `pipeline` classes, the gate is C3 with `clean` (2.9.1, 17.7.3). Process and test harness only, no behaviour change. |
 | 2.9 | 2026-10-22 | Change request #102: `OcrResult` and `OcrHints` carry no role line in 8.7.1, matching 3.4.1 and section 4.21 (they are vocabulary of the PAT-07 Target and the PAT-17 Subject, not participants). Javadoc only, no behaviour change. |
 | 2.10 | 2026-10-28 | Change request #105: the role line of `AuditTrail` is the 4.8 / 3.4.1 text `Audited Step (AuditTrail, sealed) - PAT-09; Memento (Caretaker) - PAT-04` in 4.25, 7.1 and 7.3.2 too; the `localRecords()` case of `ScreeningHistoryTest` (7.7, 18.7.1) is described as in the 7.3.2 code. Javadoc and wording only, no behaviour change. |
+| 2.11 | 2026-11-04 | Change request #107: rule A28 `decorators_built_only_by_the_assembler` (3.6.2) names `LlmGatewayAssembler` by its fully qualified name (constant `GATEWAY_ASSEMBLER`, like `ASSEMBLY`), because BE2-GATEWAY enables the rule one sprint before BE3-GWASM delivers the class. The NC-05 fixture class is `ForgedDecorator` in 2.7.4 and in the new-names table of section 2 too, as in 4.12 (0.5: section 4 wins on names). Same meaning, no behaviour change. |
 
 ## Table of Contents
 
@@ -3204,7 +3205,7 @@ backend/ecsp-domain/src/test/compile-fail/
     tr/edu/etu/singleton/ecsp/fixture/PersistSandbox.java       historyRepository.save(sandboxTrail)
   NC-05-decorator-built-outside-gateway/          PAT-08 (DEC-PAT-40)
     expected.properties
-    tr/edu/etu/singleton/ecsp/fixture/ConstructDecoratorOutsideGateway.java   new CachingLlmClient(..)
+    tr/edu/etu/singleton/ecsp/fixture/ForgedDecorator.java   new CachingLlmClient(..)
   NC-06-rendered-prompt-built-outside-port/       PAT-21 (DEC-PAT-14)
     expected.properties
     tr/edu/etu/singleton/ecsp/fixture/ForgedRenderedPrompt.java new RenderedPrompt(system, user, variables)
@@ -3581,7 +3582,7 @@ Cross-section build statements of sections 1, 3, 4, 16, 17 and 18 are aligned wi
 | JUnit tags `e2e`, `locale-sensitive`, `live-llm` | test tags | DEC-BUILD-07 |
 | Test system properties `ecsp.e2e.data-dir`, `ecsp.e2e.artifacts-dir` (plus `e2e.headed`, `e2e.visual`, `ecsp.openapi.write` from sections 16/17/18) | test JVM properties | 2.5.4, 2.7.2 |
 | Report directory `target/surefire-reports-tr` | build output | 2.4 |
-| `NegativeCompileTest`, fixture directory `ecsp-domain/src/test/compile-fail/`, cases `NC-00` .. `NC-08` and fixture classes `ControlUsesPublicApi`, `BypassingFilter`, `ForgedSanitizedText`, `ForgedPrivacyGate`, `PersistSandbox`, `ConstructDecoratorOutsideGateway`, `ForgedRenderedPrompt`, `PeekSnapshot`, `ForgedCorrection`, file `expected.properties` (keys `outcome`, `codes`, `catalog`), fixture package `tr.edu.etu.singleton.ecsp.fixture` | test infrastructure | 2.7.4 |
+| `NegativeCompileTest`, fixture directory `ecsp-domain/src/test/compile-fail/`, cases `NC-00` .. `NC-08` and fixture classes `ControlUsesPublicApi`, `BypassingFilter`, `ForgedSanitizedText`, `ForgedPrivacyGate`, `PersistSandbox`, `ForgedDecorator`, `ForgedRenderedPrompt`, `PeekSnapshot`, `ForgedCorrection`, file `expected.properties` (keys `outcome`, `codes`, `catalog`), fixture package `tr.edu.etu.singleton.ecsp.fixture` | test infrastructure | 2.7.4 |
 | `ArchitectureRulesTest` location `ecsp-app/src/test/java/tr/edu/etu/singleton/ecsp/` (as section 3.6.2) | test class | 2.7.1 |
 | Command ids C1 .. C19 | documentation ids | 2.9.1 |
 | Spike checks S-BLD-01 .. S-BLD-18; acceptance ids BLD-AC-01 .. BLD-AC-13 | ids | 2.12, 2.13 |
@@ -4920,6 +4921,7 @@ class ArchitectureRulesTest {
     static final String COMPOSITION = ROOT + ".infrastructure.config..";
     static final String INFRA = ROOT + ".infrastructure..";
     static final String ASSEMBLY = "tr.edu.etu.singleton.ecsp.infrastructure.config.EcspAssembly";
+    static final String GATEWAY_ASSEMBLER = "tr.edu.etu.singleton.ecsp.gateway.LlmGatewayAssembler";   // by name: built in S3 (A28)
 
     // Declared before the rules: a static initializer may not forward-reference a later static field (javac
     // "illegal forward reference"), and no_cycles below uses ECSP_SLICES.
@@ -5073,7 +5075,7 @@ class ArchitectureRulesTest {
             .should().resideInAPackage(ROOT + ".gateway");
 
     @ArchTest static final ArchRule decorators_built_only_by_the_assembler = noClasses()
-            .that().doNotHaveFullyQualifiedName(LlmGatewayAssembler.class.getName())
+            .that().doNotHaveFullyQualifiedName(GATEWAY_ASSEMBLER)
             .should().callConstructorWhere(constructsStrictSubtypeOf(LlmClientDecorator.class));
 
     @ArchTest static final ArchRule transports_built_only_by_provider_factories = noClasses()
