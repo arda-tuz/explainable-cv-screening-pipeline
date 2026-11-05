@@ -115,6 +115,21 @@ class PiiDetectorEnsembleTest {
     assertThat(report.statuses().get(PropagatingPiiDetector.ID)).isEqualTo(DetectorStatus.RAN);
   }
 
+  @Test
+  void nameAboveTheEmailStaysAPersonSpan() {
+    String text = "Mary Carter\nmary.carter@example.com\nBackend developer";
+    DetectedSpan name = DetectedSpan.of(0, 11, TokenType.PERSON, 80, "per", "RULES", null);
+    DetectedSpan email = DetectedSpan.of(12, 35, TokenType.EMAIL, 90, "email", "RULES", null);
+    PiiDetector finder = new FakeDetector("RULES", new ArrayList<>(), List.of(name, email));
+
+    DetectorReport report = new PropagatingPiiDetector(finder, LEAVES).detect(input(text));
+
+    assertThat(report.spans())
+        .anyMatch(s -> s.type() == TokenType.PERSON && s.start() == 0 && s.end() == 11);
+    assertThat(report.spans())
+        .anyMatch(s -> s.type() == TokenType.EMAIL && s.start() == 12 && s.end() == 35);
+  }
+
   private static DetectionInput input(String text) {
     return DetectionInput.of(text, NameProfile.none(List.of()), 0, DocumentHints.none(), 0.5);
   }

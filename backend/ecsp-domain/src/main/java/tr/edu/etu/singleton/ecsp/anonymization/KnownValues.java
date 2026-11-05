@@ -29,6 +29,14 @@ public final class KnownValues {
           TokenType.CANDIDATE, TokenType.PERSON, TokenType.EMAIL, TokenType.PHONE, TokenType.URL);
   private static final String NB = "(?<![\\p{L}\\p{N}_])", NA = "(?![\\p{L}\\p{N}_])";
   private static final String SEP = "(?:[ \\t]{1,3}|[ \\t]{0,3}\\n[ \\t]{0,3})";
+
+  // A name phrase must not run into an e-mail or URL. Without this, "Mary
+  // Carter\nmary.carter@x.org"
+  // also matches the reversed "Carter\nmary", the span union swallows the name into the [EMAIL]
+  // token
+  // and almost every CV goes to review with NAME_NOT_FOUND.
+  private static final String NAME_NB = NB + "(?<![\\p{L}\\p{N}_][._%+@/-])";
+  private static final String NAME_NA = "(?![._%+@-]?[\\p{L}\\p{N}_])";
   private static final String PHONE_SEP = "[ .()/-]{0,3}";
   private static final Pattern NAME_TOKEN = Pattern.compile("\\p{L}{2,40}(?:-\\p{L}{2,40}){0,2}");
 
@@ -156,7 +164,7 @@ public final class KnownValues {
       for (String value : of(type)) {
         String[] t = value.split(" ");
         Set<String> singles = new HashSet<>(List.of(t));
-        for (String phrase : phrases(t)) find(folded, NB + phrase + NA, type, out);
+        for (String phrase : phrases(t)) find(folded, NAME_NB + phrase + NAME_NA, type, out);
         for (String token : t) {
           if (token.replace("-", "").length() < 3) continue;
           Matcher m = Pattern.compile(NB + Pattern.quote(token) + NA).matcher(folded);
