@@ -180,6 +180,16 @@ class ArchitectureRulesTest {
           .resideInAnyPackage(
               "java.net.http..", "java.sql..", "java.util.logging..", "java.beans..", "java.rmi..");
 
+  // A51 ner_libraries_only_in_ner_adapter - PAT-07; Ports and adapters (AR2-NER)
+  @ArchTest
+  static final ArchRule ner_libraries_only_in_ner_adapter =
+      noClasses()
+          .that()
+          .resideOutsideOfPackage(ROOT + ".infrastructure.ner..")
+          .should()
+          .dependOnClassesThat()
+          .resideInAnyPackage("opennlp..", "ai.onnxruntime..");
+
   // A10 ports_do_not_know_application - Ports and adapters (BE1-ARCH)
   @ArchTest
   static final ArchRule ports_do_not_know_application =
