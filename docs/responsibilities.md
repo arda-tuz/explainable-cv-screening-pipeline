@@ -1,6 +1,6 @@
 # ECSP - Responsibilities and Schedule
 
-Version 1.12, 2026-11-06. Companion of `bil482-spec.md` (version 2.15); both are mirrored by the GitHub issues of the work packages (rule GR-12). The specification says **what** ECSP is; this file says **who** builds each part, **in which sprint**, and **how** the work is handed over. Plain numbers such as 9.22 or 13.5.1 always refer to sections of the specification; this file's own parts are written Part 1 to Part 12 (part 1.2 is the Definition of Done). Identifiers such as PAT-21, AT-03 or E2E-75 are defined in the specification.
+Version 1.13, 2026-11-06. Companion of `bil482-spec.md` (version 2.15); both are mirrored by the GitHub issues of the work packages (rule GR-12). The specification says **what** ECSP is; this file says **who** builds each part, **in which sprint**, and **how** the work is handed over. Plain numbers such as 9.22 or 13.5.1 always refer to sections of the specification; this file's own parts are written Part 1 to Part 12 (part 1.2 is the Definition of Done). Identifiers such as PAT-21, AT-03 or E2E-75 are defined in the specification.
 
 Scope: development of the product only. Reports, other documents, presentations and course assignment packages are not part of this plan (part 11).
 
@@ -865,7 +865,7 @@ Ordered by sprint and member. "Builds" lists the types (by package); "Shared-fil
 #### AR4-NERCAL - NER calibration on the corpus (thresholds, per-detector recall artifact)
 
 - **Owner:** Arda. **Deadline:** Tue 10 Nov 23:59. **Effort:** 150 EP. **Kind:** code. **Issue:** [#68](https://github.com/arda-tuz/explainable-cv-screening-pipeline/issues/68).
-- **Delivers:** NER thresholds calibrated on the corpus and the per-detector recall artifact (9.22.13).
+- **Delivers:** NER thresholds calibrated on the corpus and the per-detector recall artifact (9.22.13). Start from the English CV check in `docs/qa-notes.md`: lower-case and ALL-CAPS names and lone first names or surnames of other people can stay in the text without a warning.
 - **Specification:** 9.22.
 - **Uses:** MU4-INTEG.
 
