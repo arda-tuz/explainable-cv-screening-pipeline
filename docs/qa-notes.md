@@ -34,7 +34,7 @@ Dev image `ecsp-dev:local` built from `.devcontainer/` on Docker Engine (no Dock
 | S-BLD-15 | pass | No banned artifact. Playwright 1.63.0, Jackson databind 3.1.5, JUnit 6.0.3, PDFBox 3.0.8, ONNX Runtime 1.29.0. |
 | S-BLD-16 | pass | `versions:set` rewrote all six POMs (reverted after). |
 | S-BLD-17 | later | Needs the OCR adapter and CV07. |
-| S-BLD-18 | later | Needs the NER adapter and CV01. |
+| S-BLD-18 | pass (without CV01) | `models ok`, the ONNX session loads from the jar natives, `PER` spans found on a sample sentence, with no models the detector is `UnavailableDetector` and the app still starts. CV01 comes with the corpus. |
 
 Host side: `scripts/dev`, `scripts/fetch-models` and the pre-commit hook pass `dash -n`, `bash --posix -n` and `shellcheck -s sh`, so they should behave the same with macOS `/bin/sh` and the WSL shell.
 
@@ -46,10 +46,11 @@ Stand-in for Apple Silicon until someone runs it on a Mac: the dev image built w
 |---|---|---|
 | D1 | later | `tesseract 5.3.4`, `eng` and `osd` listed. Same as amd64 for the rest. |
 | D3 / S-BLD-13 | later / pass (backend only) | `-Pbackend-only` run with the Playwright install is green, `chromium_headless_shell`, `firefox`, `webkit`, `ffmpeg` installed for arm64. Engines not started yet. |
-| D5 | pass (fetch only) | `models ok`. |
+| D5 | pass | `models ok`, `ner` health `AVAILABLE`. |
 | D7 | pass | `sk-ant-***` only. |
 | S-BLD-01 | pass (build) | `clean verify` green; Temurin 21.0.12.1, Maven 3.9.16, Node 24.21.0. Same Flyway warning as amd64. |
 | app start | pass | jar starts with the dev profile, `/api/...` without token gives 401 `ERR-AUTH-REQUIRED`, health `UP`. |
+| S-BLD-18 | pass (without CV01) | 6 Nov, with AR2-NER: the model loads on arm64 and gives the same scores as amd64 (`Ayse Yilmaz` 0.987, `John Smith` 0.961); `ner` health `AVAILABLE`, app start about 78 s under QEMU. |
 
 ### macOS (Apple Silicon)
 
