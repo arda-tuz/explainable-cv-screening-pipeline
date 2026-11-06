@@ -32,6 +32,7 @@ import tr.edu.etu.singleton.ecsp.port.PromptVariable;
 import tr.edu.etu.singleton.ecsp.profile.CandidateProfile;
 import tr.edu.etu.singleton.ecsp.profile.CandidateProfileBuilder;
 import tr.edu.etu.singleton.ecsp.profile.MementoState;
+import tr.edu.etu.singleton.ecsp.scoring.ScoringStrategy;
 
 /**
  * ArchUnit suite of section 3.6 (L5, 18.8). Demonstrates Layered architecture; Ports and adapters;
@@ -73,6 +74,7 @@ class ArchitectureRulesTest {
   static final String ASSEMBLY = "tr.edu.etu.singleton.ecsp.infrastructure.config.EcspAssembly";
   static final String REQUEST_FACTORY = ROOT + ".oracle.LlmRequestFactory";
   static final String SCREENING_SERVICE = ROOT + ".application.ScreeningService";
+  static final String STRATEGY_REGISTRY = ROOT + ".scoring.StrategyRegistry";
   // by name: built in S3 (A28)
   static final String GATEWAY_ASSEMBLER = "tr.edu.etu.singleton.ecsp.gateway.LlmGatewayAssembler";
 
@@ -242,6 +244,30 @@ class ArchitectureRulesTest {
 
   // ---------------------------------------------------------------- C. Strategy, Singleton
   // (rules of part 7.4 added by their work packages)
+
+  // A22 pipeline_does_not_know_concrete_strategies - PAT-03 (AR3-PATTESTS)
+  // allowEmptyShould until AL2-PIPELINE adds the pipeline package, ArchUnit fails on an empty rule.
+  @ArchTest
+  static final ArchRule pipeline_does_not_know_concrete_strategies =
+      noClasses()
+          .that()
+          .resideInAPackage(ROOT + ".pipeline..")
+          .should()
+          .dependOnClassesThat(
+              JavaClass.Predicates.assignableTo(ScoringStrategy.class)
+                  .and(not(JavaClass.Predicates.equivalentTo(ScoringStrategy.class))))
+          .allowEmptyShould(true);
+
+  // A23 strategies_do_not_reference_registry - PAT-06 (AR3-PATTESTS)
+  // The registry is named by its full name like A28: StrategyRegistry comes with AR3-SCORING.
+  @ArchTest
+  static final ArchRule strategies_do_not_reference_registry =
+      noClasses()
+          .that()
+          .implement(ScoringStrategy.class)
+          .should()
+          .dependOnClassesThat()
+          .haveFullyQualifiedName(STRATEGY_REGISTRY);
 
   // ---------------------------------------------------------------- D. Decorator, Abstract
   // Factory, Verified Oracle, Sanitized Channel (rules of part 7.4 added by their work packages)
