@@ -6,7 +6,7 @@
 |---|---|
 | Document | **ECSP - Explainable CV Screening Pipeline - Implementation Specification** |
 | File | `bil482-spec.md` (committed as `docs/bil482-spec.md` in the `ecsp/` repository) |
-| Version | 2.14 |
+| Version | 2.15 |
 | Date | 2026-11-06 |
 | Status | Implementation baseline. Normative for the code base from its first commit. The work split and the schedule are kept in `responsibilities.md`, next to this file (19.1). |
 | Team | Singleton |
@@ -34,6 +34,7 @@
 | 2.12 | 2026-11-05 | Change request #113: `DetectorProvenance` checks `"NER".equals(detector)` (9.22); `KnownValues` name phrases stop before an e-mail or URL, so a name right above the e-mail stays `[CANDIDATE]` (9.22.7); rules A32, A33 and A35 name `LlmRequestFactory` and `ScreeningService` by constant (3.6.2); the `CAPITALIZED_BIGRAM` literal is split in two (9.15.5). |
 | 2.13 | 2026-11-06 | Change request #113: A22 allows an empty rule until the `pipeline` package exists and A23 names `StrategyRegistry` by constant (3.6.2), both only because AR3-PATTESTS lands before AL2-PIPELINE and AR3-SCORING. |
 | 2.14 | 2026-11-06 | Change request #122: every CV created or used for the project is English, always, also in tests, fixtures, demos and manual tries (OD-9, DEC-ENGLISH-ONLY, 1.6, 8.12, 18.10, GR-13 in `responsibilities.md`). Application behaviour does not change. |
+| 2.15 | 2026-11-06 | Change request #122: `OnnxNerDetector` (9.22.4) runs a sentence with a straight apostrophe a second time with the curly one, because the finder loses O'Neill and O'Brien, and retries a sentence when the finder throws `PatternSyntaxException` on a tagged `[`. No other behaviour change. |
 
 ## Table of Contents
 
@@ -24129,6 +24130,8 @@ import java.util.concurrent.Future;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.TimeoutException;
 import java.util.concurrent.locks.ReentrantLock;
+import java.util.regex.Pattern;
+import java.util.regex.PatternSyntaxException;
 import opennlp.dl.namefinder.NameFinderDL;
 import opennlp.tools.sentdetect.SentenceDetectorME;
 import opennlp.tools.util.Span;
@@ -24155,6 +24158,8 @@ public final class OnnxNerDetector implements PiiDetector {
     static final int PRIORITY = 70;
     /** score = 1 / (1 + e^-(logit - LOGIT_MIDPOINT)): logit 4.0 -> 0.5, 3.15 -> 0.3, 7.0 -> 0.95 (calibrated by the measurement spike of 9.22.13). */
     static final double LOGIT_MIDPOINT = 4.0;
+    private static final Pattern REGEX_CHARS = Pattern.compile("[\\[\\](){}*+?^$|\\\\]");
+
     private static final System.Logger LOG = System.getLogger(OnnxNerDetector.class.getName());
 
     private final String id;
@@ -24224,6 +24229,27 @@ public final class OnnxNerDetector implements PiiDetector {
 
     private static boolean isApostrophe(char c) { return c == '\'' || c == '\u2019' || c == '\u2018' || c == '\u02BC'; }
 
+    /**
+     * Two quirks of the finder, measured on English CVs. It often loses O'Neill and O'Brien with a straight apostrophe and
+     * finds them with the curly one, and sometimes the other way round, so a sentence with an apostrophe runs both ways and
+     * the caller joins the spans. It also builds a regex from the words it tagged, a tagged "[" (the gate reads text with
+     * placeholders) throws, so that sentence runs once more without those characters. All swaps keep the length, the
+     * offsets still point at the real text.
+     */
+    private List<Span> names(String sentence) {
+        List<Span> out = new ArrayList<>(List.of(findIn(sentence)));
+        if (sentence.indexOf('\'') >= 0) out.addAll(List.of(findIn(sentence.replace('\'', '\u2019'))));
+        return out;
+    }
+
+    private Span[] findIn(String s) {
+        try {
+            return finder.find(new String[] {s});
+        } catch (PatternSyntaxException e) {
+            return finder.find(new String[] {REGEX_CHARS.matcher(s).replaceAll(" ")});
+        }
+    }
+
     /** Offsets of NameFinderDL spans are relative to the one sentence passed in; they are shifted and re-validated. */
     List<DetectedSpan> find(String text) {
         List<DetectedSpan> out = new ArrayList<>();
@@ -24235,7 +24261,7 @@ public final class OnnxNerDetector implements PiiDetector {
                     String s = block.substring(sentence.getStart(), sentence.getEnd());
                     int base = blockStart + sentence.getStart();
                     List<int[]> words = new ArrayList<>();                         // {start, end, score x 1e6}
-                    for (Span name : finder.find(new String[] {s})) {
+                    for (Span name : names(s)) {
                         if (name.getStart() < 0 || name.getEnd() > s.length() || name.getEnd() <= name.getStart()) continue;
                         int[] w = snap(text, base + name.getStart(), base + name.getEnd());
                         if (w != null) words.add(new int[] {w[0], w[1], (int) Math.round(score(name.getProb()) * 1e6)});
