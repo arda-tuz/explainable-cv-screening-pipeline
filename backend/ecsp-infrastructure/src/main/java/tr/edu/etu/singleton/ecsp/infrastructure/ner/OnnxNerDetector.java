@@ -10,6 +10,8 @@ import java.util.concurrent.Future;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.TimeoutException;
 import java.util.concurrent.locks.ReentrantLock;
+import java.util.regex.Pattern;
+import java.util.regex.PatternSyntaxException;
 import opennlp.dl.namefinder.NameFinderDL;
 import opennlp.tools.sentdetect.SentenceDetectorME;
 import opennlp.tools.util.Span;
@@ -37,6 +39,8 @@ public final class OnnxNerDetector implements PiiDetector {
 
   /** score = 1 / (1 + e^-(logit - LOGIT_MIDPOINT)): logit 4.0 -> 0.5, 3.15 -> 0.3, 7.0 -> 0.95 (calibrated by the measurement spike of 9.22.13). */
   static final double LOGIT_MIDPOINT = 4.0;
+
+  private static final Pattern REGEX_CHARS = Pattern.compile("[\\[\\](){}*+?^$|\\\\]");
 
   private static final System.Logger LOG = System.getLogger(OnnxNerDetector.class.getName());
 
@@ -132,6 +136,27 @@ public final class OnnxNerDetector implements PiiDetector {
     return c == '\'' || c == '\u2019' || c == '\u2018' || c == '\u02BC';
   }
 
+  /**
+   * Two quirks of the finder, measured on English CVs. It often loses O'Neill and O'Brien with a straight apostrophe and
+   * finds them with the curly one, and sometimes the other way round, so a sentence with an apostrophe runs both ways and
+   * the caller joins the spans. It also builds a regex from the words it tagged, a tagged "[" (the gate reads text with
+   * placeholders) throws, so that sentence runs once more without those characters. All swaps keep the length, the
+   * offsets still point at the real text.
+   */
+  private List<Span> names(String sentence) {
+    List<Span> out = new ArrayList<>(List.of(findIn(sentence)));
+    if (sentence.indexOf('\'') >= 0) out.addAll(List.of(findIn(sentence.replace('\'', '\u2019'))));
+    return out;
+  }
+
+  private Span[] findIn(String s) {
+    try {
+      return finder.find(new String[] {s});
+    } catch (PatternSyntaxException e) {
+      return finder.find(new String[] {REGEX_CHARS.matcher(s).replaceAll(" ")});
+    }
+  }
+
   /** Offsets of NameFinderDL spans are relative to the one sentence passed in; they are shifted and re-validated. */
   List<DetectedSpan> find(String text) {
     List<DetectedSpan> out = new ArrayList<>();
@@ -143,7 +168,7 @@ public final class OnnxNerDetector implements PiiDetector {
           String s = block.substring(sentence.getStart(), sentence.getEnd());
           int base = blockStart + sentence.getStart();
           List<int[]> words = new ArrayList<>(); // {start, end, score x 1e6}
-          for (Span name : finder.find(new String[] {s})) {
+          for (Span name : names(s)) {
             if (name.getStart() < 0
                 || name.getEnd() > s.length()
                 || name.getEnd() <= name.getStart()) continue;
