@@ -6,8 +6,8 @@
 |---|---|
 | Document | **ECSP - Explainable CV Screening Pipeline - Implementation Specification** |
 | File | `bil482-spec.md` (committed as `docs/bil482-spec.md` in the `ecsp/` repository) |
-| Version | 2.12 |
-| Date | 2026-11-05 |
+| Version | 2.13 |
+| Date | 2026-11-06 |
 | Status | Implementation baseline. Normative for the code base from its first commit. The work split and the schedule are kept in `responsibilities.md`, next to this file (19.1). |
 | Team | Singleton |
 | Course | BIL482 Design Patterns, Fall 2026, TOBB ETU (TOBB University of Economics and Technology); instructor Dr. Çiğdem Avcı |
@@ -32,6 +32,7 @@
 | 2.10 | 2026-10-28 | Change request #105: the role line of `AuditTrail` is the 4.8 / 3.4.1 text `Audited Step (AuditTrail, sealed) - PAT-09; Memento (Caretaker) - PAT-04` in 4.25, 7.1 and 7.3.2 too; the `localRecords()` case of `ScreeningHistoryTest` (7.7, 18.7.1) is described as in the 7.3.2 code. Javadoc and wording only, no behaviour change. |
 | 2.11 | 2026-11-04 | Change request #107: rule A28 `decorators_built_only_by_the_assembler` (3.6.2) names `LlmGatewayAssembler` by its fully qualified name (constant `GATEWAY_ASSEMBLER`, like `ASSEMBLY`), because BE2-GATEWAY enables the rule one sprint before BE3-GWASM delivers the class. The NC-05 fixture class is `ForgedDecorator` in 2.7.4 and in the new-names table of section 2 too, as in 4.12 (0.5: section 4 wins on names). Same meaning, no behaviour change. |
 | 2.12 | 2026-11-05 | Change request #113: `DetectorProvenance` checks `"NER".equals(detector)` (9.22); `KnownValues` name phrases stop before an e-mail or URL, so a name right above the e-mail stays `[CANDIDATE]` (9.22.7); rules A32, A33 and A35 name `LlmRequestFactory` and `ScreeningService` by constant (3.6.2); the `CAPITALIZED_BIGRAM` literal is split in two (9.15.5). |
+| 2.13 | 2026-11-06 | Change request #113: A22 allows an empty rule until the `pipeline` package exists and A23 names `StrategyRegistry` by constant (3.6.2), both only because AR3-PATTESTS lands before AL2-PIPELINE and AR3-SCORING. |
 
 ## Table of Contents
 
@@ -4924,6 +4925,7 @@ class ArchitectureRulesTest {
     static final String ASSEMBLY = "tr.edu.etu.singleton.ecsp.infrastructure.config.EcspAssembly";
     static final String GATEWAY_ASSEMBLER = "tr.edu.etu.singleton.ecsp.gateway.LlmGatewayAssembler";   // by name: built in S3 (A28)
     static final String REQUEST_FACTORY = ROOT + ".oracle.LlmRequestFactory";                          // by name: A32 and A33 come first
+    static final String STRATEGY_REGISTRY = ROOT + ".scoring.StrategyRegistry";
     static final String SCREENING_SERVICE = ROOT + ".application.ScreeningService";                    // by name: built in S2 by MU2-FACADE (A35)
 
     // Declared before the rules: a static initializer may not forward-reference a later static field (javac
@@ -5058,10 +5060,11 @@ class ArchitectureRulesTest {
 
     // ---------------------------------------------------------------- C. Strategy, Singleton
     @ArchTest static final ArchRule pipeline_does_not_know_concrete_strategies = noClasses().that().resideInAPackage(ROOT + ".pipeline..")
-            .should().dependOnClassesThat(assignableTo(ScoringStrategy.class).and(not(equivalentTo(ScoringStrategy.class))));
+            .should().dependOnClassesThat(assignableTo(ScoringStrategy.class).and(not(equivalentTo(ScoringStrategy.class))))
+            .allowEmptyShould(true);   // until AL2-PIPELINE adds the package
 
     @ArchTest static final ArchRule strategies_do_not_reference_registry = noClasses().that().implement(ScoringStrategy.class)
-            .should().dependOnClassesThat().belongToAnyOf(StrategyRegistry.class);
+            .should().dependOnClassesThat().haveFullyQualifiedName(STRATEGY_REGISTRY);   // by name: built with AR3-SCORING
 
     @ArchTest static final ArchRule only_assembly_uses_registry_instance = noClasses()
             .that().doNotHaveFullyQualifiedName(ASSEMBLY).and().doNotBelongToAnyOf(StrategyRegistry.class)
