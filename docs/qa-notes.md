@@ -50,7 +50,7 @@ Stand-in for Apple Silicon until someone runs it on a Mac: the dev image built w
 | D7 | pass | `sk-ant-***` only. |
 | S-BLD-01 | pass (build) | `clean verify` green; Temurin 21.0.12.1, Maven 3.9.16, Node 24.21.0. Same Flyway warning as amd64. |
 | app start | pass | jar starts with the dev profile, `/api/...` without token gives 401 `ERR-AUTH-REQUIRED`, health `UP`. |
-| S-BLD-18 | pass (without CV01) | 6 Nov, with AR2-NER: the model loads on arm64 and gives the same scores as amd64 (`Ayse Yilmaz` 0.987, `John Smith` 0.961); `ner` health `AVAILABLE`, app start about 78 s under QEMU. |
+| S-BLD-18 | pass (without CV01) | 6 Nov, with AR2-NER: the model loads on arm64 and gives the same scores as amd64 (`John Smith` 0.961); `ner` health `AVAILABLE`, app start about 78 s under QEMU. |
 
 ### macOS (Apple Silicon)
 
@@ -59,3 +59,33 @@ Not run yet on a real Mac.
 ### Windows 11 + WSL 2
 
 Not run yet.
+
+## Anonymization check on English CVs - Arda - 6 Nov
+
+All CVs in this project are English, always (GR-13). Please don't add a CV, CV text or sample name in another language, not even for a quick try.
+
+Setup: 693 short English CVs written for this check, because the corpus isn't in yet. Real NER model and dictionaries, `Anonymizer` + `PrivacyGate`, amd64. No parsing, no OCR, no section hints, so this doesn't replace E2E-109. Each CV has the candidate in the header, 680 of them also have one other person in the text: 20 names. The full name ran in 16 kinds of sentence, the other forms in 3.
+
+Other people's names:
+
+| Written as | CVs | Removed | Left, goes to review | Left, no warning |
+|---|---|---|---|---|
+| Oliver Bennett | 320 | 314 | 6 | 0 |
+| Dr. Bennett | 60 | 60 | 0 | 0 |
+| O. Bennett | 60 | 53 | 5 | 2 |
+| OLIVER BENNETT | 60 | 53 | 0 | 7 |
+| oliver bennett | 60 | 25 | 4 | 31 |
+| Bennett | 60 | 49 | 0 | 11 |
+| Oliver | 60 | 46 | 0 | 14 |
+
+- The candidate's own name never stayed, also in 35 extra CVs that repeat it as `MARY CARTER`, `Carter's`, `M. Carter`, `Carter, Mary`, `mary carter` and `Mary`.
+- Fixed in this round: `O'Neill` and `O'Brien` were lost with a straight apostrophe (the full-name row had 3 silent cases, all `O'Neill`), and a tagged `[` crashed the finder, which turned NER off for the gate on that CV. No crash in the last run.
+- `Siobhan O'Neill` still becomes `[PERSON] O'Neill` in 4 of 16 sentences and `Anne-Marie Fox` stays in 2. All 6 go to review.
+
+Open, for AR4-NERCAL on the real corpus:
+
+- The silent cases above. Most are lower-case names and lone first names or surnames (9.20 already lists the lone first name as a risk). The sentence matters too: 38 of the 65 are in `Received the Team Award from ...`.
+- `Stack: Python, Docker, AWS.` becomes `Stack: [PERSON], Docker, [PERSON].` and the CV goes to review with `DETECTOR_DISAGREEMENT`. If someone confirms it like that, the LLM doesn't see those two skills.
+- 3 of 8 sentences with only company names go to review (`Goldman Sachs`, `Morgan Stanley`, `Johnson Controls`, `Ernst Young`). Safe but noisy, these belong in the allowlist.
+- `PrivacyGate.residualNames` reads `spans()` and not the status, so a NER timeout at the gate looks like "nothing found". The anonymizer step still reports a dead model, this only matters when NER fails at the gate alone.
+- The corpus should have at least one `O'Brien` style name so E2E-109 covers it.
