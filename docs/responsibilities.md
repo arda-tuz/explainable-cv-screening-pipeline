@@ -1,6 +1,6 @@
 # ECSP - Responsibilities and Schedule
 
-Version 1.10, 2026-11-05. Companion of `bil482-spec.md` (version 2.12); both are mirrored by the GitHub issues of the work packages (rule GR-12). The specification says **what** ECSP is; this file says **who** builds each part, **in which sprint**, and **how** the work is handed over. Plain numbers such as 9.22 or 13.5.1 always refer to sections of the specification; this file's own parts are written Part 1 to Part 12 (part 1.2 is the Definition of Done). Identifiers such as PAT-21, AT-03 or E2E-75 are defined in the specification.
+Version 1.11, 2026-11-06. Companion of `bil482-spec.md` (version 2.13); both are mirrored by the GitHub issues of the work packages (rule GR-12). The specification says **what** ECSP is; this file says **who** builds each part, **in which sprint**, and **how** the work is handed over. Plain numbers such as 9.22 or 13.5.1 always refer to sections of the specification; this file's own parts are written Part 1 to Part 12 (part 1.2 is the Definition of Done). Identifiers such as PAT-21, AT-03 or E2E-75 are defined in the specification.
 
 Scope: development of the product only. Reports, other documents, presentations and course assignment packages are not part of this plan (part 11).
 
@@ -714,7 +714,7 @@ Ordered by sprint and member. "Builds" lists the types (by package); "Shared-fil
 #### AR3-SCORING - Rubric strategy, RubricScoreVerifier, StrategyRegistry (Singleton), F12/F13 + endpoints
 
 - **Owner:** Arda. **Deadline:** Fri 6 Nov 23:59. **Effort:** 321 EP. **Kind:** code. **Issue:** [#51](https://github.com/arda-tuz/explainable-cv-screening-pipeline/issues/51).
-- **Delivers:** `LlmRubricScoringStrategy`, `RubricScoreVerifier`, `ScoringServices`, `StrategyRegistry` (12.5, 12.6, 11.10.4); Facade F12, F13; `StrategyController`, the `setStrategy` endpoint and `StrategyDescriptorDto`.
+- **Delivers:** `LlmRubricScoringStrategy` (it also joins `ScoringStrategiesTest`, which AR3-PATTESTS delivered with the two deterministic strategies), `RubricScoreVerifier`, `ScoringServices`, `StrategyRegistry` (12.5, 12.6, 11.10.4); Facade F12, F13; `StrategyController`, the `setStrategy` endpoint and `StrategyDescriptorDto`.
 - **Builds (6 types):** `api`: StrategyController, StrategyDescriptorDto; `scoring`: LlmRubricScoringStrategy, RubricScoreVerifier, ScoringServices, StrategyRegistry.
 - **Shared-file parts:** F12, F13, EP:listStrategies, EP:setStrategy.
 - **Pattern evidence:** L3 `StrategyRegistryTest`; ArchUnit A24, A25.
