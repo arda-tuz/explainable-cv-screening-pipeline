@@ -43,7 +43,8 @@ class AbstractPipelineFilterTest {
   // ---------------------------------------------------------------- (a) structure (AC-6-01)
 
   @Test
-  void onlyTheTemplateMayImplementTheFilterContractAndProcessIsFinal() throws Exception {
+  void onlyTheTemplateMayImplementTheFilterContractAndBothTemplateMethodsAreFinal()
+      throws Exception {
     assertThat(PipelineFilter.class.isSealed()).isTrue();
     assertThat(PipelineFilter.class.getPermittedSubclasses())
         .containsExactly(AbstractPipelineFilter.class);
@@ -51,6 +52,12 @@ class AbstractPipelineFilterTest {
             Modifier.isFinal(
                 AbstractPipelineFilter.class
                     .getMethod("process", PipelineContext.class)
+                    .getModifiers()))
+        .isTrue();
+    assertThat(
+            Modifier.isFinal(
+                AbstractLlmStageFilter.class
+                    .getDeclaredMethod("doProcess", PipelineContext.class)
                     .getModifiers()))
         .isTrue();
   }
