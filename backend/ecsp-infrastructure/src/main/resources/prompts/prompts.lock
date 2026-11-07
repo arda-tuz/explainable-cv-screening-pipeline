@@ -1,0 +1,9 @@
+# prompts.lock - SHA-256 pins of released prompt and schema files (DEC-STG-03). Append-only: never edit or delete a line.
+813c29ebaee173a05eabee751264ba1710bd7d3acb8b35bee6842f667d2c790e  prompts/skill-extraction.v1.prompt.md
+519fca14bead5e46902df84dd11d27f884fee92ebf73ebe2a4d013e62c4ce4a0  schemas/skill-extraction.v1.schema.json
+763ebfc4619148bd252ff57fc67b95cb299be769197952cc02804861420324a7  prompts/requirement-matching.v1.prompt.md
+af20478de1b1dffec3f9f3542d2104ad324c44a51f39752771fb6c76bb7068d7  schemas/requirement-matching.v1.schema.json
+e93e898a76cdf4e0cdb24f368eaf2ee3b1f592a244dea033779d0e06638d2810  prompts/rubric-scoring.v1.prompt.md
+7581f11172b23861558613f61a289e4f1c1e1e5486b3dfb0446f33e1f9795e2d  schemas/rubric-scoring.v1.schema.json
+c99eebed74faebd11cfad690b22e34c4a0fac0c0ad6b1126f7ae673cc0287bf4  prompts/justification.v1.prompt.md
+70502672048752e86190750baba1e814f3eb5c2960ee99bfd86e333c401fa93b  schemas/justification.v1.schema.json
