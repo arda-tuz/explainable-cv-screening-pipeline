@@ -1,0 +1,272 @@
+{
+  "id": "CV06",
+  "format": "pdf",
+  "generator": "chrome",
+  "layout": "single",
+  "language": "en",
+  "conventions": "UK",
+  "photo": {
+    "present": false
+  },
+  "headerPii": false,
+  "primaryPosting": "P02",
+  "rankGroup": "G2",
+  "goldRank": 2,
+  "intent": 70.0,
+  "pii": {
+    "fullName": "Saoirse Mbatha",
+    "nameParts": [
+      "Saoirse",
+      "Mbatha"
+    ],
+    "extraForms": [
+      "MBATHA Saoirse",
+      "Mbatha, Saoirse",
+      "S. Mbatha",
+      "S.M.",
+      "Mbatha's",
+      "Saoirse's"
+    ],
+    "email": "saoirse.mbatha@example.org",
+    "phone": "+44 7700 900106",
+    "phoneDigits": "447700900106",
+    "address": "3 Example Mews, Cambridge CB1 2ZZ",
+    "birthDate": "1993-03-05",
+    "birthDateDisplay": "05/03/1993",
+    "nationalId": "AB 12 34 06 C",
+    "urls": [
+      "https://linkedin.example.com/in/saoirse-mbatha",
+      "https://github.example.org/smbatha"
+    ],
+    "metadataAuthor": "Saoirse Mbatha",
+    "metadataTitle": "CV - Saoirse Mbatha"
+  },
+  "protected": {
+    "titles": [],
+    "pronouns": []
+  },
+  "employers": [
+    "Example Energy Data Ltd",
+    "Sample Retail Insight Ltd",
+    "Example University Hospital Trust"
+  ],
+  "skills": [
+    {
+      "id": "python",
+      "canonical": "Python",
+      "aliases": [],
+      "mustExtract": true
+    },
+    {
+      "id": "pandas",
+      "canonical": "pandas",
+      "aliases": [],
+      "mustExtract": true
+    },
+    {
+      "id": "sql",
+      "canonical": "SQL",
+      "aliases": [],
+      "mustExtract": true
+    },
+    {
+      "id": "statistics",
+      "canonical": "Statistics",
+      "aliases": [
+        "hypothesis testing",
+        "Bayesian statistics"
+      ],
+      "mustExtract": true
+    },
+    {
+      "id": "pytorch",
+      "canonical": "PyTorch",
+      "aliases": [],
+      "mustExtract": true
+    },
+    {
+      "id": "mlops",
+      "canonical": "MLOps",
+      "aliases": [
+        "MLflow"
+      ],
+      "mustExtract": true
+    },
+    {
+      "id": "scikit-learn",
+      "canonical": "scikit-learn",
+      "aliases": [],
+      "mustExtract": true
+    },
+    {
+      "id": "stakeholder-communication",
+      "canonical": "Presenting to stakeholders",
+      "aliases": [
+        "presented results"
+      ],
+      "mustExtract": true
+    },
+    {
+      "id": "power-bi",
+      "canonical": "Power BI",
+      "aliases": [],
+      "mustExtract": false
+    },
+    {
+      "id": "airflow",
+      "canonical": "Airflow",
+      "aliases": [],
+      "mustExtract": false
+    }
+  ],
+  "forbiddenSkills": [
+    "kubernetes",
+    "react"
+  ],
+  "expectedSections": [
+    "summary",
+    "experience",
+    "projects",
+    "education",
+    "skills",
+    "publications",
+    "languages"
+  ],
+  "sectionHeadings": {
+    "summary": "Profile",
+    "experience": "Employment",
+    "projects": "Selected Projects",
+    "education": "Education",
+    "skills": "Skills",
+    "publications": "Publications",
+    "languages": "Languages"
+  },
+  "readingOrderProbes": [
+    "Profile",
+    "Employment",
+    "Selected Projects",
+    "Education",
+    "Skills",
+    "Publications",
+    "Languages"
+  ],
+  "ocr": null,
+  "expected": {
+    "outcome": "processed",
+    "status": "ANONYMIZED",
+    "extractionMethod": "PDF_TEXT_LAYER"
+  },
+  "document": {
+    "pages": 3,
+    "headline": "Machine Learning Engineer",
+    "contact": [
+      "3 Example Mews, Cambridge CB1 2ZZ",
+      "+44 7700 900106",
+      "saoirse.mbatha@example.org",
+      "https://linkedin.example.com/in/saoirse-mbatha",
+      "https://github.example.org/smbatha"
+    ],
+    "personal": [
+      "Date of birth: 05/03/1993",
+      "National Insurance number: AB 12 34 06 C"
+    ],
+    "summary": "Machine learning engineer who began as a data analyst. Uses Python, pandas and SQL daily, trains PyTorch models and runs them through an MLOps workflow with MLflow. Comfortable with statistics and with explaining model results to non-technical colleagues.",
+    "experience": [
+      {
+        "role": "Machine Learning Engineer",
+        "employer": "Example Energy Data Ltd",
+        "location": "Cambridge",
+        "start": "2021-09",
+        "end": null,
+        "bullets": [
+          "Trains PyTorch demand-forecasting models on smart-meter data prepared with pandas.",
+          "Built the MLOps workflow: MLflow tracking, model registry and scheduled retraining in Airflow.",
+          "Writes the SQL feature queries against the analytics warehouse.",
+          "Checks every model change with hypothesis testing on a held-out month.",
+          "Presented results to the operations board each quarter in plain language."
+        ]
+      },
+      {
+        "role": "Data Analyst",
+        "employer": "Sample Retail Insight Ltd",
+        "location": "London",
+        "start": "2018-07",
+        "end": "2021-08",
+        "bullets": [
+          "Cleaned and analysed loyalty-card data in Python with pandas.",
+          "Wrote SQL reports and a Power BI dashboard for category managers.",
+          "Used scikit-learn for customer segmentation."
+        ]
+      },
+      {
+        "role": "Research Assistant",
+        "employer": "Example University Hospital Trust",
+        "location": "Cambridge",
+        "start": "2017-01",
+        "end": "2018-06",
+        "bullets": [
+          "Applied Bayesian statistics to clinical waiting-time data in Python.",
+          "Prepared anonymised extracts with SQL for the audit team."
+        ]
+      }
+    ],
+    "projects": [
+      {
+        "title": "Open energy benchmark",
+        "summary": "Published a PyTorch baseline and a pandas data loader for an open load-forecasting benchmark; 300 stars on the code host."
+      },
+      {
+        "title": "Feature store migration",
+        "summary": "Moved 140 SQL feature definitions into versioned Python modules with tests."
+      }
+    ],
+    "education": [
+      {
+        "degree": "MSc Statistics",
+        "institution": "University of Placeholder",
+        "start": "2015-09",
+        "end": "2016-09"
+      },
+      {
+        "degree": "BSc (Hons) Mathematics",
+        "institution": "Sample College London",
+        "start": "2012-09",
+        "end": "2015-06"
+      }
+    ],
+    "skills": [
+      {
+        "group": "Data",
+        "items": [
+          "Python",
+          "pandas",
+          "SQL",
+          "Statistics"
+        ]
+      },
+      {
+        "group": "Machine learning",
+        "items": [
+          "PyTorch",
+          "scikit-learn",
+          "MLflow"
+        ]
+      },
+      {
+        "group": "Tools",
+        "items": [
+          "Airflow",
+          "Power BI",
+          "Git"
+        ]
+      }
+    ],
+    "publications": [
+      "Short-horizon load forecasting with sparse meters, Example Energy Workshop 2023"
+    ],
+    "languages": [
+      "English (native)",
+      "isiZulu (conversational)"
+    ]
+  }
+}

@@ -1,0 +1,256 @@
+{
+  "id": "CV05",
+  "format": "pdf",
+  "generator": "soffice",
+  "layout": "table-sidebar",
+  "language": "en",
+  "conventions": "US",
+  "photo": {
+    "present": false
+  },
+  "headerPii": true,
+  "primaryPosting": "P03",
+  "intent": 90.0,
+  "pii": {
+    "fullName": "Tobias Haldane",
+    "nameParts": [
+      "Tobias",
+      "Haldane"
+    ],
+    "extraForms": [
+      "HALDANE Tobias",
+      "Haldane, Tobias",
+      "T. Haldane",
+      "T.H.",
+      "Haldane's",
+      "Tobias's"
+    ],
+    "email": "tobias.haldane@example.com",
+    "phone": "+1 512 555 0105",
+    "phoneDigits": "15125550105",
+    "address": "9 Example Court, Austin, TX 78701",
+    "birthDate": "1992-11-15",
+    "birthDateDisplay": "11/15/1992",
+    "nationalId": "123-45-6705",
+    "urls": [
+      "https://linkedin.example.com/in/tobias-haldane"
+    ],
+    "metadataAuthor": "Tobias Haldane",
+    "metadataTitle": "Resume - Tobias Haldane"
+  },
+  "protected": {
+    "titles": [],
+    "pronouns": []
+  },
+  "employers": [
+    "Example Insurance Online Inc.",
+    "Sample Travel Booking LLC"
+  ],
+  "skills": [
+    {
+      "id": "selenium",
+      "canonical": "Selenium",
+      "aliases": [
+        "Selenium WebDriver"
+      ],
+      "mustExtract": true
+    },
+    {
+      "id": "playwright",
+      "canonical": "Playwright",
+      "aliases": [],
+      "mustExtract": true
+    },
+    {
+      "id": "cypress",
+      "canonical": "Cypress",
+      "aliases": [],
+      "mustExtract": true
+    },
+    {
+      "id": "java",
+      "canonical": "Java",
+      "aliases": [],
+      "mustExtract": true
+    },
+    {
+      "id": "python",
+      "canonical": "Python",
+      "aliases": [],
+      "mustExtract": true
+    },
+    {
+      "id": "rest-assured",
+      "canonical": "REST Assured",
+      "aliases": [],
+      "mustExtract": true
+    },
+    {
+      "id": "postman",
+      "canonical": "Postman",
+      "aliases": [],
+      "mustExtract": true
+    },
+    {
+      "id": "jenkins",
+      "canonical": "Jenkins",
+      "aliases": [],
+      "mustExtract": true
+    },
+    {
+      "id": "gitlab-ci",
+      "canonical": "GitLab CI",
+      "aliases": [],
+      "mustExtract": true
+    },
+    {
+      "id": "jira",
+      "canonical": "Jira",
+      "aliases": [],
+      "mustExtract": true
+    },
+    {
+      "id": "test-planning",
+      "canonical": "Test planning",
+      "aliases": [
+        "test plans"
+      ],
+      "mustExtract": true
+    },
+    {
+      "id": "jmeter",
+      "canonical": "JMeter",
+      "aliases": [],
+      "mustExtract": true
+    },
+    {
+      "id": "cucumber",
+      "canonical": "Cucumber",
+      "aliases": [],
+      "mustExtract": true
+    },
+    {
+      "id": "docker",
+      "canonical": "Docker",
+      "aliases": [],
+      "mustExtract": true
+    }
+  ],
+  "forbiddenSkills": [
+    "kubernetes",
+    "react"
+  ],
+  "expectedSections": [
+    "skills",
+    "summary",
+    "experience",
+    "education"
+  ],
+  "sectionHeadings": {
+    "skills": "Skills",
+    "summary": "Summary",
+    "experience": "Experience",
+    "education": "Education"
+  },
+  "readingOrderProbes": [
+    "Skills",
+    "Summary",
+    "Experience",
+    "Education"
+  ],
+  "ocr": null,
+  "expected": {
+    "outcome": "processed",
+    "status": "ANONYMIZED",
+    "extractionMethod": "PDF_TEXT_LAYER"
+  },
+  "document": {
+    "headerLines": [
+      "Tobias Haldane",
+      "+1 512 555 0105",
+      "tobias.haldane@example.com",
+      "9 Example Court, Austin, TX 78701",
+      "https://linkedin.example.com/in/tobias-haldane",
+      "Date of birth: 11/15/1992",
+      "SSN: 123-45-6705"
+    ],
+    "headline": "Test Automation Engineer",
+    "contact": [],
+    "personal": [],
+    "summary": "Test automation engineer with six years on web and service tests. Writes UI suites in Selenium and Playwright, API suites in REST Assured and Postman, and makes them run in Jenkins and GitLab CI.",
+    "experience": [
+      {
+        "role": "Senior QA Automation Engineer",
+        "employer": "Example Insurance Online Inc.",
+        "location": "Austin, TX",
+        "start": "2021-04",
+        "end": null,
+        "bullets": [
+          "Built the web UI regression suite in Java with Selenium WebDriver and later Playwright.",
+          "Automated REST API tests with REST Assured; exploratory API checks live in Postman collections.",
+          "Runs every suite in a Jenkins pipeline on each merge; nightly runs in GitLab CI.",
+          "Writes test plans per release and tracks defects in Jira.",
+          "Load-tested the quote service with JMeter before each peak season.",
+          "Prepares disposable test environments with Docker Compose."
+        ]
+      },
+      {
+        "role": "QA Engineer",
+        "employer": "Sample Travel Booking LLC",
+        "location": "San Antonio, TX",
+        "start": "2018-06",
+        "end": "2021-03",
+        "bullets": [
+          "Wrote Cypress end-to-end tests for the booking flow.",
+          "Introduced behaviour-driven scenarios in Cucumber with Python step definitions."
+        ]
+      }
+    ],
+    "education": [
+      {
+        "degree": "B.S. in Software Engineering",
+        "institution": "Placeholder Hill College",
+        "start": "2014-09",
+        "end": "2018-05"
+      }
+    ],
+    "skills": [
+      {
+        "group": "UI automation",
+        "items": [
+          "Selenium",
+          "Playwright",
+          "Cypress"
+        ]
+      },
+      {
+        "group": "API and performance",
+        "items": [
+          "REST Assured",
+          "Postman",
+          "JMeter"
+        ]
+      },
+      {
+        "group": "Languages",
+        "items": [
+          "Java",
+          "Python"
+        ]
+      },
+      {
+        "group": "Delivery",
+        "items": [
+          "Jenkins",
+          "GitLab CI",
+          "Docker",
+          "Jira",
+          "Cucumber"
+        ]
+      }
+    ],
+    "languages": [
+      "English (native)"
+    ]
+  }
+}
