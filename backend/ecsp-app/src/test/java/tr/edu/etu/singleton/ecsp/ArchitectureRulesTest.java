@@ -3,19 +3,28 @@ package tr.edu.etu.singleton.ecsp;
 import static com.tngtech.archunit.base.DescribedPredicate.not;
 import static com.tngtech.archunit.core.domain.JavaClass.Predicates.resideInAPackage;
 import static com.tngtech.archunit.lang.syntax.ArchRuleDefinition.classes;
+import static com.tngtech.archunit.lang.syntax.ArchRuleDefinition.fields;
+import static com.tngtech.archunit.lang.syntax.ArchRuleDefinition.methods;
 import static com.tngtech.archunit.lang.syntax.ArchRuleDefinition.noClasses;
+import static com.tngtech.archunit.lang.syntax.ArchRuleDefinition.noCodeUnits;
 import static com.tngtech.archunit.lang.syntax.ArchRuleDefinition.noFields;
 import static com.tngtech.archunit.library.Architectures.layeredArchitecture;
 import static com.tngtech.archunit.library.dependencies.SlicesRuleDefinition.slices;
 
 import com.tngtech.archunit.base.DescribedPredicate;
 import com.tngtech.archunit.core.domain.JavaClass;
+import com.tngtech.archunit.core.domain.JavaCodeUnit;
 import com.tngtech.archunit.core.domain.JavaConstructorCall;
 import com.tngtech.archunit.core.domain.JavaMethodCall;
+import com.tngtech.archunit.core.domain.JavaModifier;
+import com.tngtech.archunit.core.domain.TryCatchBlock;
 import com.tngtech.archunit.core.importer.ImportOption;
 import com.tngtech.archunit.junit.AnalyzeClasses;
 import com.tngtech.archunit.junit.ArchTest;
+import com.tngtech.archunit.lang.ArchCondition;
 import com.tngtech.archunit.lang.ArchRule;
+import com.tngtech.archunit.lang.ConditionEvents;
+import com.tngtech.archunit.lang.SimpleConditionEvent;
 import com.tngtech.archunit.library.GeneralCodingRules;
 import com.tngtech.archunit.library.dependencies.SliceAssignment;
 import com.tngtech.archunit.library.dependencies.SliceIdentifier;
@@ -27,6 +36,13 @@ import tr.edu.etu.singleton.ecsp.anonymization.Clearance;
 import tr.edu.etu.singleton.ecsp.anonymization.PrivacyGate;
 import tr.edu.etu.singleton.ecsp.anonymization.SanitizedText;
 import tr.edu.etu.singleton.ecsp.gateway.LlmClientDecorator;
+import tr.edu.etu.singleton.ecsp.history.AuditTrail;
+import tr.edu.etu.singleton.ecsp.history.ReadableTrail;
+import tr.edu.etu.singleton.ecsp.history.SandboxTrail;
+import tr.edu.etu.singleton.ecsp.history.ScreeningHistory;
+import tr.edu.etu.singleton.ecsp.pipeline.AbstractPipelineFilter;
+import tr.edu.etu.singleton.ecsp.pipeline.PipelineListener;
+import tr.edu.etu.singleton.ecsp.pipeline.ScreeningPipeline;
 import tr.edu.etu.singleton.ecsp.port.LlmClient;
 import tr.edu.etu.singleton.ecsp.port.PromptVariable;
 import tr.edu.etu.singleton.ecsp.profile.CandidateProfile;
@@ -75,6 +91,8 @@ class ArchitectureRulesTest {
   static final String REQUEST_FACTORY = ROOT + ".oracle.LlmRequestFactory";
   static final String SCREENING_SERVICE = ROOT + ".application.ScreeningService";
   static final String STRATEGY_REGISTRY = ROOT + ".scoring.StrategyRegistry";
+  // by name: HistoryRepository is delivered by MU2-REPO (A37)
+  static final String HISTORY_REPOSITORY = ROOT + ".port.HistoryRepository";
   // by name: built in S3 (A28)
   static final String GATEWAY_ASSEMBLER = "tr.edu.etu.singleton.ecsp.gateway.LlmGatewayAssembler";
 
@@ -202,8 +220,62 @@ class ArchitectureRulesTest {
           .dependOnClassesThat()
           .resideInAPackage(APPLICATION);
 
+  // A12 pipeline_does_not_know_application - Layered architecture; PAT-10 (AL2-PIPELINE)
+  @ArchTest
+  static final ArchRule pipeline_does_not_know_application =
+      noClasses()
+          .that()
+          .resideInAnyPackage(DOMAIN)
+          .should()
+          .dependOnClassesThat()
+          .resideInAnyPackage(APPLICATION, API, INFRA);
+
   // ---------------------------------------------------------------- B. Template Method, Audited
   // Step, Memento, Builder (rules of part 7.4 added by their work packages)
+
+  // A14 filters_extend_the_template - PAT-01; PAT-09; Pipes and filters (AL2-PIPELINE)
+  // allowEmptyShould until AL3-PARSING adds the first filter, ArchUnit fails on an empty rule.
+  @ArchTest
+  static final ArchRule filters_extend_the_template =
+      classes()
+          .that()
+          .resideInAPackage(ROOT + ".pipeline.filters")
+          .and()
+          .areTopLevelClasses()
+          .and()
+          .haveSimpleNameEndingWith("Filter")
+          .should()
+          .beAssignableTo(AbstractPipelineFilter.class)
+          .allowEmptyShould(true);
+
+  // A15 process_is_final - PAT-01 (AL2-PIPELINE)
+  @ArchTest
+  static final ArchRule process_is_final =
+      methods()
+          .that()
+          .haveName("process")
+          .and()
+          .areDeclaredIn(AbstractPipelineFilter.class)
+          .should()
+          .haveModifier(JavaModifier.FINAL);
+
+  // A17 no_catch_of_runtime_exception_in_filters - PAT-01; PAT-09 (AL2-PIPELINE)
+  @ArchTest
+  static final ArchRule no_catch_of_runtime_exception_in_filters =
+      noCodeUnits()
+          .that()
+          .areDeclaredInClassesThat()
+          .resideInAPackage(ROOT + ".pipeline.filters..")
+          .should(catchBroadExceptions());
+
+  // A18 only_the_template_writes_history - PAT-09; H-1 (AL2-PIPELINE)
+  @ArchTest
+  static final ArchRule only_the_template_writes_history =
+      noClasses()
+          .that()
+          .resideOutsideOfPackages(ROOT + ".pipeline", ROOT + ".history")
+          .should()
+          .callMethodWhere(invokes(AuditTrail.class, "saveBefore", "record"));
 
   // A19 wide_mementos_are_private - PAT-04 (BE1-BUILDER)
   @ArchTest
@@ -371,6 +443,27 @@ class ArchitectureRulesTest {
   // ---------------------------------------------------------------- E. Observer, Sandboxed
   // variant, general
 
+  // A37 listeners_do_not_touch_history - PAT-10; H-6 (AL2-PIPELINE)
+  // HistoryRepository is named by its full name like A28: it comes with MU2-REPO.
+  @ArchTest
+  static final ArchRule listeners_do_not_touch_history =
+      noClasses()
+          .that()
+          .implement(PipelineListener.class)
+          .should()
+          .dependOnClassesThat()
+          .belongToAnyOf(
+              AuditTrail.class,
+              ReadableTrail.class,
+              ScreeningHistory.class,
+              SandboxTrail.class,
+              ScreeningPipeline.class,
+              AbstractPipelineFilter.class)
+          .orShould()
+          .dependOnClassesThat()
+          .haveFullyQualifiedName(HISTORY_REPOSITORY)
+          .allowEmptyShould(true);
+
   // A39 no_static_mutable_fields - PAT-06 (the enum instance is the only static state, J-5)
   // (BE1-ARCH)
   @ArchTest
@@ -404,6 +497,18 @@ class ArchitectureRulesTest {
   // ---------------------------------------------------------------- F. rules requested by
   // sections 6, 9, 14, 15 (rules of part 7.4 added by their work packages)
 
+  // A45 pipeline_fields_are_final - PAT-01; PAT-09; Pipes and filters (AL2-PIPELINE)
+  @ArchTest
+  static final ArchRule pipeline_fields_are_final =
+      fields()
+          .that()
+          .areDeclaredInClassesThat(
+              resideInAPackage(ROOT + ".pipeline.filters..")
+                  .and(JavaClass.Predicates.TOP_LEVEL_CLASSES)
+                  .or(JavaClass.Predicates.equivalentTo(ScreeningPipeline.class)))
+          .should()
+          .beFinal();
+
   // ---------------------------------------------------------------- helpers
   // invokes: used by A33-A35 (AR2-GATE) and later rules
   static DescribedPredicate<JavaMethodCall> invokes(Class<?> owner, String... methods) {
@@ -428,6 +533,26 @@ class ArchitectureRulesTest {
         call ->
             call.getTargetOwner().isAssignableTo(base)
                 && !call.getTargetOwner().isEquivalentTo(base));
+  }
+
+  // catchBroadExceptions: used by A17 (AL2-PIPELINE)
+  static ArchCondition<JavaCodeUnit> catchBroadExceptions() {
+    Set<String> broad =
+        Set.of("java.lang.RuntimeException", "java.lang.Exception", "java.lang.Throwable");
+    return new ArchCondition<>("catch RuntimeException, Exception or Throwable") {
+      @Override
+      public void check(JavaCodeUnit unit, ConditionEvents events) {
+        for (TryCatchBlock block : unit.getTryCatchBlocks()) {
+          for (JavaClass caught : block.getCaughtThrowables()) {
+            if (broad.contains(caught.getName())) {
+              events.add(
+                  SimpleConditionEvent.satisfied(
+                      unit, unit.getFullName() + " catches " + caught.getName()));
+            }
+          }
+        }
+      }
+    };
   }
 
   static String[] concat(String[] first, String... more) {
