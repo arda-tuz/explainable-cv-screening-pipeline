@@ -1,0 +1,305 @@
+{
+  "id": "CV02",
+  "format": "pdf",
+  "generator": "chrome",
+  "layout": "single",
+  "language": "en",
+  "conventions": "UK",
+  "photo": {
+    "present": true,
+    "kind": "synthetic-avatar",
+    "altText": "Photo of Zoë Abernathy-Osei"
+  },
+  "headerPii": false,
+  "primaryPosting": "P04",
+  "intent": 86.0,
+  "pii": {
+    "fullName": "Zoë Abernathy-Osei",
+    "nameParts": [
+      "Zoë",
+      "Abernathy-Osei"
+    ],
+    "extraForms": [
+      "ABERNATHY-OSEI Zoë",
+      "Abernathy-Osei, Zoë",
+      "Z. Abernathy-Osei",
+      "Z.A.",
+      "Abernathy-Osei's",
+      "Zoë's",
+      "Zoe Abernathy-Osei"
+    ],
+    "email": "zoe.abernathy-osei@example.org",
+    "phone": "+44 7700 900102",
+    "phoneDigits": "447700900102",
+    "address": "Flat 4, 12 Example Road, Manchester M14 6ZZ",
+    "birthDate": "1990-09-21",
+    "birthDateDisplay": "21/09/1990",
+    "nationalId": "AB 12 34 02 C",
+    "urls": [
+      "https://linkedin.example.com/in/zoe-abernathy-osei",
+      "https://github.example.org/zabernathyosei"
+    ],
+    "metadataAuthor": "Zoë Abernathy-Osei",
+    "metadataTitle": "CV - Zoë Abernathy-Osei"
+  },
+  "protected": {
+    "titles": [
+      "Ms"
+    ],
+    "pronouns": [
+      "she",
+      "her"
+    ]
+  },
+  "employers": [
+    "Example Merchant Services Ltd",
+    "Sample Ledger Ltd"
+  ],
+  "skills": [
+    {
+      "id": "react",
+      "canonical": "React",
+      "aliases": [
+        "React 18"
+      ],
+      "mustExtract": true
+    },
+    {
+      "id": "typescript",
+      "canonical": "TypeScript",
+      "aliases": [],
+      "mustExtract": true
+    },
+    {
+      "id": "html-css",
+      "canonical": "HTML and CSS",
+      "aliases": [
+        "semantic HTML",
+        "responsive CSS"
+      ],
+      "mustExtract": true
+    },
+    {
+      "id": "graphql",
+      "canonical": "GraphQL",
+      "aliases": [],
+      "mustExtract": true
+    },
+    {
+      "id": "rest-api",
+      "canonical": "REST APIs",
+      "aliases": [
+        "REST API"
+      ],
+      "mustExtract": true
+    },
+    {
+      "id": "git",
+      "canonical": "Git",
+      "aliases": [],
+      "mustExtract": true
+    },
+    {
+      "id": "code-review",
+      "canonical": "Code review",
+      "aliases": [
+        "pull-request reviews"
+      ],
+      "mustExtract": true
+    },
+    {
+      "id": "nextjs",
+      "canonical": "Next.js",
+      "aliases": [],
+      "mustExtract": true
+    },
+    {
+      "id": "jest",
+      "canonical": "Jest",
+      "aliases": [
+        "Testing Library"
+      ],
+      "mustExtract": true
+    },
+    {
+      "id": "wcag",
+      "canonical": "Accessibility (WCAG)",
+      "aliases": [
+        "WCAG 2.2"
+      ],
+      "mustExtract": true
+    },
+    {
+      "id": "storybook",
+      "canonical": "Storybook",
+      "aliases": [],
+      "mustExtract": true
+    },
+    {
+      "id": "java",
+      "canonical": "Java",
+      "aliases": [
+        "Java 17"
+      ],
+      "mustExtract": true
+    },
+    {
+      "id": "spring-boot",
+      "canonical": "Spring Boot",
+      "aliases": [],
+      "mustExtract": true
+    },
+    {
+      "id": "postgresql",
+      "canonical": "PostgreSQL",
+      "aliases": [],
+      "mustExtract": true
+    },
+    {
+      "id": "sql",
+      "canonical": "SQL",
+      "aliases": [],
+      "mustExtract": true
+    },
+    {
+      "id": "junit",
+      "canonical": "JUnit",
+      "aliases": [],
+      "mustExtract": true
+    },
+    {
+      "id": "ci",
+      "canonical": "CI pipeline",
+      "aliases": [
+        "GitLab CI"
+      ],
+      "mustExtract": true
+    }
+  ],
+  "forbiddenSkills": [
+    "kubernetes",
+    "swift"
+  ],
+  "expectedSections": [
+    "summary",
+    "experience",
+    "education",
+    "skills",
+    "languages"
+  ],
+  "sectionHeadings": {
+    "summary": "Profile",
+    "experience": "Employment History",
+    "education": "Education",
+    "skills": "Skills",
+    "languages": "Languages"
+  },
+  "readingOrderProbes": [
+    "Profile",
+    "Employment History",
+    "Education",
+    "Skills",
+    "Languages"
+  ],
+  "ocr": null,
+  "expected": {
+    "outcome": "processed",
+    "status": "ANONYMIZED",
+    "extractionMethod": "PDF_TEXT_LAYER"
+  },
+  "document": {
+    "headline": "Senior Frontend Developer (React, TypeScript)",
+    "contact": [
+      "Flat 4, 12 Example Road, Manchester M14 6ZZ",
+      "+44 7700 900102",
+      "zoe.abernathy-osei@example.org",
+      "https://linkedin.example.com/in/zoe-abernathy-osei",
+      "https://github.example.org/zabernathyosei"
+    ],
+    "personal": [
+      "Date of birth: 21/09/1990",
+      "National Insurance number: AB 12 34 02 C"
+    ],
+    "summary": "Frontend developer who started as a Java backend engineer. For four years she has built React and TypeScript interfaces for a payments company; before that she spent three years writing Spring Boot services in Java. She has a strong sense of colour and behaviour in accessible design and enjoys organising design-system work.",
+    "experience": [
+      {
+        "role": "Senior Frontend Developer",
+        "employer": "Example Merchant Services Ltd",
+        "location": "Manchester",
+        "start": "2021-02",
+        "end": null,
+        "bullets": [
+          "Built the merchant dashboard in React 18 and TypeScript with Next.js server-side rendering.",
+          "Wrote semantic HTML and responsive CSS that passes WCAG 2.2 AA audits.",
+          "Integrated the front end with REST APIs and a GraphQL gateway owned by the backend team.",
+          "Introduced Jest and Testing Library component tests; 600 tests run on every merge.",
+          "Maintains the Storybook design system shared by four product teams.",
+          "Leads pull-request reviews in Git and keeps the team's review guidelines."
+        ]
+      },
+      {
+        "role": "Java Developer",
+        "employer": "Sample Ledger Ltd",
+        "location": "Leeds",
+        "start": "2017-09",
+        "end": "2021-01",
+        "bullets": [
+          "Wrote Spring Boot REST APIs in Java 17 for the ledger service.",
+          "Designed PostgreSQL tables and SQL reports for month-end reconciliation.",
+          "Covered the services with JUnit tests run in a GitLab CI pipeline."
+        ]
+      }
+    ],
+    "education": [
+      {
+        "degree": "BSc (Hons) Computer Science",
+        "institution": "University of Placeholder",
+        "start": "2014-09",
+        "end": "2017-06"
+      }
+    ],
+    "skills": [
+      {
+        "group": "Front end",
+        "items": [
+          "React",
+          "TypeScript",
+          "Next.js",
+          "HTML",
+          "CSS",
+          "Storybook"
+        ]
+      },
+      {
+        "group": "Testing and quality",
+        "items": [
+          "Jest",
+          "Testing Library",
+          "WCAG 2.2"
+        ]
+      },
+      {
+        "group": "Back end",
+        "items": [
+          "Java 17",
+          "Spring Boot",
+          "PostgreSQL",
+          "SQL",
+          "GraphQL"
+        ]
+      },
+      {
+        "group": "Practice",
+        "items": [
+          "Git",
+          "Code review",
+          "GitLab CI"
+        ]
+      }
+    ],
+    "languages": [
+      "English (native)",
+      "French (good working knowledge)"
+    ]
+  }
+}
