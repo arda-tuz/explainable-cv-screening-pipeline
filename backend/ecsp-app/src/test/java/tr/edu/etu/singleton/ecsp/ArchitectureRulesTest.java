@@ -40,6 +40,7 @@ import tr.edu.etu.singleton.ecsp.history.AuditTrail;
 import tr.edu.etu.singleton.ecsp.history.ReadableTrail;
 import tr.edu.etu.singleton.ecsp.history.SandboxTrail;
 import tr.edu.etu.singleton.ecsp.history.ScreeningHistory;
+import tr.edu.etu.singleton.ecsp.pipeline.AbstractLlmStageFilter;
 import tr.edu.etu.singleton.ecsp.pipeline.AbstractPipelineFilter;
 import tr.edu.etu.singleton.ecsp.pipeline.PipelineListener;
 import tr.edu.etu.singleton.ecsp.pipeline.ScreeningPipeline;
@@ -49,6 +50,7 @@ import tr.edu.etu.singleton.ecsp.profile.CandidateProfile;
 import tr.edu.etu.singleton.ecsp.profile.CandidateProfileBuilder;
 import tr.edu.etu.singleton.ecsp.profile.MementoState;
 import tr.edu.etu.singleton.ecsp.scoring.ScoringStrategy;
+import tr.edu.etu.singleton.ecsp.spec.Violation;
 
 /**
  * ArchUnit suite of section 3.6 (L5, 18.8). Demonstrates Layered architecture; Ports and adapters;
@@ -259,6 +261,17 @@ class ArchitectureRulesTest {
           .should()
           .haveModifier(JavaModifier.FINAL);
 
+  // A16 llm_stage_do_process_is_final - PAT-01; PAT-13 (AL2-ORACLE)
+  @ArchTest
+  static final ArchRule llm_stage_do_process_is_final =
+      methods()
+          .that()
+          .haveName("doProcess")
+          .and()
+          .areDeclaredIn(AbstractLlmStageFilter.class)
+          .should()
+          .haveModifier(JavaModifier.FINAL);
+
   // A17 no_catch_of_runtime_exception_in_filters - PAT-01; PAT-09 (AL2-PIPELINE)
   @ArchTest
   static final ArchRule no_catch_of_runtime_exception_in_filters =
@@ -372,6 +385,25 @@ class ArchitectureRulesTest {
           .doNotHaveFullyQualifiedName(GATEWAY_ASSEMBLER)
           .should()
           .callConstructorWhere(constructsStrictSubtypeOf(LlmClientDecorator.class));
+
+  // A30 no_unverified_llm_calls - PAT-20 (AL2-ORACLE)
+  @ArchTest
+  static final ArchRule no_unverified_llm_calls =
+      noClasses()
+          .that()
+          .resideOutsideOfPackages(ROOT + ".oracle..", ROOT + ".gateway..")
+          .should()
+          .callMethodWhere(invokes(LlmClient.class, "complete"));
+
+  // A31 known_ids_only_from_verifiers - PAT-20 (AL2-ORACLE)
+  @ArchTest
+  static final ArchRule known_ids_only_from_verifiers =
+      noClasses()
+          .that()
+          .resideOutsideOfPackages(
+              ROOT + ".pipeline.filters..", ROOT + ".scoring..", ROOT + ".spec..")
+          .should()
+          .callConstructor(Violation.class, String.class, String.class, String.class, String.class);
 
   // A32 trusted_variables_only_from_request_factory - PAT-21 (AR2-GATE)
   // The factory and the facade are named by their full names, like A28: LlmRequestFactory comes
