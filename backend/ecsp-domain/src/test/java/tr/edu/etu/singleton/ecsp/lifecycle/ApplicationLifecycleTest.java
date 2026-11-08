@@ -120,8 +120,7 @@ class ApplicationLifecycleTest {
               SCREENING_RETRY), // T8
           Map.entry(new Cell(LLM_UNAVAILABLE, Op.SCREENING_STARTED_RETRY), SCREENING_RETRY), // T9
           Map.entry(
-              new Cell(STAGE_FAILED_RETRYABLE, Op.SCREENING_STARTED_RETRY),
-              SCREENING_RETRY), // T9
+              new Cell(STAGE_FAILED_RETRYABLE, Op.SCREENING_STARTED_RETRY), SCREENING_RETRY), // T9
           Map.entry(new Cell(SCREENING_INITIAL, Op.SCREENING_SUCCEEDED), SCORED), // T10
           Map.entry(new Cell(SCREENING_RETRY, Op.SCREENING_SUCCEEDED), SCORED), // T10
           Map.entry(
@@ -265,8 +264,7 @@ class ApplicationLifecycleTest {
   void llmFailureRowWithoutFailedStageIsCorrupt() {
     assertThatThrownBy(
             () ->
-                ApplicationStates.restore(
-                    ApplicationStatus.LLM_UNAVAILABLE, null, Set.of(), true))
+                ApplicationStates.restore(ApplicationStatus.LLM_UNAVAILABLE, null, Set.of(), true))
         .isInstanceOf(IllegalStateException.class)
         .hasMessage("ERR-LIFECYCLE-CORRUPT");
   }

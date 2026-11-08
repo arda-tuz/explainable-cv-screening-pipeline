@@ -24,7 +24,8 @@ public record AnonymizedState(boolean hadScreeningAttempt) implements Applicatio
   public ApplicationState screeningStarted(RunKind kind) {
     RunKind planned = hadScreeningAttempt ? RunKind.RETRY : RunKind.INITIAL;
     if (kind != planned) {
-      throw new LifecycleViolationException("ERR-INVALID-STATE", "start " + kind + " run", status());
+      throw new LifecycleViolationException(
+          "ERR-INVALID-STATE", "start " + kind + " run", status());
     }
     return new ScreeningState(kind);
   }

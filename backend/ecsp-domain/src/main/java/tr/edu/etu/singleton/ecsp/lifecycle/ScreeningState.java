@@ -46,7 +46,8 @@ public record ScreeningState(RunKind runKind) implements ApplicationState {
       case NEEDS_REVIEW -> new NeedsReviewState(Set.of(ReviewReason.PII_BLOCKED_BY_GUARD), true);
       case LLM_UNAVAILABLE, LLM_INVALID_OUTPUT, STAGE_FAILED ->
           new RetryableFailureState(f.status(), f.stage());
-      default -> throw violation("ScreeningState.screeningFailed", "not a screening failure status");
+      default ->
+          throw violation("ScreeningState.screeningFailed", "not a screening failure status");
     };
   }
 
