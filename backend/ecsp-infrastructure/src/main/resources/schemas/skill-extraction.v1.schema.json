@@ -1,0 +1,71 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:ecsp:schema:skill-extraction.v1",
+  "title": "skill-extraction.v1 answer",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["text_quality", "document_flags", "skills", "experience", "education", "projects"],
+  "properties": {
+    "text_quality": {"type": "string", "enum": ["GOOD", "POOR", "UNREADABLE"]},
+    "document_flags": {
+      "type": "array", "maxItems": 2,
+      "items": {"type": "string", "enum": ["INSTRUCTIONS_TO_AI", "RESIDUAL_PERSONAL_DATA"]}
+    },
+    "skills": {
+      "type": "array", "maxItems": 80,
+      "items": {
+        "type": "object", "additionalProperties": false,
+        "required": ["name", "category", "level", "support", "years", "evidence"],
+        "properties": {
+          "name": {"type": "string", "maxLength": 200, "description": "Common English skill name, at most 5 words."},
+          "category": {"type": "string", "enum": ["PROGRAMMING_LANGUAGE", "FRAMEWORK_OR_LIBRARY", "TOOL_OR_PLATFORM", "DATABASE", "METHOD_OR_PRACTICE", "DOMAIN_KNOWLEDGE", "LANGUAGE_SKILL", "SOFT_SKILL", "OTHER"]},
+          "level": {"type": "string", "enum": ["UNSPECIFIED", "BEGINNER", "INTERMEDIATE", "ADVANCED", "EXPERT"]},
+          "support": {"type": "string", "enum": ["LISTED", "APPLIED", "CERTIFIED"]},
+          "years": {"type": "number", "minimum": 0, "maximum": 100, "description": "Years of use only if the CV states a duration for this skill, otherwise 0."},
+          "evidence": {"type": "string", "maxLength": 1000, "description": "Exact passage copied from the CV, 1 or 2 consecutive lines, at most 200 characters."}
+        }
+      }
+    },
+    "experience": {
+      "type": "array", "maxItems": 24,
+      "items": {
+        "type": "object", "additionalProperties": false,
+        "required": ["title", "employment_type", "start", "end", "summary", "keywords", "evidence"],
+        "properties": {
+          "title": {"type": "string", "maxLength": 200},
+          "employment_type": {"type": "string", "enum": ["FULL_TIME", "PART_TIME", "FREELANCE", "INTERNSHIP", "OTHER"]},
+          "start": {"type": "string", "maxLength": 20, "description": "YYYY-MM, YYYY or unknown"},
+          "end": {"type": "string", "maxLength": 20, "description": "YYYY-MM, YYYY, present or unknown"},
+          "summary": {"type": "string", "maxLength": 600, "description": "At most 25 words, no employer, client or location names."},
+          "keywords": {"type": "array", "maxItems": 20, "items": {"type": "string", "maxLength": 100}},
+          "evidence": {"type": "string", "maxLength": 1000, "description": "Exact passage from the CV, for example the line with title and dates."}
+        }
+      }
+    },
+    "education": {
+      "type": "array", "maxItems": 12,
+      "items": {
+        "type": "object", "additionalProperties": false,
+        "required": ["degree_level", "field", "evidence"],
+        "properties": {
+          "degree_level": {"type": "string", "enum": ["HIGH_SCHOOL", "ASSOCIATE", "BACHELOR", "MASTER", "DOCTORATE", "CERTIFICATE_OR_COURSE", "OTHER"]},
+          "field": {"type": "string", "maxLength": 200, "description": "Field of study, no institution name."},
+          "evidence": {"type": "string", "maxLength": 1000}
+        }
+      }
+    },
+    "projects": {
+      "type": "array", "maxItems": 20,
+      "items": {
+        "type": "object", "additionalProperties": false,
+        "required": ["title", "summary", "keywords", "evidence"],
+        "properties": {
+          "title": {"type": "string", "maxLength": 200},
+          "summary": {"type": "string", "maxLength": 600, "description": "At most 25 words about the applicant's own contribution."},
+          "keywords": {"type": "array", "maxItems": 20, "items": {"type": "string", "maxLength": 100}},
+          "evidence": {"type": "string", "maxLength": 1000}
+        }
+      }
+    }
+  }
+}

@@ -12,7 +12,7 @@ public record DetectorProvenance(String detector, Double score /* nullable */) {
 
   public static final Pattern ID = Pattern.compile("[A-Z][A-Z0-9_]{0,31}");
 
-  /** The six detector ids of the ensemble (16 PiiDetectorId). */
+  /** The five detector ids of the ensemble (16 PiiDetectorId). */
   public static final Set<String> DETECTORS =
       Set.of("RULES", "SEED", "NER", "GAZETTEER", "PROPAGATION");
 
@@ -21,7 +21,7 @@ public record DetectorProvenance(String detector, Double score /* nullable */) {
       throw new IllegalArgumentException("ERR-ANON-PROVENANCE-ID");
     if (score != null && !(score >= 0.0 && score <= 1.0))
       throw new IllegalArgumentException("ERR-ANON-PROVENANCE-SCORE");
-    if ((score != null) != detector.startsWith("NER_"))
+    if ((score != null) != "NER".equals(detector))
       throw new IllegalArgumentException("ERR-ANON-PROVENANCE-SCORE");
   }
 

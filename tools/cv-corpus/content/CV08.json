@@ -1,0 +1,201 @@
+{
+  "id": "CV08",
+  "format": "pdf",
+  "generator": "raster",
+  "layout": "single",
+  "language": "en",
+  "conventions": "UK",
+  "photo": {
+    "present": true,
+    "kind": "synthetic-avatar",
+    "altText": "Photo of Ingrid Okafor"
+  },
+  "headerPii": false,
+  "primaryPosting": "P03",
+  "intent": 22.0,
+  "pii": {
+    "fullName": "Ingrid Okafor",
+    "nameParts": [
+      "Ingrid",
+      "Okafor"
+    ],
+    "extraForms": [
+      "OKAFOR Ingrid",
+      "Okafor, Ingrid",
+      "I. Okafor",
+      "I.O.",
+      "Okafor's",
+      "Ingrid's"
+    ],
+    "email": "ingrid.okafor@example.net",
+    "phone": "07700 900108",
+    "phoneDigits": "07700900108",
+    "address": "Flat 9, 5 Specimen Street, London SE1 7ZZ",
+    "birthDate": "1994-01-27",
+    "birthDateDisplay": "27/01/1994",
+    "nationalId": "AB 12 34 08 C",
+    "urls": [
+      "https://linkedin.example.com/in/ingrid-okafor"
+    ],
+    "metadataAuthor": "Ingrid Okafor",
+    "metadataTitle": "CV - Ingrid Okafor"
+  },
+  "protected": {
+    "titles": [],
+    "pronouns": []
+  },
+  "employers": [
+    "Example Banking App Ltd",
+    "Sample Studio Ltd"
+  ],
+  "skills": [
+    {
+      "id": "swift",
+      "canonical": "Swift",
+      "aliases": [],
+      "mustExtract": true
+    },
+    {
+      "id": "swiftui",
+      "canonical": "SwiftUI",
+      "aliases": [],
+      "mustExtract": true
+    },
+    {
+      "id": "ios",
+      "canonical": "iOS",
+      "aliases": [],
+      "mustExtract": true
+    },
+    {
+      "id": "xctest",
+      "canonical": "XCTest",
+      "aliases": [],
+      "mustExtract": true
+    },
+    {
+      "id": "git",
+      "canonical": "Git",
+      "aliases": [],
+      "mustExtract": true
+    },
+    {
+      "id": "jira",
+      "canonical": "Jira",
+      "aliases": [],
+      "mustExtract": false
+    }
+  ],
+  "forbiddenSkills": [
+    "selenium",
+    "react"
+  ],
+  "expectedSections": [
+    "summary",
+    "experience",
+    "education",
+    "skills"
+  ],
+  "sectionHeadings": {
+    "summary": "Profile",
+    "experience": "Experience",
+    "education": "Education",
+    "skills": "Skills"
+  },
+  "readingOrderProbes": [
+    "Profile",
+    "Experience",
+    "Education",
+    "Skills"
+  ],
+  "ocr": {
+    "required": true,
+    "language": "eng",
+    "dpi": 300,
+    "groundTruthSnippets": [
+      "iOS Developer",
+      "SwiftUI",
+      "XCTest",
+      "Experience"
+    ],
+    "minTokenRecall": 0.9,
+    "orderStrict": false,
+    "compare": "diacritic-folded"
+  },
+  "expected": {
+    "outcome": "processed",
+    "status": "NEEDS_REVIEW",
+    "reviewDetails": [
+      "OCR_ORIGIN"
+    ],
+    "extractionMethod": "OCR"
+  },
+  "document": {
+    "headline": "iOS Developer",
+    "contact": [
+      "Flat 9, 5 Specimen Street, London SE1 7ZZ",
+      "07700 900108",
+      "ingrid.okafor@example.net",
+      "https://linkedin.example.com/in/ingrid-okafor"
+    ],
+    "personal": [
+      "Date of birth: 27/01/1994",
+      "National Insurance number: AB 12 34 08 C"
+    ],
+    "summary": "iOS developer with five years of Swift. Builds SwiftUI screens and writes XCTest unit and UI tests for them.",
+    "experience": [
+      {
+        "role": "iOS Developer",
+        "employer": "Example Banking App Ltd",
+        "location": "London",
+        "start": "2021-05",
+        "end": null,
+        "bullets": [
+          "Built the savings screens in SwiftUI and Swift concurrency.",
+          "Wrote XCTest UI tests that run on every pull request in Git.",
+          "Tracks work and defects in Jira."
+        ]
+      },
+      {
+        "role": "Junior iOS Developer",
+        "employer": "Sample Studio Ltd",
+        "location": "Brighton",
+        "start": "2019-09",
+        "end": "2021-04",
+        "bullets": [
+          "Maintained UIKit apps written in Swift for small clients."
+        ]
+      }
+    ],
+    "education": [
+      {
+        "degree": "BSc (Hons) Computing",
+        "institution": "University of Placeholder",
+        "start": "2016-09",
+        "end": "2019-06"
+      }
+    ],
+    "skills": [
+      {
+        "group": "Apple platforms",
+        "items": [
+          "Swift",
+          "SwiftUI",
+          "iOS"
+        ]
+      },
+      {
+        "group": "Quality",
+        "items": [
+          "XCTest",
+          "Git",
+          "Jira"
+        ]
+      }
+    ],
+    "languages": [
+      "English (native)",
+      "Igbo (conversational)"
+    ]
+  }
+}
