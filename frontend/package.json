@@ -1,0 +1,60 @@
+{
+  "name": "ecsp-frontend",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "engines": {
+    "node": "^24.21.0"
+  },
+  "scripts": {
+    "api:gen": "orval --config orval.config.ts",
+    "predev": "npm run api:gen",
+    "dev": "vite",
+    "prebuild": "npm run api:gen",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview --port 4173 --strictPort",
+    "pretypecheck": "npm run api:gen",
+    "typecheck": "tsc --noEmit",
+    "lint": "biome check --error-on-warnings .",
+    "format": "biome check --write .",
+    "check": "npm run typecheck && npm run lint"
+  },
+  "dependencies": {
+    "@fontsource-variable/instrument-sans": "5.3.0",
+    "@fontsource-variable/jetbrains-mono": "5.3.0",
+    "@fontsource-variable/source-serif-4": "5.3.1",
+    "@mantine/charts": "9.7.0",
+    "@mantine/code-highlight": "9.7.0",
+    "@mantine/core": "9.7.0",
+    "@mantine/dropzone": "9.7.0",
+    "@mantine/form": "9.7.0",
+    "@mantine/hooks": "9.7.0",
+    "@mantine/notifications": "9.7.0",
+    "@tabler/icons-react": "3.48.0",
+    "@tanstack/react-query": "5.104.0",
+    "i18next": "26.4.2",
+    "react": "19.3.0",
+    "react-diff-viewer-continued": "4.4.0",
+    "react-dom": "19.3.0",
+    "react-i18next": "17.0.15",
+    "react-markdown": "10.1.0",
+    "react-router": "8.4.0",
+    "recharts": "3.10.1",
+    "remark-gfm": "4.0.1",
+    "zod": "4.6.5"
+  },
+  "devDependencies": {
+    "@biomejs/biome": "2.5.14",
+    "@tanstack/react-query-devtools": "5.104.0",
+    "@types/node": "24.19.0",
+    "@types/react": "19.3.0",
+    "@types/react-dom": "19.3.0",
+    "@vitejs/plugin-react": "6.1.1",
+    "orval": "8.38.0",
+    "postcss": "8.5.28",
+    "postcss-preset-mantine": "1.18.0",
+    "postcss-simple-vars": "7.0.1",
+    "typescript": "7.0.2",
+    "vite": "8.3.1"
+  }
+}

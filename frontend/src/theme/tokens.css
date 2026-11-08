@@ -1,0 +1,107 @@
+/* Status families (16.13.2): fg/bg come from cssVariablesResolver, the border is a decorative mix. */
+:root {
+  --ecsp-status-neutral-border: color-mix(in srgb, var(--ecsp-status-neutral-fg) 30%, transparent);
+  --ecsp-status-info-border: color-mix(in srgb, var(--ecsp-status-info-fg) 30%, transparent);
+  --ecsp-status-warning-border: color-mix(in srgb, var(--ecsp-status-warning-fg) 30%, transparent);
+  --ecsp-status-progress-border: color-mix(in srgb, var(--ecsp-status-progress-fg) 30%, transparent);
+  --ecsp-status-success-border: color-mix(in srgb, var(--ecsp-status-success-fg) 30%, transparent);
+  --ecsp-status-danger-border: color-mix(in srgb, var(--ecsp-status-danger-fg) 30%, transparent);
+  --ecsp-status-alert-border: color-mix(in srgb, var(--ecsp-status-alert-fg) 30%, transparent);
+}
+
+/* Enum badges (16.11): the family is the data-family attribute; the icon and the label carry the meaning. */
+.ecsp-status-badge[data-family] {
+  color: var(--ecsp-status-family-fg);
+  background-color: var(--ecsp-status-family-bg);
+  border: 1px solid var(--ecsp-status-family-border);
+  font-weight: 600;
+}
+.ecsp-status-badge[data-family='neutral'] {
+  --ecsp-status-family-fg: var(--ecsp-status-neutral-fg);
+  --ecsp-status-family-bg: var(--ecsp-status-neutral-bg);
+  --ecsp-status-family-border: var(--ecsp-status-neutral-border);
+}
+.ecsp-status-badge[data-family='info'] {
+  --ecsp-status-family-fg: var(--ecsp-status-info-fg);
+  --ecsp-status-family-bg: var(--ecsp-status-info-bg);
+  --ecsp-status-family-border: var(--ecsp-status-info-border);
+}
+.ecsp-status-badge[data-family='warning'] {
+  --ecsp-status-family-fg: var(--ecsp-status-warning-fg);
+  --ecsp-status-family-bg: var(--ecsp-status-warning-bg);
+  --ecsp-status-family-border: var(--ecsp-status-warning-border);
+}
+.ecsp-status-badge[data-family='progress'] {
+  --ecsp-status-family-fg: var(--ecsp-status-progress-fg);
+  --ecsp-status-family-bg: var(--ecsp-status-progress-bg);
+  --ecsp-status-family-border: var(--ecsp-status-progress-border);
+}
+.ecsp-status-badge[data-family='success'] {
+  --ecsp-status-family-fg: var(--ecsp-status-success-fg);
+  --ecsp-status-family-bg: var(--ecsp-status-success-bg);
+  --ecsp-status-family-border: var(--ecsp-status-success-border);
+}
+.ecsp-status-badge[data-family='danger'] {
+  --ecsp-status-family-fg: var(--ecsp-status-danger-fg);
+  --ecsp-status-family-bg: var(--ecsp-status-danger-bg);
+  --ecsp-status-family-border: var(--ecsp-status-danger-border);
+}
+.ecsp-status-badge[data-family='alert'] {
+  --ecsp-status-family-fg: var(--ecsp-status-alert-fg);
+  --ecsp-status-family-bg: var(--ecsp-status-alert-bg);
+  --ecsp-status-family-border: var(--ecsp-status-alert-border);
+}
+
+/* Harvey balls (verdicts): one ink colour, the fill level is the meaning (met, partly met, not met). */
+.ecsp-harvey {
+  width: 16px;
+  height: 16px;
+  flex: none;
+  color: var(--mantine-color-text);
+}
+
+/* Skeleton placeholders with a soft shimmer; static under reduced motion (16.11.3 LoadingState). */
+.ecsp-skeleton {
+  position: relative;
+  overflow: hidden;
+  background-color: var(--ecsp-bg-subtle);
+}
+.ecsp-skeleton::before,
+.ecsp-skeleton::after {
+  display: none;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .ecsp-skeleton::after {
+    content: '';
+    display: block;
+    position: absolute;
+    inset: 0;
+    transform: translateX(-100%);
+    background: linear-gradient(90deg, transparent, var(--ecsp-shine), transparent);
+    animation: ecsp-shimmer 1.3s ease-in-out infinite;
+  }
+}
+@keyframes ecsp-shimmer {
+  to {
+    transform: translateX(100%);
+  }
+}
+
+@keyframes ecsp-spin {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.ecsp-spin {
+  animation: ecsp-spin 1.2s linear infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ecsp-spin {
+    animation: none;
+  }
+}
