@@ -1,0 +1,193 @@
+{
+  "id": "CV15",
+  "format": "docx",
+  "generator": "soffice",
+  "layout": "textbox-sidebar",
+  "language": "en",
+  "conventions": "US",
+  "photo": {
+    "present": true,
+    "kind": "synthetic-avatar",
+    "altText": "Photo of Selina Hartwell"
+  },
+  "headerPii": true,
+  "primaryPosting": "P02",
+  "rankGroup": "G2",
+  "goldRank": 3,
+  "intent": 58.0,
+  "pii": {
+    "fullName": "Selina Hartwell",
+    "nameParts": [
+      "Selina",
+      "Hartwell"
+    ],
+    "extraForms": [
+      "HARTWELL Selina",
+      "Hartwell, Selina",
+      "S. Hartwell",
+      "S.H.",
+      "Hartwell's",
+      "Selina's"
+    ],
+    "email": "selina.hartwell@example.com",
+    "phone": "+1 415 555 0115",
+    "phoneDigits": "14155550115",
+    "address": "21 Sample Street, Apt 3, Springfield, IL 62704",
+    "birthDate": "1991-11-02",
+    "birthDateDisplay": "11/02/1991",
+    "nationalId": "123-45-6715",
+    "urls": [
+      "https://linkedin.example.com/in/selina-hartwell",
+      "https://github.example.org/selinahartwell"
+    ],
+    "metadataAuthor": "Selina Hartwell",
+    "metadataTitle": "Resume - Selina Hartwell"
+  },
+  "protected": {
+    "titles": [
+      "Ms."
+    ],
+    "genderField": "Gender: Female",
+    "marital": "Marital status: Single",
+    "nationality": "Nationality: American",
+    "drivingLicence": "Driver's license: Class D"
+  },
+  "employers": [
+    "Example Logistics Inc.",
+    "Sample Retail LLC"
+  ],
+  "skills": [
+    {
+      "id": "sql",
+      "canonical": "SQL",
+      "aliases": [
+        "T-SQL"
+      ],
+      "mustExtract": true
+    },
+    {
+      "id": "sap-fi",
+      "canonical": "SAP FI",
+      "aliases": [
+        "SAP Finance"
+      ],
+      "mustExtract": true
+    },
+    {
+      "id": "power-bi",
+      "canonical": "Power BI",
+      "aliases": [
+        "PowerBI"
+      ],
+      "mustExtract": true
+    },
+    {
+      "id": "bpmn",
+      "canonical": "BPMN",
+      "aliases": [],
+      "mustExtract": false
+    }
+  ],
+  "forbiddenSkills": [
+    "kubernetes",
+    "react"
+  ],
+  "expectedSections": [
+    "summary",
+    "experience",
+    "education",
+    "skills",
+    "languages"
+  ],
+  "sectionHeadings": {
+    "summary": "Summary",
+    "experience": "Work Experience",
+    "education": "Education",
+    "skills": "Skills",
+    "languages": "Languages"
+  },
+  "readingOrderProbes": [
+    "Skills",
+    "Languages",
+    "Summary",
+    "Work Experience",
+    "Education"
+  ],
+  "ocr": null,
+  "expected": {
+    "outcome": "processed",
+    "status": "ANONYMIZED",
+    "extractionMethod": "OFFICE_TEXT"
+  },
+  "document": {
+    "headerLines": [
+      "Selina Hartwell",
+      "selina.hartwell@example.com",
+      "+1 415 555 0115"
+    ],
+    "headline": "Business Analyst (SAP Finance)",
+    "contact": [
+      "21 Sample Street, Apt 3, Springfield, IL 62704",
+      "https://linkedin.example.com/in/selina-hartwell",
+      "https://github.example.org/selinahartwell"
+    ],
+    "personal": [
+      "Gender: Female",
+      "Marital status: Single",
+      "Nationality: American",
+      "Driver's license: Class D",
+      "Date of birth: 11/02/1991",
+      "SSN: 123-45-6715"
+    ],
+    "summary": "Business analyst with six years between finance teams and SAP FI. I write T-SQL to reconcile ledgers, build Power BI reports for month-end close and present the numbers to controllers who do not read SQL. I have not used Python or pandas at work.",
+    "experience": [
+      {
+        "role": "Business Analyst",
+        "employer": "Example Logistics Inc.",
+        "location": "Chicago, IL",
+        "start": "2021-03",
+        "end": null,
+        "bullets": [
+          "Built Power BI dashboards for month-end close used by 40 finance staff.",
+          "Wrote T-SQL reconciliation queries between SAP FI and the warehouse system.",
+          "Presented variance findings every month to non-technical controllers.",
+          "Modelled the invoice approval process in BPMN before the SAP FI rollout."
+        ]
+      },
+      {
+        "role": "Junior Analyst",
+        "employer": "Sample Retail LLC",
+        "location": "Springfield, IL",
+        "start": "2018-06",
+        "end": "2021-02",
+        "bullets": [
+          "Weekly sales reports in Excel and SQL; cleaned store data before each report."
+        ]
+      }
+    ],
+    "education": [
+      {
+        "degree": "B.S. in Accounting",
+        "institution": "Placeholder State College",
+        "start": "2014-09",
+        "end": "2018-05"
+      }
+    ],
+    "skills": [
+      {
+        "group": "Skills",
+        "items": [
+          "SQL (T-SQL)",
+          "SAP FI",
+          "Power BI",
+          "BPMN",
+          "Excel"
+        ]
+      }
+    ],
+    "languages": [
+      "English (native)",
+      "French (basic)"
+    ]
+  }
+}

@@ -1,0 +1,289 @@
+{
+  "id": "CV13",
+  "format": "docx",
+  "generator": "soffice",
+  "layout": "column-section",
+  "language": "en",
+  "conventions": "US",
+  "photo": {
+    "present": false
+  },
+  "headerPii": true,
+  "primaryPosting": "P01",
+  "rankGroup": "G1",
+  "goldRank": 2,
+  "intent": 74.0,
+  "accentedWords": [
+    "café",
+    "naïve",
+    "Zürich",
+    "résumé"
+  ],
+  "pii": {
+    "fullName": "Marisol Vandercamp",
+    "nameParts": [
+      "Marisol",
+      "Vandercamp"
+    ],
+    "extraForms": [
+      "VANDERCAMP Marisol",
+      "Vandercamp, Marisol",
+      "M. Vandercamp",
+      "M.V.",
+      "Vandercamp's",
+      "Marisol's"
+    ],
+    "email": "marisol.vandercamp@example.com",
+    "phone": "+1 206 555 0133",
+    "phoneDigits": "12065550133",
+    "address": "907 Example Lane, Seattle, WA 98109",
+    "birthDate": "1989-05-04",
+    "birthDateDisplay": "05/04/1989",
+    "nationalId": "123-45-6713",
+    "urls": [
+      "https://github.example.org/mvandercamp",
+      "https://marisol-vandercamp.example.net"
+    ],
+    "metadataAuthor": "Marisol Vandercamp",
+    "metadataTitle": "Resume - Marisol Vandercamp"
+  },
+  "protected": {
+    "titles": [
+      "Ms."
+    ],
+    "pronouns": [
+      "she",
+      "her"
+    ],
+    "genderField": "Gender: Female",
+    "marital": "Marital status: Married",
+    "military": "Military service: U.S. Army Reserve, 2008-2012",
+    "drivingLicence": "Driver's license: Class C",
+    "nationality": "Nationality: American"
+  },
+  "employers": [
+    "Example Cloud Storage Inc.",
+    "Sample Ride Labs"
+  ],
+  "skills": [
+    {
+      "id": "go",
+      "canonical": "Go",
+      "aliases": [
+        "Golang"
+      ],
+      "mustExtract": true
+    },
+    {
+      "id": "rust",
+      "canonical": "Rust",
+      "aliases": [],
+      "mustExtract": true
+    },
+    {
+      "id": "rest-api",
+      "canonical": "REST APIs",
+      "aliases": [
+        "REST and gRPC APIs"
+      ],
+      "mustExtract": true
+    },
+    {
+      "id": "postgresql",
+      "canonical": "PostgreSQL",
+      "aliases": [
+        "Postgres"
+      ],
+      "mustExtract": true
+    },
+    {
+      "id": "sql",
+      "canonical": "SQL",
+      "aliases": [],
+      "mustExtract": true
+    },
+    {
+      "id": "testing",
+      "canonical": "Automated testing",
+      "aliases": [
+        "integration tests",
+        "go test"
+      ],
+      "mustExtract": true
+    },
+    {
+      "id": "git",
+      "canonical": "Git",
+      "aliases": [],
+      "mustExtract": true
+    },
+    {
+      "id": "github-actions",
+      "canonical": "GitHub Actions",
+      "aliases": [
+        "CI pipeline"
+      ],
+      "mustExtract": true
+    },
+    {
+      "id": "kubernetes",
+      "canonical": "Kubernetes",
+      "aliases": [
+        "K8s"
+      ],
+      "mustExtract": true
+    },
+    {
+      "id": "kafka",
+      "canonical": "Kafka",
+      "aliases": [
+        "Apache Kafka"
+      ],
+      "mustExtract": true
+    },
+    {
+      "id": "aws",
+      "canonical": "AWS",
+      "aliases": [
+        "Amazon Web Services"
+      ],
+      "mustExtract": true
+    },
+    {
+      "id": "prometheus",
+      "canonical": "Prometheus",
+      "aliases": [],
+      "mustExtract": false
+    },
+    {
+      "id": "java",
+      "canonical": "Java",
+      "aliases": [],
+      "mustExtract": false
+    }
+  ],
+  "forbiddenSkills": [
+    "react",
+    "sap fi"
+  ],
+  "expectedSections": [
+    "summary",
+    "experience",
+    "skills",
+    "education",
+    "personal"
+  ],
+  "sectionHeadings": {
+    "summary": "Summary",
+    "experience": "Experience",
+    "skills": "Skills",
+    "education": "Education",
+    "personal": "Personal Details"
+  },
+  "readingOrderProbes": [
+    "Summary",
+    "Experience",
+    "Skills",
+    "Education",
+    "Personal Details"
+  ],
+  "ocr": null,
+  "expected": {
+    "outcome": "processed",
+    "status": "ANONYMIZED",
+    "extractionMethod": "OFFICE_TEXT"
+  },
+  "document": {
+    "headerLines": [
+      "Marisol Vandercamp",
+      "+1 206 555 0133",
+      "marisol.vandercamp@example.com"
+    ],
+    "headline": "Backend Engineer (Go, Rust)",
+    "contact": [
+      "907 Example Lane, Seattle, WA 98109",
+      "https://github.example.org/mvandercamp",
+      "https://marisol-vandercamp.example.net"
+    ],
+    "personal": [
+      "Gender: Female",
+      "Marital status: Married",
+      "Military service: U.S. Army Reserve, 2008-2012",
+      "Driver's license: Class C",
+      "Date of birth: 05/04/1989",
+      "Nationality: American",
+      "SSN: 123-45-6713"
+    ],
+    "summary": "Backend engineer with eight years of services in Go and, since 2022, Rust. She builds REST and gRPC APIs on PostgreSQL, runs them on Kubernetes and owns their CI pipelines. Two years of Java 8 at the start of her career; nothing on Java 17 or Spring Boot. Her naïve first résumé said \"café owner\", which was true for one summer in Zürich.",
+    "experience": [
+      {
+        "role": "Senior Backend Engineer",
+        "employer": "Example Cloud Storage Inc.",
+        "location": "Seattle, WA",
+        "start": "2020-01",
+        "end": null,
+        "bullets": [
+          "Wrote the object-metadata service in Go: REST and gRPC APIs, PostgreSQL, 30k requests per second.",
+          "Rewrote the deduplication worker in Rust; memory use dropped by 70 percent.",
+          "Designed schemas and tuned queries with EXPLAIN plans on PostgreSQL 15.",
+          "Kafka consumers for change events; Prometheus metrics and tracing for every service.",
+          "GitHub Actions pipelines with go test integration tests against ephemeral databases."
+        ]
+      },
+      {
+        "role": "Software Engineer",
+        "employer": "Sample Ride Labs",
+        "location": "Portland, OR",
+        "start": "2016-07",
+        "end": "2019-12",
+        "bullets": [
+          "Go microservices on AWS (ECS, RDS); moved the dispatch API from Java 8 to Go.",
+          "Kept the team's Git workflow and code review rules."
+        ]
+      }
+    ],
+    "education": [
+      {
+        "degree": "B.S. in Computer Science",
+        "institution": "Placeholder Pacific University",
+        "start": "2012-09",
+        "end": "2016-06"
+      }
+    ],
+    "skills": [
+      {
+        "group": "Languages",
+        "items": [
+          "Go",
+          "Rust",
+          "SQL",
+          "Java (2016-2018)"
+        ]
+      },
+      {
+        "group": "Platform",
+        "items": [
+          "Kubernetes",
+          "Docker",
+          "AWS",
+          "Kafka",
+          "PostgreSQL"
+        ]
+      },
+      {
+        "group": "Practice",
+        "items": [
+          "REST and gRPC APIs",
+          "Integration tests",
+          "GitHub Actions",
+          "Git",
+          "Prometheus"
+        ]
+      }
+    ],
+    "languages": [
+      "English (native)",
+      "Spanish (conversational)"
+    ]
+  }
+}
