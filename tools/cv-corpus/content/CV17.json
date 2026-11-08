@@ -1,0 +1,235 @@
+{
+  "id": "CV17",
+  "format": "odt",
+  "generator": "soffice",
+  "layout": "single",
+  "language": "en",
+  "conventions": "US",
+  "photo": {
+    "present": false
+  },
+  "headerPii": false,
+  "primaryPosting": "P04",
+  "rankGroup": null,
+  "goldRank": null,
+  "intent": 44.0,
+  "accentedWords": [
+    "café",
+    "naïve",
+    "Zürich",
+    "résumé"
+  ],
+  "pii": {
+    "fullName": "Dorotea Ilunga-Marsh",
+    "nameParts": [
+      "Dorotea",
+      "Ilunga-Marsh",
+      "Ilunga",
+      "Marsh"
+    ],
+    "extraForms": [
+      "ILUNGA-MARSH Dorotea",
+      "Ilunga-Marsh, Dorotea",
+      "D. Ilunga-Marsh",
+      "D.I.M.",
+      "Ilunga-Marsh's",
+      "Dorotea's"
+    ],
+    "email": "dorotea.ilunga.marsh@example.com",
+    "phone": "+1 512 555 0117",
+    "phoneDigits": "15125550117",
+    "address": "1200 Template Drive, Suite 4, Austin, TX 78701",
+    "birthDate": "1995-07-30",
+    "birthDateDisplay": "07/30/1995",
+    "nationalId": "123-45-6717",
+    "urls": [
+      "https://github.example.org/dilungamarsh"
+    ],
+    "metadataAuthor": "Dorotea Ilunga-Marsh",
+    "metadataTitle": "Resume - Dorotea Ilunga-Marsh"
+  },
+  "protected": {
+    "titles": [
+      "Mrs."
+    ],
+    "pronouns": [
+      "she",
+      "her"
+    ]
+  },
+  "employers": [
+    "Example Booking Co.",
+    "Sample Agency Studio"
+  ],
+  "skills": [
+    {
+      "id": "php",
+      "canonical": "PHP",
+      "aliases": [
+        "PHP 8"
+      ],
+      "mustExtract": true
+    },
+    {
+      "id": "laravel",
+      "canonical": "Laravel",
+      "aliases": [],
+      "mustExtract": true
+    },
+    {
+      "id": "javascript",
+      "canonical": "JavaScript",
+      "aliases": [
+        "JS"
+      ],
+      "mustExtract": true
+    },
+    {
+      "id": "vue",
+      "canonical": "Vue.js",
+      "aliases": [
+        "Vue 3"
+      ],
+      "mustExtract": true
+    },
+    {
+      "id": "html",
+      "canonical": "HTML",
+      "aliases": [
+        "semantic HTML"
+      ],
+      "mustExtract": true
+    },
+    {
+      "id": "css",
+      "canonical": "CSS",
+      "aliases": [
+        "responsive CSS",
+        "Tailwind CSS"
+      ],
+      "mustExtract": true
+    },
+    {
+      "id": "rest-api",
+      "canonical": "REST APIs",
+      "aliases": [],
+      "mustExtract": true
+    },
+    {
+      "id": "git",
+      "canonical": "Git",
+      "aliases": [],
+      "mustExtract": true
+    },
+    {
+      "id": "mysql",
+      "canonical": "MySQL",
+      "aliases": [],
+      "mustExtract": false
+    },
+    {
+      "id": "react",
+      "canonical": "React",
+      "aliases": [],
+      "mustExtract": false
+    }
+  ],
+  "forbiddenSkills": [
+    "typescript",
+    "next.js",
+    "kubernetes"
+  ],
+  "expectedSections": [
+    "summary",
+    "experience",
+    "skills",
+    "education"
+  ],
+  "sectionHeadings": {
+    "summary": "Summary",
+    "experience": "Experience",
+    "skills": "Skills",
+    "education": "Education"
+  },
+  "readingOrderProbes": [
+    "Summary",
+    "Experience",
+    "Skills",
+    "Education"
+  ],
+  "ocr": null,
+  "expected": {
+    "outcome": "processed",
+    "status": "ANONYMIZED",
+    "extractionMethod": "OFFICE_TEXT"
+  },
+  "document": {
+    "headline": "Web Developer (PHP, Laravel)",
+    "contact": [
+      "Dorotea Ilunga-Marsh",
+      "1200 Template Drive, Suite 4, Austin, TX 78701",
+      "+1 512 555 0117",
+      "dorotea.ilunga.marsh@example.com",
+      "https://github.example.org/dilungamarsh"
+    ],
+    "personal": [
+      "Mrs. Dorotea Ilunga-Marsh",
+      "Date of birth: 07/30/1995",
+      "SSN: 123-45-6717"
+    ],
+    "summary": "Web developer with five years of PHP 8 and Laravel and three years of Vue.js on the front end. She writes semantic HTML and responsive CSS and integrates REST APIs. React only in a side project. Her first naïve résumé listed a café in Zürich.",
+    "experience": [
+      {
+        "role": "Web Developer",
+        "employer": "Example Booking Co.",
+        "location": "Austin, TX",
+        "start": "2021-08",
+        "end": null,
+        "bullets": [
+          "Laravel REST APIs and Vue 3 front ends for the hotel booking site.",
+          "Rebuilt the search page with semantic HTML and Tailwind CSS; Lighthouse accessibility 98.",
+          "Code reviews in Git pull requests for a team of four."
+        ]
+      },
+      {
+        "role": "Junior Developer",
+        "employer": "Sample Agency Studio",
+        "location": "San Antonio, TX",
+        "start": "2019-06",
+        "end": "2021-07",
+        "bullets": [
+          "WordPress and Laravel sites for small businesses; MySQL schemas and migrations."
+        ]
+      }
+    ],
+    "education": [
+      {
+        "degree": "B.A. in Digital Media",
+        "institution": "Placeholder University of Texas",
+        "start": "2015-09",
+        "end": "2019-05"
+      }
+    ],
+    "skills": [
+      {
+        "group": "Skills",
+        "items": [
+          "PHP",
+          "Laravel",
+          "JavaScript",
+          "Vue.js",
+          "HTML",
+          "CSS",
+          "REST APIs",
+          "MySQL",
+          "Git",
+          "React (side project)"
+        ]
+      }
+    ],
+    "languages": [
+      "English (native)",
+      "Lingala (basic)"
+    ]
+  }
+}

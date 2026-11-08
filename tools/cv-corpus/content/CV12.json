@@ -1,0 +1,245 @@
+{
+  "id": "CV12",
+  "format": "docx",
+  "generator": "soffice",
+  "layout": "single",
+  "language": "en",
+  "conventions": "UK",
+  "photo": {
+    "present": true,
+    "kind": "synthetic-avatar",
+    "altText": "Photo of Ffion Ravenscroft"
+  },
+  "headerPii": false,
+  "primaryPosting": "P01",
+  "rankGroup": "G1",
+  "goldRank": 3,
+  "intent": 64.0,
+  "pii": {
+    "fullName": "Ffion Ravenscroft",
+    "nameParts": [
+      "Ffion",
+      "Ravenscroft"
+    ],
+    "extraForms": [
+      "RAVENSCROFT Ffion",
+      "Ravenscroft, Ffion",
+      "F. Ravenscroft",
+      "F.R.",
+      "Ravenscroft's",
+      "Ffion's"
+    ],
+    "email": "ffion.ravenscroft@example.co.uk",
+    "phone": "+44 7700 900112",
+    "phoneDigits": "447700900112",
+    "address": "Flat 2, 18 Specimen Road, Cardiff CF10 9ZZ",
+    "birthDate": "1990-08-23",
+    "birthDateDisplay": "23/08/1990",
+    "nationalId": "QQ 12 34 56 A",
+    "urls": [
+      "https://github.example.org/fravenscroft"
+    ],
+    "metadataAuthor": "Ffion Ravenscroft",
+    "metadataTitle": "CV - Ffion Ravenscroft"
+  },
+  "protected": {
+    "titles": [
+      "Ms"
+    ],
+    "pronouns": [
+      "she",
+      "her"
+    ],
+    "nationality": "Nationality: British"
+  },
+  "employers": [
+    "Example Payments Ltd",
+    "Sample Council Digital Services"
+  ],
+  "skills": [
+    {
+      "id": "csharp",
+      "canonical": "C#",
+      "aliases": [
+        "C Sharp"
+      ],
+      "mustExtract": true
+    },
+    {
+      "id": "dotnet",
+      "canonical": ".NET",
+      "aliases": [
+        ".NET 8",
+        "ASP.NET Core"
+      ],
+      "mustExtract": true
+    },
+    {
+      "id": "azure",
+      "canonical": "Azure",
+      "aliases": [
+        "Microsoft Azure"
+      ],
+      "mustExtract": true
+    },
+    {
+      "id": "sql",
+      "canonical": "SQL",
+      "aliases": [
+        "SQL Server",
+        "T-SQL"
+      ],
+      "mustExtract": true
+    },
+    {
+      "id": "rest-api",
+      "canonical": "REST APIs",
+      "aliases": [
+        "RESTful APIs"
+      ],
+      "mustExtract": true
+    },
+    {
+      "id": "xunit",
+      "canonical": "xUnit",
+      "aliases": [
+        "unit testing"
+      ],
+      "mustExtract": true
+    },
+    {
+      "id": "git",
+      "canonical": "Git",
+      "aliases": [],
+      "mustExtract": true
+    },
+    {
+      "id": "azure-devops",
+      "canonical": "Azure DevOps",
+      "aliases": [
+        "Azure Pipelines"
+      ],
+      "mustExtract": false
+    },
+    {
+      "id": "docker",
+      "canonical": "Docker",
+      "aliases": [],
+      "mustExtract": false
+    }
+  ],
+  "forbiddenSkills": [
+    "java",
+    "spring boot",
+    "kafka"
+  ],
+  "expectedSections": [
+    "profile",
+    "experience",
+    "education",
+    "skills",
+    "languages"
+  ],
+  "sectionHeadings": {
+    "profile": "Profile",
+    "experience": "Employment History",
+    "education": "Education",
+    "skills": "Skills",
+    "languages": "Languages"
+  },
+  "readingOrderProbes": [
+    "Profile",
+    "Employment History",
+    "Education",
+    "Skills",
+    "Languages"
+  ],
+  "ocr": null,
+  "expected": {
+    "outcome": "processed",
+    "status": "ANONYMIZED",
+    "extractionMethod": "OFFICE_TEXT"
+  },
+  "document": {
+    "headline": "Backend Engineer (.NET)",
+    "contact": [
+      "Ffion Ravenscroft",
+      "Flat 2, 18 Specimen Road, Cardiff CF10 9ZZ",
+      "+44 7700 900112",
+      "ffion.ravenscroft@example.co.uk",
+      "https://github.example.org/fravenscroft"
+    ],
+    "personal": [
+      "Date of birth: 23/08/1990",
+      "Nationality: British",
+      "National Insurance: QQ 12 34 56 A"
+    ],
+    "summary": "Backend engineer with seven years of C# and .NET. I design REST APIs on ASP.NET Core, model relational data in SQL Server and run services on Azure. I have organised code reviews across several .NET teams.",
+    "experience": [
+      {
+        "role": "Senior Software Engineer",
+        "employer": "Example Payments Ltd",
+        "location": "Cardiff",
+        "start": "2021-02",
+        "end": null,
+        "bullets": [
+          "Built the refunds API in ASP.NET Core 8 (C#), 1,200 requests per second at peak.",
+          "Designed the SQL Server schema of the settlement ledger and tuned its slowest queries.",
+          "Introduced xUnit integration tests against Docker containers in Azure Pipelines.",
+          "Mentored two junior engineers through their first production releases."
+        ]
+      },
+      {
+        "role": "Software Engineer",
+        "employer": "Sample Council Digital Services",
+        "location": "Newport",
+        "start": "2017-09",
+        "end": "2021-01",
+        "bullets": [
+          "Maintained citizen-facing .NET services hosted on Microsoft Azure App Service.",
+          "Moved the team from TFVC to Git with a pull-request workflow."
+        ]
+      }
+    ],
+    "education": [
+      {
+        "degree": "BSc (Hons) Computer Science",
+        "institution": "Placeholder University of Wales",
+        "start": "2014-09",
+        "end": "2017-06"
+      }
+    ],
+    "skills": [
+      {
+        "group": "Languages",
+        "items": [
+          "C#",
+          "SQL",
+          "TypeScript"
+        ]
+      },
+      {
+        "group": "Frameworks",
+        "items": [
+          ".NET 8",
+          "ASP.NET Core",
+          "Entity Framework Core",
+          "xUnit"
+        ]
+      },
+      {
+        "group": "Platform",
+        "items": [
+          "Azure",
+          "Azure DevOps",
+          "Docker",
+          "Git"
+        ]
+      }
+    ],
+    "languages": [
+      "English (native)",
+      "Welsh (fluent)"
+    ]
+  }
+}

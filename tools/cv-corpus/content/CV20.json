@@ -1,0 +1,183 @@
+{
+  "id": "CV20",
+  "format": "odt",
+  "generator": "soffice",
+  "layout": "textbox-sidebar",
+  "language": "en",
+  "conventions": "UK",
+  "photo": {
+    "present": false
+  },
+  "headerPii": false,
+  "primaryPosting": "P05",
+  "rankGroup": null,
+  "goldRank": null,
+  "intent": 62.0,
+  "pii": {
+    "fullName": "Jasper Thornquist",
+    "nameParts": [
+      "Jasper",
+      "Thornquist"
+    ],
+    "extraForms": [
+      "THORNQUIST Jasper",
+      "Thornquist, Jasper",
+      "J. Thornquist",
+      "J.T.",
+      "Thornquist's",
+      "Jasper's"
+    ],
+    "email": "jasper.thornquist@example.ac.uk",
+    "phone": "+44 7700 900120",
+    "phoneDigits": "447700900120",
+    "address": "Room 12, Placeholder Halls, Norwich NR4 9ZZ",
+    "birthDate": "2004-01-19",
+    "birthDateDisplay": "19/01/2004",
+    "nationalId": "QQ 77 88 99 A",
+    "urls": [
+      "https://github.example.org/jthornquist"
+    ],
+    "metadataAuthor": "Jasper Thornquist",
+    "metadataTitle": "CV - Jasper Thornquist"
+  },
+  "protected": {
+    "titles": [
+      "Mr"
+    ],
+    "pronouns": [
+      "he",
+      "his"
+    ],
+    "agePhrase": "aged 22"
+  },
+  "employers": [
+    "Sample Campus Cafeteria"
+  ],
+  "skills": [
+    {
+      "id": "python",
+      "canonical": "Python",
+      "aliases": [],
+      "mustExtract": true
+    },
+    {
+      "id": "java",
+      "canonical": "Java",
+      "aliases": [],
+      "mustExtract": true
+    },
+    {
+      "id": "data-structures",
+      "canonical": "Data structures and algorithms",
+      "aliases": [
+        "algorithms"
+      ],
+      "mustExtract": true
+    },
+    {
+      "id": "git",
+      "canonical": "Git",
+      "aliases": [
+        "GitHub"
+      ],
+      "mustExtract": true
+    },
+    {
+      "id": "teamwork",
+      "canonical": "Teamwork",
+      "aliases": [
+        "team project"
+      ],
+      "mustExtract": false
+    }
+  ],
+  "forbiddenSkills": [
+    "kubernetes",
+    "spring boot",
+    "react"
+  ],
+  "expectedSections": [
+    "profile",
+    "education",
+    "projects",
+    "skills"
+  ],
+  "sectionHeadings": {
+    "profile": "Profile",
+    "education": "Education",
+    "projects": "Projects",
+    "skills": "Skills"
+  },
+  "readingOrderProbes": [
+    "Skills",
+    "Profile",
+    "Education",
+    "Projects"
+  ],
+  "ocr": null,
+  "expected": {
+    "outcome": "processed",
+    "status": "ANONYMIZED",
+    "extractionMethod": "OFFICE_TEXT"
+  },
+  "document": {
+    "headline": "Computer Science student",
+    "contact": [
+      "Jasper Thornquist",
+      "Room 12, Placeholder Halls, Norwich NR4 9ZZ",
+      "+44 7700 900120",
+      "jasper.thornquist@example.ac.uk",
+      "https://github.example.org/jthornquist"
+    ],
+    "personal": [
+      "Aged 22",
+      "Date of birth: 19/01/2004",
+      "National Insurance: QQ 77 88 99 A"
+    ],
+    "summary": "Third-year computer science student looking for a summer internship. He has written Python and Java for coursework and one team project, and he wants to learn how a real product team works.",
+    "experience": [
+      {
+        "role": "Part-time Assistant",
+        "employer": "Sample Campus Cafeteria",
+        "location": "Norwich",
+        "start": "2023-10",
+        "end": null,
+        "bullets": [
+          "Weekend shifts; trained two new colleagues on the till system."
+        ]
+      }
+    ],
+    "education": [
+      {
+        "degree": "BSc Computer Science (expected 2026)",
+        "institution": "Placeholder University of East Anglia",
+        "start": "2023-09",
+        "end": null,
+        "notes": [
+          "Modules: Data Structures and Algorithms, Programming in Java, Databases"
+        ]
+      }
+    ],
+    "projects": [
+      {
+        "title": "Study-room booking app",
+        "summary": "Team project of four: a Python Flask web app with a small SQLite database; I wrote the booking rules and the unit tests. Code on GitHub with pull requests."
+      }
+    ],
+    "skills": [
+      {
+        "group": "Skills",
+        "items": [
+          "Python",
+          "Java",
+          "Data structures and algorithms",
+          "Git",
+          "Teamwork"
+        ]
+      }
+    ],
+    "languages": [
+      "English (native)"
+    ]
+  }
+}
