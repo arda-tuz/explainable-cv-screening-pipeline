@@ -1,6 +1,6 @@
 # ECSP - Responsibilities and Schedule
 
-Version 1.7, 2026-10-22. Companion of `bil482-spec.md` (version 2.9); both are mirrored by the GitHub issues of the work packages (rule GR-12). The specification says **what** ECSP is; this file says **who** builds each part, **in which sprint**, and **how** the work is handed over. Plain numbers such as 9.22 or 13.5.1 always refer to sections of the specification; this file's own parts are written Part 1 to Part 12 (part 1.2 is the Definition of Done). Identifiers such as PAT-21, AT-03 or E2E-75 are defined in the specification.
+Version 1.13, 2026-11-06. Companion of `bil482-spec.md` (version 2.15); both are mirrored by the GitHub issues of the work packages (rule GR-12). The specification says **what** ECSP is; this file says **who** builds each part, **in which sprint**, and **how** the work is handed over. Plain numbers such as 9.22 or 13.5.1 always refer to sections of the specification; this file's own parts are written Part 1 to Part 12 (part 1.2 is the Definition of Done). Identifiers such as PAT-21, AT-03 or E2E-75 are defined in the specification.
 
 Scope: development of the product only. Reports, other documents, presentations and course assignment packages are not part of this plan (part 11).
 
@@ -33,6 +33,7 @@ Scope: development of the product only. Reports, other documents, presentations 
 - **GR-10 Late work.** An owner who sees that a WP will miss its deadline tells the team the same day. The members of the next sprint keep working against the normative code of the specification and rebase when the WP lands. If a WP is more than two days late, the owner and the members who depend on it apply the cut order of 4.3 (first PAT-19, then PAT-17, ...), never a never-cut pattern (PAT-01..PAT-09, PAT-11, PAT-12, PAT-13, PAT-20, PAT-21).
 - **GR-11 Help is not reassignment.** Pairing is welcome (add a `Co-authored-by:` trailer, 17.8.1); ownership and the deadline stay with the owner. Moving a WP to another member is a change request (0.12.6) agreed with that member.
 - **GR-12 Issues mirror the documents.** Every WP has one GitHub issue generated from the specification and this file: title `<WP id>: <summary>`, assignee = owner (GitHub accounts in part 3), labels `work-package`, `sprint-N` and `kind:*`, milestone of the sprint. Two more generated issues are pinned: "READ FIRST" with the binding rules and the index of all WP issues. The descriptions and excerpt comments of these issues are generated views of the two documents (each part starts with a hidden `bil482-update-spec` marker); discussion goes into new comments. When the specification or this file changes on `main`, the author of the change runs the repository skill `bil482-update-spec` (`.claude/skills/bil482-update-spec/`, the same copy under `.agents/skills/` for Codex), which rewrites every affected issue. When a generated issue is edited on GitHub, the same skill carries the edit into the specification (or into this file) through a pull request and then regenerates the issues. If an issue and the documents disagree, the documents prevail (GR-4).
+- **GR-13 All CVs are English.** Every CV created or used for this project is English, always: sample corpus, fixtures, test data, demos, evaluations and manual tries (OD-9, DEC-ENGLISH-ONLY, change request #122). Nobody adds a CV, CV text or sample name in Turkish or any other language, and nobody plans tests for them.
 
 ### 1.1 Security rules (binding for every member and every AI coding agent)
 
@@ -714,7 +715,7 @@ Ordered by sprint and member. "Builds" lists the types (by package); "Shared-fil
 #### AR3-SCORING - Rubric strategy, RubricScoreVerifier, StrategyRegistry (Singleton), F12/F13 + endpoints
 
 - **Owner:** Arda. **Deadline:** Fri 6 Nov 23:59. **Effort:** 321 EP. **Kind:** code. **Issue:** [#51](https://github.com/arda-tuz/explainable-cv-screening-pipeline/issues/51).
-- **Delivers:** `LlmRubricScoringStrategy`, `RubricScoreVerifier`, `ScoringServices`, `StrategyRegistry` (12.5, 12.6, 11.10.4); Facade F12, F13; `StrategyController`, the `setStrategy` endpoint and `StrategyDescriptorDto`.
+- **Delivers:** `LlmRubricScoringStrategy` (it also joins `ScoringStrategiesTest`, which AR3-PATTESTS delivered with the two deterministic strategies), `RubricScoreVerifier`, `ScoringServices`, `StrategyRegistry` (12.5, 12.6, 11.10.4); Facade F12, F13; `StrategyController`, the `setStrategy` endpoint and `StrategyDescriptorDto`.
 - **Builds (6 types):** `api`: StrategyController, StrategyDescriptorDto; `scoring`: LlmRubricScoringStrategy, RubricScoreVerifier, ScoringServices, StrategyRegistry.
 - **Shared-file parts:** F12, F13, EP:listStrategies, EP:setStrategy.
 - **Pattern evidence:** L3 `StrategyRegistryTest`; ArchUnit A24, A25.
@@ -864,7 +865,7 @@ Ordered by sprint and member. "Builds" lists the types (by package); "Shared-fil
 #### AR4-NERCAL - NER calibration on the corpus (thresholds, per-detector recall artifact)
 
 - **Owner:** Arda. **Deadline:** Tue 10 Nov 23:59. **Effort:** 150 EP. **Kind:** code. **Issue:** [#68](https://github.com/arda-tuz/explainable-cv-screening-pipeline/issues/68).
-- **Delivers:** NER thresholds calibrated on the corpus and the per-detector recall artifact (9.22.13).
+- **Delivers:** NER thresholds calibrated on the corpus and the per-detector recall artifact (9.22.13). Start from the English CV check in `docs/qa-notes.md`: lower-case and ALL-CAPS names and lone first names or surnames of other people can stay in the text without a warning.
 - **Specification:** 9.22.
 - **Uses:** MU4-INTEG.
 
@@ -994,7 +995,7 @@ The owner of an F-method also writes its endpoint, the DTOs of 15.4 it needs and
 | CFG:core | `EcspConfiguration`: properties, guard, job ids | AR1-SHELL (Arda) | S1 |
 | CFG:json | `EcspConfiguration`: `MementoStateJson` and `DomainJson` beans | MU2-PERSIST (Mustafa) | S2 |
 | CFG:ports | `EcspConfiguration`: the JPA adapters as `EcspAssembly.Ports` | MU2-PERSIST (Mustafa) | S2, merged S4 |
-| CFG:final | `EcspConfiguration`: `ecspClock`, the `EcspAssembly` bean, `ScreeningService`, `OcrEngine`, `NerModels` beans and `start()` call | MU4-INTEG (Mustafa) | S4 |
+| CFG:final | `EcspConfiguration`: `ecspClock`, the `EcspAssembly` bean, `ScreeningService`, `OcrEngine`, `NerModels` beans (this one replaces the temporary bean AR2-NER added for the health indicator) and `start()` call | MU4-INTEG (Mustafa) | S4 |
 
 ### 6.4 Other shared files
 

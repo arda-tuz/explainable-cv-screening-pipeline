@@ -1,0 +1,25 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:ecsp:schema:requirement-matching.v1",
+  "title": "requirement-matching.v1 answer",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["verdicts", "relevant_experience_ids"],
+  "properties": {
+    "verdicts": {
+      "type": "array", "maxItems": 30,
+      "items": {
+        "type": "object", "additionalProperties": false,
+        "required": ["requirement_id", "verdict", "strength", "reason", "evidence_refs"],
+        "properties": {
+          "requirement_id": {"type": "string", "maxLength": 10, "description": "A requirement id of the posting, for example R1."},
+          "verdict": {"type": "string", "enum": ["MET", "PARTIAL", "NOT_MET"]},
+          "strength": {"type": "number", "enum": [0, 0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9, 1], "minimum": 0, "maximum": 1},
+          "reason": {"type": "string", "minLength": 1, "maxLength": 300, "description": "One short sentence, at most 30 words."},
+          "evidence_refs": {"type": "array", "maxItems": 20, "items": {"type": "string", "maxLength": 10}}
+        }
+      }
+    },
+    "relevant_experience_ids": {"type": "array", "maxItems": 24, "items": {"type": "string", "maxLength": 10}}
+  }
+}

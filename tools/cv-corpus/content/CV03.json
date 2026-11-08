@@ -1,0 +1,253 @@
+{
+  "id": "CV03",
+  "format": "pdf",
+  "generator": "chrome",
+  "layout": "column-section",
+  "language": "en",
+  "conventions": "US",
+  "photo": {
+    "present": true,
+    "kind": "synthetic-avatar",
+    "altText": "Photo of José Ibarrondo"
+  },
+  "headerPii": false,
+  "primaryPosting": "P02",
+  "rankGroup": "G2",
+  "goldRank": 1,
+  "intent": 84.0,
+  "pii": {
+    "fullName": "José Ibarrondo",
+    "nameParts": [
+      "José",
+      "Ibarrondo"
+    ],
+    "extraForms": [
+      "IBARRONDO José",
+      "Ibarrondo, José",
+      "J. Ibarrondo",
+      "J.I.",
+      "Ibarrondo's",
+      "José's",
+      "Jose Ibarrondo"
+    ],
+    "email": "jose.ibarrondo@example.com",
+    "phone": "+1 312 555 0103",
+    "phoneDigits": "13125550103",
+    "address": "1200 Example Avenue, Unit 5, Chicago, IL 60607",
+    "birthDate": "1991-02-08",
+    "birthDateDisplay": "02/08/1991",
+    "nationalId": "123-45-6703",
+    "urls": [
+      "https://linkedin.example.com/in/jose-ibarrondo",
+      "https://github.example.org/jibarrondo"
+    ],
+    "metadataAuthor": "José Ibarrondo",
+    "metadataTitle": "Resume - José Ibarrondo"
+  },
+  "protected": {
+    "titles": [],
+    "pronouns": []
+  },
+  "employers": [
+    "Example Grocery Analytics Inc.",
+    "Sample Media Group LLC"
+  ],
+  "skills": [
+    {
+      "id": "sql",
+      "canonical": "SQL",
+      "aliases": [],
+      "mustExtract": true
+    },
+    {
+      "id": "python",
+      "canonical": "Python",
+      "aliases": [],
+      "mustExtract": true
+    },
+    {
+      "id": "pandas",
+      "canonical": "pandas",
+      "aliases": [],
+      "mustExtract": true
+    },
+    {
+      "id": "tableau",
+      "canonical": "Tableau",
+      "aliases": [],
+      "mustExtract": true
+    },
+    {
+      "id": "power-bi",
+      "canonical": "Power BI",
+      "aliases": [
+        "PowerBI"
+      ],
+      "mustExtract": true
+    },
+    {
+      "id": "statistics",
+      "canonical": "Statistics",
+      "aliases": [
+        "hypothesis tests"
+      ],
+      "mustExtract": true
+    },
+    {
+      "id": "stakeholder-communication",
+      "canonical": "Presenting to stakeholders",
+      "aliases": [
+        "presented findings"
+      ],
+      "mustExtract": true
+    },
+    {
+      "id": "airflow",
+      "canonical": "Airflow",
+      "aliases": [
+        "Apache Airflow"
+      ],
+      "mustExtract": true
+    },
+    {
+      "id": "dbt",
+      "canonical": "dbt",
+      "aliases": [],
+      "mustExtract": true
+    },
+    {
+      "id": "spark",
+      "canonical": "Spark",
+      "aliases": [
+        "PySpark",
+        "Apache Spark"
+      ],
+      "mustExtract": true
+    },
+    {
+      "id": "snowflake",
+      "canonical": "Snowflake",
+      "aliases": [],
+      "mustExtract": true
+    },
+    {
+      "id": "ab-testing",
+      "canonical": "A/B testing",
+      "aliases": [
+        "A/B tests"
+      ],
+      "mustExtract": true
+    }
+  ],
+  "forbiddenSkills": [
+    "kubernetes",
+    "swift"
+  ],
+  "expectedSections": [
+    "summary",
+    "experience",
+    "education",
+    "skills"
+  ],
+  "sectionHeadings": {
+    "summary": "Summary",
+    "experience": "Experience",
+    "education": "Education",
+    "skills": "Skills"
+  },
+  "readingOrderProbes": [
+    "Summary",
+    "Experience",
+    "Skills",
+    "Education"
+  ],
+  "ocr": null,
+  "expected": {
+    "outcome": "processed",
+    "status": "ANONYMIZED",
+    "extractionMethod": "PDF_TEXT_LAYER"
+  },
+  "document": {
+    "headline": "Data Engineer and Analyst",
+    "contact": [
+      "1200 Example Avenue, Unit 5, Chicago, IL 60607",
+      "+1 312 555 0103",
+      "jose.ibarrondo@example.com",
+      "https://linkedin.example.com/in/jose-ibarrondo",
+      "https://github.example.org/jibarrondo"
+    ],
+    "personal": [
+      "Date of birth: 02/08/1991",
+      "SSN: 123-45-6703"
+    ],
+    "summary": "Data engineer with seven years between analytics and pipelines. Writes SQL every day, cleans data with Python and pandas, builds Tableau and Power BI dashboards and explains the numbers to sales and product teams in plain language.",
+    "experience": [
+      {
+        "role": "Senior Data Engineer",
+        "employer": "Example Grocery Analytics Inc.",
+        "location": "Chicago, IL",
+        "start": "2020-05",
+        "end": null,
+        "bullets": [
+          "Built ELT pipelines with dbt models on Snowflake, scheduled by Apache Airflow.",
+          "Processed two billion point-of-sale rows a month with PySpark on Apache Spark.",
+          "Wrote the SQL behind the weekly sales dashboards in Tableau and Power BI.",
+          "Designed A/B tests for store promotions and checked them with hypothesis tests in Python.",
+          "Presented findings every month to regional sales managers without technical background."
+        ]
+      },
+      {
+        "role": "Data Analyst",
+        "employer": "Sample Media Group LLC",
+        "location": "Milwaukee, WI",
+        "start": "2017-07",
+        "end": "2020-04",
+        "bullets": [
+          "Cleaned audience data with pandas and published the results as Tableau dashboards.",
+          "Answered ad hoc questions from editors with SQL queries and short written summaries.",
+          "Applied basic statistics (distributions, confidence intervals) to subscription data."
+        ]
+      }
+    ],
+    "education": [
+      {
+        "degree": "B.S. in Statistics",
+        "institution": "Placeholder Lakes University",
+        "start": "2013-09",
+        "end": "2017-05"
+      }
+    ],
+    "skills": [
+      {
+        "group": "Analysis",
+        "items": [
+          "SQL",
+          "Python",
+          "pandas",
+          "Statistics",
+          "A/B testing"
+        ]
+      },
+      {
+        "group": "Reporting",
+        "items": [
+          "Tableau",
+          "Power BI"
+        ]
+      },
+      {
+        "group": "Pipelines",
+        "items": [
+          "Airflow",
+          "dbt",
+          "Spark",
+          "Snowflake"
+        ]
+      }
+    ],
+    "languages": [
+      "English (native)",
+      "Spanish (native)"
+    ]
+  }
+}

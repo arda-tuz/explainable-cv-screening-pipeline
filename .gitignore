@@ -19,6 +19,7 @@ frontend/dist/
 .DS_Store
 # build outputs outside backend/**/target
 tools/target/
+target/generic/
 # Maven Wrapper binary (only-script wrapper: must never be committed)
 backend/.mvn/wrapper/maven-wrapper.jar
 # static/ is generated from frontend/dist at build time; never commit a copy into the sources

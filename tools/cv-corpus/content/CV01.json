@@ -1,0 +1,266 @@
+{
+  "id": "CV01",
+  "format": "pdf",
+  "generator": "chrome",
+  "layout": "single",
+  "language": "en",
+  "conventions": "US",
+  "photo": {
+    "present": false
+  },
+  "headerPii": false,
+  "primaryPosting": "P01",
+  "rankGroup": "G1",
+  "goldRank": 1,
+  "intent": 88.0,
+  "pii": {
+    "fullName": "Dashiell Kowalczyk",
+    "nameParts": [
+      "Dashiell",
+      "Kowalczyk"
+    ],
+    "extraForms": [
+      "KOWALCZYK Dashiell",
+      "Kowalczyk, Dashiell",
+      "D. Kowalczyk",
+      "D.K.",
+      "Kowalczyk's",
+      "Dashiell's"
+    ],
+    "email": "dashiell.kowalczyk@example.com",
+    "phone": "+1 617 555 0101",
+    "phoneDigits": "16175550101",
+    "address": "48 Sample Street, Apt 2, Cambridge, MA 02139",
+    "birthDate": "1988-04-12",
+    "birthDateDisplay": "04/12/1988",
+    "nationalId": "123-45-6701",
+    "urls": [
+      "https://linkedin.example.com/in/dashiell-kowalczyk",
+      "https://github.example.org/dkowalczyk"
+    ],
+    "metadataAuthor": "Dashiell Kowalczyk",
+    "metadataTitle": "Resume - Dashiell Kowalczyk"
+  },
+  "protected": {
+    "titles": [
+      "Mr."
+    ],
+    "pronouns": [
+      "he",
+      "his"
+    ]
+  },
+  "employers": [
+    "Example Payments Corp.",
+    "Sample Logistics Inc."
+  ],
+  "skills": [
+    {
+      "id": "java",
+      "canonical": "Java",
+      "aliases": [
+        "Java 21",
+        "Java 17"
+      ],
+      "mustExtract": true
+    },
+    {
+      "id": "spring-boot",
+      "canonical": "Spring Boot",
+      "aliases": [
+        "Spring"
+      ],
+      "mustExtract": true
+    },
+    {
+      "id": "rest-api",
+      "canonical": "REST APIs",
+      "aliases": [
+        "REST API"
+      ],
+      "mustExtract": true
+    },
+    {
+      "id": "postgresql",
+      "canonical": "PostgreSQL",
+      "aliases": [
+        "Postgres"
+      ],
+      "mustExtract": true
+    },
+    {
+      "id": "sql",
+      "canonical": "SQL",
+      "aliases": [],
+      "mustExtract": true
+    },
+    {
+      "id": "junit",
+      "canonical": "JUnit",
+      "aliases": [
+        "JUnit 5"
+      ],
+      "mustExtract": true
+    },
+    {
+      "id": "git",
+      "canonical": "Git",
+      "aliases": [],
+      "mustExtract": true
+    },
+    {
+      "id": "ci",
+      "canonical": "CI pipeline",
+      "aliases": [
+        "GitHub Actions",
+        "continuous integration"
+      ],
+      "mustExtract": true
+    },
+    {
+      "id": "docker",
+      "canonical": "Docker",
+      "aliases": [],
+      "mustExtract": true
+    },
+    {
+      "id": "kafka",
+      "canonical": "Kafka",
+      "aliases": [
+        "Apache Kafka"
+      ],
+      "mustExtract": true
+    },
+    {
+      "id": "testcontainers",
+      "canonical": "Testcontainers",
+      "aliases": [],
+      "mustExtract": false
+    },
+    {
+      "id": "grafana",
+      "canonical": "Grafana",
+      "aliases": [],
+      "mustExtract": false
+    }
+  ],
+  "forbiddenSkills": [
+    "react",
+    "swift"
+  ],
+  "expectedSections": [
+    "summary",
+    "experience",
+    "education",
+    "skills"
+  ],
+  "sectionHeadings": {
+    "summary": "Summary",
+    "experience": "Experience",
+    "education": "Education",
+    "skills": "Skills"
+  },
+  "readingOrderProbes": [
+    "Summary",
+    "Experience",
+    "Education",
+    "Skills"
+  ],
+  "ocr": null,
+  "expected": {
+    "outcome": "processed",
+    "status": "ANONYMIZED",
+    "extractionMethod": "PDF_TEXT_LAYER"
+  },
+  "document": {
+    "headline": "Mr. Dashiell Kowalczyk - Senior Java Backend Developer",
+    "contact": [
+      "48 Sample Street, Apt 2, Cambridge, MA 02139",
+      "+1 617 555 0101",
+      "dashiell.kowalczyk@example.com",
+      "https://linkedin.example.com/in/dashiell-kowalczyk",
+      "https://github.example.org/dkowalczyk"
+    ],
+    "personal": [
+      "Date of birth: 04/12/1988",
+      "SSN: 123-45-6701"
+    ],
+    "summary": "Backend developer with nine years of professional Java. He designs and runs Spring Boot services on PostgreSQL, writes JUnit tests first and keeps every change in Git behind a CI pipeline. His current team owns the card-authorization services of an online payment platform.",
+    "experience": [
+      {
+        "role": "Senior Backend Engineer",
+        "employer": "Example Payments Corp.",
+        "location": "Boston, MA",
+        "start": "2020-03",
+        "end": null,
+        "bullets": [
+          "Built the authorization REST APIs in Java 21 with Spring Boot 3; 2,000 requests per second at peak.",
+          "Designed the PostgreSQL schema for settlement data and tuned slow SQL queries with EXPLAIN ANALYZE.",
+          "Wrote unit tests with JUnit 5 and integration tests with Testcontainers; coverage above 85 percent.",
+          "Moved the build to GitHub Actions: every Git pull request runs the CI pipeline before review.",
+          "Packaged the services with Docker and published settlement events to Apache Kafka.",
+          "Mentored two junior developers; his code reviews follow a written checklist."
+        ]
+      },
+      {
+        "role": "Java Developer",
+        "employer": "Sample Logistics Inc.",
+        "location": "Providence, RI",
+        "start": "2016-06",
+        "end": "2020-02",
+        "bullets": [
+          "Maintained a Java 8 shipment-tracking service and migrated it to Java 17 and Spring Boot.",
+          "Exposed tracking data through a REST API used by three partner portals.",
+          "Added JUnit regression tests for every reported defect.",
+          "Set up Grafana dashboards for request latency."
+        ]
+      }
+    ],
+    "education": [
+      {
+        "degree": "B.S. in Computer Science",
+        "institution": "Placeholder State University",
+        "start": "2012-09",
+        "end": "2016-05"
+      }
+    ],
+    "skills": [
+      {
+        "group": "Languages",
+        "items": [
+          "Java 21",
+          "SQL"
+        ]
+      },
+      {
+        "group": "Frameworks",
+        "items": [
+          "Spring Boot",
+          "JUnit 5",
+          "Testcontainers"
+        ]
+      },
+      {
+        "group": "Data and platform",
+        "items": [
+          "PostgreSQL",
+          "Kafka",
+          "Docker",
+          "Grafana"
+        ]
+      },
+      {
+        "group": "Practice",
+        "items": [
+          "REST APIs",
+          "Git",
+          "GitHub Actions CI"
+        ]
+      }
+    ],
+    "languages": [
+      "English (native)",
+      "Polish (conversational)"
+    ]
+  }
+}

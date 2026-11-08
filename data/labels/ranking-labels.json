@@ -2,6 +2,27 @@
   "version": 1,
   "groups": [
     {
+      "group": "G1",
+      "postingId": "P01",
+      "cvs": [
+        "CV01",
+        "CV13",
+        "CV12",
+        "CV18",
+        "CV14"
+      ],
+      "goldRank": {
+        "CV01": 1,
+        "CV13": 2,
+        "CV12": 3,
+        "CV18": 4,
+        "CV14": 5
+      },
+      "intent": {
+        "CV01": 88.0
+      }
+    },
+    {
       "group": "G2",
       "postingId": "P02",
       "cvs": [

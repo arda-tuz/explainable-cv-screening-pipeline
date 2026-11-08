@@ -68,6 +68,7 @@ SECTION4_ONLY = [('4.8', 'MementoCodec', 'profile')]       # code that exists on
 ITEM_ROOTS = ('2.7.4', '3.4', '3.5', '3.6', '13.5', '15.4', '15.5', '15.10', '18.4', '18.5', '18.7')
 E2E_SUPPORT = ('18.1.2', '18.2.2', '18.2.3', '18.2.4', '18.2.5', '18.3.5', '18.3.6', '18.3.7', '18.10.1')
 CLASS_SECTIONS = {'ConfigurationFailFastTest': ('17.1.10',), 'OpenApiContractTest': ('16.4.1',)}
+ENGLISH_CVS = '**All CVs are English.** Every CV created or used for this project is English, always, also in tests, fixtures, demos and manual tries (GR-13, OD-9).'
 PROJECT_RULES = ('17.5.6', '17.5.7', '17.7.1', '17.7.3', '17.8.1', '17.8.2', '17.9')   # READ FIRST only
 PROJECT_CHAPTERS = ('0', '1', '19')
 EXTRA_READ_FIRST = ('0.8',)                                   # J-rules, cited by the Definition of Done
@@ -924,6 +925,7 @@ class Renderer:
                 f'| {self.person(wp.owner)} | {self.sprint_text(wp.sprint)} | **{wp.deadline}** | '
                 f'{wp.effort} EP{days} | {wp.kind} |', '']
         out.append(f'Rules for every work package: {self.ref(READ_FIRST, "the READ FIRST issue")} · all work packages: {self.ref(INDEX, "the index issue")}')
+        out += ['', ENGLISH_CVS]
         out += ['', '## Goal', '', sanitize(wp.delivers or wp.title + '.')]
         def wp_line(d):              # GitHub shows the title of a referenced issue next to its number
             n, w = self.numbers.get(d), P.wps.get(d)
@@ -1058,7 +1060,7 @@ class Renderer:
         S, P = self.S, self.P
         out = [NOTE.format(sv=S.version, pv=P.version), '',
                f'Rules for every work package: {self.ref(READ_FIRST, "the READ FIRST issue")}. One issue per work package; the description of each '
-               'issue is complete for its owner (GR-12).', '']
+               'issue is complete for its owner (GR-12).', '', ENGLISH_CVS, '']
         for s in sorted({w.sprint for w in P.wps.values()}):
             out += [f'## {self.sprint_text(s)}', '', '| Issue | Work package | Owner | Deadline | Effort (EP) |', '|---|---|---|---|---|']
             for w in [w for w in P.wps.values() if w.sprint == s]:
