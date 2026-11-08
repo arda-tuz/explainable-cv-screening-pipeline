@@ -1,0 +1,117 @@
+package tr.edu.etu.singleton.ecsp.scoring;
+
+import static org.assertj.core.api.Assertions.assertThat;
+
+import java.lang.reflect.Modifier;
+import java.time.Instant;
+import java.util.Arrays;
+import java.util.List;
+import org.junit.jupiter.api.Test;
+import tr.edu.etu.singleton.ecsp.anonymization.Clearance;
+import tr.edu.etu.singleton.ecsp.anonymization.PiiFingerprints;
+import tr.edu.etu.singleton.ecsp.anonymization.PrivacyScope;
+import tr.edu.etu.singleton.ecsp.kernel.ApplicationId;
+import tr.edu.etu.singleton.ecsp.kernel.PostingId;
+import tr.edu.etu.singleton.ecsp.kernel.RequirementKind;
+import tr.edu.etu.singleton.ecsp.kernel.Verdict;
+import tr.edu.etu.singleton.ecsp.posting.JobPosting;
+import tr.edu.etu.singleton.ecsp.posting.Requirement;
+import tr.edu.etu.singleton.ecsp.posting.StrategyConfig;
+import tr.edu.etu.singleton.ecsp.posting.WeightedParameters;
+import tr.edu.etu.singleton.ecsp.profile.MatchResult;
+import tr.edu.etu.singleton.ecsp.profile.RequirementVerdict;
+import tr.edu.etu.singleton.ecsp.profile.Score;
+
+/**
+ * Demonstrates PAT-03 Strategy and H-7 Self-describing Strategy. LlmRubricScoringStrategy joins the
+ * list below with AR3-SCORING, it needs the Verified Oracle of AL2-ORACLE.
+ */
+class ScoringStrategiesTest {
+
+  private static final Instant T0 = Instant.parse("2026-01-01T00:00:00Z");
+  private static final WeightedSkillMatchStrategy WEIGHTED = new WeightedSkillMatchStrategy();
+  private static final List<ScoringStrategy> STRATEGIES =
+      List.of(WEIGHTED, new MustHaveFirstStrategy(WEIGHTED));
+
+  @Test
+  void strategiesAreInterchangeableOnTheSameMatch() {
+    for (ScoringStrategy strategy : STRATEGIES) {
+      Score score = strategy.score(input(strategy.name(), Verdict.MET));
+
+      assertThat(score.strategyName()).isEqualTo(strategy.name());
+      assertThat(score.value()).isBetween(0.0, 100.0);
+    }
+  }
+
+  @Test
+  void deterministicStrategiesMakeNoLlmCalls() {
+    for (ScoringStrategy strategy : STRATEGIES) {
+      assertThat(strategy.requiresLlm()).isFalse();
+      assertThat(strategy.score(input(strategy.name(), Verdict.MET)).llmCalls()).isEmpty();
+    }
+  }
+
+  @Test
+  void mustHaveFirstKnocksOutAMissingRequirementAndOtherwiseMatchesWeighted() {
+    ScoringStrategy mustHave = new MustHaveFirstStrategy(WEIGHTED);
+
+    Score met = mustHave.score(input(MustHaveFirstStrategy.NAME, Verdict.MET));
+    Score missing = mustHave.score(input(MustHaveFirstStrategy.NAME, Verdict.NOT_MET));
+
+    assertThat(met.value())
+        .isEqualTo(WEIGHTED.score(input(WeightedSkillMatchStrategy.NAME, Verdict.MET)).value());
+    assertThat(missing.value()).isZero();
+    assertThat(missing.reason()).contains("R1");
+  }
+
+  @Test
+  void mustHaveFirstWrapsWeightedInsteadOfExtendingIt() {
+    assertThat(MustHaveFirstStrategy.class.getSuperclass()).isEqualTo(Object.class);
+    assertThat(Arrays.stream(MustHaveFirstStrategy.class.getDeclaredFields()))
+        .anyMatch(
+            f ->
+                f.getType() == WeightedSkillMatchStrategy.class
+                    && Modifier.isFinal(f.getModifiers()));
+  }
+
+  @Test
+  void everyNameIsUpperSnakeCaseOfAtMost64Chars() {
+    for (ScoringStrategy strategy : STRATEGIES) {
+      assertThat(strategy.name()).matches("[A-Z][A-Z0-9_]*").hasSizeLessThanOrEqualTo(64);
+    }
+  }
+
+  @Test
+  void strategiesDescribeThemselves() {
+    for (ScoringStrategy strategy : STRATEGIES) {
+      assertThat(strategy.description()).isNotBlank();
+      assertThat(strategy.label()).isNotBlank();
+      assertThat(strategy.defaultParameters()).isNotNull();
+      assertThat(strategy.parameterRules()).isNotNull();
+    }
+  }
+
+  private static ScoringInput input(String strategyName, Verdict verdict) {
+    JobPosting posting =
+        new JobPosting(
+            new PostingId(1),
+            "Backend Developer",
+            "",
+            List.of(new Requirement("R1", "Java", RequirementKind.REQUIRED)),
+            0,
+            new StrategyConfig(strategyName, new WeightedParameters(70, 20, 10)),
+            T0,
+            T0,
+            1);
+    return new ScoringInput(
+        new MatchResult(List.of(verdict(verdict)), 5.0, List.of(), "", List.of()),
+        posting,
+        new PrivacyScope(new ApplicationId(1), PiiFingerprints.empty(), Clearance.none()));
+  }
+
+  private static RequirementVerdict verdict(Verdict verdict) {
+    return verdict == Verdict.NOT_MET
+        ? new RequirementVerdict("R1", verdict, 0.0, "not in the CV", null, List.of(), false)
+        : new RequirementVerdict("R1", verdict, 1.0, "in the CV", "Java", List.of("S1"), false);
+  }
+}
