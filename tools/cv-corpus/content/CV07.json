@@ -1,0 +1,207 @@
+{
+  "id": "CV07",
+  "format": "pdf",
+  "generator": "raster",
+  "layout": "single",
+  "language": "en",
+  "conventions": "US",
+  "photo": {
+    "present": false
+  },
+  "headerPii": false,
+  "primaryPosting": "P01",
+  "intent": 30.0,
+  "pii": {
+    "fullName": "Ravindra Castellano",
+    "nameParts": [
+      "Ravindra",
+      "Castellano"
+    ],
+    "extraForms": [
+      "CASTELLANO Ravindra",
+      "Castellano, Ravindra",
+      "R. Castellano",
+      "R.C.",
+      "Castellano's",
+      "Ravindra's"
+    ],
+    "email": "ravindra.castellano@example.com",
+    "phone": "+1 408 555 0107",
+    "phoneDigits": "14085550107",
+    "address": "77 Placeholder Drive, San Jose, CA 95112",
+    "birthDate": "1990-07-19",
+    "birthDateDisplay": "07/19/1990",
+    "nationalId": "123-45-6707",
+    "urls": [
+      "https://linkedin.example.com/in/ravindra-castellano"
+    ],
+    "metadataAuthor": "Ravindra Castellano",
+    "metadataTitle": "Resume - Ravindra Castellano"
+  },
+  "protected": {
+    "titles": [],
+    "pronouns": []
+  },
+  "employers": [
+    "Example Fitness Apps Inc.",
+    "Sample Mobile Studio LLC"
+  ],
+  "skills": [
+    {
+      "id": "kotlin",
+      "canonical": "Kotlin",
+      "aliases": [],
+      "mustExtract": true
+    },
+    {
+      "id": "jetpack-compose",
+      "canonical": "Jetpack Compose",
+      "aliases": [],
+      "mustExtract": true
+    },
+    {
+      "id": "android",
+      "canonical": "Android",
+      "aliases": [],
+      "mustExtract": true
+    },
+    {
+      "id": "java",
+      "canonical": "Java",
+      "aliases": [],
+      "mustExtract": true
+    },
+    {
+      "id": "git",
+      "canonical": "Git",
+      "aliases": [],
+      "mustExtract": true
+    },
+    {
+      "id": "junit",
+      "canonical": "JUnit",
+      "aliases": [],
+      "mustExtract": true
+    },
+    {
+      "id": "rest-api",
+      "canonical": "REST APIs",
+      "aliases": [
+        "REST API"
+      ],
+      "mustExtract": false
+    }
+  ],
+  "forbiddenSkills": [
+    "spring boot",
+    "react"
+  ],
+  "expectedSections": [
+    "summary",
+    "experience",
+    "education",
+    "skills"
+  ],
+  "sectionHeadings": {
+    "summary": "Summary",
+    "experience": "Experience",
+    "education": "Education",
+    "skills": "Skills"
+  },
+  "readingOrderProbes": [
+    "Summary",
+    "Experience",
+    "Education",
+    "Skills"
+  ],
+  "ocr": {
+    "required": true,
+    "language": "eng",
+    "dpi": 300,
+    "groundTruthSnippets": [
+      "Android Developer",
+      "Jetpack Compose",
+      "Kotlin coroutines",
+      "Experience"
+    ],
+    "minTokenRecall": 0.9,
+    "orderStrict": false,
+    "compare": "diacritic-folded"
+  },
+  "expected": {
+    "outcome": "processed",
+    "status": "NEEDS_REVIEW",
+    "reviewDetails": [
+      "OCR_ORIGIN"
+    ],
+    "extractionMethod": "OCR"
+  },
+  "document": {
+    "headline": "Android Developer",
+    "contact": [
+      "77 Placeholder Drive, San Jose, CA 95112",
+      "+1 408 555 0107",
+      "ravindra.castellano@example.com",
+      "https://linkedin.example.com/in/ravindra-castellano"
+    ],
+    "personal": [
+      "Date of birth: 07/19/1990",
+      "SSN: 123-45-6707"
+    ],
+    "summary": "Android developer with six years of Kotlin. Builds screens in Jetpack Compose and keeps older Java modules alive.",
+    "experience": [
+      {
+        "role": "Senior Android Developer",
+        "employer": "Example Fitness Apps Inc.",
+        "location": "San Jose, CA",
+        "start": "2021-01",
+        "end": null,
+        "bullets": [
+          "Rewrote the workout tracker in Kotlin and Jetpack Compose; crash rate fell by half.",
+          "Uses Kotlin coroutines to call the REST API of the backend team.",
+          "Writes JUnit tests for view models; all work goes through Git pull requests."
+        ]
+      },
+      {
+        "role": "Android Developer",
+        "employer": "Sample Mobile Studio LLC",
+        "location": "Oakland, CA",
+        "start": "2018-03",
+        "end": "2020-12",
+        "bullets": [
+          "Maintained Java Android apps for three retail clients."
+        ]
+      }
+    ],
+    "education": [
+      {
+        "degree": "B.S. in Computer Engineering",
+        "institution": "Placeholder Valley University",
+        "start": "2014-09",
+        "end": "2018-01"
+      }
+    ],
+    "skills": [
+      {
+        "group": "Mobile",
+        "items": [
+          "Android",
+          "Kotlin",
+          "Jetpack Compose",
+          "Java"
+        ]
+      },
+      {
+        "group": "Practice",
+        "items": [
+          "JUnit",
+          "Git"
+        ]
+      }
+    ],
+    "languages": [
+      "English (native)",
+      "Hindi (fluent)"
+    ]
+  }
+}

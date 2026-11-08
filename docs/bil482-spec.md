@@ -6,8 +6,8 @@
 |---|---|
 | Document | **ECSP - Explainable CV Screening Pipeline - Implementation Specification** |
 | File | `bil482-spec.md` (committed as `docs/bil482-spec.md` in the `ecsp/` repository) |
-| Version | 2.9 |
-| Date | 2026-10-22 |
+| Version | 2.15 |
+| Date | 2026-11-06 |
 | Status | Implementation baseline. Normative for the code base from its first commit. The work split and the schedule are kept in `responsibilities.md`, next to this file (19.1). |
 | Team | Singleton |
 | Course | BIL482 Design Patterns, Fall 2026, TOBB ETU (TOBB University of Economics and Technology); instructor Dr. Çiğdem Avcı |
@@ -29,6 +29,12 @@
 | 2.7 | 2026-10-19 | Change requests #86-#93: change requests need no team vote (0.12.6); S-BLD-01 accepts Flyway's "newer than verified" note for H2 (2.12); `EnumFeature.FAIL_ON_NUMBERS_FOR_ENUMS` (15.2.2, J-API-10); the readiness group starts without `ocr` until AR3-UC01 (17.1.4); `check-prompt-lock.sh` never fetches and checks the staged lock file (11.3.4); Dockerfile `ARG` comments on their own lines (17.5.1). |
 | 2.8 | 2026-10-21 | Change requests #95 and #97: A1 `layers` declares `Application` and `Infrastructure` as optional layers until both hold classes, because ArchUnit fails an empty layer (3.6.2); S1 bootstrap of the merge gate: until `main` holds the front-end and the first `pipeline` classes, the gate is C3 with `clean` (2.9.1, 17.7.3). Process and test harness only, no behaviour change. |
 | 2.9 | 2026-10-22 | Change request #102: `OcrResult` and `OcrHints` carry no role line in 8.7.1, matching 3.4.1 and section 4.21 (they are vocabulary of the PAT-07 Target and the PAT-17 Subject, not participants). Javadoc only, no behaviour change. |
+| 2.10 | 2026-10-28 | Change request #105: the role line of `AuditTrail` is the 4.8 / 3.4.1 text `Audited Step (AuditTrail, sealed) - PAT-09; Memento (Caretaker) - PAT-04` in 4.25, 7.1 and 7.3.2 too; the `localRecords()` case of `ScreeningHistoryTest` (7.7, 18.7.1) is described as in the 7.3.2 code. Javadoc and wording only, no behaviour change. |
+| 2.11 | 2026-11-04 | Change request #107: rule A28 `decorators_built_only_by_the_assembler` (3.6.2) names `LlmGatewayAssembler` by its fully qualified name (constant `GATEWAY_ASSEMBLER`, like `ASSEMBLY`), because BE2-GATEWAY enables the rule one sprint before BE3-GWASM delivers the class. The NC-05 fixture class is `ForgedDecorator` in 2.7.4 and in the new-names table of section 2 too, as in 4.12 (0.5: section 4 wins on names). Same meaning, no behaviour change. |
+| 2.12 | 2026-11-05 | Change request #113: `DetectorProvenance` checks `"NER".equals(detector)` (9.22); `KnownValues` name phrases stop before an e-mail or URL, so a name right above the e-mail stays `[CANDIDATE]` (9.22.7); rules A32, A33 and A35 name `LlmRequestFactory` and `ScreeningService` by constant (3.6.2); the `CAPITALIZED_BIGRAM` literal is split in two (9.15.5). |
+| 2.13 | 2026-11-06 | Change request #113: A22 allows an empty rule until the `pipeline` package exists and A23 names `StrategyRegistry` by constant (3.6.2), both only because AR3-PATTESTS lands before AL2-PIPELINE and AR3-SCORING. |
+| 2.14 | 2026-11-06 | Change request #122: every CV created or used for the project is English, always, also in tests, fixtures, demos and manual tries (OD-9, DEC-ENGLISH-ONLY, 1.6, 8.12, 18.10, GR-13 in `responsibilities.md`). Application behaviour does not change. |
+| 2.15 | 2026-11-06 | Change request #122: `OnnxNerDetector` (9.22.4) runs a sentence with a straight apostrophe a second time with the curly one, because the finder loses O'Neill and O'Brien, and retries a sentence when the finder throws `PatternSyntaxException` on a tagged `[`. No other behaviour change. |
 
 ## Table of Contents
 
@@ -591,7 +597,7 @@ The project owner fixed eleven directives (OD-7 and OD-8 added on 2026-10-13, OD
 | OD-6 | **Pragmatic elsewhere.** Everything outside languages and patterns may be loose if it fits the general philosophy and works. Library and tool choices are flexible. Reproducibility is best-effort: the response cache makes re-runs repeatable, 100 % determinism is not required, and no `temperature` parameter is sent to Claude 5.5 models. | Earlier design wording is relaxed where it conflicts with current tools or APIs (for example Spring Boot 3 -> 4.1.1, "temperature 0" -> not sent, DEC-LLM-TEMP); every such relaxation is listed in 1.8 ("Design refinements and alternatives not taken"). |
 | OD-7 | **One LLM, used efficiently.** Every LLM call uses only `claude-haiku-5-5` with effort `high` unless a stage's configuration states otherwise; efficient use of the API is mandatory. | No second provider, no quality overlay, no model selection in configuration, UI or what-if (DEC-LLM-MODEL; `ecsp.llm.model` must equal `claude-haiku-5-5`, startup fails otherwise); `output_config.effort` is sent explicitly on every request (DEC-LLM-EFFORT); the normative efficiency rules (prompt caching of a stable prefix, no second call for the same input, minimal context, sized `max_tokens`, Message Batches for the offline `EvalRunner`, budget guard and request log) are DEC-LLM-EFFICIENCY (11.0); cost model 1.9. The LLM stages stay hosted (Anthropic Messages API). The owner's earlier wording "all AI components use hosted APIs; no local models" is superseded on the same day: local Tesseract OCR (DEC-OCR-LOCAL) and local pre-trained NER models for anonymization (DEC-ANON-ENSEMBLE) are accepted because they keep personal data inside the process (privacy). |
 | OD-8 | **API key only in `.apikey`.** The Anthropic API key lives only in the file `.apikey` in the repository root; it is never tracked by git and never leaked in any way. | `ApiKeyFile` is the only reader (`ecsp.llm.api-key-file`, DEC-SECRETS-APIKEY, 17.0); no environment variable, YAML value, Docker build argument or image layer carries the key; `.gitignore`, `.devcontainer/Dockerfile.dockerignore` and the git pre-commit hook keep it out of the repository and the dev image (2.10, 17.7); the key leaves the process only in the `x-api-key` header; `AGENTS.md` / `CLAUDE.md` bind the AI coding agents to the same rule (DEC-AGENT-FILES, 2.10.3). |
-| OD-9 | **English only.** Every CV, the application UI, every message sent to the LLM, the OCR language and the anonymization models are English (owner decision 2026-10-14). | DEC-ENGLISH-ONLY (1.7.2): Tesseract `eng`, one English NER model (`NER`), English rules, dictionaries, headings, prompts and sample data; no language detection, no `CvLanguage`, no Turkish UI (SB-2 removed); a non-English CV is outside the supported scope (1.6, 8.12, DEC-ANON-26). |
+| OD-9 | **English only.** Every CV, the application UI, every message sent to the LLM, the OCR language and the anonymization models are English (owner decision 2026-10-14). **Every CV created or used for the project is English, always**: sample corpus, fixtures, test data, demos, evaluations and manual tries. No Turkish CV, CV text or sample name (owner, 2026-11-06). | DEC-ENGLISH-ONLY (1.7.2): Tesseract `eng`, one English NER model (`NER`), English rules, dictionaries, headings, prompts and sample data; no language detection, no `CvLanguage`, no Turkish UI (SB-2 removed); a non-English CV is outside the supported scope (1.6, 8.12, DEC-ANON-26). |
 | OD-10 | **No CI, no deployment.** ECSP is developed and run only inside the dev container; Docker is used only because the four members work on three operating systems. There is no CI service, no application image and no release (owner decision 2026-10-15). | DEC-OPS-10, DEC-OPS-11 (17.0): the application runs as the executable JAR inside the dev container (17.6); a git pre-commit hook and the merge gate C2 replace CI (17.7); no tags, no GitHub release (17.8.2); 1.8 row 55. |
 | OD-11 | **Work split outside the specification.** This specification states what ECSP is; who builds which part and when is kept in `responsibilities.md`, next to this file (owner decision 2026-10-16). | Task ids, member roles, owners, phases, the review rota and the Definition of Done were removed (0.1, 0.12.6, 17.8.1, 19.1, 19.3, 19.5); DEC-PLAN-01..12 retired (19.0); `responsibilities.md` is the only companion file the standalone rule allows (0.5). |
 
@@ -1204,7 +1210,7 @@ Added by this spec (consequences of FR-01.5, FR-04.5 and the owner directives):
 13. Cross-platform bundling of the native OCR stack and of the NER model files inside the JAR: the JAR is self-contained for Java code; Tesseract comes from the Ubuntu packages of the dev container (the only place the application runs), and the NER model files from `scripts/fetch-models` into the git-ignored `models/` directory (sections 2.9, 17).
 14. Uploads of TXT files, images (PNG, JPEG or any other), legacy `.doc`, RTF, HTML, password-protected or macro-enabled Office files, templates and encrypted ODT (DEC-INPUT-FORMATS); OCR of images embedded in DOCX/ODT (an image-only DOCX/ODT is rejected with the advice to export it as PDF).
 15. Model selection of any kind: no second provider, no quality overlay, no model choice in configuration, UI or what-if (OD-7).
-16. CVs, UI texts and LLM messages in any language other than English (OD-9, DEC-ENGLISH-ONLY): no language detection, no Turkish UI, no Turkish OCR or NER model. A CV in another language is not rejected, but its sectioning and anonymization quality are undefined; the upload page says "English CVs".
+16. CVs, UI texts and LLM messages in any language other than English (OD-9, DEC-ENGLISH-ONLY): no language detection, no Turkish UI, no Turkish OCR or NER model. A CV in another language is not rejected, but its sectioning and anonymization quality are undefined; the upload page says "English CVs". The team never creates, tests or demonstrates such a CV (OD-9).
 17. Deployment, CI and releases (OD-10, DEC-OPS-10, DEC-OPS-11): no server, no application image, no CI service, no version tags; the application runs only inside the dev container on a team member's machine (17.6), and the local quality gates of 17.7 replace CI.
 
 ### 1.7 Decision log
@@ -1252,7 +1258,7 @@ Added by this spec (consequences of FR-01.5, FR-04.5 and the owner directives):
 | DEC-IDS (new) | IDs: `PostingId(long)`, `ApplicationId(long)` (DB sequence; display form `"APP-"` + 6 digits, e.g. `APP-000042`, produced by the backend only), `RunId(long)`, `JobId(UUID)`. Ranking ties are broken by ascending `ApplicationId.value`. | Neutral identifiers (no names); deterministic ranking (UC-03 step 1). | UC-03 step 1 ("ranked by application ID") | 5, 15 |
 | DEC-API-ERRORS (new) | Errors are RFC 9457 `application/problem+json` with `type`, `title`, `status`, `detail`, `errorCode` (`ERR-...`) and `fieldErrors`; pattern code produces error codes only and the API edge renders the user-facing text "cause and next step" (DEC-PAT-36, NFR-01). | One error vocabulary from domain to UI; no CV text in messages (J-9). | NFR-01 ("error messages state the cause and the next step") | 15 |
 | DEC-UI-SCREENS (new) | Five recruiter screens (Postings, Upload, Ranking, Posting settings, Candidate explanation) plus the token screen `/login`; posting settings is a sub-route of a posting. UI language English. | The page list of 0.12.13 has five pages; the earlier scope wording "four pages" counted settings as part of the posting. | earlier scope wording ("four pages"; 1.8 row 30) | 16 |
-| DEC-DATA (new; rewritten, owner 2026-10-13) | Test data: 20 fictional CVs of 20 different fictional people, generated in the repository by the team's AI coding agents (Claude Code, Codex) with the agent-runnable recipe of `tools/cv-corpus/` (18.10): `data/samples/CV01`..`CV20` with the extension of their format (6 PDF with a text layer, 5 image-only PDF, 5 DOCX, 4 ODT; all 20 in English (DEC-ENGLISH-ONLY); 7 single-column and 13 two-column variants; 11 with a synthetic flat-colour avatar, never a realistic face; 6 with personal data in the page header); fictional names, RFC 2606 example domains, obviously synthetic phone numbers, checksum-invalid national ID numbers except the published test value `10000000146` on at most two CVs; ground-truth manifest `data/samples/manifest.json` generated from the content files (PII values and variants for SC-2, canonical skills and aliases for SC-3, expected sections, OCR expectations); extra fixtures `gate/` (clean low-resolution or small-font exports for the OCR gate), `negative/` (rejected types; the zip bomb is generated at test time, never committed), `adversarial/` (the prompt-injection CV and a Word-authored text-box DOCX with its licence note), optional `realworld/`; 5 postings P01..P05 (all in English); SC-7 labels on 2 postings x 5 CVs. No physical scans and no scan simulation of any kind; generated files are committed, regeneration need not be byte-identical. The former Java `SampleDataGenerator` is removed. | Owner decision 2026-10-13; synthetic only (constraint 'Data', 0.12.8: "no real personal data"); every format, both languages and the hard layouts are covered reproducibly; image-only PDFs cover the OCR path without scans; measurable SC-2, SC-3, SC-7. | earlier sample-data plan ("printed and scanned"), SC-2, SC-3, the baseline sample-data tasks (1.8 row 49) | 18 (body 18.10), 2 |
+| DEC-DATA (new; rewritten, owner 2026-10-13) | Test data: 20 fictional CVs of 20 different fictional people, generated in the repository by the team's AI coding agents (Claude Code, Codex) with the agent-runnable recipe of `tools/cv-corpus/` (18.10): `data/samples/CV01`..`CV20` with the extension of their format (6 PDF with a text layer, 5 image-only PDF, 5 DOCX, 4 ODT; all 20 in English (DEC-ENGLISH-ONLY); 7 single-column and 13 two-column variants; 11 with a synthetic flat-colour avatar, never a realistic face; 6 with personal data in the page header); fictional names, RFC 2606 example domains, obviously synthetic phone numbers, checksum-invalid national ID numbers except the published test value `10000000146` on at most two CVs; ground-truth manifest `data/samples/manifest.json` generated from the content files (PII values and variants for SC-2, canonical skills and aliases for SC-3, expected sections, OCR expectations); extra fixtures `gate/` (clean low-resolution or small-font exports for the OCR gate), `negative/` (rejected types; the zip bomb is generated at test time, never committed), `adversarial/` (the prompt-injection CV and a Word-authored text-box DOCX with its licence note), optional `realworld/`; 5 postings P01..P05 (all in English); SC-7 labels on 2 postings x 5 CVs. No physical scans and no scan simulation of any kind; generated files are committed, regeneration need not be byte-identical. The former Java `SampleDataGenerator` is removed. | Owner decision 2026-10-13; synthetic only (constraint 'Data', 0.12.8: "no real personal data"); every format and the hard layouts are covered reproducibly; image-only PDFs cover the OCR path without scans; measurable SC-2, SC-3, SC-7. | earlier sample-data plan ("printed and scanned"), SC-2, SC-3, the baseline sample-data tasks (1.8 row 49) | 18 (body 18.10), 2 |
 | DEC-TEST-STRATEGY (new) | Acceptance evidence is end-to-end: `@SpringBootTest` (RANDOM_PORT, profile `test`) + Playwright for Java UI tests + WireMock fake Claude behind the real `ClaudeLlmAdapter` for AT-01..AT-10 and the alternative flows. Besides E2E, only pattern-demonstration tests exist (DEC-TEST-16): the L3 classes of 18.7 (JUnit Jupiter 6 + AssertJ in `ecsp-domain`, `ecsp-application` and `ecsp-infrastructure`), `NegativeCompileTest` and the ArchUnit suite, each naming the pattern it demonstrates; no front-end unit tests; hand-written fakes only (Mockito is not declared, DEC-BUILD-09); JaCoCo LINE coverage >= 70 % over the SC-9 core packages `pipeline`, `scoring`, `history` as one bundle and >= 50 % per package, measured on the merged execution data of all modules in `ecsp-coverage` (DEC-BUILD-01, DEC-BUILD-08). Tests never call a real LLM. | Owner decision OQ-05 (E2E for behaviour, demonstration tests for every pattern and nothing else); SC-9 coverage requirement; PO-5. | earlier scope and test tooling ("unit, integration and acceptance tests, JUnit 5, LLM stubbed"; 1.8 row 32) | 18 |
 | DEC-TX (new) | Transactions are opened by the application layer through `port.TransactionRunner` (`<T> T inTransaction(Supplier<T>)`, `readOnly(..)`), implemented by `infrastructure.tx.SpringTransactionRunner`; one transaction per application item in a job, so a crash never leaves a partial score. No `@Transactional` in pattern or application code. | NFR-05 with the raw-Java rule (directive 4). | ARC-02 ("manages transactions"), NFR-05 | 13, 14 |
 | DEC-LLM-PROVIDER2 (new; superseded) | **Superseded on 2026-10-13 by DEC-LLM-MODEL (OD-7): no second LLM provider is designed or built, and the Jev decision model is not used.** The former stretch design (an OpenAI adapter and factory as a third provider family, stretch item SB-1, OQ-33) and the Jev extension point (SB-7, OQ-36) are withdrawn; the IDs stay retired. | One model only (OD-7). | stretch scope (1.5), earlier PAT-07 sketch ("Stretch goal: OpenAiLlmAdapter") (1.8 row 42) | - |
@@ -1262,7 +1268,7 @@ Added by this spec (consequences of FR-01.5, FR-04.5 and the owner directives):
 | DEC-SECRETS-APIKEY (owner 2026-10-13, OD-8) | The Anthropic API key lives only in the file `.apikey` in the repository root: exactly one line, the key. The application reads it only from this file through `infrastructure.llm.ApiKeyFile` (key `ecsp.llm.api-key-file`, default `.apikey`, resolved against the working directory, which is the repository root in the dev container): first line, UTF-8 BOM stripped, whitespace incl. a trailing `\r` trimmed, held in the opaque value `ApiKey` (`char[]`, `toString()` = `***`). A missing or empty file is reported as `ERR-LLM-KEY-MISSING` ("the API key file .apikey is missing or empty") only when a real Claude call is attempted; the `dev` and `test` profiles never need a real key. No environment variable (the former `ANTHROPIC_API_KEY` path is removed), YAML value, Docker build argument, `containerEnv` or image layer carries the key. `.apikey` is listed in `.gitignore` and excluded from the dev image (`Dockerfile.dockerignore` = `*`); the git pre-commit hook refuses a commit when `git ls-files --error-unmatch .apikey` succeeds or a staged file matches `sk-ant-[A-Za-z0-9_-]{20,}` (17.7.2). The key leaves the process only in the `x-api-key` header of requests to the Anthropic host and never appears in logs, errors, problem details, test output, Playwright traces, screenshots or HAR files, the request log, exports or images. No real key exists in GitHub (OQ-65 decided (b)): real-LLM runs (L7 smoke, `EvalRunner`) happen only on developer machines. | OD-8; one git-ignored file works identically on every OS and in the dev container; environment variables leak into child processes, agent sessions and container inspection. | constraint 'LLM usage' and NFR-06 ("API keys are read from environment variables") (1.8 row 51) | 17 (body 17.0), 10, 2.10 |
 | DEC-DEVENV (owner 2026-10-13; decided by the owner 2026-10-14, OQ-76) | One Compose-based dev container (`.devcontainer/`) for every developer on Ubuntu, macOS and Windows (WSL 2): everything builds, runs and tests inside it, and the application runs there too (17.6). Base `eclipse-temurin:21.0.12.1_1-jdk-noble` (Ubuntu 24.04, Temurin of DEC-STACK), apt Tesseract 5.3.4 with `eng` and `osd` from the Ubuntu packages, Node 24.21.0 (SHA-256 checked), the Playwright 1.63.0 system libraries, Claude Code (dev container feature) and optionally Codex CLI, non-root user `ubuntu`, named volumes for caches, ports bound to `127.0.0.1`; the build context is `.devcontainer/` only and `Dockerfile.dockerignore` is `*`, so no repository file (in particular `.apikey`) can enter an image layer. From the host, commands are prefixed with `scripts/dev`; `scripts/fetch-models` runs once after the container is created. There is no CI and no runtime image (OD-10, DEC-OPS-10, DEC-OPS-11). There is no supported toolchain outside the container (17.5.7). Build view 2.9.3; files, per-OS setup and day-1 checks 17.5. | One identical toolchain everywhere (Tesseract version, locale, line endings, case-sensitive file system, Playwright libraries); the AI agents run where the build runs; Docker serves only this purpose. | earlier technology plan (per-machine installation), NFR-03 (portability of the product is unchanged) (1.8 row 52) | 2 and 17 (bodies 2.0, 17.0), 19 |
 | DEC-AGENT-FILES (owner 2026-10-13) | `AGENTS.md` and `CLAUDE.md` exist in the repository root with byte-identical content (exact text in 2.10.3): the owner's two rules (never modify the two files unless the user explicitly asks; `.apikey` is never tracked and never leaked, checked before every commit) plus the specification's "Development environment" block (commands run inside the dev container or through `scripts/dev`; never read, print, copy or log `.apikey`; read `docs/bil482-spec.md` before writing code and follow its LLM efficiency rules). The git pre-commit hook refuses a commit when the two staged files differ (17.7.2). | Both AI coding agents of the team (Claude Code reads `CLAUDE.md`, Codex reads `AGENTS.md`) receive the same rules; identical files cannot drift. | - | 2 (body 2.0), 17 |
-| DEC-ENGLISH-ONLY (owner 2026-10-14) | Everything is English (OD-9): CVs, the UI (one `en.json` resource; the Turkish UI stretch goal SB-2 is removed), every LLM message (prompts, outputs, `OUTPUT_LANGUAGE`), the OCR language (`eng`; no `tur` traineddata) and the anonymization (one English NER model `NER`; English rules, titles, pronouns, labels, US/UK phone, address and ID formats; English gazetteers and heading dictionary). Removed: language detection, `CvLanguage`, the `cv_language` column and every `cvLanguage` field, the per-line language vote and language-gated rule groups, the Turkish NER model and sentence model, Turkish rules (`tckn`, `id-11-digits`, Turkish phones, addresses, titles, birth-year phrases), Turkish dictionaries and the Turkish sample data. The JVM test execution under the `tr-TR` default locale (DEC-BUILD-06) stays: it checks that code never depends on the default locale. | One language everywhere removes a whole class of rules, models and test data; the course demo needs no second language. | earlier design "CVs in Turkish and English", "Turkish UI stretch" (1.8 row 54) | 8, 9, 11, 16, 18 (bodies 8.12, 9.1 DEC-ANON-26) |
+| DEC-ENGLISH-ONLY (owner 2026-10-14) | Everything is English (OD-9): CVs, the UI (one `en.json` resource; the Turkish UI stretch goal SB-2 is removed), every LLM message (prompts, outputs, `OUTPUT_LANGUAGE`), the OCR language (`eng`; no `tur` traineddata) and the anonymization (one English NER model `NER`; English rules, titles, pronouns, labels, US/UK phone, address and ID formats; English gazetteers and heading dictionary). Removed: language detection, `CvLanguage`, the `cv_language` column and every `cvLanguage` field, the per-line language vote and language-gated rule groups, the Turkish NER model and sentence model, Turkish rules (`tckn`, `id-11-digits`, Turkish phones, addresses, titles, birth-year phrases), Turkish dictionaries and the Turkish sample data. The JVM test execution under the `tr-TR` default locale (DEC-BUILD-06) stays: it checks that code never depends on the default locale. Owner, 2026-11-06: every CV created or used for the project is English, always, including tests, fixtures, demos, evaluations and manual tries. | One language everywhere removes a whole class of rules, models and test data; the course demo needs no second language. | earlier design "CVs in Turkish and English", "Turkish UI stretch" (1.8 row 54) | 8, 9, 11, 16, 18 (bodies 8.12, 9.1 DEC-ANON-26) |
 
 #### 1.7.3 Pattern Catalog decisions DEC-PAT-01..DEC-PAT-48
 
@@ -3203,7 +3209,7 @@ backend/ecsp-domain/src/test/compile-fail/
     tr/edu/etu/singleton/ecsp/fixture/PersistSandbox.java       historyRepository.save(sandboxTrail)
   NC-05-decorator-built-outside-gateway/          PAT-08 (DEC-PAT-40)
     expected.properties
-    tr/edu/etu/singleton/ecsp/fixture/ConstructDecoratorOutsideGateway.java   new CachingLlmClient(..)
+    tr/edu/etu/singleton/ecsp/fixture/ForgedDecorator.java   new CachingLlmClient(..)
   NC-06-rendered-prompt-built-outside-port/       PAT-21 (DEC-PAT-14)
     expected.properties
     tr/edu/etu/singleton/ecsp/fixture/ForgedRenderedPrompt.java new RenderedPrompt(system, user, variables)
@@ -3580,7 +3586,7 @@ Cross-section build statements of sections 1, 3, 4, 16, 17 and 18 are aligned wi
 | JUnit tags `e2e`, `locale-sensitive`, `live-llm` | test tags | DEC-BUILD-07 |
 | Test system properties `ecsp.e2e.data-dir`, `ecsp.e2e.artifacts-dir` (plus `e2e.headed`, `e2e.visual`, `ecsp.openapi.write` from sections 16/17/18) | test JVM properties | 2.5.4, 2.7.2 |
 | Report directory `target/surefire-reports-tr` | build output | 2.4 |
-| `NegativeCompileTest`, fixture directory `ecsp-domain/src/test/compile-fail/`, cases `NC-00` .. `NC-08` and fixture classes `ControlUsesPublicApi`, `BypassingFilter`, `ForgedSanitizedText`, `ForgedPrivacyGate`, `PersistSandbox`, `ConstructDecoratorOutsideGateway`, `ForgedRenderedPrompt`, `PeekSnapshot`, `ForgedCorrection`, file `expected.properties` (keys `outcome`, `codes`, `catalog`), fixture package `tr.edu.etu.singleton.ecsp.fixture` | test infrastructure | 2.7.4 |
+| `NegativeCompileTest`, fixture directory `ecsp-domain/src/test/compile-fail/`, cases `NC-00` .. `NC-08` and fixture classes `ControlUsesPublicApi`, `BypassingFilter`, `ForgedSanitizedText`, `ForgedPrivacyGate`, `PersistSandbox`, `ForgedDecorator`, `ForgedRenderedPrompt`, `PeekSnapshot`, `ForgedCorrection`, file `expected.properties` (keys `outcome`, `codes`, `catalog`), fixture package `tr.edu.etu.singleton.ecsp.fixture` | test infrastructure | 2.7.4 |
 | `ArchitectureRulesTest` location `ecsp-app/src/test/java/tr/edu/etu/singleton/ecsp/` (as section 3.6.2) | test class | 2.7.1 |
 | Command ids C1 .. C19 | documentation ids | 2.9.1 |
 | Spike checks S-BLD-01 .. S-BLD-18; acceptance ids BLD-AC-01 .. BLD-AC-13 | ids | 2.12, 2.13 |
@@ -4919,6 +4925,10 @@ class ArchitectureRulesTest {
     static final String COMPOSITION = ROOT + ".infrastructure.config..";
     static final String INFRA = ROOT + ".infrastructure..";
     static final String ASSEMBLY = "tr.edu.etu.singleton.ecsp.infrastructure.config.EcspAssembly";
+    static final String GATEWAY_ASSEMBLER = "tr.edu.etu.singleton.ecsp.gateway.LlmGatewayAssembler";   // by name: built in S3 (A28)
+    static final String REQUEST_FACTORY = ROOT + ".oracle.LlmRequestFactory";                          // by name: A32 and A33 come first
+    static final String STRATEGY_REGISTRY = ROOT + ".scoring.StrategyRegistry";
+    static final String SCREENING_SERVICE = ROOT + ".application.ScreeningService";                    // by name: built in S2 by MU2-FACADE (A35)
 
     // Declared before the rules: a static initializer may not forward-reference a later static field (javac
     // "illegal forward reference"), and no_cycles below uses ECSP_SLICES.
@@ -5052,10 +5062,11 @@ class ArchitectureRulesTest {
 
     // ---------------------------------------------------------------- C. Strategy, Singleton
     @ArchTest static final ArchRule pipeline_does_not_know_concrete_strategies = noClasses().that().resideInAPackage(ROOT + ".pipeline..")
-            .should().dependOnClassesThat(assignableTo(ScoringStrategy.class).and(not(equivalentTo(ScoringStrategy.class))));
+            .should().dependOnClassesThat(assignableTo(ScoringStrategy.class).and(not(equivalentTo(ScoringStrategy.class))))
+            .allowEmptyShould(true);   // until AL2-PIPELINE adds the package
 
     @ArchTest static final ArchRule strategies_do_not_reference_registry = noClasses().that().implement(ScoringStrategy.class)
-            .should().dependOnClassesThat().belongToAnyOf(StrategyRegistry.class);
+            .should().dependOnClassesThat().haveFullyQualifiedName(STRATEGY_REGISTRY);   // by name: built with AR3-SCORING
 
     @ArchTest static final ArchRule only_assembly_uses_registry_instance = noClasses()
             .that().doNotHaveFullyQualifiedName(ASSEMBLY).and().doNotBelongToAnyOf(StrategyRegistry.class)
@@ -5072,7 +5083,7 @@ class ArchitectureRulesTest {
             .should().resideInAPackage(ROOT + ".gateway");
 
     @ArchTest static final ArchRule decorators_built_only_by_the_assembler = noClasses()
-            .that().doNotHaveFullyQualifiedName(LlmGatewayAssembler.class.getName())
+            .that().doNotHaveFullyQualifiedName(GATEWAY_ASSEMBLER)
             .should().callConstructorWhere(constructsStrictSubtypeOf(LlmClientDecorator.class));
 
     @ArchTest static final ArchRule transports_built_only_by_provider_factories = noClasses()
@@ -5096,11 +5107,11 @@ class ArchitectureRulesTest {
             .should().callConstructor(Violation.class, String.class, String.class, String.class, String.class);
 
     @ArchTest static final ArchRule trusted_variables_only_from_request_factory = noClasses()
-            .that().resideOutsideOfPackage(ROOT + ".port").and().doNotHaveFullyQualifiedName(LlmRequestFactory.class.getName())
+            .that().resideOutsideOfPackage(ROOT + ".port").and().doNotHaveFullyQualifiedName(REQUEST_FACTORY)
             .should().callConstructor(PromptVariable.Trusted.class, String.class, String.class, PromptVariable.TrustedOrigin.class);
 
     @ArchTest static final ArchRule minting_only_in_request_factory = noClasses()
-            .that().doNotHaveFullyQualifiedName(LlmRequestFactory.class.getName())
+            .that().doNotHaveFullyQualifiedName(REQUEST_FACTORY)
             .should().callMethodWhere(invokes(PrivacyGate.class, "mint", "mintDerived"));
 
     @ArchTest static final ArchRule standard_gate_only_from_assembly = noClasses()
@@ -5108,7 +5119,7 @@ class ArchitectureRulesTest {
             .should().callMethodWhere(invokes(PrivacyGate.class, "standard"));
 
     @ArchTest static final ArchRule clearance_only_from_review_or_persistence = noClasses()
-            .that().doNotHaveFullyQualifiedName(ScreeningService.class.getName())
+            .that().doNotHaveFullyQualifiedName(SCREENING_SERVICE)
             .and().resideOutsideOfPackage(ROOT + ".infrastructure.persistence..")
             .should().callMethodWhere(invokes(Clearance.class, "confirmedByReviewer"));
 
@@ -10051,7 +10062,7 @@ Do **not** use it when the steps are trivial and nobody needs to explain the res
 | Snapshot (Memento) | Immutable, opaque state before a step; may be redacted (not restorable) | `ProfileMemento` (`history`, narrow interface; `isRedacted()` = not restorable) + private nested `Snapshot`, `RedactedSnapshot` (`profile`) | `Memento (Memento, narrow interface) - PAT-04; Audited Step (Snapshot) - PAT-09` | 7 |
 | StepRecord | Immutable evidence of a step, including failed attempts | `StageRecord` (`history`) | `Audited Step (StepRecord) - PAT-09` | 7 |
 | ReadableTrail | Read side for explanation and replay; never inspects snapshot contents | `ReadableTrail` (`history`) | `Audited Step (ReadableTrail) - PAT-09` | 7 |
-| AuditTrail (Caretaker, sealed) | Stores snapshots and records in step order, append-only | `AuditTrail` (`history`) | `Memento (Caretaker) - PAT-04; Audited Step (AuditTrail) - PAT-09` | 7 |
+| AuditTrail (Caretaker, sealed) | Stores snapshots and records in step order, append-only | `AuditTrail` (`history`) | `Audited Step (AuditTrail, sealed) - PAT-09; Memento (Caretaker) - PAT-04` | 7 |
 | OfficialTrail | Persisted trail; may inherit a parent's entries by reference | `ScreeningHistory` (`history`) | `Memento (Caretaker) - PAT-04; Audited Step (AuditTrail, official) - PAT-09` | 7, 14 |
 | StepSequence | Runs steps in order, halts on failure, replays from a restorable snapshot, takes the final snapshot | `ScreeningPipeline` (`pipeline`) | `Template Method (Client) - PAT-01; Audited Step (StepSequence) - PAT-09; Observer (notifier) - PAT-10; Observable Audited Step - H-6` | 6 |
 | AuditContext | Subject + trail + halt flag of one run | `PipelineContext` (`pipeline`; `builder()`, `history()`, `isFailed()`, `markFailed(..)`) | `Audited Step (AuditContext) - PAT-09` | 6 |
@@ -16080,7 +16091,7 @@ What is **not** here (cross-references, not repeated):
 |---|---|---|---|---|
 | `CandidateProfileBuilder` (+ private `Snapshot`, `RedactedSnapshot`, public `MementoCodec`) | `profile/CandidateProfileBuilder.java` | final class | `Builder (ConcreteBuilder) - PAT-02; Memento (Originator) - PAT-04; Audited Step (Snapshotable) - PAT-09; Builder + Memento - H-2` | 7.2 |
 | `ReadableTrail` | `history/ReadableTrail.java` | interface | `Audited Step (ReadableTrail) - PAT-09; Memento (Caretaker, read side) - PAT-04` | 7.3 |
-| `AuditTrail` | `history/AuditTrail.java` | sealed interface | `Memento (Caretaker) - PAT-04; Audited Step (AuditTrail) - PAT-09` | 7.3 |
+| `AuditTrail` | `history/AuditTrail.java` | sealed interface | `Audited Step (AuditTrail, sealed) - PAT-09; Memento (Caretaker) - PAT-04` | 7.3 |
 | `TrailEntries` | `history/TrailEntries.java` | package-private final class | - (shared storage of both caretakers) | 7.3 |
 | `ScreeningHistory` | `history/ScreeningHistory.java` | final class | `Memento (Caretaker) - PAT-04; Audited Step (AuditTrail, official) - PAT-09` | 7.3 |
 | `SandboxTrail` | `history/SandboxTrail.java` | final class | `Audited Step (ScratchTrail, Sandboxed variant) - PAT-09; Memento (Caretaker) - PAT-04` | 7.3 |
@@ -16468,7 +16479,7 @@ public interface ReadableTrail {
     List<StageRecord> records();
 }
 
-/** Pattern: Memento (Caretaker) - PAT-04; Audited Step (AuditTrail) - PAT-09. Append-only write side (TR-1). */
+/** Pattern: Audited Step (AuditTrail, sealed) - PAT-09; Memento (Caretaker) - PAT-04. Append-only write side (TR-1). */
 public sealed interface AuditTrail extends ReadableTrail permits ScreeningHistory, SandboxTrail {
     void saveBefore(Stage stage, ProfileMemento memento);   // IllegalStateException("ERR-HISTORY-APPEND-ONLY") on a second write
     void record(StageRecord record);                         // same rule, keyed by record.stage()
@@ -17633,7 +17644,7 @@ Pattern-demonstration tests in `ecsp-domain/src/test` (JUnit 6 + AssertJ; DEC-TE
 |---|---|
 | `CandidateProfileBuilderTest` (`profile`) | the step-protocol table of 7.2.1 row by row; `withAnonymizedCv` makes `hasExtractedText()` false; `resume(..)`; `toString()` of the builder shows part names only (4.6) |
 | `ProfileMementoTest` (`profile`) | the redaction table of 7.2.3; DEC-MEM-01 (e.g. `createMemento(SKILL_EXTRACTION)` on a builder holding skills throws `ERR-INVARIANT`); `restore` codes `ERR-REPLAY-REDACTED` / `ERR-MEMENTO-FOREIGN`; the round-trip law of 7.2.5; `changeBetween` yields the six kinds and rejects a non-adjacent pair (DEC-MEM-02) (4.8) |
-| `ScreeningHistoryTest` (`history`) | TR-1, TR-2, TR-5, TR-6; fork-point read-through of `ScreeningHistory` and `SandboxTrail`; `resume` rejects later entries (`ERR-TRAIL-NOT-CONTINUABLE`); `Runs.retry` and `Runs.rescore` inherit exactly stages 1-2 and 1-4; `localRecords()` excludes official records; `AuditTrail.class.getPermittedSubclasses()` = `[ScreeningHistory, SandboxTrail]` (AC-07-10) |
+| `ScreeningHistoryTest` (`history`) | TR-1, TR-2, TR-5, TR-6; fork-point read-through of `ScreeningHistory` and `SandboxTrail`; `resume` rejects later entries (`ERR-TRAIL-NOT-CONTINUABLE`); `Runs.retry` and `Runs.rescore` inherit exactly stages 1-2 and 1-4; `localRecords()` holds only what the sandbox wrote (stages >= fork point); `AuditTrail.class.getPermittedSubclasses()` = `[ScreeningHistory, SandboxTrail]` (AC-07-10) |
 
 The gap rules, the stage summaries and the what-if comparison rows are behaviour, not facts of a pattern, and are proven end to end (DEC-TEST-16): E2E-98 (gap rules G1, G2, G4..G9 and the "not a gap" rows of 7.5.3), E2E-45 (G3), E2E-99 (the 7.5.5 templates and examples) and E2E-44 (`rows()` alignment and `scoreDelta()` rounding of 7.6.1).
 
@@ -19884,7 +19895,7 @@ What this section guarantees to the gate: (1) every page is present (rule C-5); 
 
 ### 8.12 Language (English only, no detection)
 
-ECSP processes English CVs only (DEC-ENGLISH-ONLY, owner decision 2026-10-14): there is no language detection, no `CvLanguage` type and no language field in `ExtractedText`, `AnonymizedCv`, the database or the API. The OCR language is `eng` (DEC-EXT-19), the heading dictionary is English (8.13.2) and the anonymization rules are English (section 9, DEC-ANON-26). A CV written in another language is not rejected; it is outside the supported scope (1.6), its sections may come out as one `OTHER` block and its anonymization quality is undefined, which the UI states next to the upload control (16).
+ECSP processes English CVs only (DEC-ENGLISH-ONLY, owner decision 2026-10-14): there is no language detection, no `CvLanguage` type and no language field in `ExtractedText`, `AnonymizedCv`, the database or the API. The OCR language is `eng` (DEC-EXT-19), the heading dictionary is English (8.13.2) and the anonymization rules are English (section 9, DEC-ANON-26). A CV written in another language is not rejected; it is outside the supported scope (1.6), its sections may come out as one `OTHER` block and its anonymization quality is undefined, which the UI states next to the upload control (16). Nobody on the team creates or uses such a CV, not even for a quick try: all CVs of the project are English (OD-9).
 
 ### 8.13 Section splitting (FR-01.3)
 
@@ -23307,7 +23318,8 @@ public final class PrivacyGate {
     static final String NER_RULE = "ner-residual";
     static final String BIGRAM_RULE = "capitalized-bigram";
     private static final Pattern CAPITALIZED_BIGRAM =
-            Pattern.compile("(?<![\\p{L}\\p{N}])(\\p{Lu}\\p{Ll}{1,30})[ \\t](\\p{Lu}\\p{Ll}{1,30})(?![\\p{L}\\p{N}])");
+            Pattern.compile("(?<![\\p{L}\\p{N}])(\\p{Lu}\\p{Ll}{1,30})[ \\t]"
+                    + "(\\p{Lu}\\p{Ll}{1,30})(?![\\p{L}\\p{N}])");
     private static final List<DetectorProvenance> GAZETTEER = List.of(new DetectorProvenance(GazetteerDetector.ID, null));
 
     private final GuardScanner scanner;
@@ -24118,6 +24130,8 @@ import java.util.concurrent.Future;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.TimeoutException;
 import java.util.concurrent.locks.ReentrantLock;
+import java.util.regex.Pattern;
+import java.util.regex.PatternSyntaxException;
 import opennlp.dl.namefinder.NameFinderDL;
 import opennlp.tools.sentdetect.SentenceDetectorME;
 import opennlp.tools.util.Span;
@@ -24144,6 +24158,8 @@ public final class OnnxNerDetector implements PiiDetector {
     static final int PRIORITY = 70;
     /** score = 1 / (1 + e^-(logit - LOGIT_MIDPOINT)): logit 4.0 -> 0.5, 3.15 -> 0.3, 7.0 -> 0.95 (calibrated by the measurement spike of 9.22.13). */
     static final double LOGIT_MIDPOINT = 4.0;
+    private static final Pattern REGEX_CHARS = Pattern.compile("[\\[\\](){}*+?^$|\\\\]");
+
     private static final System.Logger LOG = System.getLogger(OnnxNerDetector.class.getName());
 
     private final String id;
@@ -24213,6 +24229,27 @@ public final class OnnxNerDetector implements PiiDetector {
 
     private static boolean isApostrophe(char c) { return c == '\'' || c == '\u2019' || c == '\u2018' || c == '\u02BC'; }
 
+    /**
+     * Two quirks of the finder, measured on English CVs. It often loses O'Neill and O'Brien with a straight apostrophe and
+     * finds them with the curly one, and sometimes the other way round, so a sentence with an apostrophe runs both ways and
+     * the caller joins the spans. It also builds a regex from the words it tagged, a tagged "[" (the gate reads text with
+     * placeholders) throws, so that sentence runs once more without those characters. All swaps keep the length, the
+     * offsets still point at the real text.
+     */
+    private List<Span> names(String sentence) {
+        List<Span> out = new ArrayList<>(List.of(findIn(sentence)));
+        if (sentence.indexOf('\'') >= 0) out.addAll(List.of(findIn(sentence.replace('\'', '\u2019'))));
+        return out;
+    }
+
+    private Span[] findIn(String s) {
+        try {
+            return finder.find(new String[] {s});
+        } catch (PatternSyntaxException e) {
+            return finder.find(new String[] {REGEX_CHARS.matcher(s).replaceAll(" ")});
+        }
+    }
+
     /** Offsets of NameFinderDL spans are relative to the one sentence passed in; they are shifted and re-validated. */
     List<DetectedSpan> find(String text) {
         List<DetectedSpan> out = new ArrayList<>();
@@ -24224,7 +24261,7 @@ public final class OnnxNerDetector implements PiiDetector {
                     String s = block.substring(sentence.getStart(), sentence.getEnd());
                     int base = blockStart + sentence.getStart();
                     List<int[]> words = new ArrayList<>();                         // {start, end, score x 1e6}
-                    for (Span name : finder.find(new String[] {s})) {
+                    for (Span name : names(s)) {
                         if (name.getStart() < 0 || name.getEnd() > s.length() || name.getEnd() <= name.getStart()) continue;
                         int[] w = snap(text, base + name.getStart(), base + name.getEnd());
                         if (w != null) words.add(new int[] {w[0], w[1], (int) Math.round(score(name.getProb()) * 1e6)});
@@ -24558,13 +24595,13 @@ import java.util.regex.Pattern;
 public record DetectorProvenance(String detector, Double score /* nullable */) {
 
     public static final Pattern ID = Pattern.compile("[A-Z][A-Z0-9_]{0,31}");
-    /** The six detector ids of the ensemble (16 PiiDetectorId). */
+    /** The five detector ids of the ensemble (16 PiiDetectorId). */
     public static final Set<String> DETECTORS = Set.of("RULES", "SEED", "NER", "GAZETTEER", "PROPAGATION");
 
     public DetectorProvenance {
         if (detector == null || !DETECTORS.contains(detector)) throw new IllegalArgumentException("ERR-ANON-PROVENANCE-ID");
         if (score != null && !(score >= 0.0 && score <= 1.0)) throw new IllegalArgumentException("ERR-ANON-PROVENANCE-SCORE");
-        if ((score != null) != detector.startsWith("NER_")) throw new IllegalArgumentException("ERR-ANON-PROVENANCE-SCORE");
+        if ((score != null) != "NER".equals(detector)) throw new IllegalArgumentException("ERR-ANON-PROVENANCE-SCORE");
     }
 
     /** Statistical evidence (a NER model) as opposed to a deterministic detector. */
@@ -24810,6 +24847,8 @@ public final class KnownValues {
     private static final String NB = "(?<![\\p{L}\\p{N}_])", NA = "(?![\\p{L}\\p{N}_])";
     private static final String SEP = "(?:[ \\t]{1,3}|[ \\t]{0,3}\\n[ \\t]{0,3})";
     private static final String PHONE_SEP = "[ .()/-]{0,3}";
+    // A name phrase must not run into an e-mail or URL: "Mary Carter\nmary.carter@x.org" would also match the reversed name
+    private static final String NAME_NB = NB + "(?<![\\p{L}\\p{N}_][._%+@/-])", NAME_NA = "(?![._%+@-]?[\\p{L}\\p{N}_])";
     private static final Pattern NAME_TOKEN = Pattern.compile("\\p{L}{2,40}(?:-\\p{L}{2,40}){0,2}");
     /** Academic and courtesy titles (folded) that rule spans such as person-title-before include: never part of a name value. */
     static final Set<String> TITLE_WORDS = Set.of("prof", "professor", "assoc", "asst", "dr", "mr", "mrs", "ms", "miss", "mx",
@@ -24892,7 +24931,7 @@ public final class KnownValues {
             for (String value : of(type)) {
                 String[] t = value.split(" ");
                 Set<String> singles = new HashSet<>(List.of(t));
-                for (String phrase : phrases(t)) find(folded, NB + phrase + NA, type, out);
+                for (String phrase : phrases(t)) find(folded, NAME_NB + phrase + NAME_NA, type, out);
                 for (String token : t) {
                     if (token.replace("-", "").length() < 3) continue;
                     Matcher m = Pattern.compile(NB + Pattern.quote(token) + NA).matcher(folded);
@@ -44065,7 +44104,7 @@ Rules: PD-1 JUnit Jupiter 6 + AssertJ only (the whitelist of DEC-BUILD-02); hand
 | `PipelineEventPublisherTest` (`pipeline`) | PAT-10; H-6 | (a) events in rule-1 order for a 2-stage run; (b) a throwing listener stops neither the second listener nor the run, trail unchanged (AC-6-07); (c) failing stage -> `StageStarted, StageFinished(FAILED), RunFinished(failure)` (AC-6-06); (d) `silent()` publishes to nobody |
 | `CandidateProfileBuilderTest` (`profile`) | PAT-02; H-2 | the step-protocol table of 7.2.1 row by row ("requires" / "must be absent" -> `IllegalStateException`); `withAnonymizedCv` makes `hasExtractedText()` false; `build()` before `withJustification` throws; `resume(..)` gives `hasAnonymizedCv()` true and `hasSkills()` false; `toString()` shows part names only (J-12) |
 | `ProfileMementoTest` (`profile`) | PAT-04; H-2; Value Object | redaction table of 7.2.3; `createMemento(SKILL_EXTRACTION)` on a builder holding skills throws `ERR-INVARIANT` (DEC-MEM-01); `restore` codes `ERR-REPLAY-REDACTED`, `ERR-MEMENTO-FOREIGN`; round-trip law of 7.2.5 (`decode(encode(m))` equal for full and redacted); memento before SCORING restored into a fresh builder: `hasMatch()` true, `hasScore()` false; `changeBetween` yields the six kinds and rejects a non-adjacent pair (DEC-MEM-02); reflection: the concrete memento classes are `private` nested types (`Modifier.isPrivate`) |
-| `ScreeningHistoryTest` (`history`) | PAT-04 (Caretaker); PAT-09 (AuditTrail, Sandboxed variant) | TR-1, TR-2, TR-5, TR-6 of 7.3.1; append-only (`ERR-HISTORY-APPEND-ONLY` on a second `saveBefore`/`record` for a stage); `recordOf` missing -> `ERR-RECORD-MISSING`; fork-point read-through of `ScreeningHistory` and `SandboxTrail`; `inherit` only on an empty trail; `resume` rejects later entries (`ERR-TRAIL-NOT-CONTINUABLE`); `Runs.retry` / `Runs.rescore` inherit exactly stages 1-2 / 1-4; `localRecords()` excludes inherited records; `AuditTrail.class.getPermittedSubclasses()` = `[ScreeningHistory, SandboxTrail]` |
+| `ScreeningHistoryTest` (`history`) | PAT-04 (Caretaker); PAT-09 (AuditTrail, Sandboxed variant) | TR-1, TR-2, TR-5, TR-6 of 7.3.1; append-only (`ERR-HISTORY-APPEND-ONLY` on a second `saveBefore`/`record` for a stage); `recordOf` missing -> `ERR-RECORD-MISSING`; fork-point read-through of `ScreeningHistory` and `SandboxTrail`; `inherit` only on an empty trail; `resume` rejects later entries (`ERR-TRAIL-NOT-CONTINUABLE`); `Runs.retry` / `Runs.rescore` inherit exactly stages 1-2 / 1-4; `localRecords()` holds only what the sandbox wrote (stages >= fork point); `AuditTrail.class.getPermittedSubclasses()` = `[ScreeningHistory, SandboxTrail]` |
 | `ScoringStrategiesTest` (`scoring`) | PAT-03; H-7 | the three strategies interchangeable behind `ScoringStrategy` on one fixed `MatchResult` (each returns a `Score` in [0, 100] carrying its own `strategyName`); deterministic ones return empty `llmCalls`; `requiresLlm()` flags; `MustHaveFirstStrategy` holds a `WeightedSkillMatchStrategy` field and is not its subclass; every catalog `NAME` is upper snake case <= 64 chars (S-1 of 12.2). The worked examples EX-1..EX-5 are E2E-50 (formula arithmetic is behaviour, DEC-TEST-16) |
 | `StrategyRegistryTest` (`scoring`) | PAT-06; H-4 | `StrategyRegistry.class.isEnum()` and `values().length == 1`; no non-final instance field; two `bind(..)` calls with different `ScoringServices` give providers whose `LLM_RUBRIC` instances are distinct (`isNotSameAs`); `StrategyRegistry.INSTANCE.bind(services).get(new StrategyConfig("NO_SUCH", WeightedParameters.DEFAULT))` throws `UnknownStrategyException` (`ERR-UNKNOWN-STRATEGY`) whose valid names are `[LLM_RUBRIC, WEIGHTED_SKILL_MATCH, MUST_HAVE_FIRST]` (the registry itself has no lookup method, 12.6.1); `defaultName()` is `LLM_RUBRIC`; the bound provider's `descriptors(true)` are in catalog order and `descriptors(false)` marks only `LLM_RUBRIC` unavailable |
 | `PostingRulesTest` (`posting`) | PAT-18; H-7 | every leaf rule with one satisfying and one violating candidate (code, path, message of 12.7.2); `WEIGHTED` on a candidate with three faults returns three violations in composition order; class initialization of `PostingRules` succeeds (no `null` composite) |
@@ -44238,6 +44277,8 @@ Every pattern, hybrid and architectural pattern of ECSP has at least one E2E sce
 Rule CG-1: a pull request that lowers the bundle figure by more than 2 percentage points states the reason in its description (review rule, not automated). Rule CG-2: coverage is never raised by tests without assertions; a reviewer rejects a test whose only purpose is execution (AssertJ `assertThat` count >= 1 per test method is checked by review).
 
 ### 18.10 Sample data plan
+
+**All English.** Every CV and CV text of this section is English, always: the 20 CVs, `gate/`, `negative/`, `adversarial/`, the optional `realworld/`, test-time fixtures and anything made for a demo or a manual try (OD-9). No Turkish CV, CV text or sample name.
 
 **DEC-DATA (body; decision named in 1.7.2, owner decision of 2026-10-13).** ECSP is tested with **20 fictional CVs of 20 different fictional people**, `data/samples/CV01..CV20`, generated in the repository by the team's AI coding agents (Claude Code, Codex) with the recipe of 18.10.7. There are **no physical scans and no scan simulation of any kind** (no blur, noise, skew, shadow, specks, JPEG degradation, print-and-scan). An "image-only PDF" is a PDF whose pages carry no usable text layer; the five image-only CVs are clean 300 DPI renderings of their own source pages. The ground truth of every file (personal data planted for the leak check, skills for SC-3, sections, reading-order probes, expected outcome) is one generated file, `data/samples/manifest.json` (18.10.2). Small extra sets live in `gate/` (OCR-gate fixtures), `negative/` (rejected formats), `adversarial/` (prompt injection, Word-authored text box) and the optional `realworld/`. Generated files are committed; regeneration is manual and is not expected to be byte-identical (LibreOffice and Chromium stamp creation dates). All data is synthetic (data constraint, 0.12.8); the content rules of 18.10.7 make every planted value obviously fictional.
 

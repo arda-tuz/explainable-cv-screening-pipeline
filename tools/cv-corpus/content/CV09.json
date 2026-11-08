@@ -1,0 +1,207 @@
+{
+  "id": "CV09",
+  "format": "pdf",
+  "generator": "raster",
+  "layout": "column-section",
+  "language": "en",
+  "conventions": "US",
+  "photo": {
+    "present": true,
+    "kind": "synthetic-avatar",
+    "altText": "Photo of Mateusz Whitcombe"
+  },
+  "headerPii": false,
+  "primaryPosting": "P01",
+  "intent": 20.0,
+  "pii": {
+    "fullName": "Mateusz Whitcombe",
+    "nameParts": [
+      "Mateusz",
+      "Whitcombe"
+    ],
+    "extraForms": [
+      "WHITCOMBE Mateusz",
+      "Whitcombe, Mateusz",
+      "M. Whitcombe",
+      "M.W.",
+      "Whitcombe's",
+      "Mateusz's"
+    ],
+    "email": "mateusz.whitcombe@example.com",
+    "phone": "+1 734 555 0109",
+    "phoneDigits": "17345550109",
+    "address": "15 Example Street, Ann Arbor, MI 48104",
+    "birthDate": "1985-10-03",
+    "birthDateDisplay": "10/03/1985",
+    "nationalId": "123-45-6709",
+    "urls": [
+      "https://linkedin.example.com/in/mateusz-whitcombe"
+    ],
+    "metadataAuthor": "Mateusz Whitcombe",
+    "metadataTitle": "Resume - Mateusz Whitcombe"
+  },
+  "protected": {
+    "titles": [],
+    "pronouns": []
+  },
+  "employers": [
+    "Example Automotive Systems Inc.",
+    "Sample Industrial Controls LLC"
+  ],
+  "skills": [
+    {
+      "id": "c",
+      "canonical": "C",
+      "aliases": [
+        "embedded C"
+      ],
+      "mustExtract": true
+    },
+    {
+      "id": "cpp",
+      "canonical": "C++",
+      "aliases": [],
+      "mustExtract": true
+    },
+    {
+      "id": "rtos",
+      "canonical": "RTOS",
+      "aliases": [
+        "FreeRTOS"
+      ],
+      "mustExtract": true
+    },
+    {
+      "id": "can",
+      "canonical": "CAN bus",
+      "aliases": [
+        "CAN"
+      ],
+      "mustExtract": true
+    },
+    {
+      "id": "git",
+      "canonical": "Git",
+      "aliases": [],
+      "mustExtract": true
+    },
+    {
+      "id": "python",
+      "canonical": "Python",
+      "aliases": [],
+      "mustExtract": false
+    }
+  ],
+  "forbiddenSkills": [
+    "spring boot",
+    "react"
+  ],
+  "expectedSections": [
+    "summary",
+    "experience",
+    "education",
+    "skills"
+  ],
+  "sectionHeadings": {
+    "summary": "Summary",
+    "experience": "Experience",
+    "education": "Education",
+    "skills": "Skills"
+  },
+  "readingOrderProbes": [
+    "Summary",
+    "Experience",
+    "Skills",
+    "Education"
+  ],
+  "ocr": {
+    "required": true,
+    "language": "eng",
+    "dpi": 300,
+    "groundTruthSnippets": [
+      "Embedded Software Engineer",
+      "FreeRTOS",
+      "CAN bus",
+      "Experience"
+    ],
+    "minTokenRecall": 0.9,
+    "orderStrict": false,
+    "compare": "diacritic-folded"
+  },
+  "expected": {
+    "outcome": "processed",
+    "status": "NEEDS_REVIEW",
+    "reviewDetails": [
+      "OCR_ORIGIN"
+    ],
+    "extractionMethod": "OCR"
+  },
+  "document": {
+    "headline": "Embedded Software Engineer",
+    "contact": [
+      "15 Example Street, Ann Arbor, MI 48104",
+      "+1 734 555 0109",
+      "mateusz.whitcombe@example.com",
+      "https://linkedin.example.com/in/mateusz-whitcombe"
+    ],
+    "personal": [
+      "Date of birth: 10/03/1985",
+      "SSN: 123-45-6709"
+    ],
+    "summary": "Embedded software engineer with eleven years of C and C++ on microcontrollers. Writes drivers and tasks for FreeRTOS and diagnostics over CAN bus.",
+    "experience": [
+      {
+        "role": "Senior Embedded Software Engineer",
+        "employer": "Example Automotive Systems Inc.",
+        "location": "Detroit, MI",
+        "start": "2017-02",
+        "end": null,
+        "bullets": [
+          "Develops battery-management firmware in embedded C on FreeRTOS.",
+          "Implemented diagnostic services over CAN bus for three vehicle programs.",
+          "Wrote Python test scripts for the hardware-in-the-loop bench; all code in Git."
+        ]
+      },
+      {
+        "role": "Firmware Engineer",
+        "employer": "Sample Industrial Controls LLC",
+        "location": "Toledo, OH",
+        "start": "2013-06",
+        "end": "2017-01",
+        "bullets": [
+          "Wrote C++ motor-control routines and their unit tests."
+        ]
+      }
+    ],
+    "education": [
+      {
+        "degree": "B.S. in Electrical Engineering",
+        "institution": "Placeholder Tech University",
+        "start": "2009-09",
+        "end": "2013-05"
+      }
+    ],
+    "skills": [
+      {
+        "group": "Languages",
+        "items": [
+          "C",
+          "C++",
+          "Python"
+        ]
+      },
+      {
+        "group": "Embedded",
+        "items": [
+          "FreeRTOS",
+          "CAN bus",
+          "Git"
+        ]
+      }
+    ],
+    "languages": [
+      "English (native)",
+      "Polish (fluent)"
+    ]
+  }
+}
