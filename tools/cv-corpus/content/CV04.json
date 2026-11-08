@@ -1,0 +1,231 @@
+{
+  "id": "CV04",
+  "format": "pdf",
+  "generator": "chrome",
+  "layout": "sidebar-grid",
+  "language": "en",
+  "conventions": "UK",
+  "photo": {
+    "present": true,
+    "kind": "synthetic-avatar",
+    "altText": "Photo of Hope Kilbride"
+  },
+  "headerPii": false,
+  "primaryPosting": "P02",
+  "rankGroup": "G2",
+  "goldRank": 4,
+  "intent": 42.0,
+  "accentedWords": [
+    "café",
+    "naïve",
+    "Zürich",
+    "résumé"
+  ],
+  "pii": {
+    "fullName": "Hope Kilbride",
+    "nameParts": [
+      "Hope",
+      "Kilbride"
+    ],
+    "extraForms": [
+      "KILBRIDE Hope",
+      "Kilbride, Hope",
+      "H. Kilbride",
+      "H.K.",
+      "Kilbride's",
+      "Hope's"
+    ],
+    "email": "hope.kilbride@example.net",
+    "phone": "+44 7700 900104",
+    "phoneDigits": "447700900104",
+    "address": "27 Sample Lane, Glasgow G12 8ZZ",
+    "birthDate": "1987-06-30",
+    "birthDateDisplay": "30/06/1987",
+    "nationalId": "AB 12 34 04 C",
+    "urls": [
+      "https://linkedin.example.com/in/hope-kilbride",
+      "https://github.example.org/hkilbride"
+    ],
+    "metadataAuthor": "Hope Kilbride",
+    "metadataTitle": "CV - Hope Kilbride"
+  },
+  "protected": {
+    "titles": [],
+    "pronouns": []
+  },
+  "employers": [
+    "Example Streaming Platform Ltd",
+    "Sample Telecoms plc"
+  ],
+  "skills": [
+    {
+      "id": "kubernetes",
+      "canonical": "Kubernetes",
+      "aliases": [
+        "K8s"
+      ],
+      "mustExtract": true
+    },
+    {
+      "id": "terraform",
+      "canonical": "Terraform",
+      "aliases": [],
+      "mustExtract": true
+    },
+    {
+      "id": "prometheus",
+      "canonical": "Prometheus",
+      "aliases": [],
+      "mustExtract": true
+    },
+    {
+      "id": "grafana",
+      "canonical": "Grafana",
+      "aliases": [],
+      "mustExtract": true
+    },
+    {
+      "id": "python",
+      "canonical": "Python",
+      "aliases": [],
+      "mustExtract": true
+    },
+    {
+      "id": "sql",
+      "canonical": "SQL",
+      "aliases": [],
+      "mustExtract": true
+    },
+    {
+      "id": "aws",
+      "canonical": "AWS",
+      "aliases": [
+        "Amazon Web Services"
+      ],
+      "mustExtract": true
+    },
+    {
+      "id": "bigquery",
+      "canonical": "BigQuery",
+      "aliases": [],
+      "mustExtract": false
+    },
+    {
+      "id": "ci",
+      "canonical": "CI pipeline",
+      "aliases": [
+        "GitLab CI"
+      ],
+      "mustExtract": false
+    }
+  ],
+  "forbiddenSkills": [
+    "react",
+    "tableau"
+  ],
+  "expectedSections": [
+    "skills",
+    "languages",
+    "summary",
+    "experience",
+    "education"
+  ],
+  "sectionHeadings": {
+    "skills": "Skills",
+    "languages": "Languages",
+    "summary": "Profile",
+    "experience": "Experience",
+    "education": "Education"
+  },
+  "readingOrderProbes": [
+    "Skills",
+    "Languages",
+    "Profile",
+    "Experience",
+    "Education"
+  ],
+  "ocr": null,
+  "expected": {
+    "outcome": "processed",
+    "status": "ANONYMIZED",
+    "extractionMethod": "PDF_TEXT_LAYER"
+  },
+  "document": {
+    "headline": "Site Reliability Engineer",
+    "contact": [
+      "27 Sample Lane, Glasgow G12 8ZZ",
+      "+44 7700 900104",
+      "hope.kilbride@example.net",
+      "https://linkedin.example.com/in/hope-kilbride",
+      "https://github.example.org/hkilbride"
+    ],
+    "personal": [
+      "Date of birth: 30/06/1987",
+      "National Insurance number: AB 12 34 04 C"
+    ],
+    "summary": "Site reliability engineer focused on efficient, fluent workflows for platform teams. Runs Kubernetes clusters provisioned with Terraform and watches them with Prometheus. The naïve first draft of this résumé was written in a café in Zürich during an offsite.",
+    "experience": [
+      {
+        "role": "Senior Site Reliability Engineer",
+        "employer": "Example Streaming Platform Ltd",
+        "location": "Glasgow",
+        "start": "2019-01",
+        "end": null,
+        "bullets": [
+          "Operates twelve Kubernetes clusters on AWS, provisioned with Terraform modules.",
+          "Defined service-level objectives and alerting rules in Prometheus with Grafana dashboards.",
+          "Wrote Python tooling for capacity forecasts; the figures come from SQL queries on BigQuery.",
+          "Cut the deployment workflow from 40 to 9 minutes in GitLab CI; the office now ships daily."
+        ]
+      },
+      {
+        "role": "Systems Engineer",
+        "employer": "Sample Telecoms plc",
+        "location": "Edinburgh",
+        "start": "2013-08",
+        "end": "2018-12",
+        "bullets": [
+          "Automated server builds and certificate renewal with Python scripts.",
+          "Kept the on-call workflow and the runbooks for the billing platform."
+        ]
+      }
+    ],
+    "education": [
+      {
+        "degree": "BEng (Hons) Electronic Engineering",
+        "institution": "University of Placeholder",
+        "start": "2009-09",
+        "end": "2013-06"
+      }
+    ],
+    "skills": [
+      {
+        "group": "Platform",
+        "items": [
+          "Kubernetes",
+          "Terraform",
+          "AWS"
+        ]
+      },
+      {
+        "group": "Observability",
+        "items": [
+          "Prometheus",
+          "Grafana"
+        ]
+      },
+      {
+        "group": "Scripting and data",
+        "items": [
+          "Python",
+          "SQL",
+          "BigQuery"
+        ]
+      }
+    ],
+    "languages": [
+      "English (native)",
+      "German (fluent)"
+    ]
+  }
+}
