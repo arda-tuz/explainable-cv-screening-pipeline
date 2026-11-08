@@ -46,6 +46,12 @@ The dev container is the only supported toolchain (spec 17.5.7); these steps fol
 
 After the setup, run the day-1 checks of spec 17.5.8 once and record them in [`docs/qa-notes.md`](docs/qa-notes.md).
 
+## Generic pattern samples
+
+The generic forms of the team-defined patterns live in [`docs/patterns/generic/`](docs/patterns/generic/README.md), outside the Maven build. Compile and run them by hand in the container terminal after a change (no CI, spec 4.31); each demo prints `ALL OK`.
+
+- Audited Step (PAT-09): `javac --release 21 -Xlint:all,-serial -Werror -d target/generic $(find docs/patterns/generic -name '*.java') && java -cp target/generic demo.auditedstep.Demo`
+
 ## Agent skills
 
 This repository ships two skills at project scope, so Claude Code and Codex load them automatically when started in this folder. Each skill exists twice with the same content, under `.claude/skills/` (Claude Code) and `.agents/skills/` (Codex); update both copies together.

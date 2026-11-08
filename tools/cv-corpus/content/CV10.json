@@ -1,0 +1,216 @@
+{
+  "id": "CV10",
+  "format": "pdf",
+  "generator": "raster",
+  "layout": "sidebar-grid",
+  "language": "en",
+  "conventions": "UK",
+  "photo": {
+    "present": true,
+    "kind": "synthetic-avatar",
+    "altText": "Photo of Anouk Fairweather"
+  },
+  "headerPii": false,
+  "primaryPosting": "P02",
+  "intent": 28.0,
+  "pii": {
+    "fullName": "Anouk Fairweather",
+    "nameParts": [
+      "Anouk",
+      "Fairweather"
+    ],
+    "extraForms": [
+      "FAIRWEATHER Anouk",
+      "Fairweather, Anouk",
+      "A. Fairweather",
+      "A.F.",
+      "Fairweather's",
+      "Anouk's"
+    ],
+    "email": "anouk.fairweather@example.org",
+    "phone": "+44 7700 900110",
+    "phoneDigits": "447700900110",
+    "address": "22 Example Crescent, Bristol BS8 1ZZ",
+    "birthDate": "1989-12-11",
+    "birthDateDisplay": "11/12/1989",
+    "nationalId": "AB 12 34 10 C",
+    "urls": [
+      "https://linkedin.example.com/in/anouk-fairweather"
+    ],
+    "metadataAuthor": "Anouk Fairweather",
+    "metadataTitle": "CV - Anouk Fairweather"
+  },
+  "protected": {
+    "titles": [],
+    "pronouns": []
+  },
+  "employers": [
+    "Example Security Operations Ltd",
+    "Sample Consulting Ltd"
+  ],
+  "skills": [
+    {
+      "id": "siem",
+      "canonical": "SIEM",
+      "aliases": [
+        "Splunk"
+      ],
+      "mustExtract": true
+    },
+    {
+      "id": "pentest",
+      "canonical": "Penetration testing",
+      "aliases": [
+        "pentest"
+      ],
+      "mustExtract": true
+    },
+    {
+      "id": "python",
+      "canonical": "Python",
+      "aliases": [],
+      "mustExtract": true
+    },
+    {
+      "id": "sql",
+      "canonical": "SQL",
+      "aliases": [],
+      "mustExtract": true
+    },
+    {
+      "id": "incident-response",
+      "canonical": "Incident response",
+      "aliases": [],
+      "mustExtract": true
+    },
+    {
+      "id": "stakeholder-communication",
+      "canonical": "Presenting to stakeholders",
+      "aliases": [
+        "briefed executives"
+      ],
+      "mustExtract": false
+    }
+  ],
+  "forbiddenSkills": [
+    "react",
+    "tableau"
+  ],
+  "expectedSections": [
+    "skills",
+    "languages",
+    "summary",
+    "experience",
+    "education"
+  ],
+  "sectionHeadings": {
+    "skills": "Skills",
+    "languages": "Languages",
+    "summary": "Profile",
+    "experience": "Experience",
+    "education": "Education"
+  },
+  "readingOrderProbes": [
+    "Skills",
+    "Languages",
+    "Profile",
+    "Experience",
+    "Education"
+  ],
+  "ocr": {
+    "required": true,
+    "language": "eng",
+    "dpi": 300,
+    "groundTruthSnippets": [
+      "Security Analyst",
+      "Penetration testing",
+      "Incident response",
+      "Experience"
+    ],
+    "minTokenRecall": 0.9,
+    "orderStrict": false,
+    "compare": "diacritic-folded"
+  },
+  "expected": {
+    "outcome": "processed",
+    "status": "NEEDS_REVIEW",
+    "reviewDetails": [
+      "OCR_ORIGIN"
+    ],
+    "extractionMethod": "OCR"
+  },
+  "document": {
+    "headline": "Cyber Security Analyst",
+    "contact": [
+      "22 Example Crescent, Bristol BS8 1ZZ",
+      "+44 7700 900110",
+      "anouk.fairweather@example.org",
+      "https://linkedin.example.com/in/anouk-fairweather"
+    ],
+    "personal": [
+      "Date of birth: 11/12/1989",
+      "National Insurance number: AB 12 34 10 C"
+    ],
+    "summary": "Security analyst with eight years in a security operations centre and in consulting. Tunes SIEM detections, leads incident response and runs penetration testing engagements.",
+    "experience": [
+      {
+        "role": "Lead Security Analyst",
+        "employer": "Example Security Operations Ltd",
+        "location": "Bristol",
+        "start": "2019-03",
+        "end": null,
+        "bullets": [
+          "Writes and tunes Splunk SIEM detections; queries log data with SQL-like searches.",
+          "Leads incident response for twenty client organisations.",
+          "Automates triage steps in Python.",
+          "Briefed executives after each major incident."
+        ]
+      },
+      {
+        "role": "Security Consultant",
+        "employer": "Sample Consulting Ltd",
+        "location": "Cardiff",
+        "start": "2015-09",
+        "end": "2019-02",
+        "bullets": [
+          "Ran web and network penetration testing engagements and wrote the reports."
+        ]
+      }
+    ],
+    "education": [
+      {
+        "degree": "BSc (Hons) Cyber Security",
+        "institution": "University of Placeholder",
+        "start": "2012-09",
+        "end": "2015-06"
+      }
+    ],
+    "skills": [
+      {
+        "group": "Defence",
+        "items": [
+          "SIEM",
+          "Splunk",
+          "Incident response"
+        ]
+      },
+      {
+        "group": "Offence",
+        "items": [
+          "Penetration testing"
+        ]
+      },
+      {
+        "group": "Scripting",
+        "items": [
+          "Python",
+          "SQL"
+        ]
+      }
+    ],
+    "languages": [
+      "English (native)",
+      "Dutch (fluent)"
+    ]
+  }
+}

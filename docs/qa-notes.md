@@ -12,9 +12,9 @@ Dev image `ecsp-dev:local` built from `.devcontainer/` on Docker Engine (no Dock
 |---|---|---|
 | D1 | later | `tesseract --version` is 5.3.4, `--list-langs` lists `eng` and `osd`. The real check needs `UC01_SubmitAndAnonymizeApplicationTest` (AR3-UC01). |
 | D2 | pass | `git ls-files --eol` shows `i/lf w/lf` for `backend/mvnw` and the scripts. Also tried a clone with `core.autocrlf=true` (what a Windows-side clone would do): scripts stay LF, only `mvnw.cmd` is CRLF. |
-| D3 | pass | First C2 put `chromium_headless_shell`, `firefox`, `webkit` and `ffmpeg` into the `pw-browsers` volume, the second C2 downloaded nothing. |
+| D3 | later | Install part only: the Playwright install put `chromium_headless_shell`, `firefox`, `webkit` and `ffmpeg` into the `pw-browsers` volume and the second run downloaded nothing. The engines were not started yet, that needs `SupportedBrowsersSmokeTest` (E2E-94). |
 | D4 | pass | `scripts/dev touch .d4-probe` gives a file owned by my host user. |
-| D5 | pass (fetch only) | `scripts/fetch-models` prints `models ok`. The `ner` health detail needs `NerHealthIndicator` (AR2-NER). |
+| D5 | pass | `scripts/fetch-models` prints `models ok`; since AR2-NER `/actuator/health` shows `ner` with `model` = `AVAILABLE` (5 Nov). |
 | D6 | pass | `.apikey` not tracked, `git check-ignore .apikey` prints it, `cmp AGENTS.md CLAUDE.md` ok. |
 | D7 | pass | Started the jar with a 30-char `sk-ant-` value as a bad property, the log shows `sk-ant-***` and never the value. |
 | S-BLD-01 | fail (criterion) | `./mvnw -B -Pbackend-only clean verify` is green and `ecsp.jar` has the module jars. But Flyway warns that H2 2.5.252 is newer than what it was verified with (2.3.232). The fallback (Boot-managed H2 2.4.240, Flyway 12.4.0) gives the same warning, so I kept the pinned versions. The warning is harmless, the criterion should change. |
@@ -29,12 +29,12 @@ Dev image `ecsp-dev:local` built from `.devcontainer/` on Docker Engine (no Dock
 | S-BLD-10 | pass | `spotless:check` green after `spotless:apply`. |
 | S-BLD-11 | later | Needs a `locale-sensitive` test. |
 | S-BLD-12 | pass | `spring-boot:run -pl ecsp-app` starts only the app, `ecsp-data/` is created at the repository root, JVM arguments include `-Djava.awt.headless=true`. |
-| S-BLD-13 | pass | C2 with `-Dplaywright.install.skip=false` is green, no `apt-get` call, Maven continues after `exec:exec`. |
+| S-BLD-13 | pass (backend only) | `./mvnw -B -ntp -Pbackend-only -Dplaywright.install.skip=false verify` is green, no `apt-get` call, Maven continues after `exec:exec`. That is not the full C2: `-Pbackend-only` skips the front-end, E2E and the coverage gate. |
 | S-BLD-14 | later | Needs `NegativeCompileTest`. |
 | S-BLD-15 | pass | No banned artifact. Playwright 1.63.0, Jackson databind 3.1.5, JUnit 6.0.3, PDFBox 3.0.8, ONNX Runtime 1.29.0. |
 | S-BLD-16 | pass | `versions:set` rewrote all six POMs (reverted after). |
 | S-BLD-17 | later | Needs the OCR adapter and CV07. |
-| S-BLD-18 | later | Needs the NER adapter and CV01. |
+| S-BLD-18 | pass (without CV01) | `models ok`, the ONNX session loads from the jar natives, `PER` spans found on a sample sentence, with no models the detector is `UnavailableDetector` and the app still starts. CV01 comes with the corpus. |
 
 Host side: `scripts/dev`, `scripts/fetch-models` and the pre-commit hook pass `dash -n`, `bash --posix -n` and `shellcheck -s sh`, so they should behave the same with macOS `/bin/sh` and the WSL shell.
 
@@ -45,11 +45,12 @@ Stand-in for Apple Silicon until someone runs it on a Mac: the dev image built w
 | # | Result | Notes |
 |---|---|---|
 | D1 | later | `tesseract 5.3.4`, `eng` and `osd` listed. Same as amd64 for the rest. |
-| D3 / S-BLD-13 | pass | C2 green, `chromium_headless_shell`, `firefox`, `webkit`, `ffmpeg` installed for arm64. |
-| D5 | pass (fetch only) | `models ok`. |
+| D3 / S-BLD-13 | later / pass (backend only) | `-Pbackend-only` run with the Playwright install is green, `chromium_headless_shell`, `firefox`, `webkit`, `ffmpeg` installed for arm64. Engines not started yet. |
+| D5 | pass | `models ok`, `ner` health `AVAILABLE`. |
 | D7 | pass | `sk-ant-***` only. |
 | S-BLD-01 | pass (build) | `clean verify` green; Temurin 21.0.12.1, Maven 3.9.16, Node 24.21.0. Same Flyway warning as amd64. |
 | app start | pass | jar starts with the dev profile, `/api/...` without token gives 401 `ERR-AUTH-REQUIRED`, health `UP`. |
+| S-BLD-18 | pass (without CV01) | 6 Nov, with AR2-NER: the model loads on arm64 and gives the same scores as amd64 (`John Smith` 0.961); `ner` health `AVAILABLE`, app start about 78 s under QEMU. |
 
 ### macOS (Apple Silicon)
 
@@ -58,3 +59,33 @@ Not run yet on a real Mac.
 ### Windows 11 + WSL 2
 
 Not run yet.
+
+## Anonymization check on English CVs - Arda - 6 Nov
+
+All CVs in this project are English, always (GR-13). Please don't add a CV, CV text or sample name in another language, not even for a quick try.
+
+Setup: 693 short English CVs written for this check, because the corpus isn't in yet. Real NER model and dictionaries, `Anonymizer` + `PrivacyGate`, amd64. No parsing, no OCR, no section hints, so this doesn't replace E2E-109. Each CV has the candidate in the header, 680 of them also have one other person in the text: 20 names. The full name ran in 16 kinds of sentence, the other forms in 3.
+
+Other people's names:
+
+| Written as | CVs | Removed | Left, goes to review | Left, no warning |
+|---|---|---|---|---|
+| Oliver Bennett | 320 | 314 | 6 | 0 |
+| Dr. Bennett | 60 | 60 | 0 | 0 |
+| O. Bennett | 60 | 53 | 5 | 2 |
+| OLIVER BENNETT | 60 | 53 | 0 | 7 |
+| oliver bennett | 60 | 25 | 4 | 31 |
+| Bennett | 60 | 49 | 0 | 11 |
+| Oliver | 60 | 46 | 0 | 14 |
+
+- The candidate's own name never stayed, also in 35 extra CVs that repeat it as `MARY CARTER`, `Carter's`, `M. Carter`, `Carter, Mary`, `mary carter` and `Mary`.
+- Fixed in this round: `O'Neill` and `O'Brien` were lost with a straight apostrophe (the full-name row had 3 silent cases, all `O'Neill`), and a tagged `[` crashed the finder, which turned NER off for the gate on that CV. No crash in the last run.
+- `Siobhan O'Neill` still becomes `[PERSON] O'Neill` in 4 of 16 sentences and `Anne-Marie Fox` stays in 2. All 6 go to review.
+
+Open, for AR4-NERCAL on the real corpus:
+
+- The silent cases above. Most are lower-case names and lone first names or surnames (9.20 already lists the lone first name as a risk). The sentence matters too: 38 of the 65 are in `Received the Team Award from ...`.
+- `Stack: Python, Docker, AWS.` becomes `Stack: [PERSON], Docker, [PERSON].` and the CV goes to review with `DETECTOR_DISAGREEMENT`. If someone confirms it like that, the LLM doesn't see those two skills.
+- 3 of 8 sentences with only company names go to review (`Goldman Sachs`, `Morgan Stanley`, `Johnson Controls`, `Ernst Young`). Safe but noisy, these belong in the allowlist.
+- `PrivacyGate.residualNames` reads `spans()` and not the status, so a NER timeout at the gate looks like "nothing found". The anonymizer step still reports a dead model, this only matters when NER fails at the gate alone.
+- The corpus should have at least one `O'Brien` style name so E2E-109 covers it.
