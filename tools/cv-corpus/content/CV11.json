@@ -1,0 +1,252 @@
+{
+  "id": "CV11",
+  "format": "pdf",
+  "generator": "raster",
+  "layout": "single",
+  "language": "en",
+  "conventions": "US",
+  "photo": {
+    "present": false
+  },
+  "headerPii": false,
+  "primaryPosting": "P01",
+  "rankGroup": null,
+  "goldRank": null,
+  "intent": 47.0,
+  "pii": {
+    "fullName": "Thaddeus Okonkwo-Brandt",
+    "nameParts": [
+      "Thaddeus",
+      "Okonkwo-Brandt",
+      "Okonkwo",
+      "Brandt"
+    ],
+    "extraForms": [
+      "OKONKWO-BRANDT Thaddeus",
+      "Okonkwo-Brandt, Thaddeus",
+      "T. Okonkwo-Brandt",
+      "T.O.B.",
+      "Okonkwo-Brandt's",
+      "Thaddeus's"
+    ],
+    "email": "thaddeus.okonkwo.brandt@example.com",
+    "phone": "+1 312 555 0141",
+    "phoneDigits": "13125550141",
+    "address": "4410 Placeholder Avenue, Unit 12, Evanston, IL 60201",
+    "birthDate": "1984-03-17",
+    "birthDateDisplay": "03/17/1984",
+    "nationalId": "123-45-6711",
+    "urls": [
+      "https://linkedin.example.com/in/thaddeus-okonkwo-brandt"
+    ],
+    "metadataAuthor": "Thaddeus Okonkwo-Brandt",
+    "metadataTitle": "Resume - Thaddeus Okonkwo-Brandt"
+  },
+  "protected": {
+    "titles": [
+      "Mr."
+    ],
+    "pronouns": [
+      "he",
+      "his"
+    ],
+    "agePhrase": "42 years old"
+  },
+  "employers": [
+    "Example Freight Systems Inc.",
+    "Sample Insurance Group LLC"
+  ],
+  "skills": [
+    {
+      "id": "oracle",
+      "canonical": "Oracle Database",
+      "aliases": [
+        "Oracle 19c",
+        "Oracle"
+      ],
+      "mustExtract": true
+    },
+    {
+      "id": "postgresql",
+      "canonical": "PostgreSQL",
+      "aliases": [
+        "Postgres"
+      ],
+      "mustExtract": true
+    },
+    {
+      "id": "sql",
+      "canonical": "SQL",
+      "aliases": [
+        "PL/SQL",
+        "T-SQL"
+      ],
+      "mustExtract": true
+    },
+    {
+      "id": "query-tuning",
+      "canonical": "Query tuning",
+      "aliases": [
+        "SQL tuning",
+        "performance tuning"
+      ],
+      "mustExtract": true
+    },
+    {
+      "id": "bash",
+      "canonical": "Bash",
+      "aliases": [
+        "shell scripting"
+      ],
+      "mustExtract": false
+    },
+    {
+      "id": "linux",
+      "canonical": "Linux",
+      "aliases": [
+        "RHEL"
+      ],
+      "mustExtract": false
+    },
+    {
+      "id": "git",
+      "canonical": "Git",
+      "aliases": [],
+      "mustExtract": false
+    }
+  ],
+  "forbiddenSkills": [
+    "kubernetes",
+    "react",
+    "spring boot"
+  ],
+  "expectedSections": [
+    "summary",
+    "experience",
+    "education",
+    "skills",
+    "certifications"
+  ],
+  "sectionHeadings": {
+    "summary": "Summary",
+    "experience": "Professional Experience",
+    "education": "Education",
+    "skills": "Technical Skills",
+    "certifications": "Certifications"
+  },
+  "readingOrderProbes": [
+    "Summary",
+    "Professional Experience",
+    "Education",
+    "Technical Skills",
+    "Certifications"
+  ],
+  "ocr": {
+    "required": true,
+    "language": "eng",
+    "dpi": 300,
+    "groundTruthSnippets": [
+      "Senior Database Administrator",
+      "Oracle Database 19c",
+      "PostgreSQL query tuning",
+      "Certifications"
+    ],
+    "minTokenRecall": 0.9,
+    "orderStrict": false,
+    "compare": "diacritic-folded"
+  },
+  "expected": {
+    "outcome": "processed",
+    "status": "NEEDS_REVIEW",
+    "reviewDetails": [
+      "OCR_ORIGIN"
+    ],
+    "extractionMethod": "OCR"
+  },
+  "document": {
+    "pages": 2,
+    "headline": "Senior Database Administrator",
+    "contact": [
+      "Thaddeus Okonkwo-Brandt",
+      "4410 Placeholder Avenue, Unit 12, Evanston, IL 60201",
+      "+1 312 555 0141",
+      "thaddeus.okonkwo.brandt@example.com",
+      "https://linkedin.example.com/in/thaddeus-okonkwo-brandt"
+    ],
+    "personal": [
+      "Mr. Thaddeus Okonkwo-Brandt, 42 years old",
+      "Date of birth: 03/17/1984",
+      "SSN: 123-45-6711"
+    ],
+    "summary": "Database administrator with twelve years on Oracle Database 19c and PostgreSQL. He keeps transactional systems fast and recoverable: his focus is query tuning, backup strategy and capacity planning for teams that ship Java services.",
+    "experience": [
+      {
+        "role": "Senior Database Administrator",
+        "employer": "Example Freight Systems Inc.",
+        "location": "Chicago, IL",
+        "start": "2017-04",
+        "end": null,
+        "bullets": [
+          "Run 14 Oracle Database 19c and 9 PostgreSQL 15 instances behind the shipment-tracking platform.",
+          "Cut the p95 latency of the nightly billing batch from 41 to 9 minutes by rewriting PL/SQL procedures and adding partitioned indexes.",
+          "Review every schema migration of the Java teams; wrote the team's SQL style guide.",
+          "Automated backups and restore drills with Bash and RMAN; restore time tested every quarter."
+        ]
+      },
+      {
+        "role": "Database Administrator",
+        "employer": "Sample Insurance Group LLC",
+        "location": "Schaumburg, IL",
+        "start": "2012-06",
+        "end": "2017-03",
+        "bullets": [
+          "Maintained Oracle 11g and 12c for the policy administration system (2 TB).",
+          "Migrated three reporting databases from Oracle to PostgreSQL 9.6 with zero data loss.",
+          "On-call rotation for 40 production databases on Red Hat Enterprise Linux."
+        ]
+      }
+    ],
+    "education": [
+      {
+        "degree": "B.S. in Information Systems",
+        "institution": "Placeholder State University",
+        "start": "2008-09",
+        "end": "2012-05"
+      }
+    ],
+    "skills": [
+      {
+        "group": "Databases",
+        "items": [
+          "Oracle Database 19c",
+          "PostgreSQL",
+          "SQL",
+          "PL/SQL"
+        ]
+      },
+      {
+        "group": "Operations",
+        "items": [
+          "Query tuning",
+          "RMAN backups",
+          "Bash",
+          "Linux (RHEL)"
+        ]
+      },
+      {
+        "group": "Tools",
+        "items": [
+          "Git",
+          "Liquibase"
+        ]
+      }
+    ],
+    "certifications": [
+      "Oracle Database Administration 2019 Certified Professional",
+      "PostgreSQL 12 Associate"
+    ],
+    "languages": [
+      "English (native)"
+    ]
+  }
+}

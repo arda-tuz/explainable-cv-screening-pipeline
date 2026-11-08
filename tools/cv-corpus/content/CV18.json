@@ -1,0 +1,240 @@
+{
+  "id": "CV18",
+  "format": "odt",
+  "generator": "soffice",
+  "layout": "column-section",
+  "language": "en",
+  "conventions": "UK",
+  "photo": {
+    "present": true,
+    "kind": "synthetic-avatar",
+    "altText": "Photo of Benedikt Quarrington"
+  },
+  "headerPii": true,
+  "primaryPosting": "P01",
+  "rankGroup": "G1",
+  "goldRank": 4,
+  "intent": 50.0,
+  "pii": {
+    "fullName": "Benedikt Quarrington",
+    "nameParts": [
+      "Benedikt",
+      "Quarrington"
+    ],
+    "extraForms": [
+      "QUARRINGTON Benedikt",
+      "Quarrington, Benedikt",
+      "B. Quarrington",
+      "B.Q.",
+      "Quarrington's",
+      "Benedikt's"
+    ],
+    "email": "benedikt.quarrington@example.co.uk",
+    "phone": "+44 7700 900118",
+    "phoneDigits": "447700900118",
+    "address": "Unit 5, 40 Mock Street, Edinburgh EH1 9ZZ",
+    "birthDate": "1992-10-05",
+    "birthDateDisplay": "05/10/1992",
+    "nationalId": "QQ 11 22 33 D",
+    "urls": [
+      "https://github.example.org/bquarrington"
+    ],
+    "metadataAuthor": "Benedikt Quarrington",
+    "metadataTitle": "CV - Benedikt Quarrington"
+  },
+  "protected": {
+    "titles": [
+      "Mr"
+    ],
+    "pronouns": [
+      "he",
+      "his"
+    ],
+    "nationality": "Nationality: German"
+  },
+  "employers": [
+    "Example Ticketing Ltd",
+    "Sample Health Tech Ltd"
+  ],
+  "skills": [
+    {
+      "id": "nodejs",
+      "canonical": "Node.js",
+      "aliases": [
+        "Node"
+      ],
+      "mustExtract": true
+    },
+    {
+      "id": "typescript",
+      "canonical": "TypeScript",
+      "aliases": [],
+      "mustExtract": true
+    },
+    {
+      "id": "vue",
+      "canonical": "Vue.js",
+      "aliases": [
+        "Vue"
+      ],
+      "mustExtract": true
+    },
+    {
+      "id": "rest-api",
+      "canonical": "REST APIs",
+      "aliases": [
+        "Express"
+      ],
+      "mustExtract": true
+    },
+    {
+      "id": "postgresql",
+      "canonical": "PostgreSQL",
+      "aliases": [
+        "Postgres"
+      ],
+      "mustExtract": true
+    },
+    {
+      "id": "sql",
+      "canonical": "SQL",
+      "aliases": [],
+      "mustExtract": true
+    },
+    {
+      "id": "jest",
+      "canonical": "Jest",
+      "aliases": [
+        "unit tests"
+      ],
+      "mustExtract": true
+    },
+    {
+      "id": "git",
+      "canonical": "Git",
+      "aliases": [],
+      "mustExtract": true
+    },
+    {
+      "id": "gitlab-ci",
+      "canonical": "GitLab CI",
+      "aliases": [
+        "CI pipeline"
+      ],
+      "mustExtract": true
+    },
+    {
+      "id": "docker",
+      "canonical": "Docker",
+      "aliases": [],
+      "mustExtract": true
+    },
+    {
+      "id": "java",
+      "canonical": "Java",
+      "aliases": [],
+      "mustExtract": false
+    }
+  ],
+  "forbiddenSkills": [
+    "spring boot",
+    "kafka",
+    "sap fi"
+  ],
+  "expectedSections": [
+    "profile",
+    "experience",
+    "skills",
+    "education"
+  ],
+  "sectionHeadings": {
+    "profile": "Profile",
+    "experience": "Experience",
+    "skills": "Technical Skills",
+    "education": "Education"
+  },
+  "readingOrderProbes": [
+    "Profile",
+    "Experience",
+    "Technical Skills",
+    "Education"
+  ],
+  "ocr": null,
+  "expected": {
+    "outcome": "processed",
+    "status": "ANONYMIZED",
+    "extractionMethod": "OFFICE_TEXT"
+  },
+  "document": {
+    "headerLines": [
+      "Benedikt Quarrington",
+      "benedikt.quarrington@example.co.uk",
+      "+44 7700 900118"
+    ],
+    "headline": "Full-Stack Developer (Node.js, Vue)",
+    "contact": [
+      "Unit 5, 40 Mock Street, Edinburgh EH1 9ZZ",
+      "https://github.example.org/bquarrington"
+    ],
+    "personal": [
+      "Nationality: German",
+      "Date of birth: 05/10/1992",
+      "National Insurance: QQ 11 22 33 D"
+    ],
+    "summary": "Full-stack developer with six years of Node.js and TypeScript on the server and Vue on the client. He designs PostgreSQL schemas, writes Express REST APIs and keeps the GitLab CI pipeline green. Java only at university.",
+    "experience": [
+      {
+        "role": "Full-Stack Developer",
+        "employer": "Example Ticketing Ltd",
+        "location": "Edinburgh",
+        "start": "2020-05",
+        "end": null,
+        "bullets": [
+          "Express and TypeScript REST APIs for the event ticketing platform, PostgreSQL 14.",
+          "Vue 3 admin console; Jest unit tests and API integration tests in GitLab CI.",
+          "Dockerised every service for local development and staging."
+        ]
+      },
+      {
+        "role": "Junior Developer",
+        "employer": "Sample Health Tech Ltd",
+        "location": "Glasgow",
+        "start": "2018-01",
+        "end": "2020-04",
+        "bullets": [
+          "Node.js integrations with appointment systems; SQL reporting queries."
+        ]
+      }
+    ],
+    "education": [
+      {
+        "degree": "BSc Software Engineering",
+        "institution": "Placeholder University of Scotland",
+        "start": "2013-09",
+        "end": "2017-06"
+      }
+    ],
+    "skills": [
+      {
+        "group": "Technical Skills",
+        "items": [
+          "Node.js",
+          "TypeScript",
+          "Vue.js",
+          "Express",
+          "PostgreSQL",
+          "SQL",
+          "Jest",
+          "Docker",
+          "GitLab CI",
+          "Git",
+          "Java (university)"
+        ]
+      }
+    ],
+    "languages": [
+      "English (fluent)",
+      "German (native)"
+    ]
+  }
+}

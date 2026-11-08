@@ -1,0 +1,210 @@
+{
+  "id": "CV19",
+  "format": "odt",
+  "generator": "soffice",
+  "layout": "table-sidebar",
+  "language": "en",
+  "conventions": "US",
+  "photo": {
+    "present": true,
+    "kind": "synthetic-avatar",
+    "altText": "Photo of Priyanka Westerholm"
+  },
+  "headerPii": true,
+  "primaryPosting": "P02",
+  "rankGroup": "G2",
+  "goldRank": 5,
+  "intent": 26.0,
+  "pii": {
+    "fullName": "Priyanka Westerholm",
+    "nameParts": [
+      "Priyanka",
+      "Westerholm"
+    ],
+    "extraForms": [
+      "WESTERHOLM Priyanka",
+      "Westerholm, Priyanka",
+      "P. Westerholm",
+      "P.W.",
+      "Westerholm's",
+      "Priyanka's"
+    ],
+    "email": "priyanka.westerholm@example.com",
+    "phone": "+1 646 555 0119",
+    "phoneDigits": "16465550119",
+    "address": "55 Stand-in Street, Apt 9B, Brooklyn, NY 11201",
+    "birthDate": "1994-04-21",
+    "birthDateDisplay": "04/21/1994",
+    "nationalId": "123-45-6719",
+    "urls": [
+      "https://portfolio.example.net/priyanka-westerholm"
+    ],
+    "metadataAuthor": "Priyanka Westerholm",
+    "metadataTitle": "Resume - Priyanka Westerholm"
+  },
+  "protected": {
+    "titles": [
+      "Ms."
+    ],
+    "pronouns": [
+      "she",
+      "her"
+    ],
+    "marital": "Marital status: Single"
+  },
+  "employers": [
+    "Example Fintech Inc.",
+    "Sample Design Collective"
+  ],
+  "skills": [
+    {
+      "id": "figma",
+      "canonical": "Figma",
+      "aliases": [],
+      "mustExtract": true
+    },
+    {
+      "id": "user-research",
+      "canonical": "User research",
+      "aliases": [
+        "usability testing"
+      ],
+      "mustExtract": true
+    },
+    {
+      "id": "prototyping",
+      "canonical": "Prototyping",
+      "aliases": [
+        "interactive prototypes"
+      ],
+      "mustExtract": true
+    },
+    {
+      "id": "design-systems",
+      "canonical": "Design systems",
+      "aliases": [],
+      "mustExtract": true
+    },
+    {
+      "id": "ab-testing",
+      "canonical": "A/B testing",
+      "aliases": [
+        "A/B tests"
+      ],
+      "mustExtract": true
+    },
+    {
+      "id": "presenting",
+      "canonical": "Presenting findings",
+      "aliases": [
+        "stakeholder presentations"
+      ],
+      "mustExtract": true
+    },
+    {
+      "id": "excel",
+      "canonical": "Excel",
+      "aliases": [],
+      "mustExtract": false
+    }
+  ],
+  "forbiddenSkills": [
+    "sql",
+    "pandas",
+    "power bi",
+    "tableau"
+  ],
+  "expectedSections": [
+    "summary",
+    "experience",
+    "skills",
+    "education"
+  ],
+  "sectionHeadings": {
+    "summary": "About",
+    "experience": "Experience",
+    "skills": "Skills",
+    "education": "Education"
+  },
+  "readingOrderProbes": [
+    "Skills",
+    "About",
+    "Experience",
+    "Education"
+  ],
+  "ocr": null,
+  "expected": {
+    "outcome": "processed",
+    "status": "ANONYMIZED",
+    "extractionMethod": "OFFICE_TEXT"
+  },
+  "document": {
+    "headerLines": [
+      "Priyanka Westerholm",
+      "+1 646 555 0119",
+      "priyanka.westerholm@example.com"
+    ],
+    "headline": "Product Designer (UX/UI)",
+    "contact": [
+      "55 Stand-in Street, Apt 9B, Brooklyn, NY 11201",
+      "https://portfolio.example.net/priyanka-westerholm"
+    ],
+    "personal": [
+      "Marital status: Single",
+      "Date of birth: 04/21/1994",
+      "SSN: 123-45-6719"
+    ],
+    "summary": "Product designer with seven years in Figma. She runs usability tests, builds interactive prototypes and maintains a design system. She reads A/B test results with the analysts and presents findings to stakeholders, but does not query data herself.",
+    "experience": [
+      {
+        "role": "Senior Product Designer",
+        "employer": "Example Fintech Inc.",
+        "location": "New York, NY",
+        "start": "2021-01",
+        "end": null,
+        "bullets": [
+          "Lead designer for the mobile onboarding flow; completion rose from 61 to 78 percent.",
+          "Planned A/B tests with the analytics team and presented the results to leadership.",
+          "Maintain the company design system in Figma (180 components)."
+        ]
+      },
+      {
+        "role": "UX Designer",
+        "employer": "Sample Design Collective",
+        "location": "Jersey City, NJ",
+        "start": "2017-08",
+        "end": "2020-12",
+        "bullets": [
+          "Usability testing and prototyping for retail and healthcare clients."
+        ]
+      }
+    ],
+    "education": [
+      {
+        "degree": "B.F.A. in Interaction Design",
+        "institution": "Placeholder School of Design",
+        "start": "2013-09",
+        "end": "2017-05"
+      }
+    ],
+    "skills": [
+      {
+        "group": "Skills",
+        "items": [
+          "Figma",
+          "Prototyping",
+          "User research",
+          "Design systems",
+          "A/B testing",
+          "Presenting findings",
+          "Excel"
+        ]
+      }
+    ],
+    "languages": [
+      "English (native)",
+      "Hindi (fluent)",
+      "Swedish (basic)"
+    ]
+  }
+}
