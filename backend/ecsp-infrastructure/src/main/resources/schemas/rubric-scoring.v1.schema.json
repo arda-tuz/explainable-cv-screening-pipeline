@@ -1,0 +1,23 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:ecsp:schema:rubric-scoring.v1",
+  "title": "rubric-scoring.v1 answer",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["criteria"],
+  "properties": {
+    "criteria": {
+      "type": "array", "maxItems": 10,
+      "items": {
+        "type": "object", "additionalProperties": false,
+        "required": ["criterion_id", "score", "reason", "evidence_refs"],
+        "properties": {
+          "criterion_id": {"type": "string", "maxLength": 40, "description": "A criterion id of the rubric, for example required_skills."},
+          "score": {"type": "integer", "enum": [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10], "minimum": 0, "maximum": 10},
+          "reason": {"type": "string", "minLength": 1, "maxLength": 300, "description": "One short sentence, at most 30 words."},
+          "evidence_refs": {"type": "array", "maxItems": 20, "items": {"type": "string", "maxLength": 10}}
+        }
+      }
+    }
+  }
+}
