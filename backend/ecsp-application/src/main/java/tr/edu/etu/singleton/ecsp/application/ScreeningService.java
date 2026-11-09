@@ -118,8 +118,9 @@ public final class ScreeningService {
           postings.save(updated); // update; requirement rows replaced
           if (!current
               .requirementIds()
-              .containsAll(updated.requirementIds())) // a requirement was added (13.10)
-          applications.releaseScoredSourceHashes(id); // DEC-APP-15 (b): re-upload allowed
+              .containsAll(updated.requirementIds())) { // a requirement was added (13.10)
+            applications.releaseScoredSourceHashes(id); // DEC-APP-15 (b): re-upload allowed
+          }
           return postingView(updated, lifecyclesOf(id));
         });
   }
