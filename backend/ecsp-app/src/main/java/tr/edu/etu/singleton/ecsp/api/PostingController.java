@@ -28,4 +28,11 @@ public final class PostingController {
   public PostingViewDto getPosting(@PathVariable String postingId) {
     return PostingViewDto.from(service.getPosting(ApiIds.posting(postingId)));
   }
+
+  @GetMapping("/{postingId}/ranking")
+  @Operation(operationId = "getRanking", summary = "Ranked applications of a posting (FR-02.7)")
+  @ApiErrors({404})
+  public RankingViewDto getRanking(@PathVariable String postingId) {
+    return RankingViewDto.from(service.ranking(ApiIds.posting(postingId)));
+  }
 }

@@ -118,7 +118,7 @@ class ArchitectureRulesTest {
     ROOT + ".application.job.JobRepository",
     ROOT + ".application.job.JobItemRow",
     ROOT + ".application.job.ItemOutcome",
-    ROOT + ".application.job.JobView"
+    ROOT + ".application.JobView" // MU3-JOBS: JobView lives in application (3.4.2, DEC-BUILD-16)
   };
 
   // Declared before the rules: a static initializer may not forward-reference a later static field
