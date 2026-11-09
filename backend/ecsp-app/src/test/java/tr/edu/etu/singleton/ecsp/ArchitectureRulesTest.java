@@ -2,6 +2,7 @@ package tr.edu.etu.singleton.ecsp;
 
 import static com.tngtech.archunit.base.DescribedPredicate.not;
 import static com.tngtech.archunit.core.domain.JavaClass.Predicates.resideInAPackage;
+import static com.tngtech.archunit.core.domain.JavaClass.Predicates.resideInAnyPackage;
 import static com.tngtech.archunit.lang.syntax.ArchRuleDefinition.classes;
 import static com.tngtech.archunit.lang.syntax.ArchRuleDefinition.fields;
 import static com.tngtech.archunit.lang.syntax.ArchRuleDefinition.methods;
@@ -97,6 +98,13 @@ class ArchitectureRulesTest {
   static final String HISTORY_REPOSITORY = ROOT + ".port.HistoryRepository";
   // by name: built in S3 (A28)
   static final String GATEWAY_ASSEMBLER = "tr.edu.etu.singleton.ecsp.gateway.LlmGatewayAssembler";
+  // by name: the application.job types of A11 come with MU3-JOBS (S3)
+  static final String[] JOB_PORT_TYPES = {
+    ROOT + ".application.job.JobRepository",
+    ROOT + ".application.job.JobItemRow",
+    ROOT + ".application.job.ItemOutcome",
+    ROOT + ".application.job.JobView"
+  };
 
   // Declared before the rules: a static initializer may not forward-reference a later static field
   // (javac "illegal forward reference"), and no_cycles below uses ECSP_SLICES.
@@ -217,6 +225,19 @@ class ArchitectureRulesTest {
           .dependOnClassesThat()
           .resideInAnyPackage("tools.jackson..", "com.fasterxml.jackson..");
 
+  // A7 jpa_only_in_persistence_adapters - PAT-07; Repository (MU2-PERSIST)
+  @ArchTest
+  static final ArchRule jpa_only_in_persistence_adapters =
+      noClasses()
+          .that()
+          .resideOutsideOfPackage(ROOT + ".infrastructure.persistence..")
+          .should()
+          .dependOnClassesThat(
+              resideInAnyPackage("jakarta.persistence..", "org.springframework.data..")
+                  .or(
+                      resideInAPackage("org.hibernate..")
+                          .and(not(resideInAPackage("org.hibernate.validator..")))));
+
   // A51 ner_libraries_only_in_ner_adapter - PAT-07; Ports and adapters (AR2-NER)
   @ArchTest
   static final ArchRule ner_libraries_only_in_ner_adapter =
@@ -236,6 +257,21 @@ class ArchitectureRulesTest {
           .should()
           .dependOnClassesThat()
           .resideInAPackage(APPLICATION);
+
+  // A11 infrastructure_sees_only_application_ports - Ports and adapters; Layered architecture
+  // (MU2-PERSIST). The allowed types are named by their full names like A28: they come with
+  // MU3-JOBS, a class literal would not compile yet. belongToAnyOfNamed matches nested classes like
+  // belongToAnyOf (JobView.JobCurrentItem, JobView.JobItemFailure).
+  @ArchTest
+  static final ArchRule infrastructure_sees_only_application_ports =
+      noClasses()
+          .that()
+          .resideInAPackage(INFRA)
+          .and()
+          .resideOutsideOfPackage(COMPOSITION)
+          .should()
+          .dependOnClassesThat(
+              resideInAPackage(APPLICATION).and(not(belongToAnyOfNamed(JOB_PORT_TYPES))));
 
   // A12 pipeline_does_not_know_application - Layered architecture; PAT-10 (AL2-PIPELINE)
   @ArchTest
@@ -563,6 +599,18 @@ class ArchitectureRulesTest {
     return DescribedPredicate.describe(
         "calls " + owner.getSimpleName() + "." + names,
         call -> call.getTargetOwner().isEquivalentTo(owner) && names.contains(call.getName()));
+  }
+
+  // belongToAnyOfNamed: used by A11 (MU2-PERSIST); belongToAnyOf by fully qualified name
+  static DescribedPredicate<JavaClass> belongToAnyOfNamed(String... names) {
+    Set<String> tops = Set.of(names);
+    return DescribedPredicate.describe(
+        "belong to any of " + tops,
+        c -> {
+          String n = c.getName();
+          int nested = n.indexOf('$');
+          return tops.contains(nested < 0 ? n : n.substring(0, nested));
+        });
   }
 
   // constructs: used by A21 (BE1-BUILDER) and later rules
