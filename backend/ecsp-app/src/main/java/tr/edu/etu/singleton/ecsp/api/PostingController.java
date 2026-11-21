@@ -55,6 +55,13 @@ public final class PostingController {
     return PostingViewDto.from(service.getPosting(ApiIds.posting(postingId)));
   }
 
+  @GetMapping("/{postingId}/ranking")
+  @Operation(operationId = "getRanking", summary = "Ranked applications of a posting (FR-02.7)")
+  @ApiErrors({404})
+  public RankingViewDto getRanking(@PathVariable String postingId) {
+    return RankingViewDto.from(service.ranking(ApiIds.posting(postingId)));
+  }
+
   @PutMapping(path = "/{postingId}", consumes = MediaType.APPLICATION_JSON_VALUE)
   @Operation(
       operationId = "updatePosting",
