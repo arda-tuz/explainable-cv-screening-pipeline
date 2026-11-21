@@ -6,8 +6,8 @@
 |---|---|
 | Document | **ECSP - Explainable CV Screening Pipeline - Implementation Specification** |
 | File | `bil482-spec.md` (committed as `docs/bil482-spec.md` in the `ecsp/` repository) |
-| Version | 2.15 |
-| Date | 2026-11-06 |
+| Version | 2.16 |
+| Date | 2026-11-21 |
 | Status | Implementation baseline. Normative for the code base from its first commit. The work split and the schedule are kept in `responsibilities.md`, next to this file (19.1). |
 | Team | Singleton |
 | Course | BIL482 Design Patterns, Fall 2026, TOBB ETU (TOBB University of Economics and Technology); instructor Dr. Çiğdem Avcı |
@@ -35,6 +35,7 @@
 | 2.13 | 2026-11-06 | Change request #113: A22 allows an empty rule until the `pipeline` package exists and A23 names `StrategyRegistry` by constant (3.6.2), both only because AR3-PATTESTS lands before AL2-PIPELINE and AR3-SCORING. |
 | 2.14 | 2026-11-06 | Change request #122: every CV created or used for the project is English, always, also in tests, fixtures, demos and manual tries (OD-9, DEC-ENGLISH-ONLY, 1.6, 8.12, 18.10, GR-13 in `responsibilities.md`). Application behaviour does not change. |
 | 2.15 | 2026-11-06 | Change request #122: `OnnxNerDetector` (9.22.4) runs a sentence with a straight apostrophe a second time with the curly one, because the finder loses O'Neill and O'Brien, and retries a sentence when the finder throws `PatternSyntaxException` on a tagged `[`. No other behaviour change. |
+| 2.16 | 2026-11-21 | Change requests #151 and #152, no behaviour change: the specification now describes what the code does. #151: `orval.config.ts` (16.4.2) no longer forces `useQuery`/`useMutation` (Orval 8.38 inverted the hook kinds), the hook kind follows the HTTP method; the design system (16.13, 16.1, 16.3.1, 16.10, 16.11) is the agreed one: full-width layout, flat panels and square corners instead of rounded cards, pine as the one brand colour, Instrument Sans for the UI and Source Serif 4 for CV and model text, skeleton loading, Harvey balls (shape and label, no hue) in `VerdictBadge`, a number with a 0-100 tick scale in `ScoreRing`, a text-only `EmptyState` with a top rule; the accessibility rules (status carries text, AX-3) are unchanged. #152: `ApplicationRecord` calls `listCopy(redactions, Integer.MAX_VALUE, ...)` (14.4.1); interim `ecspClock` bean until MU4-INTEG (3.5.4); A11 names the job port types by fully qualified name (`JOB_PORT_TYPES`, `belongToAnyOfNamed`) and lists `application.JobView` (3.6.2, 3.6.1); `ScreeningServiceTest` holds the full F1-F19 table and becomes an exact match with the last F-method (4.9, 13, 18); `ScreeningService.Collaborators` grows with the F-methods (3.5.3); doclint-safe javadoc of `Sequences` (14.6) and `ApiExceptionHandler.leadingCode` (15.3.4). |
 
 ## Table of Contents
 
@@ -1880,7 +1881,7 @@ Not adopted (decided): Failsafe, Checkstyle, Error Prone / NullAway, Lombok, Map
 
 | Area | Pins (summary) | Complete specification |
 |---|---|---|
-| Front-end | React 19.3.0, Vite 8.3.1, TypeScript 7.0.2 (`tsc` only; fallback 6.0.3), react-router 8.4.0, @tanstack/react-query 5.104.0, Mantine 9.7.0, recharts 3.10.1, zod 4.6.5, orval 8.38.0, react-markdown 10.1.0 + remark-gfm 4.0.1, react-diff-viewer-continued 4.4.0, i18next 26.4.2 + react-i18next 17.0.15, Biome 2.5.14, @tabler/icons-react 3.48.0, Inter + JetBrains Mono variable fonts | 16.1 and `frontend/package.json` (16.1.1) |
+| Front-end | React 19.3.0, Vite 8.3.1, TypeScript 7.0.2 (`tsc` only; fallback 6.0.3), react-router 8.4.0, @tanstack/react-query 5.104.0, Mantine 9.7.0, recharts 3.10.1, zod 4.6.5, orval 8.38.0, react-markdown 10.1.0 + remark-gfm 4.0.1, react-diff-viewer-continued 4.4.0, i18next 26.4.2 + react-i18next 17.0.15, Biome 2.5.14, @tabler/icons-react 3.48.0, Instrument Sans + Source Serif 4 + JetBrains Mono variable fonts | 16.1 and `frontend/package.json` (16.1.1) |
 | Dev container | `eclipse-temurin:21.0.12.1_1-jdk-noble` + apt `tesseract-ocr tesseract-ocr-eng tesseract-ocr-osd libtesseract-dev libleptonica-dev` (Tesseract 5.3.4), Node 24.21.0 (SHA-256 checked), Playwright 1.63.0 system libraries, Claude Code dev container feature `ghcr.io/anthropics/devcontainer-features/claude-code:1.0`, optional Codex CLI | 2.9.3, 17.5 |
 | Test CV recipe (`tools/cv-corpus/`) and `EvalRunner` (`tools/`, not in the reactor) | recipe: LibreOffice `soffice` headless, Chrome/Playwright print-to-PDF, `python-docx`, `pdftoppm` / `img2pdf`, `pdffonts` / `pdftotext` (tooling, not product code); `EvalRunner`: the backend module jars + Jackson 3.1.5 | 2.11 and 18.10 |
 
@@ -4715,7 +4716,7 @@ These signatures are normative for the sections that implement the classes. The 
 | `ExplanationAssembler` | `ExplanationAssembler(PostingRepository, ApplicationRepository, HistoryRepository, ProfileRepository)` (DEC-MEM-06) | 7 |
 | `MarkdownExporter` | `MarkdownExporter()`; `String ranking(RankingDocument)`, `String explanation(ExplanationReport, Instant generatedAt)` (the Facade passes `clock.instant()`, 13.13) | 14 |
 | `SystemFacts` (`application`) | record `(String providerId, String llmTransport, ModelCatalog models, PriceTable prices, BigDecimal budgetLimitUsd, long uploadMaxFileBytes, int uploadMaxPages, boolean ocrEnabled, GuardedOcrEngine ocr, List<String> unavailableDetectors, String appVersion)` (`llmTransport` = `sync`, `batch` or `offline`; `unavailableDetectors` ascending from `NerModels.status()`) | 13 |
-| `ScreeningService.Collaborators` | record `(PostingRepository postings, ApplicationRepository applications, HistoryRepository histories, ProfileRepository profiles, TransactionRunner tx, ApplicationImporter importer, ScreeningJobRunner jobRunner, ScoringStrategyProvider strategies, String defaultStrategyName, ExplanationAssembler explanations, MarkdownExporter markdown, WhatIfSandbox sandbox, Anonymizer anonymizer, PrivacyGate privacyGate, LlmAvailability llmAvailability, SpendLedger spendLedger, SystemFacts systemFacts, Clock clock)`; every component non-null | 13 |
+| `ScreeningService.Collaborators` | record `(PostingRepository postings, ApplicationRepository applications, HistoryRepository histories, ProfileRepository profiles, TransactionRunner tx, ApplicationImporter importer, ScreeningJobRunner jobRunner, ScoringStrategyProvider strategies, String defaultStrategyName, ExplanationAssembler explanations, MarkdownExporter markdown, WhatIfSandbox sandbox, Anonymizer anonymizer, PrivacyGate privacyGate, LlmAvailability llmAvailability, SpendLedger spendLedger, SystemFacts systemFacts, Clock clock)`; every component non-null. The record grows with the work packages: each owner of an F-method (13.5.1) adds the components that method uses, at their position in this list (responsibilities 6.1), because several of the types (importer, explanations, sandbox, ...) arrive only with later work packages; after the last owner has merged, the record equals this list | 13 |
 | `ScreeningService` | `ScreeningService(ScreeningService.Collaborators)` | 13 |
 | `MdcPipelineListener` | `MdcPipelineListener()` | 17 |
 | `EcspStartupGuard` | `EcspStartupGuard(Environment, EcspProperties)` (validates G1-G6, G8, G9, G10 in the constructor; G1 only logs a warning); `IllegalStateException ocrUnavailable(String reason)` (G7 message, returned for `throw`); `void logSummary(Path tessdata /* nullable */)` | 17 |
@@ -4807,6 +4808,7 @@ public class EcspConfiguration {
 
 Spring-side facts the code relies on (verify at scaffold):
 - The persistence adapters (`Jpa*` in `infrastructure.persistence`) and `SpringTransactionRunner` are `@Component` beans (not `@Repository`, AD-DB-1) found by the component scan of `EcspApplication` (root package); their constructors take the shared `EntityManager` (not Spring Data repositories, DEC-DB-03) and, per adapter, `DomainJson`, `MementoStateJson`, `@Qualifier("ecspClock") Clock`, `@Qualifier("ecspJobIds") Supplier<UUID>` and `PlatformTransactionManager` (14.7, AD-DB-1), all declared above or by Boot. The shared `EntityManager` needs the `entityManagerFactory`, which Boot creates after the Flyway initializer, so the adapters exist only after Flyway has migrated the database. Hence `start()` sees the migrated schema.
+- **Interim `ecspClock` (before MU4-INTEG).** The persistence adapters inject `@Qualifier("ecspClock") Clock`, but the 3.5.4 body needs `EcspAssembly.Overrides`, which exists only after the integration morning. Until then `EcspConfiguration` declares `Clock ecspClock()` returning `Clock.tick(Clock.systemUTC(), Duration.ofMillis(1))` with a `TODO(MU4-INTEG)`, so the Spring context of MU2-PERSIST starts; MU4-INTEG replaces it with the body listed above.
 - `ecspClock` and EcspAssembly step 1 evaluate the identical expression over the same `Overrides` bean (DEC-DB-15 allows this instead of passing the bean), so both wrap one base clock; no other `Clock` or `Supplier<UUID>` bean exists in the context, and the qualifiers make the injection points explicit.
 - The `JobRepository` bean injected into `ecspAssembly` is the raw `JpaJobRepository`; `EcspAssembly` wraps it in the plain-Java `TransactionalJobRepository` (step 9, DEC-APP-07), which is not a Spring bean.
 - `BuildProperties` (Boot `org.springframework.boot.info`) exists when the `build-info` goal ran (the `build-info` execution of the `spring-boot-maven-plugin` in 2.5.4); without it the version is `dev`.
@@ -4857,7 +4859,7 @@ One test class `backend/ecsp-app/src/test/java/tr/edu/etu/singleton/ecsp/Archite
 | A8 | `jackson_only_at_the_json_edges` | Jackson 3 (`tools.jackson..`, `com.fasterxml.jackson..` annotations) only in `infrastructure.json`, `.llm`, `.persistence`, `api`, `infrastructure.config` | PAT-07 | PAT-07 |
 | A9 | `web_stack_only_in_api_and_config` | Spring Web and Jakarta Servlet only in `api..` and `infrastructure.config..` | AD-2 | Layered architecture; Client-server |
 | A10 | `ports_do_not_know_application` | `port..` never depends on `application..` | DEC-ARC-03, R4 | Ports and adapters |
-| A11 | `infrastructure_sees_only_application_ports` | `infrastructure..` (minus config) depends on `application..` only through `JobRepository`, `JobItemRow`, `ItemOutcome`, `JobView` and its nested `JobView.JobCurrentItem` and `JobView.JobItemFailure` (the JPA adapter builds `JobView` with `current = null`; `belongToAnyOf` matches nested classes) | DEC-ARC-03, R7 | Ports and adapters; Layered architecture |
+| A11 | `infrastructure_sees_only_application_ports` | `infrastructure..` (minus config) depends on `application..` only through `JobRepository`, `JobItemRow`, `ItemOutcome`, `JobView` and its nested `JobView.JobCurrentItem` and `JobView.JobItemFailure` (the JPA adapter builds `JobView` with `current = null`; the types are named by fully qualified name in `JOB_PORT_TYPES` and matched by `belongToAnyOfNamed`, like A28, because they arrive with MU3-JOBS after the rule is enabled; `JobView` is `application.JobView`, 3.4.2; nested classes match) | DEC-ARC-03, R7 | Ports and adapters; Layered architecture |
 | A12 | `pipeline_does_not_know_application` | no domain class depends on `application..`, `api..`, `infrastructure..` | PAT-10 (dependency inversion), AD-2 | Layered architecture; PAT-10 |
 | A13 | `facade_is_the_only_entry` | `api..` depends on pure-module classes only if they are value types (records, enums, exceptions, `StrategyParameters`, `StageChange`, `CandidateFact`) or `ScreeningService`; this admits every type section 15 maps (15.4.2, 15.4.4): `anonymization.PiiFinding`, the `explanation` records and `GapSubject`, `sandbox.WhatIfComparison` / `CriterionDelta` / `PolicySubstitution`, `history.StageChange` / `StageRecord` / `ScreeningRun` / `RedactedSummary`, `kernel.PipelineFailure` | PAT-05, DEC-ARC-08 | PAT-05; H-5; Value Object |
 | A14 | `filters_extend_the_template` | top-level `*Filter` classes in `pipeline.filters` are assignable to `AbstractPipelineFilter` | PAT-01, PAT-09 | PAT-01; PAT-09; Pipes and filters |
@@ -4929,6 +4931,10 @@ class ArchitectureRulesTest {
     static final String REQUEST_FACTORY = ROOT + ".oracle.LlmRequestFactory";                          // by name: A32 and A33 come first
     static final String STRATEGY_REGISTRY = ROOT + ".scoring.StrategyRegistry";
     static final String SCREENING_SERVICE = ROOT + ".application.ScreeningService";                    // by name: built in S2 by MU2-FACADE (A35)
+    // by name: the job port types of A11 are built by MU3-JOBS, one sprint after MU2-PERSIST enables the rule
+    static final String[] JOB_PORT_TYPES = {
+            ROOT + ".application.job.JobRepository", ROOT + ".application.job.JobItemRow",
+            ROOT + ".application.job.ItemOutcome", ROOT + ".application.JobView"};                   // JobView lives in application (3.4.2, DEC-BUILD-16)
 
     // Declared before the rules: a static initializer may not forward-reference a later static field (javac
     // "illegal forward reference"), and no_cycles below uses ECSP_SLICES.
@@ -5018,7 +5024,7 @@ class ArchitectureRulesTest {
     @ArchTest static final ArchRule infrastructure_sees_only_application_ports = noClasses()
             .that().resideInAPackage(INFRA).and().resideOutsideOfPackage(COMPOSITION)
             .should().dependOnClassesThat(resideInAPackage(APPLICATION)
-                    .and(not(belongToAnyOf(JobRepository.class, JobItemRow.class, ItemOutcome.class, JobView.class))));
+                    .and(not(belongToAnyOfNamed(JOB_PORT_TYPES))));
 
     @ArchTest static final ArchRule pipeline_does_not_know_application = noClasses().that().resideInAnyPackage(DOMAIN)
             .should().dependOnClassesThat().resideInAnyPackage(APPLICATION, API, INFRA);
@@ -5177,6 +5183,16 @@ class ArchitectureRulesTest {
                 .or(assignableTo(StrategyParameters.class)).or(assignableTo(StageChange.class))
                 .or(assignableTo(CandidateFact.class))
                 .as("a value type");
+    }
+
+    /** Like {@code belongToAnyOf} for fully qualified names (nested classes match through their top-level class); used by A11. */
+    static DescribedPredicate<JavaClass> belongToAnyOfNamed(String... names) {
+        Set<String> tops = Set.of(names);
+        return DescribedPredicate.describe("belong to any of " + tops, c -> {
+            String n = c.getName();
+            int nested = n.indexOf('$');
+            return tops.contains(nested < 0 ? n : n.substring(0, nested));
+        });
     }
 
     static DescribedPredicate<JavaConstructorCall> constructs(Class<?>... types) {
@@ -7049,7 +7065,7 @@ public final class ScreeningService {
 |---|---|---|
 | E2E | every class of the acceptance suite (`UC01_SubmitAndAnonymizeApplicationTest`, `UC02_ScreenApplicationTest`, `UC03_ConfigureScoringStrategyTest`, `UC04_ExplainCandidateScoreTest`) | all four use cases are served through the facade only |
 | ArchUnit | `facade_is_the_only_entry` (section 3 rule A13, DEC-ARC-08: `..api..` may depend on pure-module classes only if they are value types (records, enums, sealed value interfaces, exceptions) or `application.ScreeningService`) | controllers cannot bypass the facade |
-| Demonstration test | `ScreeningServiceTest` (ecsp-application, package `application`) | reflection: `ScreeningService` is `final`, has exactly one public constructor `(ScreeningService.Collaborators)` and exactly the public methods of the table above, carries no annotation from outside `java..`, and every component type of `Collaborators` comes from ecsp-domain or ecsp-application (no `infrastructure` type) |
+| Demonstration test | `ScreeningServiceTest` (ecsp-application, package `application`) | reflection: `ScreeningService` is `final`, has exactly one public constructor `(ScreeningService.Collaborators)` and exactly the public methods of the table above (until the owner of the last F-method has merged, the test holds the full F1-F19 table, checks that every public method is in it and that the delivered methods have their signatures), carries no annotation from outside `java..`, and every component type of `Collaborators` comes from ecsp-domain or ecsp-application (no `infrastructure` type) |
 
 ### 4.10 PAT-06 Singleton - strategy registry (enum, immutable catalog)
 
@@ -33782,7 +33798,7 @@ The E2E tests are Playwright for Java + `@SpringBootTest(RANDOM_PORT)` + WireMoc
 | AC-13-14 | What-if leaves the row counts of `screening_run`, `profile_snapshot`, `stage_record`, `run_entry`, `candidate_profile` and the `application` row (incl. `version`) unchanged; what-if on an ANONYMIZED application -> 409 | FR-04.5, AT-09 | E2E `whatIfLeavesOfficialRowsUnchanged`, `whatIfOnlyForScored` |
 | AC-13-15 | Ranking order: descending score, ties by ascending id, ranks 1..n; unscored rows follow by ascending id with `rank = null`; `counts` buckets add up to `total` minus in-progress rows | FR-02.7 | E2E `rankingOrderAndTieBreak` |
 | AC-13-16 | After killing the JVM during a job (test helper: `EcspAssembly.close()` without grace + new context on the same data directory): the job is `FAILED`, its pending items `SKIPPED`, the SCREENING application `STAGE_FAILED` with `[RETRY, EXPLAIN]`, its running run finished | DEC-PAT-45 | E2E `RestartRecoveryTest.unfinishedJobIsFailedAndApplicationRetryable` |
-| AC-13-17 | `ScreeningService` is `final`, has exactly one public constructor `(Collaborators)` and exactly the public methods F1-F19, carries no non-JDK annotation | PAT-05 | demonstration `ScreeningServiceTest` (4.9) |
+| AC-13-17 | `ScreeningService` is `final`, has exactly one public constructor `(Collaborators)` and exactly the public methods F1-F19 (while some F-methods are not merged yet the test holds the full table, checks that every public method is in it and that the delivered ones have their signatures), carries no non-JDK annotation | PAT-05 | demonstration `ScreeningServiceTest` (4.9) |
 | AC-13-18 | Invoker isolation: with a fake receiver throwing for item 2 the job records FAILED/`ERR-STAGE-FAILED` and still runs item 3; an outcome with `ERR-LLM-BUDGET-EXHAUSTED` skips the rest; the board is empty afterwards; an empty submit is rejected; `view` of an unknown id throws `NotFoundException("ERR-JOB-NOT-FOUND")` | PAT-11, FR-02.8 | demonstration `ScreeningJobRunnerTest` (4.15), with an in-memory `JobRepository` fake (its `view` builds `failures` from the recorded FAILED outcomes, as the `JobView` invariant `failures.size() == failedItems` requires) and a pass-through `TransactionRunner` fake |
 | AC-13-19 | Receiver units: a fake `HistoryRepository` throwing in unit B leads to the compensating unit C (application retryable, run finished `STAGE_FAILED`); a throwing `inherit` in unit A writes nothing and reports the exception's code | DEC-APP-01, PAT-11 (Receiver), Unit of Work | demonstration `ApplicationScreenerTest` (`application.job`, 4.2.4) |
 | AC-13-20 | Every log line of this section matches 17.3 L5 and contains none of the SC-2 canaries | NFR-06, AT-10 | E2E `LogLeakTest.noPiiInRawLogEvents` (E2E-68) |
@@ -34313,7 +34329,8 @@ public record ApplicationRecord(ApplicationId id, PostingId postingId, Applicati
         if (failureCode != null) matches(failureCode, ERROR_CODE, "ApplicationRecord.failureCode");
         notNull(createdAt, "ApplicationRecord.createdAt");
         notNull(updatedAt, "ApplicationRecord.updatedAt");
-        redactions = listCopy(redactions, "ApplicationRecord.redactions");
+        // No cap: a review (9.17.1) may add spans, so RedactionSpan.MAX_SPANS is not used; Invariants has no unbounded listCopy.
+        redactions = listCopy(redactions, Integer.MAX_VALUE, "ApplicationRecord.redactions");
         check(anonymizedCv != null || redactions.isEmpty(), "ApplicationRecord.redactions", "no redaction spans without a stored CV");
     }
 
@@ -35039,7 +35056,7 @@ Common rules for every adapter of this subsection:
 ```java
 package tr.edu.etu.singleton.ecsp.infrastructure.persistence;
 
-/** NEXT VALUE FOR <seq> (DEC-DB-04). Not a pattern participant. */
+/** {@code NEXT VALUE FOR <seq>} (DEC-DB-04). Not a pattern participant. */
 final class Sequences {
     private Sequences() { }
     static long next(EntityManager em, String sequence) {
@@ -37113,7 +37130,7 @@ public final class ApiExceptionHandler {
         return ResponseEntity.status(status).contentType(MediaType.APPLICATION_PROBLEM_JSON).body(body);
     }
 
-    /** "ERR-X", "ERR-X <detail>" and "ERR-X: <detail>" -> "ERR-X"; anything else (incl. "ERR-Xy...") -> empty. */
+    /** "ERR-X", "ERR-X &lt;detail&gt;" and "ERR-X: &lt;detail&gt;" -> "ERR-X"; anything else (incl. "ERR-Xy...") -> empty. */
     private static Optional<String> leadingCode(String message) {
         if (message == null) return Optional.empty();
         Matcher m = ERROR_CODE.matcher(message);
@@ -39018,7 +39035,7 @@ Versions are the exact pins of the table below (DEC-STACK, 1.7.2; verified 2026-
 | Text diff (lazy, what-if only) | react-diff-viewer-continued | 4.4.0 |
 | i18n | i18next + react-i18next | 26.4.2 + 17.0.15 |
 | Icons | @tabler/icons-react | 3.48.0 |
-| Fonts (self-hosted) | @fontsource-variable/inter, @fontsource-variable/jetbrains-mono | 5.3.0 |
+| Fonts (self-hosted) | @fontsource-variable/instrument-sans, @fontsource-variable/jetbrains-mono, @fontsource-variable/source-serif-4 | 5.3.0, 5.3.0, 5.3.1 |
 | Lint + format | @biomejs/biome | 2.5.14 |
 
 Not used (decided): MSW and Faker mocks (the backend `dev` profile with `FakeLlmClient` of section 10 is the offline mock), ESLint/typescript-eslint, TanStack Table, Tailwind, Redux/Zustand, axe-core npm (accessibility is checked in Java Playwright, 16.17), Vitest and Testing Library (no front-end unit tests, DEC-TEST-16).
@@ -39046,8 +39063,9 @@ Not used (decided): MSW and Faker mocks (the backend `dev` profile with `FakeLlm
     "check": "npm run typecheck && npm run lint"
   },
   "dependencies": {
-    "@fontsource-variable/inter": "5.3.0",
+    "@fontsource-variable/instrument-sans": "5.3.0",
     "@fontsource-variable/jetbrains-mono": "5.3.0",
+    "@fontsource-variable/source-serif-4": "5.3.1",
     "@mantine/charts": "9.7.0",
     "@mantine/code-highlight": "9.7.0",
     "@mantine/core": "9.7.0",
@@ -39231,7 +39249,7 @@ CSS files are excluded because Biome does not understand `postcss-preset-mantine
   </body>
 </html>
 ```
-`public/favicon.svg`: a 32x32 monochrome "E" glyph in brand shade 7 (`#28538A`); no other static assets.
+`public/favicon.svg`: a 32x32 monochrome "E" glyph in the pine brand shade 7 (`#1E5C55`); no other static assets.
 
 ### 16.3 Folder structure (`frontend/src`)
 
@@ -39298,8 +39316,9 @@ Module boundary rules (checked in code review; Biome has no import-boundary rule
 #### 16.3.1 `src/main.tsx` (import order matters)
 
 ```tsx
-import '@fontsource-variable/inter';
+import '@fontsource-variable/instrument-sans';
 import '@fontsource-variable/jetbrains-mono';
+import '@fontsource-variable/source-serif-4';
 import '@mantine/core/styles.css';            // must be the first Mantine style sheet
 import '@mantine/charts/styles.css';
 import '@mantine/code-highlight/styles.css';
@@ -39367,7 +39386,9 @@ export default defineConfig({
       override: {
         mutator: { path: './src/api/http.ts', name: 'httpFetch' },
         fetch: { includeHttpResponseReturnType: false },
-        query: { useQuery: true, useMutation: true, signal: true },
+        // Orval 8.38: useQuery/useMutation flags invert the hook kinds (GET -> mutation); defaults give
+        // use<OperationId> queries for GET and mutations otherwise (16.4.2 [verify at scaffold] (b)).
+        query: { signal: true },
       },
     },
   },
@@ -39378,12 +39399,16 @@ export default defineConfig({
       client: 'zod',
       target: './src/api/generated/zod/ecsp.zod.ts',
       clean: true,
-      override: { zod: { generate: { body: true, param: false, query: false, header: false, response: false } } },
+      override: {
+        zod: {
+          generate: { body: true, param: false, query: false, header: false, response: false },
+        },
+      },
     },
   },
 });
 ```
-[verify at scaffold] (a) with `includeHttpResponseReturnType: false` generated fetchers return the DTO directly and errors thrown by `httpFetch` reach TanStack Query; fallback: default return type plus a thin `.data` unwrap in `http.ts`. (b) Orval derives GET hooks as `use<OperationId>` and mutation hooks as `use<OperationId>`, query-key helpers as `get<OperationId>QueryKey`, URL helpers as `get<OperationId>Url`.
+[verify at scaffold] (a) with `includeHttpResponseReturnType: false` generated fetchers return the DTO directly and errors thrown by `httpFetch` reach TanStack Query; fallback: default return type plus a thin `.data` unwrap in `http.ts`. (b) the hook kind is inferred from the HTTP method (GET -> query hook, other methods -> mutation hook), so the config must not force it: with `useQuery: true, useMutation: true` Orval 8.38 generates inverted kinds (GET operations become mutations and the other way round) and the client does not type-check against the pages (change request #151); query and mutation hooks are both named `use<OperationId>`, query-key helpers as `get<OperationId>QueryKey`, URL helpers as `get<OperationId>Url`.
 
 #### 16.4.3 Operations used by the UI (operationIds, hooks, facade methods)
 
@@ -40085,7 +40110,7 @@ The UI never invents error wording for server-side rules: the displayed sentence
 | ECSP  Explainable CV Screening   | Postings |      [Fake LLM] claude-haiku-5-5  LLM cost $0.42 of $50.00 |
 |                                                    [i System]  [? Help]  [moon/sun]  [Sign out]        |
 +------------------------------------------------------------------------------------------------------+
-| <main id="main" tabindex="-1">  Container size="xl", padding-inline 24 px, padding-block 24 px        |
+| <main id="main" tabindex="-1">  full width, padding-inline 16 / 24 / 40 px, padding-block 24 px        |
 |   (page content)                                                                                     |
 +------------------------------------------------------------------------------------------------------+
 ```
@@ -40159,18 +40184,18 @@ export const STATUS_META = {
 
 | Status | Colour family (tokens 16.13.2) | Icon (Tabler 3.48.0) | Label (en.json) | Hint, cause + next step (NFR-01) |
 |---|---|---|---|---|
-| RECEIVED | neutral (gray) | IconInbox | Received | Import did not finish. Upload the file again. |
-| ANONYMIZED | info (blue) | IconShieldCheck | Anonymized | Ready for screening. |
-| NEEDS_REVIEW | warning (amber) | IconAlertTriangle | Needs review | Check the anonymized text, then confirm or reject it. |
-| REJECTED_UNPARSEABLE | danger (red) | IconFileOff | Unreadable file | No readable text was found. Export the CV again as a PDF with selectable text and upload it. |
-| REJECTED_BY_REVIEWER | danger (red) | IconBan | Rejected in review | A reviewer rejected this application. It will not be screened. |
-| SCREENING | progress (indigo, animated icon) | IconLoader2 (rotates) | Screening | Screening is running. This page updates automatically. |
-| SCORED | success (green) | IconCircleCheck | Scored | Open the explanation to see why it got this score. |
-| LLM_UNAVAILABLE | alert (orange-red) | IconPlugConnectedX | AI service unavailable | The AI service could not be reached. Retry later; no partial score was saved. |
-| LLM_INVALID_OUTPUT | alert (orange-red) | IconAlertOctagon | AI output invalid | The AI answer was invalid twice. Retry; if it repeats, contact the administrator. |
-| STAGE_FAILED | danger (red) | IconCircleX | Processing failed | A processing step failed. Retry screening, or upload the file again if it failed during import. |
+| RECEIVED | neutral | IconInbox | Received | Import did not finish. Upload the file again. |
+| ANONYMIZED | info | IconShieldCheck | Anonymized | Ready for screening. |
+| NEEDS_REVIEW | warning | IconAlertTriangle | Needs review | Check the anonymized text, then confirm or reject it. |
+| REJECTED_UNPARSEABLE | danger | IconFileOff | Unreadable file | No readable text was found. Export the CV again as a PDF with selectable text and upload it. |
+| REJECTED_BY_REVIEWER | danger | IconBan | Rejected in review | A reviewer rejected this application. It will not be screened. |
+| SCREENING | progress (animated icon) | IconLoader2 (rotates) | Screening | Screening is running. This page updates automatically. |
+| SCORED | success | IconCircleCheck | Scored | Open the explanation to see why it got this score. |
+| LLM_UNAVAILABLE | alert | IconPlugConnectedX | AI service unavailable | The AI service could not be reached. Retry later; no partial score was saved. |
+| LLM_INVALID_OUTPUT | alert | IconAlertOctagon | AI output invalid | The AI answer was invalid twice. Retry; if it repeats, contact the administrator. |
+| STAGE_FAILED | danger | IconCircleX | Processing failed | A processing step failed. Retry screening, or upload the file again if it failed during import. |
 
-The three red statuses and the two orange-red statuses are told apart by icon and label, never by hue alone (WCAG 1.4.1). Icon names are [verify at scaffold] against 3.48.0; a missing name is replaced by the nearest Tabler icon and the table above updated.
+The `danger` statuses and the `alert` statuses are told apart by icon and label, never by hue alone (WCAG 1.4.1). Icon names are [verify at scaffold] against 3.48.0; a missing name is replaced by the nearest Tabler icon and the table above updated.
 
 `StatusBadge` props:
 
@@ -40180,7 +40205,7 @@ The three red statuses and the two orange-red statuses are told apart by icon an
 | `size` | `'sm' \| 'md'` | `'md'` | `sm` = 22 px high (tables), `md` = 26 px |
 | `withHint` | `boolean` | `false` | renders the hint as visible `Text size="sm" c="dimmed"` below the badge |
 
-Rendering contract: Mantine `Badge` with `radius="sm"`, `tt="none"`, `leftSection` = icon (`aria-hidden`, 14 px), text = label; attributes `data-status={status}`, `data-testid="status-badge"`; colours from CSS variables `--ecsp-status-<family>-fg|bg|border` (16.13.2); animated icon uses class `ecsp-spin` (`animation: ecsp-spin 1.2s linear infinite`, disabled under `prefers-reduced-motion: reduce`). Badges are not interactive.
+Rendering contract: Mantine `Badge` with `radius="sm"`, `tt="none"`, `leftSection` = icon (`aria-hidden`, 14 px), text = label; attributes `data-status={status}`, `data-testid="status-badge"`; colours from CSS variables `--ecsp-status-<family>-fg|bg|border` (16.13.2, selected by the `data-family` attribute of the badge); animated icon uses class `ecsp-spin` (`animation: ecsp-spin 1.2s linear infinite`, disabled under `prefers-reduced-motion: reduce`). Badges are not interactive.
 
 #### 16.11.2 Other enum badges (`enumMeta.ts`, same exhaustive `satisfies` rule)
 
@@ -40190,7 +40215,7 @@ Constants in `enumMeta.ts` (shape `{ family, icon, labelKey }`, each `as const s
 |---|---|
 | `JobStatusBadge` (`JobStatus`) | QUEUED neutral IconClock "Queued"; RUNNING progress IconLoader2 (rotates) "Running"; COMPLETED success IconCircleCheck "Completed"; COMPLETED_WITH_FAILURES warning IconAlertTriangle "Completed with failures"; FAILED danger IconCircleX "Failed" |
 | `StageStatusBadge` (`StageStatus` or `null`) | COMPLETED success IconCheck "Completed"; FAILED danger IconX "Failed"; `null` record neutral IconMinus "Not run" |
-| `VerdictBadge` (`Verdict`) | MET success IconCheck "Met"; PARTIAL warning IconCircleHalf2 "Partially met"; NOT_MET danger IconX "Not met" |
+| `VerdictBadge` (`Verdict`) | Harvey ball (16 px SVG, `aria-hidden`, one ink colour) plus text label in a `span` with `data-verdict`; no `Badge` and no hue: MET full circle "Met"; PARTIAL outlined circle with the right half filled "Partially met"; NOT_MET outlined empty circle "Not met". Shape and label carry the meaning (`VERDICT_META` in `enumMeta.ts` still names a family and icon per verdict) |
 | `RequirementKindBadge` (`RequirementKind`) | REQUIRED info IconAsterisk "Required"; PREFERRED neutral IconStar "Preferred" |
 | `ReviewReason` (text list, no badge) | OCR_LOW_CONFIDENCE "Low OCR confidence"; ANONYMIZATION_UNCERTAIN "Possible personal data left in the text"; PII_BLOCKED_BY_GUARD "Blocked by the privacy guard before an AI call" |
 | `ExtractionMethod` (text) | OFFICE_TEXT "Document text"; PDF_TEXT_LAYER "PDF text"; OCR "OCR"; MIXED "PDF text + OCR" |
@@ -40206,13 +40231,13 @@ Constants in `enumMeta.ts` (shape `{ family, icon, labelKey }`, each `as const s
 | Component | Props | Behaviour |
 |---|---|---|
 | `PageHeader` | `title: string; level?: 1 \| 2; actions?: ReactNode; description?: ReactNode` | Heading with `data-route-heading`; actions right-aligned, wrap below on narrow screens |
-| `EmptyState` | `title: string; text: string; action?: { label: string; onClick?: () => void; to?: string }` | Text only, no illustration: `Paper withBorder p="xl"`, h3 title, one sentence, at most one primary action |
+| `EmptyState` | `title: string; text: string; action?: { label: string; onClick?: () => void; to?: string }` | Text only, no illustration, no card: a top rule (`--ecsp-border-subtle`) with vertical padding `xl`, h3 title, one sentence (max width 60ch), at most one primary action |
 | `ErrorState` | `error: unknown; onRetry?: () => void` | `Alert color="red" icon={IconAlertCircle}` title from `problemTitle(error)`, body = `detail` (or transport text); for a 5xx with a problem body also `errorCode` and "Request id: <requestId>" in mono (16.9); Retry button when `onRetry` |
-| `LoadingState` | `rows?: number; variant: 'table' \| 'cards' \| 'text'` | `Skeleton` placeholders; container has `aria-busy="true"` and a visually hidden "Loading..." text |
+| `LoadingState` | `rows?: number; variant: 'table' \| 'cards' \| 'text'` | `Skeleton` placeholders (class `ecsp-skeleton`, 16.13.5); container has `aria-busy="true"` and a visually hidden "Loading..." text |
 | `ConfirmModal` | `opened: boolean; title: string; body: ReactNode; confirmLabel: string; cancelLabel?: string; danger?: boolean; loading?: boolean; onConfirm(): void; onCancel(): void` | Mantine `Modal centered`, focus starts on the cancel button for `danger`, Esc = cancel, focus returns to the trigger |
-| `ScoreRing` | `value: number \| null; size?: number` | `RingProgress` (brand colour) with centre text `formatScore(value)` ("86.5") and `aria-label="Score 86.5 out of 100"`; `null` renders "-" with `aria-label="Not scored"`. The ring fill uses the server value directly (0..100) |
+| `ScoreRing` | `value: number \| null; size?: number` | no ring: the number `formatScore(value)` ("86.5", tabular figures) above a 0-100 tick scale (a tick every 10 %) with one 2 px mark at the server value (clamped to 0..100); the box has `role="img"` and `aria-label="Score 86.5 out of 100"`; `null` renders "-" without a mark and `aria-label="Not scored"`. The name `ScoreRing` is kept for the component |
 | `JsonPanel` | `title: string; value: unknown \| string; defaultExpandDepth?: number` | Mantine `JsonViewer` (`withCopy`, `rootName={title}` for the ARIA tree name, `defaultExpandDepth` default 2, `collapseStringsAfterLength` 160). A string value is parsed with `JSON.parse` (P5); on failure it is shown in `<Code block>` with the note "Not valid JSON" |
-| `EvidenceQuote` | `text: string` | `<blockquote>` styled with a 3 px left border (`--ecsp-border-input`), italic off (inherits `lang="en"` of the document; all CV text is English, DEC-ENGLISH-ONLY); preceded by visually hidden "Evidence quote:" |
+| `EvidenceQuote` | `text: string` | `<blockquote>` styled with a 3 px left border (`--mantine-color-default-border`), italic off (inherits `lang="en"` of the document; all CV text is English, DEC-ENGLISH-ONLY); preceded by visually hidden "Evidence quote:" |
 | `CvText` | `text: string; findings?: PiiFinding[]; redactions?: RedactionSpan[]` | Scrollable region (`role="region"`, `aria-label="Anonymized CV text"`, `tabIndex=0`, max-height 60vh), `white-space: pre-wrap`, body font 16 px. With findings: text is split at the server offsets (P6); each finding span is `<mark data-finding-key>` followed by a visually hidden "(personal data: <TokenType label>)". With redactions: each placeholder span is wrapped in `<span data-redaction-index tabIndex=0>` with a subtle dotted underline; hover or focus opens a `Tooltip` listing its `DetectorChip`s ("Redacted by: Rules, NER 0.93"), the same list is the span's `aria-describedby` text. Overlapping finding and redaction spans never occur (a finding lies in unredacted text); if the server ever sends overlapping offsets the finding wins and the redaction tooltip is dropped |
 | `DetectorChip` | `provenance: DetectorProvenance` | Mantine `Badge variant="outline" size="xs"` with the `PiiDetectorId` label (16.11.2) and, when `score` is not null, the score with two decimals ("NER 0.93", P2 formatting of a server value); neutral family, no colour meaning |
 | `ReviewDrawer` | `applicationId: number \| null; onClose(): void` | 16.12.3.4 |
@@ -40718,153 +40743,81 @@ Acceptance mapping: AT-09 (timeline shows each stage's change and record incl. f
 
 ### 16.13 Design system (Mantine theme and tokens)
 
-Principles: calm corporate look, information-dense, flat (borders instead of shadows), one brand blue, colour never the only carrier of meaning, WCAG 2.2 AA everywhere (most text pairs reach AAA), light and dark schemes both first-class. Contrast ratios below were computed with the WCAG 2.x relative-luminance formula for every token pair of this section, including the status families (2026-10-13).
+Principles: calm, information-dense, flat and full width (regions are separated by tone and thin rules, not by rounded cards or shadows), one brand colour (pine), verdicts and statuses carry shape, icon and text rather than hue (AX-3, WCAG 1.4.1), WCAG 2.2 AA everywhere, light and dark schemes both first-class. The team agreed this direction in October 2026; it replaced the earlier blue, card-based design (change request #151). Contrast ratios below were computed with the WCAG 2.x relative-luminance formula for the token pairs of this section.
 
 #### 16.13.1 Surface, text and brand tokens
 
 | Token (CSS variable) | Light | Dark | Contrast / use |
 |---|---|---|---|
-| `--ecsp-bg-page` | #F5F7FA | #0F141A | page background (`body`) |
-| `--ecsp-bg-surface` = `--mantine-color-body` | #FFFFFF | #171D25 | cards, header, inputs, charts |
-| `--ecsp-bg-subtle` | #EEF3FA | #1E2733 | table header, hover row; muted text on it 5.15 / 5.34 |
-| `--ecsp-border-subtle` | #CBD2DC | #2B3440 | card edges, dividers (decorative) |
-| `--ecsp-border-input` = `--mantine-color-default-border` | #7B8696 | #6F7B8C | input borders 3.69 / 3.95 on surface (WCAG 1.4.11 >= 3) |
-| `--ecsp-text` = `--mantine-color-text` | #1A2433 | #E6EAF0 | 15.62 / 14.04 on surface |
-| `--ecsp-text-secondary` | #445064 | #AEB8C6 | 8.15 / 8.45 |
-| `--ecsp-text-muted` = `--mantine-color-dimmed`, `--mantine-color-placeholder` | #5B6778 | #8F9BAB | 5.74 / 6.01 (replaces Mantine's failing default greys) |
-| `--ecsp-link` = `--mantine-color-anchor` | #28538A | #8EB2DE | 7.79 / 7.73 |
-| `--ecsp-danger-text` | #B42318 | #F29B9B | 6.57 / 8.02 (field errors) |
-| `--ecsp-focus-ring` | #28538A | #6A97D0 | 2 px outline, offset 2 px; 7.26 on page light, 5.61 on surface dark |
-| Brand tuple `brand` (10 shades) | `#EEF4FB #D9E6F6 #B6CEEB #8EB2DE #6A97D0 #4B7DBD #386CAD #28538A #1F4270 #173258` | same tuple | `primaryShade` light 7 (#28538A, white text 7.79), dark 6 (#386CAD, white text 5.36) |
+| `--ecsp-bg-page` = `--mantine-color-body` | #FFFFFF | #161D1B | page background (`body`) and reading area |
+| `--ecsp-bg-panel` | #F1F3EF | #1C2522 | side regions, table heads, status badge background |
+| `--ecsp-bg-subtle` | #E4E9E4 | #263230 | skeleton blocks; muted text on it 4.96 / 5.52 |
+| `--ecsp-border-subtle` | #D9DFDA | #2E3A36 | rules and dividers (decorative) |
+| `--mantine-color-default-border` | #7A8A84 | #6F7E78 | input borders 3.62 / 4.02 on the page (WCAG 1.4.11 >= 3) |
+| `--mantine-color-text` | #22302D | #E3EAE7 | 13.74 / 14.02 on the page |
+| `--ecsp-text-secondary` | #3F4B47 | #C2CCC8 | 9.10 / 10.41 |
+| `--mantine-color-dimmed`, `--mantine-color-placeholder` | #58655F | #9DAAA5 | 6.10 / 7.12 (replaces Mantine's failing default greys) |
+| `--mantine-color-anchor` | #1E5C55 | #7CCFC2 | 7.73 / 9.43 |
+| `--ecsp-danger-text` | #A12A2A | #F2A3A0 | 7.29 / 8.58 (field errors) |
+| `--ecsp-focus-ring` | #1E5C55 | #7CCFC2 | 2 px outline, offset 2 px (`global.css`); 7.73 / 9.43 |
+| `--ecsp-shine` | rgba(255, 255, 255, 0.65) | rgba(255, 255, 255, 0.07) | skeleton shimmer highlight |
+| `--ecsp-font-reading` | `'Source Serif 4 Variable', Georgia, 'Times New Roman', serif` (both schemes) | | font of `.ecsp-reading` (16.13.4) |
+| Brand tuple `pine` (10 shades) | `#EAF4F2 #D2E9E5 #A8D6CE #7CCFC2 #4FAE9F #358F81 #26756A #1E5C55 #174A44 #103733` | same tuple | `primaryShade` light 7 (#1E5C55, white text 7.73), dark 3 (#7CCFC2, dark text 9.43 through `autoContrast`) |
 
 #### 16.13.2 Status colour tokens
 
-Each family defines `--ecsp-status-<family>-fg`, `-bg` and `-border` (`border` = `color-mix(in srgb, var(--ecsp-status-<family>-fg) 35%, transparent)`, decorative because the badge text carries the meaning; badge background vs surface is only about 1.2:1).
+Each family defines `--ecsp-status-<family>-fg` and `-bg` (`cssVariables.ts`) and `-border` (`tokens.css`: `color-mix(in srgb, var(--ecsp-status-<family>-fg) 30%, transparent)`, decorative because the badge text and icon carry the meaning). Hue no longer separates the families: every family uses the secondary ink on the panel tone, except `warning` ("needs your action"), which uses the brand tint. The family names stay as the keys of `StatusFamily`; what a status means is told by its icon and label (16.11.1).
 
 | Family | Statuses | Light fg / bg | Ratio | Dark fg / bg | Ratio |
 |---|---|---|---|---|---|
-| neutral (gray) | RECEIVED, job QUEUED, stage Not run, PREFERRED | #3D4756 / #E8ECF1 | 7.92 | #C2CBD8 / #2A323D | 7.91 |
-| info (blue) | ANONYMIZED, REQUIRED | #1F4E8C / #E3EDFA | 7.03 | #9CC2F0 / #16304F | 7.25 |
-| warning (amber) | NEEDS_REVIEW, COMPLETED_WITH_FAILURES, PARTIAL, fake provider | #7A4A00 / #FFF0D0 | 6.64 | #F5C76B / #3F2F0E | 8.17 |
-| progress (indigo, animated icon) | SCREENING, job RUNNING | #3730A3 / #E8E7FB | 8.16 | #B9B5F5 / #25215A | 7.61 |
-| success (green) | SCORED, job COMPLETED, stage COMPLETED, MET, from cache | #14663A / #E0F3E6 | 6.06 | #7FD4A0 / #12361F | 7.52 |
-| danger (red) | REJECTED_UNPARSEABLE, REJECTED_BY_REVIEWER, STAGE_FAILED, job FAILED, stage FAILED, NOT_MET | #9B1C1C / #FBE1E1 | 6.58 | #F29B9B / #431818 | 7.19 |
-| alert (orange-red) | LLM_UNAVAILABLE, LLM_INVALID_OUTPUT, "AI service unavailable" header badge | #8A3410 / #FDE6D8 | 6.78 | #F2A27B / #40210F | 7.09 |
+| neutral, info, progress, success, danger, alert | every status of 16.11.1 and 16.11.2 that names one of these families | #3F4B47 / #F1F3EF | 8.15 | #C2CCC8 / #1C2522 | 9.55 |
+| warning | NEEDS_REVIEW, COMPLETED_WITH_FAILURES, fake provider | #1E5C55 / #EAF4F2 | 6.89 | #7CCFC2 / #1D3632 | 7.11 |
 
-Status colours are never reused as chart series colours.
+`.ecsp-status-badge[data-family=<family>]` maps the family variables to `color`, `background-color` and `border` of the badge (`tokens.css`). Verdicts do not use a badge (16.11.2).
 
 #### 16.13.3 Chart tokens
 
-| Token | Light (on #FFFFFF) | Dark (on #171D25) | Use |
+| Token | Light | Dark | Use |
 |---|---|---|---|
-| `--ecsp-chart-1` (blue) | #2a78d6 (4.26:1) | #3987e5 (4.66:1) | single-series charts; "Official" |
-| `--ecsp-chart-2` (orange) | #eb6834 (3.20:1) | #d95926 (4.36:1) | "What-if" |
+| `--ecsp-chart-1` (pine) | #1E5C55 (7.73:1 on #FFFFFF) | #7CCFC2 (9.43:1 on #161D1B) | single-series charts; "Official" |
+| `--ecsp-chart-2` (copper) | #B0632B (4.50:1) | #E0A06E (7.69:1) | "What-if" |
 
-Rules (validated palette): at most two series at once; charts sit on the surface colour; visible legend for two series; value labels on bars; an equivalent data table next to every chart; axis ink = `--ecsp-text-muted`; 2 px gap between adjacent bars; no dual axes; "Official" is always blue.
+Rules: at most two series at once; charts sit on the page colour; visible legend for two series; value labels on bars; an equivalent data table next to every chart; 2 px gap between adjacent bars; no dual axes; "Official" is always `--ecsp-chart-1`.
 
 #### 16.13.4 Typography
 
 | Role | Font | Size / line height | Weight |
 |---|---|---|---|
-| UI body (tables, forms) | Inter Variable | 0.875 rem / 1.25 rem (14/20 px), component default `size="sm"` | 400 |
-| Reading text (justification, CV text, explanations) | Inter Variable | 1 rem / 1.5 rem (16/24), max width 70ch | 400 |
-| Caption (non-essential only) | Inter Variable | 0.75 rem / 1 rem (12/16) | 400 |
-| h1 / h2 / h3 / h4 | Inter Variable | 1.75/2.25, 1.375/1.875, 1.125/1.625, 1/1.5 rem | 600 |
-| Mono (IDs, prompt ids, error codes, JSON, hashes) | JetBrains Mono Variable | 0.8125 rem / 1.25 rem | 400 |
+| UI (tables, forms, headings) | Instrument Sans Variable, then `'Segoe UI'`, system-ui, sans-serif | Mantine sizes, component default `size="sm"` | 400 |
+| Reading text (CV text, justifications, evidence quotes, anonymized text; class `.ecsp-reading`) | Source Serif 4 Variable, then Georgia, `'Times New Roman'`, serif (`--ecsp-font-reading`) | 1.05 rem / 1.6, max width 68ch | 400 |
+| h1 / h2 / h3 / h4 | Instrument Sans Variable | 1.75/2.2, 1.3/1.8, 1.1/1.6, 1/1.5 rem | 700 |
+| Mono (IDs, prompt ids, error codes, JSON, hashes) | JetBrains Mono Variable, then `ui-monospace`, `'SFMono-Regular'`, Menlo, monospace | Mantine default | 400 |
 
-Rules: `font-variant-numeric: tabular-nums` in tables and counters; rem units everywhere (WCAG 1.4.4); no fixed text container heights (WCAG 1.4.12); no CSS `text-transform: uppercase` on data (case is part of the data); fonts self-hosted through Fontsource (latin + latin-ext subsets cover accented names such as `José` or `Zoë`), no third-party font request.
+Rules: `font-variant-numeric: tabular-nums` in tables and counters (`table`, `.ecsp-tabular`); rem units everywhere (WCAG 1.4.4); no fixed text container heights (WCAG 1.4.12); no CSS `text-transform: uppercase` on data (case is part of the data); fonts self-hosted through Fontsource and imported first in `main.tsx` (16.3.1), no third-party font request. Words from the CV or from the AI are set in the serif, the interface around them in the sans.
 
 #### 16.13.5 Spacing, radius, elevation, density, motion, breakpoints
 
 | Aspect | Decision |
 |---|---|
-| Spacing scale (4 px grid) | Mantine keys remapped: `xs` 4 px, `sm` 8 px, `md` 12 px, `lg` 16 px, `xl` 24 px. Page gutter 24 px (16 px below 36em), section gap 24 px, card padding 16 px |
-| Radius | `xs` 2, `sm` 4, `md` 6, `lg` 8, `xl` 12 px; `defaultRadius: 'sm'`; badges 4 px (rectangular) |
-| Elevation | no shadow on cards (border `--ecsp-border-subtle`); one shadow `md` = `0 4px 12px rgba(16, 24, 40, 0.08)` for drawers, modals, popovers, menus |
-| Table density | `verticalSpacing="xs"` (4 px), `horizontalSpacing="sm"` (8 px), font 14 px, `stickyHeader` with `stickyHeaderOffset={56}`, `highlightOnHover`, no zebra striping, numeric columns right-aligned |
+| Layout | full width, no centred container: `AppShell` with `padding={0}` and a 56 px header; the page content sits in a `Box` with padding-inline 16 px (below 48em), 24 px (from 48em) and 40 px (from 75em), padding-block 24 px |
+| Spacing scale (4 px grid) | Mantine keys remapped: `xs` 4 px, `sm` 8 px, `md` 12 px, `lg` 16 px, `xl` 24 px |
+| Radius | `xs` 0, `sm` 2, `md` 4, `lg` 4, `xl` 4 px; `defaultRadius: 'xs'` (square); `Paper` has radius 0 and no border by default; enum badges use `radius="sm"` |
+| Elevation | no shadow on panels (tone and `--ecsp-border-subtle` rules separate regions); one shadow `md` = `0 6px 18px rgba(20, 30, 28, 0.10)` for drawers, modals, popovers, menus |
+| Table density | `verticalSpacing="sm"` (8 px), `horizontalSpacing="sm"` (8 px), `stickyHeaderOffset={56}`, `highlightOnHover`, no zebra striping, numeric columns right-aligned |
 | Target size | every interactive control >= 24 x 24 CSS px (ActionIcon `md` = 28 px, Button `sm` = 30 px) |
-| Motion | `respectReducedMotion: true`; transitions 120-200 ms; only motion: spinner/rotating SCREENING icon, both stopped under `prefers-reduced-motion: reduce` |
+| Loading | skeleton placeholders: `Skeleton` with `animate: false` and class `ecsp-skeleton` (tone `--ecsp-bg-subtle`, a CSS shimmer of 1.3 s that runs only under `prefers-reduced-motion: no-preference`); `LoadingState` (16.11.3) |
+| Motion | `respectReducedMotion: true`; the only motion is the rotating SCREENING / RUNNING icon (`ecsp-spin`) and the skeleton shimmer, both off under `prefers-reduced-motion: reduce` |
 | Breakpoints | Mantine defaults xs 36em, sm 48em, md 62em, lg 75em, xl 88em; desktop-first, reflow to 320 CSS px; wide tables scroll inside `Table.ScrollContainer` (allowed by WCAG 1.4.10 for data tables) |
 | Empty-state illustrations | none: text only (`EmptyState`) |
 | Colour scheme | `defaultColorScheme="auto"` (follows the OS); header toggle; both schemes are covered by E2E screenshots |
 
-#### 16.13.6 `src/theme/theme.ts` and `src/theme/cssVariables.ts`
+#### 16.13.6 Theme files
 
-The listing shows both files one after the other: everything up to `export const theme` is `theme.ts`; the `status` helper and `cssVariablesResolver` are `cssVariables.ts` (which imports `type CSSVariablesResolver` from `@mantine/core`).
+`src/theme/theme.ts` (`createTheme`): `primaryColor: 'pine'`, `primaryShade: { light: 7, dark: 3 }`, `colors: { pine }` (16.13.1), `autoContrast: true`, `respectReducedMotion: true`, fonts and heading sizes of 16.13.4 (heading weight `'700'`), spacing and radius of 16.13.5, `shadows.md`, and these component defaults: `Table` (`verticalSpacing: 'sm'`, `horizontalSpacing: 'sm'`, `highlightOnHover: true`, `stickyHeaderOffset: 56`), `Button`, `TextInput` and `NumberInput` (`size: 'sm'`), `ActionIcon` (`size: 'md'`, `variant: 'subtle'`), `Badge` (`size: 'md'`, `radius: 'xs'`, `tt: 'none'`), `Paper` (`withBorder: false`, `shadow: undefined`, `radius: 0`), `Notification` (`withBorder: true`), `Skeleton` (`animate: false`, `className: 'ecsp-skeleton'`).
 
-```ts
-import { createTheme, type CSSVariablesResolver, type MantineColorsTuple } from '@mantine/core';
+`src/theme/cssVariables.ts` exports `cssVariablesResolver: CSSVariablesResolver`: `variables` holds `--ecsp-font-reading`; `light` and `dark` hold the other variables of 16.13.1 to 16.13.3 with the values listed there (a helper `status(fg, bg, family)` writes the `--ecsp-status-<family>-fg|bg` pair of each family). The tables above are the values; no listing is repeated.
 
-const brand: MantineColorsTuple = ['#EEF4FB', '#D9E6F6', '#B6CEEB', '#8EB2DE', '#6A97D0',
-  '#4B7DBD', '#386CAD', '#28538A', '#1F4270', '#173258'];
-
-export const theme = createTheme({
-  primaryColor: 'brand',
-  primaryShade: { light: 7, dark: 6 },
-  colors: { brand },
-  autoContrast: true,
-  respectReducedMotion: true,
-  fontFamily: "'Inter Variable', system-ui, -apple-system, 'Segoe UI', sans-serif",
-  fontFamilyMonospace: "'JetBrains Mono Variable', ui-monospace, 'SFMono-Regular', Menlo, monospace",
-  headings: {
-    fontFamily: "'Inter Variable', system-ui, sans-serif",
-    fontWeight: '600',
-    sizes: {
-      h1: { fontSize: '1.75rem', lineHeight: '2.25rem' },
-      h2: { fontSize: '1.375rem', lineHeight: '1.875rem' },
-      h3: { fontSize: '1.125rem', lineHeight: '1.625rem' },
-      h4: { fontSize: '1rem', lineHeight: '1.5rem' },
-    },
-  },
-  spacing: { xs: '0.25rem', sm: '0.5rem', md: '0.75rem', lg: '1rem', xl: '1.5rem' },
-  radius: { xs: '0.125rem', sm: '0.25rem', md: '0.375rem', lg: '0.5rem', xl: '0.75rem' },
-  defaultRadius: 'sm',
-  shadows: { md: '0 4px 12px rgba(16, 24, 40, 0.08)' },
-  components: {
-    Table: { defaultProps: { verticalSpacing: 'xs', horizontalSpacing: 'sm', highlightOnHover: true, stickyHeaderOffset: 56 } },
-    Button: { defaultProps: { size: 'sm' } },
-    ActionIcon: { defaultProps: { size: 'md', variant: 'subtle' } },
-    TextInput: { defaultProps: { size: 'sm' } },
-    NumberInput: { defaultProps: { size: 'sm' } },
-    Badge: { defaultProps: { size: 'md', radius: 'sm', tt: 'none' } },
-    Paper: { defaultProps: { withBorder: true, shadow: undefined } },
-    Notification: { defaultProps: { withBorder: true } },
-  },
-});
-
-const status = (fg: string, bg: string, family: string) => ({
-  [`--ecsp-status-${family}-fg`]: fg, [`--ecsp-status-${family}-bg`]: bg,
-});
-
-export const cssVariablesResolver: CSSVariablesResolver = () => ({
-  variables: {},
-  light: {
-    '--mantine-color-body': '#FFFFFF', '--mantine-color-text': '#1A2433',
-    '--mantine-color-dimmed': '#5B6778', '--mantine-color-placeholder': '#5B6778',
-    '--mantine-color-default-border': '#7B8696', '--mantine-color-anchor': '#28538A',
-    '--ecsp-bg-page': '#F5F7FA', '--ecsp-bg-subtle': '#EEF3FA', '--ecsp-border-subtle': '#CBD2DC',
-    '--ecsp-text-secondary': '#445064', '--ecsp-danger-text': '#B42318', '--ecsp-focus-ring': '#28538A',
-    '--ecsp-chart-1': '#2a78d6', '--ecsp-chart-2': '#eb6834',
-    ...status('#3D4756', '#E8ECF1', 'neutral'), ...status('#1F4E8C', '#E3EDFA', 'info'),
-    ...status('#7A4A00', '#FFF0D0', 'warning'), ...status('#3730A3', '#E8E7FB', 'progress'),
-    ...status('#14663A', '#E0F3E6', 'success'), ...status('#9B1C1C', '#FBE1E1', 'danger'),
-    ...status('#8A3410', '#FDE6D8', 'alert'),
-  },
-  dark: {
-    '--mantine-color-body': '#171D25', '--mantine-color-text': '#E6EAF0',
-    '--mantine-color-dimmed': '#8F9BAB', '--mantine-color-placeholder': '#8F9BAB',
-    '--mantine-color-default-border': '#6F7B8C', '--mantine-color-anchor': '#8EB2DE',
-    '--ecsp-bg-page': '#0F141A', '--ecsp-bg-subtle': '#1E2733', '--ecsp-border-subtle': '#2B3440',
-    '--ecsp-text-secondary': '#AEB8C6', '--ecsp-danger-text': '#F29B9B', '--ecsp-focus-ring': '#6A97D0',
-    '--ecsp-chart-1': '#3987e5', '--ecsp-chart-2': '#d95926',
-    ...status('#C2CBD8', '#2A323D', 'neutral'), ...status('#9CC2F0', '#16304F', 'info'),
-    ...status('#F5C76B', '#3F2F0E', 'warning'), ...status('#B9B5F5', '#25215A', 'progress'),
-    ...status('#7FD4A0', '#12361F', 'success'), ...status('#F29B9B', '#431818', 'danger'),
-    ...status('#F2A27B', '#40210F', 'alert'),
-  },
-});
-```
-`global.css`: `body { background-color: var(--ecsp-bg-page); }`, `html { scroll-padding-top: calc(var(--app-shell-header-height, 56px) + 16px); }`, `:focus-visible { outline: 2px solid var(--ecsp-focus-ring); outline-offset: 2px; }`, `table { font-variant-numeric: tabular-nums; }`. `tokens.css`: the `-border` mixes, `.ecsp-status-badge` rules reading `data-status` family classes, `@keyframes ecsp-spin`, and `@media (prefers-reduced-motion: reduce) { .ecsp-spin { animation: none; } }`. [verify at scaffold] Mantine 9 variable names used by the resolver; check both schemes visually in the first E2E screenshots.
+`src/theme/global.css`: `body` background `--ecsp-bg-page`; `html { scroll-padding-top: calc(var(--app-shell-header-height, 56px) + 16px); }`; `:focus-visible { outline: 2px solid var(--ecsp-focus-ring); outline-offset: 2px; }`; `table` and `.ecsp-tabular` tabular figures; `.ecsp-reading`; `.ecsp-visually-hidden`. `src/theme/tokens.css`: the `-border` mixes, the `.ecsp-status-badge[data-family]` rules, `.ecsp-harvey` (16 x 16 px, colour `--mantine-color-text`), `.ecsp-skeleton` with `@keyframes ecsp-shimmer`, and `@keyframes ecsp-spin` with `.ecsp-spin` (`animation: none` under `prefers-reduced-motion: reduce`). `main.tsx` imports `tokens.css` after all Mantine style sheets and then `global.css` (16.3.1). [verify at scaffold] Mantine 9 variable names used by the resolver; check both schemes visually in the first E2E screenshots.
 
 ### 16.14 Accessibility requirements (WCAG 2.2 AA)
 
@@ -41101,7 +41054,7 @@ All user-facing behaviour is verified by Playwright for Java 1.63.0 tests in `ec
 - **Java (ecsp-app):** `tr.edu.etu.singleton.ecsp.api.SpaForwardController`, `tr.edu.etu.singleton.ecsp.infrastructure.config.SpaResourceConfig` (normative code in 16.16.2 rule 5; listed in 3.4.4), test `tr.edu.etu.singleton.ecsp.api.OpenApiContractTest` (tag `e2e`) with system property `ecsp.openapi.write`; Maven property `frontend.dir` (same spelling in 2.5.4).
 - **Front-end files and modules:** all paths in 16.3 (e.g. `src/api/http.ts` with `httpFetch`, `ApiError` (incl. `requestId`) and type re-exports of the generated `ProblemDetail`, `FieldError`; `src/api/upload.ts` with `importApplicationsNeutral`; `src/app/useJobPolling.ts`, `invalidate.ts`, `problem.ts`, `authToken.ts`, `unauthorized.ts`, `safeNext.ts`, `format.ts`, `download.ts`), `src/app/limits.ts` (`UPLOAD_MAX_REQUEST_BYTES` = 209715200), constants `UPLOAD_MIME_TYPES` and `UPLOAD_ACCEPT` in `src/api/upload.ts`, component `DetectorChip`, i18n keys `help.uploadFormats`, `reviewDetail.DETECTOR_UNAVAILABLE`, `reviewDetail.DETECTOR_DISAGREEMENT`, `reviewDetail.OCR_ORIGIN`, namespaces `documentKind.*` and `piiDetector.*`, Vite dev-container settings (`server.host`, `preview.host`, polling via `CHOKIDAR_USEPOLLING` / `VITE_USE_POLLING`), `src/app/fieldErrors.ts` (`toFormPath`), `applyFieldErrors` option `stripPrefix`, meta tables `JOB_STATUS_META`, `STAGE_STATUS_META`, `VERDICT_META`, `REQUIREMENT_KIND_META`, Settings section "Re-score existing applications" (16.12.5 rule 6a), components of 16.11 (`StatusBadge`, `STATUS_META`, `StatusFamily`, `JobStatusBadge`, `StageStatusBadge`, `VerdictBadge`, `RequirementKindBadge`, `ScoreRing`, `JsonPanel`, `EvidenceQuote`, `CvText`, `ReviewDrawer`, `JobProgressPanel`, `MarkdownPreviewDrawer`, `WeightedParametersForm`, `RubricParametersForm`, `StrategyParametersForm`, `WeightTotal`, `ContributionChart`, `ContributionTable`, `InfoList`, `SystemInfoBar`, `HelpPopover`, `PageHeader`, `EmptyState`, `ErrorState`, `LoadingState`, `ConfirmModal`, `SkipLink`, `RouteFocus`), constant `UI_LOCALE`.
 - **Browser storage / URL contract:** sessionStorage key `ecsp.accessToken`; search params `next`, `new`, `edit`, `review`, `job`, `tab`; upload part names `file-<n>.<ext>`; download names `ecsp-ranking-posting-<id>.md`, `ecsp-explanation-<displayId>.md`.
-- **Design tokens:** `--ecsp-bg-page`, `--ecsp-bg-surface`, `--ecsp-bg-subtle`, `--ecsp-border-subtle`, `--ecsp-border-input`, `--ecsp-text`, `--ecsp-text-secondary`, `--ecsp-text-muted`, `--ecsp-link`, `--ecsp-danger-text`, `--ecsp-focus-ring`, `--ecsp-status-<neutral|info|warning|progress|success|danger|alert>-<fg|bg|border>`, `--ecsp-chart-1`, `--ecsp-chart-2`, Mantine colour `brand`, CSS class `ecsp-spin`.
+- **Design tokens:** `--ecsp-bg-page`, `--ecsp-bg-panel`, `--ecsp-bg-subtle`, `--ecsp-border-subtle`, `--ecsp-text-secondary`, `--ecsp-danger-text`, `--ecsp-focus-ring`, `--ecsp-shine`, `--ecsp-font-reading`, `--ecsp-status-<neutral|info|warning|progress|success|danger|alert>-<fg|bg|border>`, `--ecsp-chart-1`, `--ecsp-chart-2`, the Mantine variables `--mantine-color-body|text|dimmed|placeholder|default-border|anchor` set by the resolver, Mantine colour `pine`, CSS classes `ecsp-spin`, `ecsp-status-badge`, `ecsp-harvey`, `ecsp-skeleton`, `ecsp-reading`, `ecsp-tabular`, `ecsp-visually-hidden`.
 - **E2E locator hooks:** `data-testid` values `upload-input`, `upload-row-<n>`, `redaction`, `status-badge`, `ranking-row-<displayId>`, `job-progress`, `stage-<Stage>`, `snapshot-<Stage>`, `llm-call`, `what-if-result`; attributes `data-status`, `data-error-code`, `data-detectors`, `data-job-status`, `data-stage-status`, `data-redacted`, `data-cached`.
 - **Explanation tab `score`:** fifth tab "Score" (value `score`), added to the four tabs Timeline, Evidence, LLM calls and What-if. Tab URL values `timeline`, `evidence`, `llm`, `score`, `what-if`.
 - **UI-only display state:** stage "Not run" (a `StageExplanation` with `record = null`); it is not a backend enum value.
@@ -44123,7 +44076,7 @@ Rules: PD-1 JUnit Jupiter 6 + AssertJ only (the whitelist of DEC-BUILD-02); hand
 
 | Class (package) | PAT | Cases |
 |---|---|---|
-| `ScreeningServiceTest` (`application`) | PAT-05; H-5; Layered architecture | reflection: `ScreeningService` is `final`, has exactly one public constructor `(ScreeningService.Collaborators)` and exactly the public methods F1..F19 of 13 (names and parameter types), carries no annotation from outside `java..`, every component type of `Collaborators` comes from ecsp-domain or ecsp-application (AC-13-17) |
+| `ScreeningServiceTest` (`application`) | PAT-05; H-5; Layered architecture | reflection: `ScreeningService` is `final`, has exactly one public constructor `(ScreeningService.Collaborators)` and exactly the public methods F1..F19 of 13 (names and parameter types; the test holds the full table, checks that every public method is in it and that the delivered methods have their signatures, and the owner of the last F-method switches it to an exact match), carries no annotation from outside `java..`, every component type of `Collaborators` comes from ecsp-domain or ecsp-application (AC-13-17) |
 | `ScreeningJobRunnerTest` (`application.job`) | PAT-11; PAT-10 | fake receiver and in-memory `JobRepository`: (a) items execute in order on one thread; (b) a receiver throwing for item 2 -> `FAILED`/`ERR-STAGE-FAILED`, item 3 still runs; (c) an outcome with `ERR-LLM-BUDGET-EXHAUSTED` skips the rest; (d) the progress board is empty after the job; (e) an empty submit is rejected (AC-13-18) |
 | `ApplicationScreenerTest` (`application.job`) | PAT-11 (Receiver); Unit of Work | a fake `HistoryRepository` throwing in unit B leads to the compensating unit C (application retryable, run finished `STAGE_FAILED`); a throwing `inherit` in unit A writes nothing and reports the exception's code (AC-13-19); a `Refused` plan at execution time records `SKIPPED` (DEC-PAT-31) |
 
