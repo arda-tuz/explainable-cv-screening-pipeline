@@ -39249,7 +39249,7 @@ CSS files are excluded because Biome does not understand `postcss-preset-mantine
   </body>
 </html>
 ```
-`public/favicon.svg`: a 32x32 monochrome "E" glyph in brand shade 7 (`#28538A`); no other static assets.
+`public/favicon.svg`: a 32x32 monochrome "E" glyph in the pine brand shade 7 (`#1E5C55`); no other static assets.
 
 ### 16.3 Folder structure (`frontend/src`)
 
