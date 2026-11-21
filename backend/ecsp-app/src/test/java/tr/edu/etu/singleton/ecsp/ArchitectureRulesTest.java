@@ -218,6 +218,21 @@ class ArchitectureRulesTest {
           .resideInAnyPackage(
               "java.net.http..", "java.sql..", "java.util.logging..", "java.beans..", "java.rmi..");
 
+  // A8 jackson_only_at_the_json_edges - PAT-07 (MU2-JSON)
+  @ArchTest
+  static final ArchRule jackson_only_at_the_json_edges =
+      noClasses()
+          .that()
+          .resideOutsideOfPackages(
+              ROOT + ".infrastructure.json..",
+              ROOT + ".infrastructure.llm..",
+              ROOT + ".infrastructure.persistence..",
+              API,
+              COMPOSITION)
+          .should()
+          .dependOnClassesThat()
+          .resideInAnyPackage("tools.jackson..", "com.fasterxml.jackson..");
+
   // A51 ner_libraries_only_in_ner_adapter - PAT-07; Ports and adapters (AR2-NER)
   @ArchTest
   static final ArchRule ner_libraries_only_in_ner_adapter =
