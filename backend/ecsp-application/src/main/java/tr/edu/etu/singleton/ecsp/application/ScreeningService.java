@@ -1,5 +1,6 @@
 package tr.edu.etu.singleton.ecsp.application;
 
+import java.time.Clock;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -37,12 +38,16 @@ public final class ScreeningService {
       PostingRepository postings,
       ApplicationRepository applications,
       TransactionRunner tx,
-      ScoringStrategyProvider strategies) {
+      ScoringStrategyProvider strategies,
+      String defaultStrategyName,
+      Clock clock) {
     public Collaborators {
       Objects.requireNonNull(postings);
       Objects.requireNonNull(applications);
       Objects.requireNonNull(tx);
       Objects.requireNonNull(strategies);
+      Objects.requireNonNull(defaultStrategyName);
+      Objects.requireNonNull(clock);
     }
   }
 
@@ -50,6 +55,8 @@ public final class ScreeningService {
   private final ApplicationRepository applications;
   private final TransactionRunner tx;
   private final ScoringStrategyProvider strategies;
+  private final String defaultStrategyName;
+  private final Clock clock;
 
   public ScreeningService(Collaborators c) {
     Objects.requireNonNull(c);
@@ -57,9 +64,95 @@ public final class ScreeningService {
     this.applications = c.applications();
     this.tx = c.tx();
     this.strategies = c.strategies();
+    this.defaultStrategyName = c.defaultStrategyName();
+    this.clock = c.clock();
   }
 
   // ================================================================ postings (F1-F4, F13)
+
+  public PostingView createPosting(CreatePostingCommand cmd) {
+    Objects.requireNonNull(cmd);
+    StrategyDescriptor d = descriptor(defaultStrategyName); // LLM_RUBRIC by default
+    StrategyConfig config = new StrategyConfig(d.name(), d.defaultParameters());
+    JobPosting created =
+        tx.inTransaction(
+            () -> {
+              JobPosting p =
+                  JobPosting.create(
+                      postings.nextId(),
+                      cmd.title(),
+                      cmd.description(),
+                      cmd.minYearsExperience(),
+                      cmd.requirements(),
+                      config,
+                      clock.instant());
+              requireValid(StrategyBinding.of(p), config); // POSTING rules incl. (5.4.5)
+              postings.save(p); // insert (no row with this id yet)
+              return p;
+            });
+    LOG.log(
+        System.Logger.Level.INFO,
+        "event=posting.created postingId="
+            + created.id().value()
+            + " requirements="
+            + created.requirements().size());
+    return postingView(created, List.of()); // no application yet
+  }
+
+  public PostingView updatePosting(PostingId id, UpdatePostingCommand cmd) {
+    Objects.requireNonNull(id);
+    Objects.requireNonNull(cmd);
+    return tx.inTransaction(
+        () -> {
+          JobPosting current = requirePosting(id);
+          JobPosting updated =
+              current.withContent(
+                  cmd.title(),
+                  cmd.description(),
+                  cmd.minYearsExperience(),
+                  cmd.requirements(),
+                  clock.instant());
+          requireValid(
+              StrategyBinding.of(updated),
+              updated.strategyConfig()); // e.g. ERR-WEIGHT-REDISTRIBUTION
+          postings.save(updated); // update; requirement rows replaced
+          if (!current
+              .requirementIds()
+              .containsAll(updated.requirementIds())) { // a requirement was added (13.10)
+            applications.releaseScoredSourceHashes(id); // DEC-APP-15 (b): re-upload allowed
+          }
+          return postingView(updated, lifecyclesOf(id));
+        });
+  }
+
+  public List<PostingSummary> listPostings() {
+    return tx.readOnly(
+        () -> {
+          Map<String, String> labels = labels();
+          return postings.findAll().stream()
+              .map(
+                  p -> {
+                    Map<CountBucket, Integer> b =
+                        CountBucket.tally(lifecyclesOf(p.id())); // header rows only (DEC-DB-13)
+                    return new PostingSummary(
+                        p.id(),
+                        p.title(),
+                        p.strategyConfig().strategyName(),
+                        labels.getOrDefault(
+                            p.strategyConfig().strategyName(), p.strategyConfig().strategyName()),
+                        p.requirements().size(),
+                        p.required().size(),
+                        p.preferred().size(),
+                        CountBucket.total(b),
+                        b.get(CountBucket.SCORED),
+                        b.get(CountBucket.PENDING),
+                        b.get(CountBucket.NEEDS_REVIEW),
+                        b.get(CountBucket.FAILED),
+                        p.updatedAt());
+                  })
+              .toList();
+        });
+  }
 
   public PostingView getPosting(PostingId id) {
     Objects.requireNonNull(id);
