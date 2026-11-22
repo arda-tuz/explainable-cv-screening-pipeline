@@ -212,6 +212,7 @@ public final class SectionSplitter {
         "profile",
         "professional profile",
         "about me",
+        "about",
         "objective",
         "career objective",
         "personal statement");

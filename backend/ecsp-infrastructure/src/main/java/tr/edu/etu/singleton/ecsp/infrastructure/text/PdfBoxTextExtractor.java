@@ -9,6 +9,7 @@ import java.util.List;
 import java.util.Objects;
 import java.util.Set;
 import java.util.function.Supplier;
+import javax.imageio.ImageIO;
 import org.apache.pdfbox.Loader;
 import org.apache.pdfbox.io.IOUtils;
 import org.apache.pdfbox.pdmodel.PDDocument;
@@ -58,6 +59,7 @@ public final class PdfBoxTextExtractor implements TextExtractor {
     this.preprocessor = Objects.requireNonNull(preprocessor);
     this.sections = Objects.requireNonNull(sections);
     this.dpi = dpi;
+    ImageIO.setUseCache(false); // DEC-EXT-15: before any image decoding
   }
 
   @Override
@@ -71,14 +73,13 @@ public final class PdfBoxTextExtractor implements TextExtractor {
     long chars = 0;
     PDDocument pdf = open(document);
     try {
-      metadata = metadataValues(pdf);
-      PDFTextStripper stripper = newStripper();
-      PDFRenderer renderer = new PDFRenderer(pdf);
-      renderer.setSubsamplingAllowed(true); // PDFBox FAQ: bounded memory for huge embedded images
-      int count = pdf.getNumberOfPages();
+      metadata = pdfbox(() -> metadataValues(pdf));
+      PDFTextStripper stripper = pdfbox(PdfBoxTextExtractor::newStripper);
+      PDFRenderer renderer = pdfbox(() -> newRenderer(pdf));
+      int count = pdfbox(pdf::getNumberOfPages);
       for (int index = 0; index < count; index++) {
         PDPage page = pageAt(pdf, index);
-        linkTargets(page, links);
+        pdfbox(() -> linkTargets(page, links));
         PageImageScanner.Stats stats = PageImageScanner.scan(page);
         images += stats.drawnImages();
         PageInput input =
@@ -104,6 +105,31 @@ public final class PdfBoxTextExtractor implements TextExtractor {
         texts, images, new DocumentHints(document.fileName(), metadata, links));
   }
 
+  /** A PDFBox call whose RuntimeException is translated like an IOException (PAT-07 pitfall 3). */
+  @FunctionalInterface
+  private interface PdfBoxCall<T> {
+    T call() throws IOException;
+  }
+
+  /**
+   * Runs one PDFBox call; its RuntimeException becomes an IOException and so ERR-DOCUMENT-UNREADABLE.
+   * Only library calls go through here: the chain's OcrFailedException and UncheckedIOException and
+   * invariant errors of ECSP records (bugs, STAGE_FAILED) are never translated.
+   */
+  private static <T> T pdfbox(PdfBoxCall<T> call) throws IOException {
+    try {
+      return call.call();
+    } catch (RuntimeException e) {
+      throw new IOException(UNREADABLE, e);
+    }
+  }
+
+  private static PDFRenderer newRenderer(PDDocument pdf) {
+    PDFRenderer renderer = new PDFRenderer(pdf);
+    renderer.setSubsamplingAllowed(true); // PDFBox FAQ: bounded memory for huge embedded images
+    return renderer;
+  }
+
   /** Information dictionary Author, Title, Subject: anonymization seeds only (DEC-EXT-05), never text. */
   private static List<String> metadataValues(PDDocument pdf) {
     PDDocumentInformation info = pdf.getDocumentInformation();
@@ -114,7 +140,7 @@ public final class PdfBoxTextExtractor implements TextExtractor {
   }
 
   /** URI targets of the page's link annotations (seeds only; the visible link text is extracted as usual). */
-  private static void linkTargets(PDPage page, List<String> out) throws IOException {
+  private static List<String> linkTargets(PDPage page, List<String> out) throws IOException {
     for (PDAnnotation a : page.getAnnotations())
       if (out.size() < MAX_LINKS
           && a instanceof PDAnnotationLink link
@@ -125,6 +151,7 @@ public final class PdfBoxTextExtractor implements TextExtractor {
         // translation
         if (!target.isEmpty() && target.length() <= DocumentHints.MAX_VALUE_CHARS) out.add(target);
       }
+    return out;
   }
 
   private static PDDocument open(SourceDocument document) {

@@ -187,9 +187,17 @@ public final class TikaOfficeTextExtractor implements TextExtractor {
     return new UncheckedIOException(TEXT_TOO_LONG, new IOException(TEXT_TOO_LONG));
   }
 
-  /** Collects hyperlink targets (XHTML a/@href that Tika emits for w:hyperlink and text:a); text passes through unchanged. */
+  /**
+   * Collects hyperlink targets (XHTML a/@href that Tika emits for w:hyperlink and text:a). Text passes
+   * through unchanged, with two separators Tika leaves out: a line break after h1..h6 (ODT text:h
+   * would otherwise run into the next paragraph) and a space between two adjacent spans (ODT image
+   * title and description).
+   */
   private static final class LinkCollector extends ContentHandlerDecorator {
+    private static final Set<String> HEADINGS = Set.of("h1", "h2", "h3", "h4", "h5", "h6");
+
     private final Set<String> targets = new LinkedHashSet<>(); // a DOCX hyperlink can appear twice
+    private boolean afterSpan; // the last event was the end of a span
 
     LinkCollector(ContentHandler next) {
       super(next);
@@ -198,6 +206,8 @@ public final class TikaOfficeTextExtractor implements TextExtractor {
     @Override
     public void startElement(String uri, String localName, String qName, Attributes atts)
         throws SAXException {
+      if ("span".equals(localName) && afterSpan) super.characters(new char[] {' '}, 0, 1);
+      afterSpan = false;
       if ("a".equals(localName) && targets.size() < MAX_LINKS) {
         String href = atts.getValue("href");
         // longer targets would break the DocumentHints invariant (MAX_VALUE_CHARS); such a link is
@@ -208,6 +218,19 @@ public final class TikaOfficeTextExtractor implements TextExtractor {
             && href.strip().length() <= DocumentHints.MAX_VALUE_CHARS) targets.add(href.strip());
       }
       super.startElement(uri, localName, qName, atts);
+    }
+
+    @Override
+    public void endElement(String uri, String localName, String qName) throws SAXException {
+      super.endElement(uri, localName, qName);
+      if (HEADINGS.contains(localName)) super.characters(new char[] {'\n'}, 0, 1);
+      afterSpan = "span".equals(localName);
+    }
+
+    @Override
+    public void characters(char[] ch, int start, int length) throws SAXException {
+      afterSpan = false;
+      super.characters(ch, start, length);
     }
 
     List<String> targets() {
