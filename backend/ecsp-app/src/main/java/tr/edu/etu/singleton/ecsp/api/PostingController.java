@@ -71,4 +71,14 @@ public final class PostingController {
       @PathVariable String postingId, @Valid @RequestBody UpdatePostingCommandDto body) {
     return PostingViewDto.from(service.updatePosting(ApiIds.posting(postingId), body.toCommand()));
   }
+
+  @PutMapping(path = "/{postingId}/strategy", consumes = MediaType.APPLICATION_JSON_VALUE)
+  @Operation(
+      operationId = "setStrategy",
+      summary = "Set the scoring strategy and its parameters (UC-03)")
+  @ApiErrors({404, 409, 422})
+  public PostingViewDto setStrategy(
+      @PathVariable String postingId, @Valid @RequestBody StrategyConfigDto body) {
+    return PostingViewDto.from(service.setStrategy(ApiIds.posting(postingId), body.toDomain()));
+  }
 }

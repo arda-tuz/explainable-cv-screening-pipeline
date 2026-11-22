@@ -66,6 +66,7 @@ import tr.edu.etu.singleton.ecsp.profile.CandidateProfile;
 import tr.edu.etu.singleton.ecsp.profile.CandidateProfileBuilder;
 import tr.edu.etu.singleton.ecsp.profile.MementoState;
 import tr.edu.etu.singleton.ecsp.scoring.ScoringStrategy;
+import tr.edu.etu.singleton.ecsp.scoring.StrategyRegistry;
 import tr.edu.etu.singleton.ecsp.spec.Violation;
 
 /**
@@ -441,6 +442,22 @@ class ArchitectureRulesTest {
           .should()
           .dependOnClassesThat()
           .haveFullyQualifiedName(STRATEGY_REGISTRY);
+
+  // A24 only_assembly_uses_registry_instance - PAT-06; H-4; Composition Root (AR3-SCORING)
+  @ArchTest
+  static final ArchRule only_assembly_uses_registry_instance =
+      noClasses()
+          .that()
+          .doNotHaveFullyQualifiedName(ASSEMBLY)
+          .and()
+          .doNotBelongToAnyOf(StrategyRegistry.class)
+          .should()
+          .accessField(StrategyRegistry.class, "INSTANCE");
+
+  // A25 strategy_registry_is_an_enum_singleton - PAT-06 (AR3-SCORING)
+  @ArchTest
+  static final ArchRule strategy_registry_is_an_enum_singleton =
+      classes().that().haveSimpleName("StrategyRegistry").should().beEnums();
 
   // ---------------------------------------------------------------- D. Decorator, Abstract
   // Factory, Verified Oracle, Sanitized Channel (rules of part 7.4 added by their work packages)
