@@ -17971,6 +17971,7 @@ public final class UploadChecks {
     private final long maxFileBytes;                 // ecsp.upload.max-file-bytes (10485760)
     private final int maxPages;                      // ecsp.upload.max-pages (10)
     private final DocumentProbe probe;               // PdfBoxDocumentProbe (Adapter, 8.2.4): PDFs only
+    static final int MAX_FILE_NAME_CHARS = 255;                       // DocumentHints.fileName
     private final FileTypeDetector types = new FileTypeDetector();
     private final OfficeZipGuard zipGuard = new OfficeZipGuard();
 
@@ -18006,7 +18007,7 @@ public final class UploadChecks {
         if (bytes.length > maxFileBytes) return new Rejected("ERR-UPLOAD-TOO-LARGE");                         // 2
         Optional<DocumentKind> kind = types.detect(bytes);                                                    // 3
         if (kind.isEmpty()) return new Rejected("ERR-UPLOAD-UNSUPPORTED-TYPE");
-        SourceDocument document = new SourceDocument(kind.get(), bytes, filename);
+        SourceDocument document = new SourceDocument(kind.get(), bytes, seedName(filename));   // never fails on the name
         DocumentFacts facts = switch (kind.get()) {                                                          // 4
             case PDF -> probe.probe(document);                                                                // 4a library side
             case DOCX, ODT -> switch (zipGuard.check(bytes, kind.get())) {                                    // 4b zip pre-guard
@@ -18024,6 +18025,12 @@ public final class UploadChecks {
     private static Rejected reject(SourceDocument document, String code) {
         document.discard();
         return new Rejected(code);
+    }
+
+    /** Only an anonymization seed (9.22.3): a name DocumentHints cannot hold (blank, > 255 chars, a control char) is dropped. */
+    static String seedName(String filename) {
+        if (filename == null || filename.isBlank() || filename.length() > MAX_FILE_NAME_CHARS) return null;
+        return filename.chars().anyMatch(Character::isISOControl) ? null : filename;
     }
 }
 ```
@@ -31904,8 +31911,8 @@ public record PostingSummary(PostingId id, String title, String strategyName, St
 // ---------------------------------------------------------------- UC-01 upload
 
 /**
- * One multipart part, in memory only (FR-01.5). filename: the neutral part name (16.4.5), used ONLY for the extension check
- * in UploadChecks (8.2.3); never stored, logged or returned. The array is NOT copied (10 MB); the importer
+ * One multipart part, in memory only (FR-01.5). filename: the part's file name as sent (16.4.5), used ONLY as an
+ * anonymization seed (UploadChecks.seedName, 8.2.3, 9.22.3; the type comes from the content); never stored, logged or returned. The array is NOT copied (10 MB); the importer
  * owns it and wipes it in a finally block.
  */
 public record UploadedFile(byte[] content, String filename /* nullable */, String contentType /* nullable */) {
@@ -41321,8 +41328,8 @@ logging:
     org.hibernate.SQL: OFF
     org.hibernate.orm.jdbc.bind: OFF
     org.hibernate.orm.jdbc.extract: OFF
-    org.apache.pdfbox: ERROR
-    org.apache.fontbox: ERROR
+    org.apache.pdfbox: OFF           # its operator errors print content-stream strings, i.e. CV text (9.19)
+    org.apache.fontbox: OFF
     net.sourceforge.tess4j: WARN
     net.sourceforge.lept4j: WARN
     org.apache.tika: WARN

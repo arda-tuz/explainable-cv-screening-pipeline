@@ -23,6 +23,8 @@ public final class UploadChecks {
   private final long maxFileBytes; // ecsp.upload.max-file-bytes (10485760)
   private final int maxPages; // ecsp.upload.max-pages (10)
   private final DocumentProbe probe; // PdfBoxDocumentProbe (Adapter, 8.2.4): PDFs only
+  static final int MAX_FILE_NAME_CHARS = 255; // DocumentHints.fileName
+
   private final FileTypeDetector types = new FileTypeDetector();
   private final OfficeZipGuard zipGuard = new OfficeZipGuard();
 
@@ -64,7 +66,7 @@ public final class UploadChecks {
     if (bytes.length > maxFileBytes) return new Rejected("ERR-UPLOAD-TOO-LARGE"); // 2
     Optional<DocumentKind> kind = types.detect(bytes); // 3
     if (kind.isEmpty()) return new Rejected("ERR-UPLOAD-UNSUPPORTED-TYPE");
-    SourceDocument document = new SourceDocument(kind.get(), bytes, filename);
+    SourceDocument document = new SourceDocument(kind.get(), bytes, seedName(filename));
     DocumentFacts facts = switch (kind.get()) { // 4
           case PDF -> probe.probe(document); // 4a library side
           case DOCX, ODT ->
@@ -84,5 +86,15 @@ public final class UploadChecks {
   private static Rejected reject(SourceDocument document, String code) {
     document.discard();
     return new Rejected(code);
+  }
+
+  /**
+   * The client's file name is only a seed of the anonymizer (9.22.3), so a name DocumentHints cannot hold (blank, longer
+   * than 255 characters, a control character such as a line break) is dropped instead of failing a valid CV later.
+   */
+  static String seedName(String filename) {
+    if (filename == null || filename.isBlank() || filename.length() > MAX_FILE_NAME_CHARS)
+      return null;
+    return filename.chars().anyMatch(Character::isISOControl) ? null : filename;
   }
 }

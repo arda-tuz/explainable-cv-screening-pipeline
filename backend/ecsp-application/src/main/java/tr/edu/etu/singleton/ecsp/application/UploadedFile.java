@@ -4,8 +4,8 @@ import java.util.Arrays;
 import java.util.Objects;
 
 /**
- * One multipart part, in memory only (FR-01.5). filename: the neutral part name (16.4.5), used ONLY for the extension check
- * in UploadChecks (8.2.3); never stored, logged or returned. The array is NOT copied (10 MB); the importer
+ * One multipart part, in memory only (FR-01.5). filename: the part's file name as sent (16.4.5), used ONLY as an
+ * anonymization seed (UploadChecks.seedName, 8.2.3, 9.22.3; the type comes from the content); never stored, logged or returned. The array is NOT copied (10 MB); the importer
  * owns it and wipes it in a finally block.
  */
 public record UploadedFile(

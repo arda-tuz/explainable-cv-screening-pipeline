@@ -112,8 +112,8 @@ logging:
     org.hibernate.SQL: OFF
     org.hibernate.orm.jdbc.bind: OFF
     org.hibernate.orm.jdbc.extract: OFF
-    org.apache.pdfbox: ERROR
-    org.apache.fontbox: ERROR
+    org.apache.pdfbox: OFF           # its operator errors print content-stream strings, i.e. CV text (9.19)
+    org.apache.fontbox: OFF
     net.sourceforge.tess4j: WARN
     net.sourceforge.lept4j: WARN
     org.apache.tika: WARN
