@@ -18597,18 +18597,39 @@ public final class TikaOfficeTextExtractor implements TextExtractor {
         return new UncheckedIOException(TEXT_TOO_LONG, new IOException(TEXT_TOO_LONG));
     }
 
-    /** Collects hyperlink targets (XHTML a/@href that Tika emits for w:hyperlink and text:a); text passes through unchanged. */
+    /**
+     * Collects hyperlink targets (XHTML a/@href that Tika emits for w:hyperlink and text:a). Text passes through unchanged,
+     * with two separators Tika leaves out: a line break after h1..h6 (ODT text:h would otherwise run into the next
+     * paragraph) and a space between two adjacent spans (ODT image title and description).
+     */
     private static final class LinkCollector extends ContentHandlerDecorator {
+        private static final Set<String> HEADINGS = Set.of("h1", "h2", "h3", "h4", "h5", "h6");
         private final Set<String> targets = new LinkedHashSet<>();          // a DOCX hyperlink can appear twice
+        private boolean afterSpan;                                          // the last event was the end of a span
 
         LinkCollector(ContentHandler next) { super(next); }
 
         @Override public void startElement(String uri, String localName, String qName, Attributes atts) throws SAXException {
+            if ("span".equals(localName) && afterSpan) super.characters(new char[] {' '}, 0, 1);
+            afterSpan = false;
             if ("a".equals(localName) && targets.size() < MAX_LINKS) {
                 String href = atts.getValue("href");
-                if (href != null && !href.isBlank() && !href.startsWith("#")) targets.add(href.strip());
+                // longer targets would break the DocumentHints invariant (MAX_VALUE_CHARS); such a link is no useful seed
+                if (href != null && !href.isBlank() && !href.startsWith("#") && href.strip().length() <= DocumentHints.MAX_VALUE_CHARS)
+                    targets.add(href.strip());
             }
             super.startElement(uri, localName, qName, atts);
+        }
+
+        @Override public void endElement(String uri, String localName, String qName) throws SAXException {
+            super.endElement(uri, localName, qName);
+            if (HEADINGS.contains(localName)) super.characters(new char[] {'\n'}, 0, 1);
+            afterSpan = "span".equals(localName);
+        }
+
+        @Override public void characters(char[] ch, int start, int length) throws SAXException {
+            afterSpan = false;
+            super.characters(ch, start, length);
         }
 
         List<String> targets() { return List.copyOf(targets); }
@@ -18678,12 +18699,13 @@ Behaviour (normative; verified on LibreOffice-generated files, DEC-EXT-16):
 | Content | DOCX | ODT |
 |---|---|---|
 | page header / footer | header first, footer last | header and footer first (ODT keeps them in `styles.xml`) |
-| DrawingML text box / ODF frame | text once (Tika skips the VML fallback copy) | text once |
+| DrawingML text box / ODF frame | text once (Tika skips the VML fallback copy) | text once; Tika 4.1.0 joins the frame's paragraphs into one line, so a heading inside a frame is not recognized (CV20) |
+| heading paragraph (`w:p` with a heading style / `text:h`) | own line | own line (`LinkCollector` adds the line break Tika leaves out after `text:h`) |
 | two-column section | document order (column 1, then column 2) | same |
 | layout table (sidebar) | cell by cell, sidebar cell first | same |
 | hyperlink | visible text in the body; target only in `hints.linkTargets` (deduplicated) | same |
 | metadata | creator, last modifier, title only in `hints.metadataValues` | initial creator, creator, title only in `hints.metadataValues` |
-| embedded picture | never decoded; Tika may emit its file name (`image1.png`) or alt text as text, which stage 2 anonymizes | same |
+| embedded picture | never decoded; Tika may emit its file name (`image1.png`) or alt text as text, which stage 2 anonymizes | same; title and description come as two adjacent spans, separated by one space (`LinkCollector`) |
 | footnotes, comments | included (Tika default) | included |
 | hidden text (`w:vanish`), white or tiny text | included (prompt-injection defence lives in the LLM stages, DEC-EXT-06) | included |
 
@@ -18824,7 +18846,7 @@ Error translation (every PDFBox failure leaves the adapter in port vocabulary, P
 
 | Failure | Where | Thrown |
 |---|---|---|
-| `IOException` or `RuntimeException` from `Loader`, `getPage`, `PDFTextStripper.getText`, `PDFStreamEngine.processPage` | steps 1, 4.1, 4.2 | `UncheckedIOException("ERR-DOCUMENT-UNREADABLE")` |
+| `IOException` or `RuntimeException` from `Loader`, `getPage`, `PDFTextStripper.getText`, `PDFStreamEngine.processPage`, the document information, the page annotations or `new PDFRenderer` | steps 1, 2, 3, 4.1, 4.2 | `UncheckedIOException("ERR-DOCUMENT-UNREADABLE")` |
 | `IOException` or `RuntimeException` from `PDFRenderer.renderImageWithDPI` (e.g. a JPEG 2000 image: no JPX codec on the classpath, 2.x) | step 4.3, inside the supplier, i.e. during `OcrPageReader.tryRead` | `UncheckedIOException("ERR-DOCUMENT-UNREADABLE")` propagates through the chain unchanged |
 | `OcrFailedException` from the OCR handler | step 4.4 | propagated unchanged (`ERR-OCR-*`, 6.9.1) |
 | `Error` (`OutOfMemoryError`, `UnsatisfiedLinkError`) | anywhere | not caught: stops the job (PAT-01 pitfall 2) |
@@ -18845,6 +18867,7 @@ import java.util.List;
 import java.util.Objects;
 import java.util.Set;
 import java.util.function.Supplier;
+import javax.imageio.ImageIO;
 import org.apache.pdfbox.Loader;
 import org.apache.pdfbox.io.IOUtils;
 import org.apache.pdfbox.pdmodel.PDDocument;
@@ -18892,6 +18915,7 @@ public final class PdfBoxTextExtractor implements TextExtractor {
         this.preprocessor = Objects.requireNonNull(preprocessor);
         this.sections = Objects.requireNonNull(sections);
         this.dpi = dpi;
+        ImageIO.setUseCache(false);                                         // DEC-EXT-15: before any image decoding
     }
 
     @Override public ExtractedText extract(SourceDocument document) {
@@ -18903,14 +18927,13 @@ public final class PdfBoxTextExtractor implements TextExtractor {
         long chars = 0;
         PDDocument pdf = open(document);
         try {
-            metadata = metadataValues(pdf);
-            PDFTextStripper stripper = newStripper();
-            PDFRenderer renderer = new PDFRenderer(pdf);
-            renderer.setSubsamplingAllowed(true);                           // PDFBox FAQ: bounded memory for huge embedded images
-            int count = pdf.getNumberOfPages();
+            metadata = pdfbox(() -> metadataValues(pdf));
+            PDFTextStripper stripper = pdfbox(PdfBoxTextExtractor::newStripper);
+            PDFRenderer renderer = pdfbox(() -> newRenderer(pdf));
+            int count = pdfbox(pdf::getNumberOfPages);
             for (int index = 0; index < count; index++) {
                 PDPage page = pageAt(pdf, index);
-                linkTargets(page, links);
+                pdfbox(() -> linkTargets(page, links));
                 PageImageScanner.Stats stats = PageImageScanner.scan(page);
                 images += stats.drawnImages();
                 PageInput input = new PageInput(index + 1, layerText(stripper, pdf, index + 1),
@@ -18928,6 +18951,26 @@ public final class PdfBoxTextExtractor implements TextExtractor {
         return sections.assemble(texts, images, new DocumentHints(document.fileName(), metadata, links));   // outside the translation
     }
 
+    /** A PDFBox call whose RuntimeException is translated like an IOException (PAT-07 pitfall 3). */
+    @FunctionalInterface
+    private interface PdfBoxCall<T> { T call() throws IOException; }
+
+    /**
+     * Runs one PDFBox call; its RuntimeException becomes an IOException and so ERR-DOCUMENT-UNREADABLE. Only library calls
+     * go through here: the chain's OcrFailedException and UncheckedIOException and invariant errors of ECSP records
+     * (bugs, STAGE_FAILED) are never translated.
+     */
+    private static <T> T pdfbox(PdfBoxCall<T> call) throws IOException {
+        try { return call.call(); }
+        catch (RuntimeException e) { throw new IOException(UNREADABLE, e); }
+    }
+
+    private static PDFRenderer newRenderer(PDDocument pdf) {
+        PDFRenderer renderer = new PDFRenderer(pdf);
+        renderer.setSubsamplingAllowed(true);                               // PDFBox FAQ: bounded memory for huge embedded images
+        return renderer;
+    }
+
     /** Information dictionary Author, Title, Subject: anonymization seeds only (DEC-EXT-05), never text. */
     private static List<String> metadataValues(PDDocument pdf) {
         PDDocumentInformation info = pdf.getDocumentInformation();
@@ -18938,10 +18981,14 @@ public final class PdfBoxTextExtractor implements TextExtractor {
     }
 
     /** URI targets of the page's link annotations (seeds only; the visible link text is extracted as usual). */
-    private static void linkTargets(PDPage page, List<String> out) throws IOException {
+    private static List<String> linkTargets(PDPage page, List<String> out) throws IOException {
         for (PDAnnotation a : page.getAnnotations())
-            if (out.size() < MAX_LINKS && a instanceof PDAnnotationLink link && link.getAction() instanceof PDActionURI uri && uri.getURI() != null)
-                out.add(uri.getURI().strip());
+            if (out.size() < MAX_LINKS && a instanceof PDAnnotationLink link && link.getAction() instanceof PDActionURI uri && uri.getURI() != null) {
+                String target = uri.getURI().strip();
+                // a blank or over-long URI would break the DocumentHints invariant outside the error translation
+                if (!target.isEmpty() && target.length() <= DocumentHints.MAX_VALUE_CHARS) out.add(target);
+            }
+        return out;
     }
 
     private static PDDocument open(SourceDocument document) {
@@ -19445,7 +19492,7 @@ Settings (normative, every call):
 | Setting | Value | Reason |
 |---|---|---|
 | instance | `new Tesseract()` per pass | not thread-safe; init cost negligible |
-| `setDatapath` | the tessdata directory itself (contains `eng.traineddata` and `osd.traineddata`, 17.5.3) | Tesseract 5 uses the path as is; `TESSDATA_PREFIX` is ignored by ECSP |
+| `setDatapath` | the tessdata directory itself (contains `eng.traineddata` and `osd.traineddata`, 17.5.3) | Tesseract 5 uses the path as is; ECSP reads `TESSDATA_PREFIX` only as the last search candidate of 17.5.3 |
 | `setLanguage` | `ecsp.ocr.languages` = `eng` | all CVs are English (DEC-EXT-19, DEC-ENGLISH-ONLY) |
 | `setOcrEngineMode` | `ITessAPI.TessOcrEngineMode.OEM_LSTM_ONLY` (1) | `tessdata_fast` contains LSTM models only |
 | `setPageSegMode` | `ITessAPI.TessPageSegMode.PSM_AUTO_OSD` (1) | layout analysis keeps columns apart; OSD recovers 90/180-degree rotated pages. `osd.traineddata` is mandatory (17.5.3, G7), so a `PSM_AUTO` fallback (layout analysis without OSD) is never needed and is not implemented. |
@@ -19582,7 +19629,7 @@ public final class TesseractOcrAdapter implements OcrEngine {
         return (inRun && hasLetter) ? words + 1 : words;
     }
 
-    /** <lang>.traineddata for every configured language plus osd.traineddata, each a non-empty regular file. */
+    /** {@code <lang>.traineddata} for every configured language plus osd.traineddata, each a non-empty regular file. */
     private boolean traineddataPresent() {
         for (String lang : (languages + "+osd").split("\\+")) {
             Path file = tessdata.resolve(lang + ".traineddata");
@@ -19636,6 +19683,7 @@ package tr.edu.etu.singleton.ecsp.infrastructure.text;
 
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.ArrayList;
 import java.util.List;
 
 /** tessdata auto-detection (17.5.3). Not a pattern participant. */
@@ -19645,18 +19693,22 @@ public final class TessdataLocator {
             "/usr/share/tesseract-ocr/5/tessdata",
             "/usr/share/tesseract-ocr/4.00/tessdata",
             "/opt/homebrew/share/tessdata",
-            "/usr/local/share/tessdata",
-            "data/tessdata");                                    // relative to the working directory (repository root)
+            "/usr/local/share/tessdata");
+    /** Last candidate of 17.5.3 (the executable JAR run outside the container); only read here, never passed on. */
+    static final String PREFIX_VARIABLE = "TESSDATA_PREFIX";
 
     private TessdataLocator() { }
 
     /**
      * configured not blank -> that path as given (validity is reported by OcrEngine.isAvailable(), startup guard G7);
-     * blank -> the first candidate holding <lang>.traineddata for every language and osd.traineddata; null if none.
+     * blank -> the first candidate holding {@code <lang>.traineddata} for every language and osd.traineddata; null if none.
      */
     public static Path locate(String configured /* blank = auto */, String languages) {
         if (configured != null && !configured.isBlank()) return Path.of(configured.trim()).toAbsolutePath().normalize();
-        for (String candidate : CANDIDATES) {
+        List<String> candidates = new ArrayList<>(CANDIDATES);
+        String prefix = System.getenv(PREFIX_VARIABLE);
+        if (prefix != null && !prefix.isBlank()) candidates.add(prefix.trim());
+        for (String candidate : candidates) {
             Path dir = Path.of(candidate).toAbsolutePath().normalize();
             if (qualifies(dir, languages)) return dir;
         }
@@ -19672,7 +19724,7 @@ public final class TessdataLocator {
 }
 ```
 
-`TESSDATA_PREFIX` is never read (the path is always passed explicitly to `setDatapath`).
+`TESSDATA_PREFIX` is read only as the last candidate of 17.5.3; the chosen path is always passed explicitly to `setDatapath`.
 
 ### 8.8 `GuardedOcrEngine` (PAT-17 Proxy, package `extraction`)
 
@@ -19792,6 +19844,7 @@ import java.awt.Graphics2D;
 import java.awt.image.BufferedImage;
 import java.io.IOException;
 import java.nio.FloatBuffer;
+import javax.imageio.ImageIO;
 import net.sourceforge.lept4j.Leptonica1;
 import net.sourceforge.lept4j.Pix;
 import net.sourceforge.lept4j.util.LeptUtils;
@@ -19804,6 +19857,10 @@ public final class ImagePreprocessor {
 
     static final float MIN_DESKEW_DEGREES = 0.3f;            // smaller corrections are skipped
     private static final System.Logger LOG = System.getLogger(ImagePreprocessor.class.getName());
+
+    public ImagePreprocessor() {
+        ImageIO.setUseCache(false);                          // DEC-EXT-15: before any image decoding
+    }
 
     /** A PDF page rendered GRAY at the render DPI (8.5.3): deskew only. */
     public BufferedImage forPdfPage(BufferedImage rendered) { return deskew(toGray(rendered)); }
@@ -19963,7 +20020,7 @@ Sources: common English (UK and US) CV conventions (DEC-ENGLISH-ONLY). Phrases a
 |---|---|
 | CONTACT (CONTACT) | contact, contact information, contact details, contact info, address |
 | PERSONAL_DETAILS (CONTACT) | personal details, personal information, personal data, date of birth, birth date, place of birth, marital status, nationality, gender, military service, driving licence, driving license, driver's license |
-| SUMMARY (OTHER) | summary, professional summary, career summary, profile, professional profile, about me, objective, career objective, personal statement |
+| SUMMARY (OTHER) | summary, professional summary, career summary, profile, professional profile, about me, about, objective, career objective, personal statement |
 | EXPERIENCE (EXPERIENCE) | work experience, professional experience, experience, employment history, work history, career history, employment, internship, internships, internship experience, relevant experience |
 | EDUCATION (EDUCATION) | education, education and training, educational background, academic background, academic qualifications |
 | SKILLS (SKILLS) | skills, technical skills, key skills, core competencies, competencies, technologies, tech stack, technical expertise, expertise, computer skills, tools |
@@ -19973,7 +20030,7 @@ Sources: common English (UK and US) CV conventions (DEC-ENGLISH-ONLY). Phrases a
 | AWARDS_ACTIVITIES (OTHER) | awards, honors, honours, achievements, awards and achievements, volunteer experience, volunteering, extracurricular activities, activities, memberships, interests, hobbies, publications |
 | REFERENCES (OTHER) | references, reference, referees |
 
-`HEADER` has no phrases (it is the implicit block before the first heading). The table yields 89 distinct keys; checked on 2026-10-14 with the `headingKey` of 8.13.3 and the Levenshtein limits of rule H-4: no key maps to two kinds, and no two keys of different kinds are within the fuzzy distance of rule H-4, so OCR tolerance cannot flip a heading into another kind.
+`HEADER` has no phrases (it is the implicit block before the first heading). The table yields 90 distinct keys (re-checked with `about`, which is shorter than `MIN_FUZZY_KEY` and so matches exactly only); checked on 2026-10-14 with the `headingKey` of 8.13.3 and the Levenshtein limits of rule H-4: no key maps to two kinds, and no two keys of different kinds are within the fuzzy distance of rule H-4, so OCR tolerance cannot flip a heading into another kind.
 
 #### 8.13.3 Folding (heading matching only)
 
@@ -19991,7 +20048,7 @@ The `fold` (case fold with `Locale.ROOT`, accents removed after NFD, ligatures e
         return t.replaceAll("[\\s\\u00A0]+", " ").trim();
     }
 
-    /** fold + punctuation to spaces: "Licenses & Certifications:" -> "licenses certifications", "driver's license" -> "driver s license". */
+    /** fold + punctuation to spaces: "Licenses &amp; Certifications:" -> "licenses certifications", "driver's license" -> "driver s license". */
     static String headingKey(String s) {
         return NON_ALNUM.matcher(fold(s)).replaceAll(" ").trim();
     }
@@ -20149,7 +20206,7 @@ Consequences: repeated headings of the same kind (two EXPERIENCE blocks of a two
                 "driving license", "driver's license");
         add(keys, SectionKind.SUMMARY,
                 "summary", "professional summary", "career summary", "profile", "professional profile", "about me",
-                "objective", "career objective", "personal statement");
+                "about", "objective", "career objective", "personal statement");
         add(keys, SectionKind.EXPERIENCE,
                 "work experience", "professional experience", "experience", "employment history", "work history",
                 "career history", "employment", "internship", "internships", "internship experience", "relevant experience");
@@ -20184,7 +20241,7 @@ Consequences: repeated headings of the same kind (two EXPERIENCE blocks of a two
     }
 ```
 
-(Imports of `SectionSplitter`: `java.text.Normalizer`, `java.util.*`, `java.util.regex.Pattern`, `tr.edu.etu.singleton.ecsp.kernel.SectionType`, `tr.edu.etu.singleton.ecsp.profile.ExtractedText`, `tr.edu.etu.singleton.ecsp.profile.PageText`.)
+(Imports of `SectionSplitter`: `java.text.Normalizer`, `java.util.*`, `java.util.regex.Pattern`, `tr.edu.etu.singleton.ecsp.kernel.SectionType`, `tr.edu.etu.singleton.ecsp.profile.DocumentHints`, `tr.edu.etu.singleton.ecsp.profile.ExtractedText`, `tr.edu.etu.singleton.ecsp.profile.PageText`.)
 
 Classification examples:
 

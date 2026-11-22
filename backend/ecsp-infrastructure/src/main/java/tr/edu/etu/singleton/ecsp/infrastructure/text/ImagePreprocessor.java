@@ -5,6 +5,7 @@ import java.awt.Graphics2D;
 import java.awt.image.BufferedImage;
 import java.io.IOException;
 import java.nio.FloatBuffer;
+import javax.imageio.ImageIO;
 import net.sourceforge.lept4j.Leptonica1;
 import net.sourceforge.lept4j.Pix;
 import net.sourceforge.lept4j.util.LeptUtils;
@@ -17,6 +18,10 @@ public final class ImagePreprocessor {
 
   static final float MIN_DESKEW_DEGREES = 0.3f; // smaller corrections are skipped
   private static final System.Logger LOG = System.getLogger(ImagePreprocessor.class.getName());
+
+  public ImagePreprocessor() {
+    ImageIO.setUseCache(false); // DEC-EXT-15: before any image decoding
+  }
 
   /** A PDF page rendered GRAY at the render DPI (8.5.3): deskew only. */
   public BufferedImage forPdfPage(BufferedImage rendered) {
