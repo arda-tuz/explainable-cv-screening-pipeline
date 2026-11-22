@@ -90,3 +90,17 @@ Open, for AR4-NERCAL on the real corpus:
 - 3 of 8 sentences with only company names go to review (`Goldman Sachs`, `Morgan Stanley`, `Johnson Controls`, `Ernst Young`). Safe but noisy, these belong in the allowlist.
 - `PrivacyGate.residualNames` reads `spans()` and not the status, so a NER timeout at the gate looks like "nothing found". The anonymizer step still reports a dead model, this only matters when NER fails at the gate alone.
 - The corpus should have at least one `O'Brien` style name so E2E-109 covers it.
+
+## End-to-end run of UC-01 on the corpus - Arda - 22 Nov
+
+`main` has no composition root yet (MU4-INTEG), so this ran on a local wiring that is never committed: the 3.5.2 blocks that exist (block 2 compiles verbatim), the offline fake LLM of BE2-ILLM (#111, not merged) and no gateway chain. New dev image (Ubuntu 26.04), real OCR, real NER, H2 file database, `dev` profile. Everything below was driven over HTTP and through the UI with Playwright.
+
+Works: health and readiness (`db`, `ocr`), the token gate, system info, strategies, postings, setting a strategy (idempotent), upload of all 38 corpus files with the per-file codes of 8.2.5, duplicate guard, mixed batches, the part limits, review (CONFIRM and REJECT), screening and rescoring with the fake LLM, the ranking, the SC-5 drill strategy. No CV text, name, file name or key in the log. In the UI: upload, the review drawer, CONFIRM, "Screen all pending" and the scored ranking; no console error after the font fix.
+
+Open, for AR4-NERCAL (#68) unless noted:
+
+- Only 1 of the 14 CVs the manifest expects to pass comes out ANONYMIZED, the rest go to review. Main reasons: the `capitalized-bigram` check of the gate takes employer names like "Sample Logistics" for a person ("Sample" is in `surnames.en.txt`), plus `NAME_NOT_FOUND` (CV02, CV03, CV06, CV08), `NAME_LOW_CONFIDENCE` and `DETECTOR_DISAGREEMENT`. In the review drawer an employer like "Cloud Storage Inc." also shows up as `[PERSON]`.
+- CV16: the gazetteer marks "Close" of a street name as a person, then the receipt check finds the word "close" in the text and the clean CV is BLOCKed (`KNOWN_VALUE_SURVIVED`).
+- National Insurance numbers stay in the text (CV12, CV14, CV16, CV18, CV20): the `NINO_UK` pattern leaves out the `Q` prefix the corpus uses ("QQ 12 34 56 A"), and the address label "National Insurance:" is not a known ID label. CV12 was screened with it. This is in the rule package (AL1-RULES), not calibration; AT-03 will catch it.
+- Manifest vs. what the files give: CV11 page 2 has 32 words, so it also gets `OCR_PAGE_TOO_FEW_WORDS`; CV10 (two columns) loses most sections under OCR; CV20 keeps its skills inside an ODT frame, which Tika gives as one line, so there is no SKILLS section; CV07-CV11 have no `/Author` although the manifest lists one; `gate-lowdpi` measures 70.5 confidence over 72 words.
+- One time only: after the app was killed with `docker rm -f`, one application that had been shown as NEEDS_REVIEW came back as RECEIVED with its run still open, and restart recovery marked it `ERR-IMPORT-INTERRUPTED` (row version 2, no stage records, run finished by recovery). Graceful stops and five more forced kills with the same steps lost nothing, so it could not be reproduced. Recovery did what 13.8.7 says.
