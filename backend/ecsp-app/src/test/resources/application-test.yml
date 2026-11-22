@@ -1,0 +1,45 @@
+# backend/ecsp-app/src/test/resources/application-test.yml
+# Used by every SpringBootTest class. The real ClaudeLlmAdapter talks to WireMock (strict fake Claude, Testing section).
+spring:
+  datasource:
+    url: jdbc:h2:mem:ecsp-test;DB_CLOSE_DELAY=-1   # default context only; every own-context class overrides it (see below)
+
+ecsp:
+  data-dir: ${java.io.tmpdir}/ecsp-test            # only used by the disk-space health check
+  security:
+    access-token: test-token-0123456789abcdef0123456789abcdef
+  privacy:
+    hmac-key: test-hmac-key-0123456789abcdef0123456789abcdef
+  llm:
+    provider: anthropic
+    api-key-file: src/test/resources/e2e/test.apikey   # committed, content "test-key-not-a-secret" (does NOT match sk-ant-...);
+                                                    # resolved against the Surefire working directory backend/ecsp-app;
+                                                    # E2E-108 overrides it with a temporary marker key file
+    anthropic:
+      base-url: http://127.0.0.1:9                  # placeholder; the E2E base class (DynamicPropertySource) sets the WireMock base URL
+      transport: sync                               # ProviderFamilyTest.batchTransportIsTheSameFamily (E2E-113) sets batch
+      batch:
+        poll-interval: 20ms
+    timeout: 1s                                     # AT-07 timeout stub delays 3 s
+    connect-timeout: 1s
+    retry:
+      initial-backoff: 5ms
+      max-backoff: 20ms                             # stubs must send "retry-after: 0" (a larger hint gives up, DEC-PAT-27)
+    circuit:
+      enabled: false                                # AT-07: three 529s on application A must not open the breaker for B;
+                                                    # the breaker's own E2E sets ecsp.llm.circuit.enabled=true (TestPropertySource)
+    cache:
+      enabled: true                                 # AT-06 needs the response cache
+    request-log:
+      enabled: true
+  ocr:
+    enabled: true                                   # AT-02 runs real Tesseract (apt tessdata of the dev image, auto-detected)
+  anonymization:
+    ner:
+      models-dir: ../../models                      # repository-root models/ seen from backend/ecsp-app (fetched once by
+                                                    # scripts/fetch-models);
+                                                    # E2E-110 points it at an empty directory (degraded mode)
+
+logging:
+  level:
+    tr.edu.etu.singleton.ecsp: DEBUG                # LogLeakTest also proves DEBUG lines are PII-free
