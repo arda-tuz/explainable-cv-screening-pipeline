@@ -1,10 +1,12 @@
 package tr.edu.etu.singleton.ecsp.application;
 
 import java.math.BigDecimal;
+import java.math.RoundingMode;
 import java.util.List;
 import java.util.Objects;
 import tr.edu.etu.singleton.ecsp.extraction.GuardedOcrEngine;
 import tr.edu.etu.singleton.ecsp.kernel.Invariants;
+import tr.edu.etu.singleton.ecsp.kernel.LlmCallMetadata;
 import tr.edu.etu.singleton.ecsp.port.ModelCatalog;
 import tr.edu.etu.singleton.ecsp.port.PriceTable;
 
@@ -29,7 +31,8 @@ public record SystemFacts(
     Objects.requireNonNull(llmTransport);
     Objects.requireNonNull(models);
     Objects.requireNonNull(prices);
-    Objects.requireNonNull(budgetLimitUsd);
+    budgetLimitUsd = // money has the domain scale 6 in the API (J-API-5): 50 -> 50.000000
+        budgetLimitUsd.setScale(LlmCallMetadata.COST_SCALE, RoundingMode.HALF_UP);
     Objects.requireNonNull(ocr);
     unavailableDetectors = List.copyOf(unavailableDetectors);
     Objects.requireNonNull(appVersion);
