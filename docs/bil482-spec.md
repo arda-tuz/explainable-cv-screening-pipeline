@@ -39224,7 +39224,9 @@ export default defineConfig({
     },
   },
   preview: { host: true, port: 4173, strictPort: true, proxy: { '/api': 'http://localhost:8080' } },
-  build: { outDir: 'dist', emptyOutDir: true, sourcemap: true, assetsDir: 'assets', target: 'baseline-widely-available' },
+  build: { outDir: 'dist', emptyOutDir: true, sourcemap: true, assetsDir: 'assets', target: 'baseline-widely-available',
+           // fonts always ship as files: an inlined data: font is blocked by the CSP font-src 'self' (17.2)
+           assetsInlineLimit: (file: string) => (/\.woff2?$/.test(file) ? false : undefined) },
 });
 ```
 
