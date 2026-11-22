@@ -72,8 +72,7 @@ management:
       show-components: always
       group:
         readiness:
-          include: readinessState,db        # not "ner": degraded anonymization is allowed (DEC-OPS-09)
-          # AR3-UC01 appends ",ocr" together with OcrHealthIndicator: a group member that does not exist stops the startup
+          include: readinessState,db,ocr    # not "ner": degraded anonymization is allowed (DEC-OPS-09)
         liveness:
           include: livenessState
   health:
