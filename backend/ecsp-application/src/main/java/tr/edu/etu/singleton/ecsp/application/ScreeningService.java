@@ -212,10 +212,6 @@ public final class ScreeningService {
         });
   }
 
-  public List<StrategyDescriptor> strategies() {
-    return strategies.descriptors(llmAvailability.llmAvailable()); // UC-04 7a hint (PAT-19)
-  }
-
   // ================================================================ UC-01 (F5-F8)
 
   public List<ApplicationSummary> listApplications(
@@ -306,6 +302,10 @@ public final class ScreeningService {
     JobId active =
         jobRunner.activeJob(postingId).orElse(null); // own readOnly unit (DEC-APP-07, TX-1)
     return tx.readOnly(() -> rankingOf(requirePosting(postingId), active));
+  }
+
+  public List<StrategyDescriptor> strategies() {
+    return strategies.descriptors(llmAvailability.llmAvailable()); // UC-04 7a hint (PAT-19)
   }
 
   // ================================================================ private helpers

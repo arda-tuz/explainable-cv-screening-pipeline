@@ -40,8 +40,9 @@ final class RubricScoreVerifier implements OutputVerifier<RubricScoringOutput> {
                 v.add(
                     new Violation(
                         "MISSING_CRITERION", "$.criteria", "no score for criterion " + k, k)));
-    if (counts.keySet().stream().anyMatch(k -> !keys.contains(k))) // RB-2
-    v.add(
+    // RB-2
+    if (counts.keySet().stream().anyMatch(k -> !keys.contains(k)))
+      v.add(
           Violation.of(
               "UNKNOWN_CRITERION",
               "$.criteria",

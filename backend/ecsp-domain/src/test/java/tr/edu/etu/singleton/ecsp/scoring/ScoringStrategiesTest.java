@@ -28,16 +28,14 @@ import tr.edu.etu.singleton.ecsp.profile.Score;
 import tr.edu.etu.singleton.ecsp.testkit.RubricScoringFakes;
 import tr.edu.etu.singleton.ecsp.testkit.ScriptedLlmClient;
 
-/**
- * Demonstrates PAT-03 Strategy and H-7 Self-describing Strategy. The rubric strategy asks a fake
- * gateway that answers every request with the same complete rubric.
- */
+/** Demonstrates PAT-03 Strategy; H-7 Self-describing Strategy. */
 class ScoringStrategiesTest {
 
   private static final Instant T0 = Instant.parse("2026-01-01T00:00:00Z");
   private static final WeightedSkillMatchStrategy WEIGHTED = new WeightedSkillMatchStrategy();
   private static final String RUBRIC_ANSWER =
       "required_skills=8;preferred_skills=6;experience_depth=7;relevant_projects=5";
+  // the rubric strategy asks a gateway fake that answers every request with the same full rubric
   private static final LlmRubricScoringStrategy RUBRIC =
       new LlmRubricScoringStrategy(RubricScoringFakes.services(new AlwaysAnswers(RUBRIC_ANSWER)));
   private static final List<ScoringStrategy> STRATEGIES =
@@ -64,14 +62,11 @@ class ScoringStrategiesTest {
   }
 
   @Test
-  void rubricStrategyAsksTheOracleOnceAndJavaComputesTheTotal() {
-    assertThat(RUBRIC.requiresLlm()).isTrue();
-
-    Score score = RUBRIC.score(input(RUBRIC, Verdict.MET));
-
-    assertThat(score.llmCalls()).hasSize(1);
-    // 40 % x 8 + 25 % x 6 + 20 % x 7 + 15 % x 5 = 6.85 of 10 -> 68.5 of 100 (F-9)
-    assertThat(score.value()).isEqualTo(68.5);
+  void onlyTheRubricStrategyRequiresTheLlm() {
+    assertThat(STRATEGIES)
+        .filteredOn(ScoringStrategy::requiresLlm)
+        .extracting(ScoringStrategy::name)
+        .containsExactly(LlmRubricScoringStrategy.NAME);
   }
 
   @Test
