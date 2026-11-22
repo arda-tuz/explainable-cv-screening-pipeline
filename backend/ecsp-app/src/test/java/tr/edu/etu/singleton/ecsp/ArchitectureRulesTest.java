@@ -180,12 +180,8 @@ class ArchitectureRulesTest {
       };
 
   // ---------------------------------------------------------------- A. layers, modules, libraries
-  // A1 layers - Layered architecture (BE1-ARCH)
-  // Temporary deviation from 3.6.2 (change request #95):
-  // Application and Infrastructure are optional layers because in S1 neither holds a class and
-  // ArchUnit fails an empty layer ("Layer 'Application' is empty"). This relaxes only the
-  // "layer is not empty" check; the access rules of both layers apply unchanged once they hold
-  // classes. Switch both back to .layer(..) when S2 adds their first classes.
+  // A1 layers - Layered architecture (BE1-ARCH). Application and Infrastructure hold classes, so
+  // both are full layers again (3.6.2 scaffold check 4, change request #95, part 7.4).
   @ArchTest
   static final ArchRule layers =
       layeredArchitecture()
@@ -194,11 +190,11 @@ class ArchitectureRulesTest {
           .definedBy(resideInAPackage(COMPOSITION).or(resideInAPackage(ROOT)))
           .layer("Api")
           .definedBy(API)
-          .optionalLayer("Application")
+          .layer("Application")
           .definedBy(APPLICATION)
           .layer("Domain")
           .definedBy(DOMAIN)
-          .optionalLayer("Infrastructure")
+          .layer("Infrastructure")
           .definedBy(resideInAPackage(INFRA).and(not(resideInAPackage(COMPOSITION))))
           .whereLayer("Composition")
           .mayNotBeAccessedByAnyLayer()
