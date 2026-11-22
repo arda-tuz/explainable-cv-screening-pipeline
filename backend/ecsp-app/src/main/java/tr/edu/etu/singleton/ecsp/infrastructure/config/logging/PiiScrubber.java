@@ -13,7 +13,7 @@ final class PiiScrubber {
       Pattern.compile("(?<![\\d-])\\d{3}-\\d{2}-\\d{4}(?![\\d-])"); // US SSN
   private static final Pattern NINO =
       Pattern.compile( // UK NINO
-          "(?<![A-Za-z0-9])[A-CEGHJ-PR-TW-Z]{2}\\s?\\d{2}\\s?\\d{2}\\s?\\d{2}\\s?[A-D](?![A-Za-z0-9])");
+          "(?<![A-Za-z0-9])[A-CEGHJ-TW-Z]{2}\\s?\\d{2}\\s?\\d{2}\\s?\\d{2}\\s?[A-D](?![A-Za-z0-9])");
   private static final Pattern PHONE =
       Pattern.compile(
           "(?<![\\w+])\\+\\d{1,3}[\\s.-]?\\(?\\d{1,4}\\)?(?:[\\s.-]?\\d{2,4}){2,4}(?!\\d)" // international

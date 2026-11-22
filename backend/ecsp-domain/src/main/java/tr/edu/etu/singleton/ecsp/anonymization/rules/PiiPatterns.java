@@ -52,12 +52,15 @@ final class PiiPatterns {
           "(?<![\\p{L}\\p{N}-])(?!000|666|"
               + "9\\d\\d)\\d{3}-(?!00)\\d{2}-(?!0000)\\d{4}(?![\\p{N}-])");
 
-  /** UK National Insurance number: excluded prefixes BG GB NK KN TN NT ZZ; first letter not D F I Q U V, second not D F I O Q U V. */
+  /**
+   * UK National Insurance number: excluded prefixes BG GB NK KN TN NT ZZ; first letter not D F I U V, second not D F I O U V.
+   * Q is allowed on purpose: HMRC never issues it, but the specimen QQ 12 34 56 C is what forms and test CVs use.
+   */
   static final Pattern NINO_UK =
       Pattern.compile(
           "(?<![\\p{L}\\p{N}])(?!BG|GB|NK|KN|TN|NT|"
               + "ZZ)"
-              + "[A-CEGHJ-PR-TW-Z][A-CEGHJ-NPR-TW-Z][ \\t]?\\d{2}[ \\t]?"
+              + "[A-CEGHJ-TW-Z][A-CEGHJ-NP-TW-Z][ \\t]?\\d{2}[ \\t]?"
               + "\\d{2}[ \\t]?\\d{2}"
               + "[ \\t]?[A-D](?![\\p{L}\\p{N}])");
 
@@ -310,7 +313,7 @@ final class PiiPatterns {
           + "national[ \\t]*id(?:[ \\t]*(?:no|number))?|"
           + "id[ \\t]*(?:no|number)|iban|ssn"
           + "|social[ \\t]+security[ \\t]+(?:no|number)|"
-          + "national[ \\t]+insurance[ \\t]+(?:no|number)|"
+          + "national[ \\t]+insurance(?:[ \\t]+(?:no|number))?|"
           + "ni[ \\t]+number|nino"
           + "|tax[ \\t]*id|driv(?:ing|er"
           + APOS
