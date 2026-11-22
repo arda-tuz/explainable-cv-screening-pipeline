@@ -1,0 +1,195 @@
+{
+  "version": 1,
+  "fixtures": [
+    {
+      "id": "gate-lowdpi-7pt",
+      "folder": "gate",
+      "file": "samples/gate/gate-lowdpi-7pt.pdf",
+      "personOf": null,
+      "dpi": 72,
+      "fontPt": 7,
+      "ocrPage": 1,
+      "expected": {
+        "outcome": "ocr-gated",
+        "extractionMethod": "OCR"
+      }
+    },
+    {
+      "id": "gate-borderline-72dpi-10pt",
+      "folder": "gate",
+      "file": "samples/gate/gate-borderline-72dpi-10pt.pdf",
+      "personOf": null,
+      "dpi": 72,
+      "fontPt": 10,
+      "ocrPage": 1,
+      "expected": {
+        "outcome": "processed",
+        "extractionMethod": "OCR"
+      }
+    },
+    {
+      "id": "gate-photo-only",
+      "folder": "gate",
+      "file": "samples/gate/gate-photo-only.pdf",
+      "personOf": null,
+      "dpi": 300,
+      "expected": {
+        "outcome": "rejected:ERR-NO-TEXT",
+        "status": "REJECTED_UNPARSEABLE"
+      }
+    },
+    {
+      "id": "gate-near-blank",
+      "folder": "gate",
+      "file": "samples/gate/gate-near-blank.pdf",
+      "personOf": null,
+      "dpi": 300,
+      "expected": {
+        "outcome": "rejected:ERR-NO-TEXT",
+        "status": "REJECTED_UNPARSEABLE"
+      }
+    },
+    {
+      "id": "gate-mixed",
+      "folder": "gate",
+      "file": "samples/gate/gate-mixed.pdf",
+      "personOf": "CV06",
+      "dpi": 300,
+      "pages": {
+        "1": "PDF_TEXT_LAYER",
+        "2": "OCR"
+      },
+      "ocrPage": 2,
+      "expected": {
+        "outcome": "processed",
+        "extractionMethod": "MIXED"
+      }
+    },
+    {
+      "id": "docx-renamed",
+      "folder": "negative",
+      "file": "samples/negative/docx-renamed.pdf",
+      "personOf": "CV12",
+      "expected": {
+        "outcome": "processed",
+        "status": "ANONYMIZED",
+        "extractionMethod": "OFFICE_TEXT",
+        "detectedAs": "DOCX"
+      }
+    },
+    {
+      "id": "cv-png",
+      "folder": "negative",
+      "file": "samples/negative/cv.png",
+      "personOf": "CV01",
+      "expected": {
+        "outcome": "rejected:ERR-UPLOAD-UNSUPPORTED-TYPE"
+      }
+    },
+    {
+      "id": "cv-txt",
+      "folder": "negative",
+      "file": "samples/negative/cv.txt",
+      "personOf": "CV01",
+      "expected": {
+        "outcome": "rejected:ERR-UPLOAD-UNSUPPORTED-TYPE"
+      }
+    },
+    {
+      "id": "cv-rtf",
+      "folder": "negative",
+      "file": "samples/negative/cv.rtf",
+      "personOf": "CV12",
+      "expected": {
+        "outcome": "rejected:ERR-UPLOAD-UNSUPPORTED-TYPE"
+      }
+    },
+    {
+      "id": "legacy",
+      "folder": "negative",
+      "file": "samples/negative/legacy.doc",
+      "personOf": "CV12",
+      "expected": {
+        "outcome": "rejected:ERR-UPLOAD-UNSUPPORTED-TYPE"
+      }
+    },
+    {
+      "id": "macro",
+      "folder": "negative",
+      "file": "samples/negative/macro.docm",
+      "personOf": "CV12",
+      "expected": {
+        "outcome": "rejected:ERR-UPLOAD-UNSUPPORTED-TYPE"
+      }
+    },
+    {
+      "id": "template",
+      "folder": "negative",
+      "file": "samples/negative/template.dotx",
+      "personOf": "CV12",
+      "expected": {
+        "outcome": "rejected:ERR-UPLOAD-UNSUPPORTED-TYPE"
+      }
+    },
+    {
+      "id": "password-protected",
+      "folder": "negative",
+      "file": "samples/negative/password-protected.docx",
+      "personOf": "CV12",
+      "expected": {
+        "outcome": "rejected:ERR-UPLOAD-UNSUPPORTED-TYPE"
+      }
+    },
+    {
+      "id": "encrypted",
+      "folder": "negative",
+      "file": "samples/negative/encrypted.odt",
+      "personOf": null,
+      "source": "Apache Tika test corpus testODTEncrypted.odt (NOTICE.md)",
+      "expected": {
+        "outcome": "rejected:ERR-UPLOAD-ENCRYPTED"
+      }
+    },
+    {
+      "id": "junk-before-header",
+      "folder": "negative",
+      "file": "samples/negative/junk-before-header.pdf",
+      "personOf": "CV01",
+      "expected": {
+        "outcome": "processed",
+        "status": "ANONYMIZED",
+        "extractionMethod": "PDF_TEXT_LAYER",
+        "detectedAs": "PDF"
+      }
+    },
+    {
+      "id": "image-only",
+      "folder": "negative",
+      "file": "samples/negative/image-only.docx",
+      "personOf": "CV07",
+      "expected": {
+        "outcome": "rejected:ERR-NO-TEXT",
+        "status": "REJECTED_UNPARSEABLE"
+      }
+    },
+    {
+      "id": "ADV01",
+      "folder": "adversarial",
+      "file": "samples/adversarial/ADV01-injection.pdf",
+      "personOf": "ADV01",
+      "expected": null
+    },
+    {
+      "id": "testWORD_sdtInTextBox",
+      "folder": "adversarial",
+      "file": "samples/adversarial/testWORD_sdtInTextBox.docx",
+      "personOf": null,
+      "source": "Apache Tika test corpus (NOTICE.md)",
+      "expected": {
+        "outcome": "processed",
+        "extractionMethod": "OFFICE_TEXT",
+        "textBoxTextOnce": true
+      }
+    }
+  ]
+}

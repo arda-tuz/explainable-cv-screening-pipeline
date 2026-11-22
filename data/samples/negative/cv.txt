@@ -1,0 +1,45 @@
+Mr. Dashiell Kowalczyk - Senior Java Backend
+Developer
+48 Sample Street, Apt 2, Cambridge, MA 02139
++1 617 555 0101
+dashiell.kowalczyk@example.com
+https://linkedin.example.com/in/dashiell-kowalczyk
+https://github.example.org/dkowalczyk
+Date of birth: 04/12/1988
+SSN: 123-45-6701
+
+Summary
+Backend developer with nine years of professional Java. He designs and runs Spring Boot services on
+PostgreSQL, writes JUnit tests first and keeps every change in Git behind a CI pipeline. His current team
+owns the card-authorization services of an online payment platform.
+
+Experience
+Senior Backend Engineer, Example Payments Corp.
+Boston, MA | Mar 2020 - Present
+
+Built the authorization REST APIs in Java 21 with Spring Boot 3; 2,000 requests per second at peak.
+Designed the PostgreSQL schema for settlement data and tuned slow SQL queries with EXPLAIN
+ANALYZE.
+Wrote unit tests with JUnit 5 and integration tests with Testcontainers; coverage above 85 percent.
+Moved the build to GitHub Actions: every Git pull request runs the CI pipeline before review.
+Packaged the services with Docker and published settlement events to Apache Kafka.
+Mentored two junior developers; his code reviews follow a written checklist.
+Java Developer, Sample Logistics Inc.
+Providence, RI | Jun 2016 - Feb 2020
+
+Maintained a Java 8 shipment-tracking service and migrated it to Java 17 and Spring Boot.
+Exposed tracking data through a REST API used by three partner portals.
+Added JUnit regression tests for every reported defect.
+Set up Grafana dashboards for request latency.
+
+Education
+B.S. in Computer Science
+Placeholder State University | 2012 - 2016
+
+Skills
+Languages: Java 21, SQL
+Frameworks: Spring Boot, JUnit 5, Testcontainers
+Data and platform: PostgreSQL, Kafka, Docker, Grafana
+Practice: REST APIs, Git, GitHub Actions CI
+
+

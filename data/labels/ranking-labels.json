@@ -19,7 +19,18 @@
         "CV14": 5
       },
       "intent": {
-        "CV01": 88.0
+        "CV01": 88.0,
+        "CV13": 74.0,
+        "CV12": 64.0,
+        "CV18": 50.0,
+        "CV14": 18.0
+      },
+      "cvHashes": {
+        "CV01": "97e02776204dedfc63af823fecdca95a262dcb460fedfaae090dd2efee1469af",
+        "CV13": "75580fc8eb764789ae6bd15452f7d5003d3da4a2fd49eacb8d3db9ff50c37a25",
+        "CV12": "e68e71df0d958c97572bb35f8f32b6f1366dfa9b4ef91b1d2bc47869e42767d1",
+        "CV18": "97f02c4f70176b4d0c2b34f77a7c6fe44ef2d9f0177024165bd0191e3a9cd212",
+        "CV14": "b007479b5564ac1c03315c1750a69cccd1da8fe12c0ec939e2c9b5eb27291f43"
       }
     },
     {
@@ -40,8 +51,18 @@
         "CV19": 5
       },
       "intent": {
+        "CV03": 84.0,
+        "CV06": 70.0,
         "CV15": 58.0,
+        "CV04": 42.0,
         "CV19": 26.0
+      },
+      "cvHashes": {
+        "CV03": "e1360686b577d1d2703645c085ef29f8cf80a006256eef2e623503b366ad2389",
+        "CV06": "7139ec964d44173ed30f3a9aad81615d0ba0efcaf6835d495ce9eb03b01d1d28",
+        "CV15": "da574c490f90cfdecb6c1fdf1a69370b898968169ae3e097f91c779bf80e25a5",
+        "CV04": "ac2dceaf19e44b9250752ce49516f9438a7daad5c525d92137a192068bf3d297",
+        "CV19": "bf6442a79f434a6c6439b96050708844218a6900caaf447a9cbfaa84a63bac79"
       }
     }
   ]
