@@ -41,14 +41,12 @@ final class FileTypeDetector {
   /** First local header: name "mimetype", method 0 (STORED), extra length 0, stored bytes = the ODT media type. */
   private static boolean isOdt(byte[] b) {
     if (b.length < 30) return false;
-    int method = u16(b, 8),
-        size = (int) u32(b, 18),
-        nameLength = u16(b, 26),
-        extraLength = u16(b, 28);
+    int method = u16(b, 8), nameLength = u16(b, 26), extraLength = u16(b, 28);
+    long size = u32(b, 18); // unsigned 32 bits: kept as long so a huge value cannot wrap negative
     if (method != 0 || extraLength != 0 || nameLength != 8 || 30 + nameLength + size > b.length)
       return false;
     if (!"mimetype".equals(new String(b, 30, 8, StandardCharsets.US_ASCII))) return false;
-    return ODT_TYPE.equals(new String(b, 38, size, StandardCharsets.US_ASCII));
+    return ODT_TYPE.equals(new String(b, 38, (int) size, StandardCharsets.US_ASCII));
   }
 
   /** Central directory: [Content_Types].xml with the main part override, no word/vbaProject.bin. */
