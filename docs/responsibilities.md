@@ -1,6 +1,6 @@
 # ECSP - Responsibilities and Schedule
 
-Version 1.13, 2026-11-06. Companion of `bil482-spec.md` (version 2.16); both are mirrored by the GitHub issues of the work packages (rule GR-12). The specification says **what** ECSP is; this file says **who** builds each part, **in which sprint**, and **how** the work is handed over. Plain numbers such as 9.22 or 13.5.1 always refer to sections of the specification; this file's own parts are written Part 1 to Part 12 (part 1.2 is the Definition of Done). Identifiers such as PAT-21, AT-03 or E2E-75 are defined in the specification.
+Version 1.14, 2026-11-23. Companion of `bil482-spec.md` (version 2.25); both are mirrored by the GitHub issues of the work packages (rule GR-12). The specification says **what** ECSP is; this file says **who** builds each part, **in which sprint**, and **how** the work is handed over. Plain numbers such as 9.22 or 13.5.1 always refer to sections of the specification; this file's own parts are written Part 1 to Part 12 (part 1.2 is the Definition of Done). Identifiers such as PAT-21, AT-03 or E2E-75 are defined in the specification.
 
 Scope: development of the product only. Reports, other documents, presentations and course assignment packages are not part of this plan (part 11).
 
@@ -544,7 +544,7 @@ Ordered by sprint and member. "Builds" lists the types (by package); "Shared-fil
 - **Builds (2 types):** `e2e`: E2ETestBase; `e2e.support`: E2eSupportConfiguration.
 - **Files:** `backend/ecsp-app/src/test/java/**/e2e/E2ETestBase.java`, `e2e/support/**`; `backend/ecsp-app/src/test/resources/application-test.yml`, `e2e/test.apikey`.
 - **Specification:** 17.1.7, 18.2, 18.10.5, 18.10.6.
-- **Uses:** AR1-PORTS, AR1-SHELL.
+- **Uses:** AR1-PORTS, AR1-SHELL, BE2-FAKECLAUDE, BE2-ILLM.
 - **Used by:** AL3-E2E, AR3-E2E, MU3-E2E.
 
 #### BE2-FAKECLAUDE - WireMock fake Claude: transformer, contract rules, stubs, canned answers, journal
@@ -553,7 +553,7 @@ Ordered by sprint and member. "Builds" lists the types (by package); "Shared-fil
 - **Delivers:** WireMock fake Claude (18.3): `FakeClaudeTransformer`, `ClaudeContract`, `ClaudeStubs`, the canned scenario answers of 18.3.6 and the journal helpers. Kept with BE2-E2EBASE because `E2ETestBase` starts it.
 - **Files:** `backend/ecsp-app/src/test/java/**/e2e/E2ETestBase.java`, `e2e/support/**`; `backend/ecsp-app/src/test/resources/` WireMock files and `e2e/scenario-answers/`.
 - **Specification:** 18.3.
-- **Uses:** AR1-SHELL.
+- **Uses:** AR1-SHELL, BE2-ILLM, AL2-PROMPTS.
 - **Used by:** AL3-E2E, AR3-E2E, MU3-E2E.
 
 #### BE2-GATEWAY - Gateway decorators (cache, budget, schema, retry, request log)
@@ -575,7 +575,7 @@ Ordered by sprint and member. "Builds" lists the types (by package); "Shared-fil
 - **Pattern evidence:** L3 `ProviderFactoriesTest`; ArchUnit A6, A29, A50.
 - **Files:** `backend/ecsp-infrastructure/src/main/resources/fake-llm/**` (incl. `skills.tsv`).
 - **Specification:** 3.5, 4.11, 4.18, 10.0, 10.1, 10.5, 10.6, 10.7, 10.8, 10.9, 10.10, 10.12, 10.14, 11.12.
-- **Uses:** AL0-KERNEL, AR1-PORTS, BE2-GATEWAY.
+- **Uses:** AL0-KERNEL, AR1-PORTS, BE2-GATEWAY, AL2-PROMPTS.
 
 #### MU2-CORPUS - Test CV corpus content part 2: CV11-CV20, labels
 

@@ -48,11 +48,17 @@ import tr.edu.etu.singleton.ecsp.anonymization.PrivacyGate;
 import tr.edu.etu.singleton.ecsp.anonymization.SanitizedText;
 import tr.edu.etu.singleton.ecsp.application.ScreeningService;
 import tr.edu.etu.singleton.ecsp.gateway.LlmClientDecorator;
+import tr.edu.etu.singleton.ecsp.gateway.LlmProviderFactory;
 import tr.edu.etu.singleton.ecsp.history.AuditTrail;
 import tr.edu.etu.singleton.ecsp.history.ReadableTrail;
 import tr.edu.etu.singleton.ecsp.history.SandboxTrail;
 import tr.edu.etu.singleton.ecsp.history.ScreeningHistory;
 import tr.edu.etu.singleton.ecsp.history.StageChange;
+import tr.edu.etu.singleton.ecsp.infrastructure.llm.ApiKey;
+import tr.edu.etu.singleton.ecsp.infrastructure.llm.ApiKeyFile;
+import tr.edu.etu.singleton.ecsp.infrastructure.llm.ClaudeBatchLlmAdapter;
+import tr.edu.etu.singleton.ecsp.infrastructure.llm.ClaudeLlmAdapter;
+import tr.edu.etu.singleton.ecsp.infrastructure.llm.FakeLlmClient;
 import tr.edu.etu.singleton.ecsp.lifecycle.ApplicationLifecycle;
 import tr.edu.etu.singleton.ecsp.pipeline.AbstractLlmStageFilter;
 import tr.edu.etu.singleton.ecsp.pipeline.AbstractPipelineFilter;
@@ -174,12 +180,8 @@ class ArchitectureRulesTest {
       };
 
   // ---------------------------------------------------------------- A. layers, modules, libraries
-  // A1 layers - Layered architecture (BE1-ARCH)
-  // Temporary deviation from 3.6.2 (change request #95):
-  // Application and Infrastructure are optional layers because in S1 neither holds a class and
-  // ArchUnit fails an empty layer ("Layer 'Application' is empty"). This relaxes only the
-  // "layer is not empty" check; the access rules of both layers apply unchanged once they hold
-  // classes. Switch both back to .layer(..) when S2 adds their first classes.
+  // A1 layers - Layered architecture (BE1-ARCH). Application and Infrastructure hold classes, so
+  // both are full layers again (3.6.2 scaffold check 4, change request #95, part 7.4).
   @ArchTest
   static final ArchRule layers =
       layeredArchitecture()
@@ -188,11 +190,11 @@ class ArchitectureRulesTest {
           .definedBy(resideInAPackage(COMPOSITION).or(resideInAPackage(ROOT)))
           .layer("Api")
           .definedBy(API)
-          .optionalLayer("Application")
+          .layer("Application")
           .definedBy(APPLICATION)
           .layer("Domain")
           .definedBy(DOMAIN)
-          .optionalLayer("Infrastructure")
+          .layer("Infrastructure")
           .definedBy(resideInAPackage(INFRA).and(not(resideInAPackage(COMPOSITION))))
           .whereLayer("Composition")
           .mayNotBeAccessedByAnyLayer()
@@ -323,6 +325,17 @@ class ArchitectureRulesTest {
           .should()
           .dependOnClassesThat()
           .resideInAPackage(APPLICATION);
+
+  // A6 http_and_schema_libraries_only_in_llm_adapters - PAT-07 (BE2-ILLM)
+  @ArchTest
+  static final ArchRule http_and_schema_libraries_only_in_llm_adapters =
+      noClasses()
+          .that()
+          .resideOutsideOfPackages(
+              ROOT + ".infrastructure.llm..", COMPOSITION) // EcspAssembly owns the HttpClient
+          .should()
+          .dependOnClassesThat()
+          .resideInAnyPackage("java.net.http..", "com.networknt..", "com.anthropic..", "okhttp3..");
 
   // A11 infrastructure_sees_only_application_ports - Ports and adapters; Layered architecture
   // (MU2-PERSIST). The allowed types are named by their full names like A28: they come with
@@ -531,6 +544,16 @@ class ArchitectureRulesTest {
           .should()
           .callConstructorWhere(constructsStrictSubtypeOf(LlmClientDecorator.class));
 
+  // A29 transports_built_only_by_provider_factories - PAT-14; H-3; Composition Root (BE2-ILLM)
+  @ArchTest
+  static final ArchRule transports_built_only_by_provider_factories =
+      noClasses()
+          .that()
+          .doNotImplement(LlmProviderFactory.class)
+          .should()
+          .callConstructorWhere(
+              constructs(ClaudeLlmAdapter.class, ClaudeBatchLlmAdapter.class, FakeLlmClient.class));
+
   // A30 no_unverified_llm_calls - PAT-20 (AL2-ORACLE)
   @ArchTest
   static final ArchRule no_unverified_llm_calls =
@@ -616,6 +639,25 @@ class ArchitectureRulesTest {
           .should()
           .dependOnClassesThat()
           .belongToAnyOf(System.Logger.class); // also matches System.Logger.Level
+
+  // A50 api_key_only_from_key_file (part 1) - PAT-07; DEC-GW-15 (BE2-ILLM)
+  @ArchTest
+  static final ArchRule api_key_only_from_key_file =
+      noClasses()
+          .that()
+          .doNotBelongToAnyOf(ApiKeyFile.class)
+          .should()
+          .callConstructorWhere(constructs(ApiKey.class));
+
+  // A50 api_key_types_stay_in_llm_adapters (part 2) - PAT-07; DEC-GW-15 (BE2-ILLM)
+  @ArchTest
+  static final ArchRule api_key_types_stay_in_llm_adapters =
+      noClasses()
+          .that()
+          .resideOutsideOfPackages(ROOT + ".infrastructure.llm..", COMPOSITION)
+          .should()
+          .dependOnClassesThat()
+          .belongToAnyOf(ApiKeyFile.class, ApiKey.class);
 
   // ---------------------------------------------------------------- E. Observer, Sandboxed
   // variant, general

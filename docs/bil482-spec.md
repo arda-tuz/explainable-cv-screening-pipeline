@@ -6,8 +6,8 @@
 |---|---|
 | Document | **ECSP - Explainable CV Screening Pipeline - Implementation Specification** |
 | File | `bil482-spec.md` (committed as `docs/bil482-spec.md` in the `ecsp/` repository) |
-| Version | 2.23 |
-| Date | 2026-11-21 |
+| Version | 2.25 |
+| Date | 2026-11-23 |
 | Status | Implementation baseline. Normative for the code base from its first commit. The work split and the schedule are kept in `responsibilities.md`, next to this file (19.1). |
 | Team | Singleton |
 | Course | BIL482 Design Patterns, Fall 2026, TOBB ETU (TOBB University of Economics and Technology); instructor Dr. Çiğdem Avcı |
@@ -43,6 +43,8 @@
 | 2.21 | 2026-11-22 | H2 file URL (14.x, 17.1.4): `WRITE_DELAY=100` instead of `0`. In H2 2.x `0` switches the MVStore background writer off, and `MVStore.commit()` skips its store when another store moved the version on while it waited for the lock; nothing writes the skipped commit until the next write, so a killed process could lose a commit that other requests had already read (seen once: an imported application came back as RECEIVED after `docker rm -f`, and restart recovery marked it `ERR-IMPORT-INTERRUPTED`). With 100 ms the background writer bounds that window. |
 | 2.22 | 2026-11-22 | Anonymization fixes found on the corpus: `NINO_UK` (9.7.2) and the log scrubber (17.3) accept the prefix `QQ` (and no other `Q` prefix), because the HMRC specimen `QQ 12 34 56 C` is what forms and the test CVs use and it stayed in five CVs; the ID label list (`L_ID`, 9.8) also takes a bare "National Insurance:" label. |
 | 2.23 | 2026-11-22 | Anonymization over-review found on the corpus (14 of the 15 CVs the manifest expects to pass went to review): G-4 of the gate (9.22.8, `PrivacyGate` in 9.15.5) skips a bigram without a given name only when the pair or its second word with the next word is an allowlisted phrase (`English Language`, `Power BI`), when its list name is on the first word only and an org word follows directly (`Sample Logistics Inc.`), or when an org word and `of` come directly before (`University of East Anglia`); the gazetteer's header runs (9.22.5) skip text a rule already typed as an address or contact value; `ADDRESS_EN_STREET` takes the UK street types `Close`, `Crescent`, `Mews`, `Gardens`, ... only before a comma and a town or postcode, `ADDRESS_MARKER` takes `Room` before a number and `Halls` after a capitalized word, and `FULL_DATE` takes month-first numeric dates (9.7.2, 9.7.3, 9.7.4), because four street addresses and one US date of birth stayed in the text; the NER false positives `php`, `siem`, `gitlab ci`, `cucumber`, `beng` and the subject `english language` are allowlisted (9.14.3). |
+| 2.24 | 2026-11-23 | Change request #109: the offline fake keeps its own copy of the no-evidence sentence (10.9.3 F-JU-3), as F-JU-5 does for the J-7 / J-8 lists, so it does not depend on `JustificationInput`; 10.12 counts four `MessagesJson` batch helpers. No behaviour change. |
+| 2.25 | 2026-11-23 | Change request #163: `ClaudeBatchLlmAdapter` (10.12, code and the Key row) accepts a batch `results_url` only with the configured base URL's scheme, host and effective port and without user-info (an unparsable URL is refused the same way, `ERR-LLM-UNAVAILABLE`), so the API key rule of `ApiKey` ("a batch `results_url` on another host is refused") holds for every URL; a prefix check also accepted other hosts. Same behaviour for the Anthropic API and the WireMock batch stubs. |
 
 ## Table of Contents
 
@@ -27480,7 +27482,7 @@ Shared helpers (normative):
 |---|---|
 | F-JU-1 | Read from `score_json`: `breakdown` (`id`, `label`, `points`, `max_points`) and `counts` (`required_not_met`, and the four `*_met` / `*_partial` counts). `nothing` = every `*_met` and `*_partial` count is 0 (UC-02 3b). `evidence_json` is read only to confirm it is a JSON object (malformed -> `IllegalStateException`). |
 | F-JU-2 | `headline` = `Offline justification derived from the recorded score breakdown.` |
-| F-JU-3 | `summary` = (`nothing` ? `JustificationInput.NO_EVIDENCE_SENTENCE` + ` ` : ``) + (`required_not_met == 0` ? `Every required requirement has at least partial evidence in the CV.` : `Some required requirements have no evidence in the CV.`) + ` This text was generated offline by the fake provider.` (2 or 3 sentences, below 40 words; J-10 therefore never needs to repair it). |
+| F-JU-3 | `summary` = (`nothing` ? `NO_EVIDENCE_SENTENCE` + ` ` : ``) + (`required_not_met == 0` ? `Every required requirement has at least partial evidence in the CV.` : `Some required requirements have no evidence in the CV.`) + ` This text was generated offline by the fake provider.` (2 or 3 sentences, below 40 words; J-10 therefore never needs to repair it). `NO_EVIDENCE_SENTENCE` is the fake's own copy of `JustificationInput.NO_EVIDENCE_SENTENCE` (11.11.2); section 11 changes both together. |
 | F-JU-4 | `strengths` = breakdown items with `max_points > 0` and `points / max_points >= 0.6`, in breakdown order, at most 3: `{"text": "Strong result for <label>.", "refs": ["<id>"]}`. `gaps` = items with `max_points > 0` and `points / max_points < 0.5`, at most 3: `{"text": "Limited evidence for <label>.", "refs": ["<id>"]}`. The `<id>` is the breakdown id (`C:<key>`), which is in `allowedRefs` (11.11.2). An empty breakdown (Must-Have-First knock-out) gives `[]` for both. |
 | F-JU-5 | `<label>` is written as `this criterion` when it contains a digit, is longer than 60 characters, or contains (matched on `TextKey.of(label).key()` with the J-7/J-8 boundaries) any decision word or protected term of 11.11.5 J-7 / J-8; the fake keeps a copy of both lists as constants and section 11 changes them together with it. Output language is always English (DEC-STG-17). |
 
@@ -27539,7 +27541,7 @@ A second provider is not part of ECSP (DEC-LLM-MODEL): `ecsp.llm.provider` accep
 | Poll | `GET {base-url}/v1/messages/batches/{id}` every `ecsp.llm.anthropic.batch.poll-interval` (default 30 s; `test` 20 ms) through `Sleeper` until `processing_status` is `ended`. After `ecsp.llm.anthropic.batch.max-wait` (default 24 h, the provider's own expiry) the adapter sends `POST .../batches/{id}/cancel` (best effort) and throws `LlmUnavailableException("ERR-LLM-UNAVAILABLE")`. An interrupt -> `ERR-LLM-UNAVAILABLE` (shutdown). |
 | Result | `GET` of the batch's `results_url` (same headers): JSON Lines, one object `{"custom_id", "result": {"type", ...}}`. `succeeded` -> `MessagesJson.fromMessage(request, result.message, batchId, latency, prices, true)` (every rule of 10.6.4 applies: content by `type`, `stop_reason` incl. `refusal` and `max_tokens`, usage, cost x 0.5); `errored` with `error.type` `invalid_request_error` -> `LlmUnavailableException("ERR-LLM-UNAVAILABLE")`; any other `errored` and `canceled` -> `LlmTransientException("ERR-LLM-IO", null)`; `expired` -> `LlmTransientException("ERR-LLM-TIMEOUT", null)` (the retry layer resubmits up to its attempt limit). A missing line for `r1` -> `ERR-LLM-IO`. |
 | Prompt cache | requests keep the system breakpoint; cache hits inside batches are best effort, the discount applies to cache reads and writes too. |
-| Key | read from `.apikey` exactly as by `ClaudeLlmAdapter` (DEC-GW-15); the results URL is fetched only when it starts with the configured base URL (otherwise `ERR-LLM-UNAVAILABLE`), so the key is never sent to another host. |
+| Key | read from `.apikey` exactly as by `ClaudeLlmAdapter` (DEC-GW-15); the results URL is fetched only when it has the configured base URL's scheme and host (case-insensitive) and effective port (default 443 for `https`, 80 for `http`) and no user-info; any other or unparsable URL fails with `ERR-LLM-UNAVAILABLE`, so the key is never sent to another host (change request #163). |
 
 ```java
 package tr.edu.etu.singleton.ecsp.infrastructure.llm;
@@ -27577,9 +27579,8 @@ public final class ClaudeBatchLlmAdapter implements LlmClient {
             pause();
             resultsUrl = json.resultsUrlIfEnded(exchange(key, settings.batchesUri(batchId), null));
         }
-        if (!resultsUrl.startsWith(settings.baseUrl().toString()))           // the key goes to the configured host only
-            throw new LlmUnavailableException("ERR-LLM-UNAVAILABLE");
-        String lines = exchange(key, URI.create(resultsUrl), null);
+        URI results = onConfiguredHost(resultsUrl);                           // the key goes to the configured host only
+        String lines = exchange(key, results, null);
         long latencyMs = (System.nanoTime() - started) / 1_000_000;
         return json.fromBatchResult(request, lines, CUSTOM_ID, batchId, latencyMs, prices);   // 10.6.4 rules, cost x 0.5
     }
@@ -27598,6 +27599,25 @@ public final class ClaudeBatchLlmAdapter implements LlmClient {
         return text;
     }
 
+    /** results_url with the base URL's scheme, host and effective port and no user-info (change request #163). */
+    private URI onConfiguredHost(String resultsUrl) {
+        URI base = settings.baseUrl();
+        URI u;
+        try { u = new URI(resultsUrl); }
+        catch (URISyntaxException e) { throw new LlmUnavailableException("ERR-LLM-UNAVAILABLE"); }
+        boolean same = u.getRawUserInfo() == null && u.getScheme() != null && u.getHost() != null
+                && u.getScheme().equalsIgnoreCase(base.getScheme())
+                && u.getHost().equalsIgnoreCase(base.getHost())
+                && port(u) == port(base);
+        if (!same) throw new LlmUnavailableException("ERR-LLM-UNAVAILABLE");
+        return u;
+    }
+
+    private static int port(URI u) {
+        if (u.getPort() != -1) return u.getPort();
+        return "https".equalsIgnoreCase(u.getScheme()) ? 443 : 80;
+    }
+
     private void pause() {
         try { sleeper.sleep(settings.batchPollInterval()); }
         catch (InterruptedException e) { Thread.currentThread().interrupt(); throw new LlmUnavailableException("ERR-LLM-UNAVAILABLE"); }
@@ -27610,7 +27630,7 @@ public final class ClaudeBatchLlmAdapter implements LlmClient {
 }
 ```
 
-`MessagesJson` adds three package-visible helpers for this adapter (same Jackson mapper, same leniency rules as 10.6.8): `String batchBody(String customId, LlmRequest request)` = `{"requests":[{"custom_id": customId, "params": toMessagesNode(request)}]}`; `String batchId(String body)` = the `id` field (blank or `type != "message_batch"` -> `LlmTransientException("ERR-LLM-IO", null)`); `String resultsUrlIfEnded(String body)` = `results_url` when `processing_status` is `ended`, else `null`; and `LlmResponse fromBatchResult(LlmRequest, String jsonLines, String customId, String batchId, long latencyMs, PriceTable)` implementing the Result row above (the batch id is passed as the provider request id). **[verify at scaffold]** the batch object field names (`processing_status`, `results_url`, `request_counts`) and the result line shape against the provider's current reference; the rules above are normative, the field access may be adjusted.
+`MessagesJson` adds four package-visible helpers for this adapter (same Jackson mapper, same leniency rules as 10.6.8): `String batchBody(String customId, LlmRequest request)` = `{"requests":[{"custom_id": customId, "params": toMessagesNode(request)}]}`; `String batchId(String body)` = the `id` field (blank or `type != "message_batch"` -> `LlmTransientException("ERR-LLM-IO", null)`); `String resultsUrlIfEnded(String body)` = `results_url` when `processing_status` is `ended`, else `null`; and `LlmResponse fromBatchResult(LlmRequest, String jsonLines, String customId, String batchId, long latencyMs, PriceTable)` implementing the Result row above (the batch id is passed as the provider request id). **[verify at scaffold]** the batch object field names (`processing_status`, `results_url`, `request_counts`) and the result line shape against the provider's current reference; the rules above are normative, the field access may be adjusted.
 
 ### 10.13 Observability (System.Logger events of this section)
 
