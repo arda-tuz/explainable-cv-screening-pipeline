@@ -9,7 +9,7 @@ spring:
     virtual:
       enabled: false                   # sequential batch (NFR-02); virtual threads are a stretch goal
   datasource:
-    url: jdbc:h2:file:${ecsp.data-dir}/ecsp;DB_CLOSE_ON_EXIT=FALSE;WRITE_DELAY=0
+    url: jdbc:h2:file:${ecsp.data-dir}/ecsp;DB_CLOSE_ON_EXIT=FALSE;WRITE_DELAY=100
     username: sa
     password: ""
     hikari:
