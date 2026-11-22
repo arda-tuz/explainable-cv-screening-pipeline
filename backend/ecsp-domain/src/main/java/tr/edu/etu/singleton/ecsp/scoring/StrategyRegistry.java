@@ -24,6 +24,9 @@ public enum StrategyRegistry {
     m.put(
         MustHaveFirstStrategy.NAME,
         services -> new MustHaveFirstStrategy(new WeightedSkillMatchStrategy()));
+    m.put(
+        MinimumExperienceFirstStrategy.NAME,
+        services -> new MinimumExperienceFirstStrategy(new WeightedSkillMatchStrategy()));
     return Collections.unmodifiableMap(m);
   }
 
