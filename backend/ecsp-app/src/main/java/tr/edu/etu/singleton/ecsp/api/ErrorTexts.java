@@ -21,8 +21,6 @@ public final class ErrorTexts {
   private static final System.Logger LOG = System.getLogger(ErrorTexts.class.getName());
   private static final Pattern PLACEHOLDER = Pattern.compile("\\{([a-zA-Z]+)\\}");
   private static final String DEFAULT_VALID_NAMES = "the strategies listed in the posting settings";
-  // = ImportItemDto.UNKNOWN_EXISTING (15.4.2); AR3-UC01 brings that DTO and uses its constant.
-  private static final String UNKNOWN_EXISTING = "another application";
 
   static final Map<Stage, String> STAGE_LABELS =
       Collections.unmodifiableMap(
@@ -326,7 +324,7 @@ public final class ErrorTexts {
             "field",
             "parameter",
             "existing",
-            UNKNOWN_EXISTING); // ERR-UPLOAD-DUPLICATE without a known id
+            ImportItemDto.UNKNOWN_EXISTING); // ERR-UPLOAD-DUPLICATE without a known id
   }
 
   public String message(String code) {

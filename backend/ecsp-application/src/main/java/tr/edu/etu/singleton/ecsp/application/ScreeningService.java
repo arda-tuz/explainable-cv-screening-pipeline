@@ -2,33 +2,56 @@ package tr.edu.etu.singleton.ecsp.application;
 
 import java.time.Clock;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.Set;
+import java.util.TreeSet;
+import java.util.stream.Collectors;
+import tr.edu.etu.singleton.ecsp.anonymization.AnonymizationResult;
+import tr.edu.etu.singleton.ecsp.anonymization.Anonymizer;
+import tr.edu.etu.singleton.ecsp.anonymization.Clearance;
+import tr.edu.etu.singleton.ecsp.anonymization.Inspection;
+import tr.edu.etu.singleton.ecsp.anonymization.PiiFinding;
+import tr.edu.etu.singleton.ecsp.anonymization.PiiFingerprints;
+import tr.edu.etu.singleton.ecsp.anonymization.PrivacyGate;
+import tr.edu.etu.singleton.ecsp.anonymization.PrivacyScope;
+import tr.edu.etu.singleton.ecsp.anonymization.RedactionSpan;
+import tr.edu.etu.singleton.ecsp.anonymization.ReviewTerms;
 import tr.edu.etu.singleton.ecsp.application.job.JobItemRow;
 import tr.edu.etu.singleton.ecsp.application.job.ScreeningJobRunner;
+import tr.edu.etu.singleton.ecsp.extraction.OcrStats;
+import tr.edu.etu.singleton.ecsp.history.MissingRecordException;
+import tr.edu.etu.singleton.ecsp.history.ReadableTrail;
+import tr.edu.etu.singleton.ecsp.history.StageRecord;
 import tr.edu.etu.singleton.ecsp.kernel.ApplicationId;
 import tr.edu.etu.singleton.ecsp.kernel.ApplicationStatus;
 import tr.edu.etu.singleton.ecsp.kernel.JobId;
 import tr.edu.etu.singleton.ecsp.kernel.JobType;
 import tr.edu.etu.singleton.ecsp.kernel.PostingId;
+import tr.edu.etu.singleton.ecsp.kernel.Stage;
+import tr.edu.etu.singleton.ecsp.kernel.StageStatus;
 import tr.edu.etu.singleton.ecsp.lifecycle.ApplicationAction;
 import tr.edu.etu.singleton.ecsp.lifecycle.ApplicationLifecycle;
 import tr.edu.etu.singleton.ecsp.lifecycle.ScreeningPlan;
+import tr.edu.etu.singleton.ecsp.oracle.LlmRequestFactory;
 import tr.edu.etu.singleton.ecsp.port.ApplicationRecord;
 import tr.edu.etu.singleton.ecsp.port.ApplicationRepository;
 import tr.edu.etu.singleton.ecsp.port.HistoryRepository;
 import tr.edu.etu.singleton.ecsp.port.LlmAvailability;
+import tr.edu.etu.singleton.ecsp.port.ModelSelection;
 import tr.edu.etu.singleton.ecsp.port.NotFoundException;
 import tr.edu.etu.singleton.ecsp.port.PostingRepository;
 import tr.edu.etu.singleton.ecsp.port.ProfileRepository;
+import tr.edu.etu.singleton.ecsp.port.SpendLedger;
 import tr.edu.etu.singleton.ecsp.port.TransactionRunner;
 import tr.edu.etu.singleton.ecsp.posting.JobPosting;
 import tr.edu.etu.singleton.ecsp.posting.StrategyBinding;
 import tr.edu.etu.singleton.ecsp.posting.StrategyConfig;
+import tr.edu.etu.singleton.ecsp.profile.AnonymizedCv;
 import tr.edu.etu.singleton.ecsp.scoring.ScoringStrategyProvider;
 import tr.edu.etu.singleton.ecsp.scoring.StrategyDescriptor;
 import tr.edu.etu.singleton.ecsp.spec.Violation;
@@ -41,6 +64,9 @@ import tr.edu.etu.singleton.ecsp.spec.Violation;
 public final class ScreeningService {
 
   private static final System.Logger LOG = System.getLogger(ScreeningService.class.getName());
+  private static final List<Stage> LLM_STAGES = // AR3-UC01 (F19)
+      List.of(Stage.SKILL_EXTRACTION, Stage.MATCHING, Stage.SCORING, Stage.JUSTIFICATION);
+  private static final String FINDING_UNKNOWN = "ERR-REVIEW-FINDING-UNKNOWN"; // 9.17 step 4
 
   /** Constructor parameter object; component list and order fixed by section 3.5.3. Every component non-null (J-4). */
   // MU2-FACADE holds the components of the skeleton, F4 and F6; the owner of every later F-method
@@ -51,10 +77,15 @@ public final class ScreeningService {
       HistoryRepository histories, // MU3-JOBS (F11)
       ProfileRepository profiles, // MU3-JOBS (F11)
       TransactionRunner tx,
+      ApplicationImporter importer, // AR3-UC01 (F5)
       ScreeningJobRunner jobRunner, // MU3-JOBS (F9, F10, F11, F14)
       ScoringStrategyProvider strategies,
       String defaultStrategyName,
+      Anonymizer anonymizer, // AR3-UC01 (F8)
+      PrivacyGate privacyGate, // AR3-UC01 (F7, F8)
       LlmAvailability llmAvailability, // AR3-SCORING (F12)
+      SpendLedger spendLedger, // AR3-UC01 (F19)
+      SystemFacts systemFacts, // AR3-UC01 (F19)
       Clock clock) {
     public Collaborators {
       Objects.requireNonNull(postings);
@@ -62,10 +93,15 @@ public final class ScreeningService {
       Objects.requireNonNull(histories);
       Objects.requireNonNull(profiles);
       Objects.requireNonNull(tx);
+      Objects.requireNonNull(importer);
       Objects.requireNonNull(jobRunner);
       Objects.requireNonNull(strategies);
       Objects.requireNonNull(defaultStrategyName);
+      Objects.requireNonNull(anonymizer);
+      Objects.requireNonNull(privacyGate);
       Objects.requireNonNull(llmAvailability);
+      Objects.requireNonNull(spendLedger);
+      Objects.requireNonNull(systemFacts);
       Objects.requireNonNull(clock);
     }
   }
@@ -75,11 +111,16 @@ public final class ScreeningService {
   private final HistoryRepository histories;
   private final ProfileRepository profiles;
   private final TransactionRunner tx;
+  private final ApplicationImporter importer;
   private final ScreeningJobRunner jobRunner;
   private final ScoringStrategyProvider strategies;
   private final RankingAssembler rankings;
   private final String defaultStrategyName;
+  private final Anonymizer anonymizer;
+  private final PrivacyGate privacyGate;
   private final LlmAvailability llmAvailability;
+  private final SpendLedger spendLedger;
+  private final SystemFacts systemFacts;
   private final Clock clock;
 
   public ScreeningService(Collaborators c) {
@@ -89,11 +130,16 @@ public final class ScreeningService {
     this.histories = c.histories();
     this.profiles = c.profiles();
     this.tx = c.tx();
+    this.importer = c.importer();
     this.jobRunner = c.jobRunner();
     this.strategies = c.strategies();
     this.rankings = new RankingAssembler(); // package-private helper, stateless
     this.defaultStrategyName = c.defaultStrategyName();
+    this.anonymizer = c.anonymizer();
+    this.privacyGate = c.privacyGate();
     this.llmAvailability = c.llmAvailability();
+    this.spendLedger = c.spendLedger();
+    this.systemFacts = c.systemFacts();
     this.clock = c.clock();
   }
 
@@ -214,6 +260,14 @@ public final class ScreeningService {
 
   // ================================================================ UC-01 (F5-F8)
 
+  public ImportResult importApplications(PostingId postingId, List<UploadedFile> files) {
+    Objects.requireNonNull(postingId);
+    Objects.requireNonNull(files);
+    JobPosting posting =
+        tx.readOnly(() -> requirePosting(postingId)); // 404 before any file is touched
+    return importer.importAll(posting, files); // own units per file (TX-1)
+  }
+
   public List<ApplicationSummary> listApplications(
       PostingId postingId, Set<ApplicationStatus> statuses) {
     Objects.requireNonNull(postingId);
@@ -225,6 +279,48 @@ public final class ScreeningService {
               .map(ApplicationSummary::of)
               .toList();
         });
+  }
+
+  public ApplicationView getApplication(ApplicationId id) {
+    Objects.requireNonNull(id);
+    return tx.readOnly(() -> applicationView(requireApplication(id)));
+  }
+
+  public ApplicationView reviewApplication(ApplicationId id, ReviewDecision decision) {
+    Objects.requireNonNull(id);
+    Objects.requireNonNull(decision);
+    requireWellFormed(decision); // DEC-APP-08 / 9.17 step 4, before any read
+    ApplicationView view =
+        tx.inTransaction(
+            () -> {
+              ApplicationRecord rec = requireApplication(id);
+              ApplicationLifecycle lifecycle = rec.lifecycle();
+              lifecycle.requireAllowed(ApplicationAction.REVIEW); // PAT-12, else 409
+              switch (decision.kind()) {
+                case REJECT -> {
+                  lifecycle.reviewRejected(); // T7
+                  applications.saveLifecycle(lifecycle, null);
+                }
+                case CONFIRM ->
+                    confirm(
+                        rec,
+                        lifecycle,
+                        decision.extraTermsToRedact(),
+                        decision.acknowledgedFindingKeys());
+              }
+              return applicationView(requireApplication(id)); // re-read: the persisted truth
+            });
+    LOG.log(
+        System.Logger.Level.INFO,
+        "event=application.reviewed app="
+            + id.displayId()
+            + " decision="
+            + decision.kind()
+            + " status="
+            + view.status()
+            + " openFindings="
+            + view.piiFindings().size());
+    return view;
   }
 
   // ================================================================ UC-02 / UC-03 jobs and ranking
@@ -308,7 +404,218 @@ public final class ScreeningService {
     return strategies.descriptors(llmAvailability.llmAvailable()); // UC-04 7a hint (PAT-19)
   }
 
+  // ================================================================ system info (F19)
+
+  public SystemInfoView systemInfo() {
+    SystemFacts f = systemFacts;
+    List<SystemInfoView.StageModelInfo> stages =
+        LLM_STAGES.stream()
+            .map(
+                s -> {
+                  ModelSelection m = f.models().select(s);
+                  return new SystemInfoView.StageModelInfo(
+                      s,
+                      LlmRequestFactory.promptIdOf(s),
+                      f.models().promptVersion(s),
+                      m.effort(),
+                      m.maxTokens());
+                })
+            .toList();
+    OcrStats ocr = f.ocr().stats(); // Proxy counters (PAT-17 rule 7)
+    return new SystemInfoView(
+        f.providerId(),
+        f.models().models().get(0),
+        f.llmTransport(),
+        stages,
+        llmAvailability.llmAvailable(),
+        f.ocrEnabled() && f.ocr().isAvailable(),
+        ocr.total(),
+        ocr.timeouts(),
+        f.unavailableDetectors().isEmpty(),
+        f.unavailableDetectors(),
+        spendLedger.totalUsd(),
+        f.budgetLimitUsd(),
+        f.uploadMaxFileBytes(),
+        f.uploadMaxPages(),
+        f.appVersion());
+  }
+
   // ================================================================ private helpers
+
+  /** DEC-APP-08 / 9.17 step 4, shape checks that need no database read (422 before the transaction). */
+  private static void requireWellFormed(ReviewDecision d) {
+    List<Violation> violations = new ArrayList<>();
+    if (d.kind() == ReviewDecision.Kind.REJECT) { // 9.17 REJECT: both lists empty
+      if (!d.extraTermsToRedact().isEmpty())
+        violations.add(
+            Violation.of(ReviewTerms.ERROR, "extraTermsToRedact", "REJECT takes no terms"));
+      if (!d.acknowledgedFindingKeys().isEmpty())
+        violations.add(
+            Violation.of(
+                FINDING_UNKNOWN, "acknowledgedFindingKeys", "REJECT takes no finding keys"));
+    } else {
+      for (int i :
+          ReviewTerms.invalidIndexes(d.extraTermsToRedact())) // never echoes a term (PII, J-9)
+      violations.add(
+            Violation.of(
+                ReviewTerms.ERROR,
+                "extraTermsToRedact[" + i + "]",
+                "a term is one line of "
+                    + ReviewTerms.MIN_CHARS
+                    + " to "
+                    + ReviewTerms.MAX_CHARS
+                    + " characters with a letter or digit, no brackets, not repeated, at most "
+                    + ReviewTerms.MAX_TERMS
+                    + " terms"));
+      List<String> keys = d.acknowledgedFindingKeys();
+      for (int i = 0; i < keys.size(); i++)
+        if (!PiiFinding.KEY.matcher(keys.get(i)).matches())
+          violations.add(
+              Violation.of(
+                  FINDING_UNKNOWN, "acknowledgedFindingKeys[" + i + "]", "not a finding key"));
+    }
+    if (!violations.isEmpty()) throw new RuleViolationException(violations);
+  }
+
+  /** DEC-PAT-32 CONFIRM inside the review transaction; algorithm 13.7.1 = 9.17 steps 2-8. */
+  private void confirm(
+      ApplicationRecord rec,
+      ApplicationLifecycle lifecycle,
+      List<String> terms,
+      List<String> keys) {
+    AnonymizedCv cv = rec.anonymizedCv();
+    PiiFingerprints receipt = rec.receipt();
+    List<RedactionSpan> redactions = rec.redactions();
+    Set<String> open =
+        findingKeys(
+            privacyGate.inspect(rec.privacyScope(), cv)); // R3: findings open in the STORED text
+    List<Violation> unknown = new ArrayList<>();
+    for (int i = 0; i < keys.size(); i++)
+      if (!open.contains(keys.get(i)))
+        unknown.add(
+            Violation.of(
+                FINDING_UNKNOWN,
+                "acknowledgedFindingKeys[" + i + "]",
+                "no open finding has this key"));
+    if (!unknown.isEmpty())
+      throw new RuleViolationException(unknown); // R4: nothing written (rollback)
+    if (!terms.isEmpty()) { // R5: local re-redaction, never logged
+      AnonymizationResult r = anonymizer.redactExtraTerms(cv, receipt, redactions, terms);
+      cv = r.cv();
+      receipt = r.fingerprints();
+      redactions = r.redactions(); // old spans moved, reviewer spans added (9.17.1 step 5)
+    }
+    Set<String> acknowledged = new TreeSet<>(rec.clearance().acknowledgedKeys());
+    acknowledged.addAll(keys); // R6: clearance accumulates
+    Clearance clearance =
+        Clearance.confirmedByReviewer(acknowledged); // only caller in application (A35)
+    applications.saveReview(
+        rec.id(), cv, receipt, redactions, clearance); // R7: persisted before the final inspect
+    Inspection last = privacyGate.inspect(new PrivacyScope(rec.id(), receipt, clearance), cv);
+    if (last instanceof Inspection.Clean) { // R8
+      lifecycle.reviewConfirmed(); // T6: ANONYMIZED, hadScreeningAttempt kept
+      applications.saveLifecycle(lifecycle, null);
+    } // Quarantined: stays NEEDS_REVIEW (DEC-APP-08)
+  }
+
+  private static Set<String> findingKeys(Inspection inspection) {
+    return switch (inspection) {
+      case Inspection.Clean c -> Set.of();
+      case Inspection.Quarantined q ->
+          q.findings().stream().map(PiiFinding::key).collect(Collectors.toCollection(TreeSet::new));
+    };
+  }
+
+  private ApplicationView applicationView(ApplicationRecord rec) {
+    JobPosting posting =
+        postings
+            .find(rec.postingId())
+            .orElseThrow(() -> new IllegalStateException("ERR-POSTING-NOT-FOUND"));
+    ApplicationLifecycle lifecycle = rec.lifecycle();
+    AnonymizedCv cv = rec.anonymizedCv();
+    List<PiiFinding> findings = List.of();
+    if (lifecycle.allows(ApplicationAction.REVIEW)
+        && cv != null
+        && rec.receipt() != null) { // display only, decides nothing
+      findings =
+          switch (privacyGate.inspect(rec.privacyScope(), cv)) {
+            case Inspection.Clean c -> List.of();
+            case Inspection.Quarantined q -> q.findings();
+          };
+    }
+    List<String> details =
+        lifecycle.allows(ApplicationAction.REVIEW)
+            ? reviewDetails(rec.id())
+            : List.of(); // DEC-APP-09
+    List<RedactionSpan> redactions =
+        lifecycle.allows(ApplicationAction.REVIEW) ? rec.redactions() : List.of(); // DEC-ANON-25
+    return new ApplicationView(
+        rec.id(),
+        rec.postingId(),
+        posting.title(),
+        rec.status(),
+        rec.reviewReasons(),
+        details,
+        lifecycle.allowedActions(),
+        cv == null ? null : cv.method(),
+        cv == null ? null : cv.ocrConfidence(),
+        cv == null ? null : cv.text(),
+        findings,
+        redactions,
+        cv == null ? Map.of() : cv.replacementCounts(),
+        cv == null ? 0 : cv.imagesRemoved(),
+        failureView(rec),
+        rec.createdAt(),
+        rec.updatedAt());
+  }
+
+  /** DEC-APP-03: code from the row; stage from failed_stage, else the official trail's last failed record, else PARSING. */
+  private FailureView failureView(ApplicationRecord rec) {
+    if (rec.failureCode() == null) return null;
+    Stage stage =
+        rec.failedStage() != null
+            ? rec.failedStage()
+            : lastFailedStage(rec.id()).orElse(Stage.PARSING);
+    return new FailureView(stage, rec.status(), rec.failureCode());
+  }
+
+  private Optional<Stage> lastFailedStage(ApplicationId id) {
+    return officialRecords(id).stream()
+        .filter(r -> r.status() == StageStatus.FAILED)
+        .map(StageRecord::stage)
+        .reduce((a, b) -> b);
+  }
+
+  /**
+   * DEC-APP-09: the review detail codes, from the official trail (no column of their own). Order: the reviewDetail fact of
+   * the completed PARSING record, then of the completed ANONYMIZATION record (comma-joined by StageFacts.putList, absent
+   * when empty), then the errorCode of each failed record with failureStatus NEEDS_REVIEW (guard block, 2c).
+   */
+  private List<String> reviewDetails(ApplicationId id) {
+    List<StageRecord> records = officialRecords(id);
+    List<String> details = new ArrayList<>();
+    for (Stage local : List.of(Stage.PARSING, Stage.ANONYMIZATION)) {
+      records.stream()
+          .filter(r -> r.stage() == local && r.succeeded())
+          .map(r -> r.facts().get("reviewDetail"))
+          .filter(Objects::nonNull)
+          .forEach(v -> details.addAll(Arrays.asList(v.split(","))));
+    }
+    records.stream()
+        .filter(r -> !r.succeeded() && r.failureStatus() == ApplicationStatus.NEEDS_REVIEW)
+        .map(StageRecord::errorCode)
+        .forEach(details::add); // ERR-PII-BLOCKED / ERR-PII-PROVENANCE
+    return List.copyOf(details);
+  }
+
+  /** Records of the official trail in stage order; empty when there is none or a record is corrupt (the explanation shows the gap). */
+  private List<StageRecord> officialRecords(ApplicationId id) {
+    try {
+      return histories.officialTrail(id).map(ReadableTrail::records).orElse(List.of());
+    } catch (MissingRecordException e) { // records() decodes lazily (DEC-MEM-12)
+      return List.of();
+    }
+  }
 
   private RankingView rankingOf(JobPosting posting, JobId activeJob /* nullable */) {
     PostingId id = posting.id();

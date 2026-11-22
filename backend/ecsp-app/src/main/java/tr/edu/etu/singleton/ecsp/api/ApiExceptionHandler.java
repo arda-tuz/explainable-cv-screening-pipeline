@@ -206,8 +206,11 @@ public final class ApiExceptionHandler {
         rs);
   }
 
-  // E12 (api.UploadRejectedException, 400 with its errorCode()) is added by AR3-UC01 together with
-  // that exception.
+  @ExceptionHandler(UploadRejectedException.class)
+  ResponseEntity<ProblemDetailDto> uploadRejected(
+      UploadRejectedException e, HttpServletRequest rq, HttpServletResponse rs) {
+    return problem(HttpStatus.BAD_REQUEST, e.errorCode(), List.of(), Map.of(), rq, rs);
+  }
 
   @ExceptionHandler(MissingServletRequestPartException.class)
   ResponseEntity<ProblemDetailDto> missingPart(

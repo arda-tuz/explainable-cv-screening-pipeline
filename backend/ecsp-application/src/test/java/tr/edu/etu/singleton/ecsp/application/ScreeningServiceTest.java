@@ -63,7 +63,9 @@ class ScreeningServiceTest {
 
   /** F-methods merged so far (responsibilities 6.1); the WP that adds the last one turns this into the full table. */
   private static final Set<String> DELIVERED =
-      Set.of("F1", "F2", "F3", "F4", "F6", "F9", "F10", "F11", "F12", "F13", "F14");
+      Set.of(
+          "F1", "F2", "F3", "F4", "F5", "F6", "F7", "F8", "F9", "F10", "F11", "F12", "F13", "F14",
+          "F19");
 
   static Stream<Row> deliveredFacadeMethods() {
     return FACADE_METHODS.stream().filter(r -> DELIVERED.contains(r.f()));
