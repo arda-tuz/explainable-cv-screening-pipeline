@@ -1,0 +1,225 @@
+{
+  "version": 1,
+  "rows": [
+    {
+      "id": "CV01",
+      "format": "pdf",
+      "generator": "chrome",
+      "layout": "single",
+      "conventions": "US",
+      "textLayer": "yes",
+      "photo": false,
+      "headerPii": false,
+      "pages": 1
+    },
+    {
+      "id": "CV02",
+      "format": "pdf",
+      "generator": "chrome",
+      "layout": "single",
+      "conventions": "UK",
+      "textLayer": "yes",
+      "photo": true,
+      "headerPii": false,
+      "pages": 1
+    },
+    {
+      "id": "CV03",
+      "format": "pdf",
+      "generator": "chrome",
+      "layout": "column-section",
+      "conventions": "US",
+      "textLayer": "yes",
+      "photo": true,
+      "headerPii": false,
+      "pages": 1
+    },
+    {
+      "id": "CV04",
+      "format": "pdf",
+      "generator": "chrome",
+      "layout": "sidebar-grid",
+      "conventions": "UK",
+      "textLayer": "yes",
+      "photo": true,
+      "headerPii": false,
+      "pages": 1
+    },
+    {
+      "id": "CV05",
+      "format": "pdf",
+      "generator": "soffice",
+      "layout": "table-sidebar",
+      "conventions": "US",
+      "textLayer": "yes",
+      "photo": false,
+      "headerPii": true,
+      "pages": 1
+    },
+    {
+      "id": "CV06",
+      "format": "pdf",
+      "generator": "chrome",
+      "layout": "single",
+      "conventions": "UK",
+      "textLayer": "yes",
+      "photo": false,
+      "headerPii": false,
+      "pages": 3
+    },
+    {
+      "id": "CV07",
+      "format": "pdf",
+      "generator": "raster",
+      "layout": "single",
+      "conventions": "US",
+      "textLayer": "no",
+      "photo": false,
+      "headerPii": false,
+      "pages": 1
+    },
+    {
+      "id": "CV08",
+      "format": "pdf",
+      "generator": "raster",
+      "layout": "single",
+      "conventions": "UK",
+      "textLayer": "no",
+      "photo": true,
+      "headerPii": false,
+      "pages": 1
+    },
+    {
+      "id": "CV09",
+      "format": "pdf",
+      "generator": "raster",
+      "layout": "column-section",
+      "conventions": "US",
+      "textLayer": "no",
+      "photo": true,
+      "headerPii": false,
+      "pages": 1
+    },
+    {
+      "id": "CV10",
+      "format": "pdf",
+      "generator": "raster",
+      "layout": "sidebar-grid",
+      "conventions": "UK",
+      "textLayer": "no",
+      "photo": true,
+      "headerPii": false,
+      "pages": 1
+    },
+    {
+      "id": "CV11",
+      "format": "pdf",
+      "generator": "raster",
+      "layout": "single",
+      "conventions": "US",
+      "textLayer": "no",
+      "photo": false,
+      "headerPii": false,
+      "pages": 2
+    },
+    {
+      "id": "CV12",
+      "format": "docx",
+      "generator": "soffice",
+      "layout": "single",
+      "conventions": "UK",
+      "textLayer": "n/a",
+      "photo": true,
+      "headerPii": false,
+      "pages": 1
+    },
+    {
+      "id": "CV13",
+      "format": "docx",
+      "generator": "soffice",
+      "layout": "column-section",
+      "conventions": "US",
+      "textLayer": "n/a",
+      "photo": false,
+      "headerPii": true,
+      "pages": 1
+    },
+    {
+      "id": "CV14",
+      "format": "docx",
+      "generator": "soffice",
+      "layout": "table-sidebar",
+      "conventions": "UK",
+      "textLayer": "n/a",
+      "photo": true,
+      "headerPii": false,
+      "pages": 1
+    },
+    {
+      "id": "CV15",
+      "format": "docx",
+      "generator": "soffice",
+      "layout": "textbox-sidebar",
+      "conventions": "US",
+      "textLayer": "n/a",
+      "photo": true,
+      "headerPii": true,
+      "pages": 1
+    },
+    {
+      "id": "CV16",
+      "format": "docx",
+      "generator": "python-docx",
+      "layout": "table-sidebar",
+      "conventions": "UK",
+      "textLayer": "n/a",
+      "photo": false,
+      "headerPii": true,
+      "pages": 1
+    },
+    {
+      "id": "CV17",
+      "format": "odt",
+      "generator": "soffice",
+      "layout": "single",
+      "conventions": "US",
+      "textLayer": "n/a",
+      "photo": false,
+      "headerPii": false,
+      "pages": 1
+    },
+    {
+      "id": "CV18",
+      "format": "odt",
+      "generator": "soffice",
+      "layout": "column-section",
+      "conventions": "UK",
+      "textLayer": "n/a",
+      "photo": true,
+      "headerPii": true,
+      "pages": 1
+    },
+    {
+      "id": "CV19",
+      "format": "odt",
+      "generator": "soffice",
+      "layout": "table-sidebar",
+      "conventions": "US",
+      "textLayer": "n/a",
+      "photo": true,
+      "headerPii": true,
+      "pages": 1
+    },
+    {
+      "id": "CV20",
+      "format": "odt",
+      "generator": "soffice",
+      "layout": "textbox-sidebar",
+      "conventions": "UK",
+      "textLayer": "n/a",
+      "photo": false,
+      "headerPii": false,
+      "pages": 1
+    }
+  ]
+}
