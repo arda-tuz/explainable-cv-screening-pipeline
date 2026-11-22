@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<office:document xmlns:office="urn:oasis:names:tc:opendocument:xmlns:office:1.0" xmlns:text="urn:oasis:names:tc:opendocument:xmlns:text:1.0" xmlns:style="urn:oasis:names:tc:opendocument:xmlns:style:1.0" office:version="1.3" office:mimetype="application/vnd.oasis.opendocument.text">
+ <office:styles><style:style style:name="Standard" style:family="paragraph"/></office:styles>
+ <office:body><office:text><text:p text:style-name="Standard">John Smith</text:p><text:p text:style-name="Standard">Software Engineer</text:p><text:p text:style-name="Standard">Profile</text:p><text:p text:style-name="Standard">Smith's work on the billing service cut its costs. John's code reviews are thorough.</text:p><text:p text:style-name="Standard">References</text:p><text:p text:style-name="Standard">Referee: Grace Hopper</text:p><text:p text:style-name="Standard">Hopper's feedback on the project was positive.</text:p></office:text></office:body>
+</office:document>

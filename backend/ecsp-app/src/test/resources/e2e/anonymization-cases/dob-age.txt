@@ -1,0 +1,28 @@
+# Copied from spec 9.7.4 (change request #167 grammar). MATCH<TAB>input[<TAB>expected], KEEP<TAB>text.
+# dob-labeled
+MATCH	Date of Birth: March 12, 1995
+MATCH	DOB: 12-03-1995
+MATCH	Date of birth: 11/15/1992
+MATCH	|
+MATCH	Born on 3 Oct 1995
+MATCH	(b. 1995)
+KEEP	born again
+KEEP	Born to Run Foundation
+# born-en
+MATCH	born in 1995
+MATCH	Born 1995
+MATCH	born on 12 March 1995
+KEEP	born and raised in London
+KEEP	reborn 2019
+KEEP	newborn 2020
+# age-phrase
+MATCH	Age: 30
+MATCH	aged 28
+MATCH	28 years old
+MATCH	28-year-old
+MATCH	28 y/o
+MATCH	28 years of age
+KEEP	5 years of experience
+KEEP	customers over 18
+KEEP	3 years old codebase
+KEEP	age-appropriate content

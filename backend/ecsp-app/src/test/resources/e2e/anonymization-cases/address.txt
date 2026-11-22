@@ -1,0 +1,33 @@
+# Copied from spec 9.7.4 (change request #167 grammar). MATCH<TAB>input[<TAB>expected], KEEP<TAB>text.
+# address-en-street
+MATCH	221B Baker Street
+MATCH	42 Wallaby Way, Apt 3
+MATCH	10 Downing St
+MATCH	7 Dummy Close
+MATCH	3 Example Mews
+MATCH	22 Example Crescent
+MATCH	33 Fixture Gardens
+KEEP	3 projects the same way
+KEEP	Ran the 4 PM Market Close process
+KEEP	Won 2 Hackathons In A Row
+# address-uk-postcode
+MATCH	SW1A 2AA
+MATCH	M1 1AE
+KEEP	ISO 27001
+KEEP	B2B
+# address-us-zip
+MATCH	Boston, MA 02134	Boston, [ADDRESS]
+KEEP	TOEFL 105
+KEEP	PMP 12345
+# address-label-block (a label line and the next line; change request #167)
+MATCH	Address: Flat 3, 12 Baker Street
+MATCH	London NW1 6XE
+KEEP	Address available on request
+# address-marker-segment (constructed from the description: one segment of a pipe-separated contact line becomes [ADDRESS], the phone segment [PHONE], London is kept)
+MATCH	07700 900123 | Flat 3 Rosewood Building | London	[PHONE] | [ADDRESS] | London
+MATCH	Room 12, Placeholder Halls, Norwich NR4 9ZZ
+KEEP	Unit testing with JUnit
+KEEP	Floor plan app
+KEEP	Building scalable APIs
+KEEP	Built a Room booking app for the Engineering Building using Kotlin.
+KEEP	Built offline sync with Room and Google Drive API.

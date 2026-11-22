@@ -1,0 +1,21 @@
+# Change request #167 grammar: CANDIDATE<TAB>header line starts a document; MATCH<TAB>input[<TAB>expected]; KEEP<TAB>text; CONTEXT<TAB>text.
+# spec 9.10.3 gate 1 (ambiguous word, not upper case)
+CANDIDATE	Rose Grant
+KEEP	rose garden
+KEEP	grant writing
+# spec 9.10.3 gates 2 and 4, 9.7.4 titles-en (candidate Carter)
+CANDIDATE	Julia Carter
+KEEP	Skills: Python, Julia, Rust, Go, Swift
+MATCH	Julia has led the team	[CANDIDATE] has led the team
+MATCH	Julia's code review	[CANDIDATE]'s code review
+MATCH	Ms. Carter	[CANDIDATE]
+KEEP	MS Excel
+KEEP	MS in Computer Science
+KEEP	Master
+# spec 9.10.3 gate 3 (institution adjacency); candidate names constructed from the description
+CANDIDATE	Paul Stanford
+KEEP	Stanford University
+CANDIDATE	Erin Morgan
+KEEP	Morgan Stanley's
+CANDIDATE	Daniel Ford
+KEEP	Ford Motor Company

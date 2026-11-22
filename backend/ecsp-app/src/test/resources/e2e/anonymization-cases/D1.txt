@@ -1,0 +1,23 @@
+MARY ANNE CARTER
+Senior Data Engineer
+mary.carter@example.com | +44 7700 900123 | London, UK
+github.com/marycarter | linkedin.com/in/mary-anne-carter
+
+Profile
+She is a data engineer with 8 years of experience. Ms. Carter led her team of 5 engineers building pipelines in Python and Rust. Born in 1990, she enjoys mentoring.
+Personal Details
+Date of Birth: 4 June 1990
+Marital Status: Married
+Gender: Female
+Nationality: British
+
+Experience
+Lead Engineer, Swift Logistics (2019 - Present)
+ - Mentored a junior engineer on Apache Spark and Jenkins pipelines; improved her onboarding by 30%
+Education
+MS in Computer Science, University of Manchester, 2014
+Skills
+Python, Julia, R, Kafka, Django
+References
+Mr. John Smith, Manager, Acme Corp, john.smith@example.com, +1 (555) 010-0142
+Grace Hopper told her about it.
