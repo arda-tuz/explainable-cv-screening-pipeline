@@ -226,6 +226,31 @@ class ArchitectureRulesTest {
           .resideInAnyPackage(
               "java.net.http..", "java.sql..", "java.util.logging..", "java.beans..", "java.rmi..");
 
+  // A4 awt_only_in_port_and_extraction - Ports and adapters (AR3-UC01)
+  @ArchTest
+  static final ArchRule awt_only_in_port_and_extraction =
+      noClasses()
+          .that()
+          .resideInAnyPackage(PURE)
+          .and()
+          .resideOutsideOfPackages(ROOT + ".port..", ROOT + ".extraction..")
+          .should()
+          .dependOnClassesThat()
+          .resideInAPackage("java.awt..")
+          .orShould()
+          .dependOnClassesThat()
+          .resideInAPackage("javax.imageio..");
+
+  // A4 only_awt_image_in_port_and_extraction - Ports and adapters (AR3-UC01)
+  @ArchTest
+  static final ArchRule only_awt_image_in_port_and_extraction =
+      noClasses()
+          .that()
+          .resideInAnyPackage(ROOT + ".port..", ROOT + ".extraction..")
+          .should()
+          .dependOnClassesThat(
+              resideInAPackage("java.awt..").and(not(resideInAPackage("java.awt.image.."))));
+
   // A8 jackson_only_at_the_json_edges - PAT-07 (MU2-JSON)
   @ArchTest
   static final ArchRule jackson_only_at_the_json_edges =
