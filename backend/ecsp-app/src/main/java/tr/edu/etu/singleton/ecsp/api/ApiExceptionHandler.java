@@ -221,6 +221,10 @@ public final class ApiExceptionHandler {
   @ExceptionHandler(MaxUploadSizeExceededException.class)
   ResponseEntity<ProblemDetailDto> tooLarge(
       MaxUploadSizeExceededException e, HttpServletRequest rq, HttpServletResponse rs) {
+    // Spring 7 also reports the Tomcat part limit as MaxUploadSizeExceededException: that is E15
+    if (causeNamed(e, "FileCountLimitExceededException"))
+      return problem(
+          HttpStatus.BAD_REQUEST, "ERR-UPLOAD-TOO-MANY-FILES", List.of(), Map.of(), rq, rs);
     return problem(
         HttpStatus.CONTENT_TOO_LARGE, "ERR-UPLOAD-REQUEST-TOO-LARGE", List.of(), Map.of(), rq, rs);
   }
