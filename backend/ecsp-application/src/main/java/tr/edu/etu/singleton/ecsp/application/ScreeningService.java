@@ -21,6 +21,7 @@ import tr.edu.etu.singleton.ecsp.lifecycle.ScreeningPlan;
 import tr.edu.etu.singleton.ecsp.port.ApplicationRecord;
 import tr.edu.etu.singleton.ecsp.port.ApplicationRepository;
 import tr.edu.etu.singleton.ecsp.port.HistoryRepository;
+import tr.edu.etu.singleton.ecsp.port.LlmAvailability;
 import tr.edu.etu.singleton.ecsp.port.NotFoundException;
 import tr.edu.etu.singleton.ecsp.port.PostingRepository;
 import tr.edu.etu.singleton.ecsp.port.ProfileRepository;
@@ -53,6 +54,7 @@ public final class ScreeningService {
       ScreeningJobRunner jobRunner, // MU3-JOBS (F9, F10, F11, F14)
       ScoringStrategyProvider strategies,
       String defaultStrategyName,
+      LlmAvailability llmAvailability, // AR3-SCORING (F12)
       Clock clock) {
     public Collaborators {
       Objects.requireNonNull(postings);
@@ -63,6 +65,7 @@ public final class ScreeningService {
       Objects.requireNonNull(jobRunner);
       Objects.requireNonNull(strategies);
       Objects.requireNonNull(defaultStrategyName);
+      Objects.requireNonNull(llmAvailability);
       Objects.requireNonNull(clock);
     }
   }
@@ -76,6 +79,7 @@ public final class ScreeningService {
   private final ScoringStrategyProvider strategies;
   private final RankingAssembler rankings;
   private final String defaultStrategyName;
+  private final LlmAvailability llmAvailability;
   private final Clock clock;
 
   public ScreeningService(Collaborators c) {
@@ -89,6 +93,7 @@ public final class ScreeningService {
     this.strategies = c.strategies();
     this.rankings = new RankingAssembler(); // package-private helper, stateless
     this.defaultStrategyName = c.defaultStrategyName();
+    this.llmAvailability = c.llmAvailability();
     this.clock = c.clock();
   }
 
@@ -181,6 +186,34 @@ public final class ScreeningService {
   public PostingView getPosting(PostingId id) {
     Objects.requireNonNull(id);
     return tx.readOnly(() -> postingView(requirePosting(id), lifecyclesOf(id)));
+  }
+
+  public PostingView setStrategy(PostingId id, StrategyConfig config) {
+    Objects.requireNonNull(id);
+    Objects.requireNonNull(config);
+    return tx.inTransaction(
+        () -> {
+          JobPosting current = requirePosting(id);
+          requireValid(
+              StrategyBinding.of(current, config),
+              config); // 2a unknown name, 3a invalid parameters
+          JobPosting saved = current;
+          if (!config.equals(current.strategyConfig())) { // idempotent PUT: no updatedAt bump
+            saved = current.withStrategyConfig(config, clock.instant());
+            postings.save(saved);
+            LOG.log(
+                System.Logger.Level.INFO,
+                "event=posting.strategy.changed postingId="
+                    + id.value()
+                    + " strategy="
+                    + config.strategyName());
+          }
+          return postingView(saved, lifecyclesOf(id));
+        });
+  }
+
+  public List<StrategyDescriptor> strategies() {
+    return strategies.descriptors(llmAvailability.llmAvailable()); // UC-04 7a hint (PAT-19)
   }
 
   // ================================================================ UC-01 (F5-F8)
