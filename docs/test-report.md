@@ -12,7 +12,29 @@ Pending: filled in by the release run.
 Pending: filled in by the release run.
 
 ## 4. Success criteria
-Pending: filled in by the release run.
+Pending: filled in by the release run, except the SC-5 drill below.
+
+### SC-5 extension drill (AR4-SC5, #67), 2026-11-22
+
+Procedure of 18.11.5 step 1 on the throw-away branch `demo/sc5-new-strategy` (pushed, never merged): `MinimumExperienceFirstStrategy` exactly as 12.10.2 plus one entry in `StrategyRegistry.catalog()`.
+
+- `git diff --stat main` (main at `212b46f`):
+
+```text
+ .../scoring/MinimumExperienceFirstStrategy.java    | 63 ++++++++++++++++++++++
+ .../singleton/ecsp/scoring/StrategyRegistry.java   |  3 ++
+ 2 files changed, 66 insertions(+)
+```
+
+- Build: `./mvnw -B -ntp -Pbackend-only clean verify -Dcoverage.minimum=0.0 -Dcoverage.package.minimum=0.0` inside the dev container on `82333ae`: BUILD SUCCESS, 2026-11-22T19:13:48Z; `ArchitectureRulesTest` 46 rules green (A22 `pipeline_does_not_know_concrete_strategies` among them), no file in `pipeline` changed. The first try of the drill failed `StrategyRegistryTest`, which expected exactly the three shipped names; fixed in #156 (spec 2.17), after that the two files above are the whole change.
+- `GET /api/strategies` lists four descriptors, `MIN_EXPERIENCE_FIRST` last, `requiresLlm=false`.
+- Click-through: Settings shows the new strategy with its label and the weighted parameter form; it was selected and saved, then "Re-score 8 applications" ran a RESCORING job and every row of the ranking shows "Scored with Minimum-Experience-First". With the posting minimum at 1 year, the one candidate with enough relevant years keeps the Weighted Skill Match score (100.0) and the others are knocked out (0.0).
+
+Limits: `main` has no composition root yet (MU4-INTEG), so the click-through ran on a local wiring of the 3.5.2 blocks with the offline fake LLM (relevant years come from the fake answers), not on the release build. Repeat it on the release build for the final report.
+
+![Settings with the four strategies, Minimum-Experience-First selected](test-report/sc5-settings.png)
+
+![Ranking after the rescore with Minimum-Experience-First](test-report/sc5-ranking.png)
 
 ## 5. Non-functional checks (18.11.10)
 Pending: filled in by the release run.
