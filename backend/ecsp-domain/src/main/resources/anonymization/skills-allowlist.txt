@@ -62,3 +62,9 @@ splunk
 wireshark
 metasploit
 burp suite
+php
+siem
+gitlab ci
+cucumber
+english language
+beng

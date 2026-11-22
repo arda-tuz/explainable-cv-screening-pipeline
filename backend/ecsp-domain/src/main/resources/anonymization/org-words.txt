@@ -40,3 +40,5 @@ motors
 airlines
 systems
 solutions
+industrial
+collective
