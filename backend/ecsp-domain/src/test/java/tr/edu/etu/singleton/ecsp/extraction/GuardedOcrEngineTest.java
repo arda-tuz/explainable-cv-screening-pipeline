@@ -76,11 +76,10 @@ class GuardedOcrEngineTest {
         .isEqualTo("ERR-OCR-TIMEOUT");
     assertThat(proxy.stats().timeouts()).isEqualTo(1);
 
-    long started = System.nanoTime();
+    // a leaked permit would make this second call time out too
     OcrResult next = proxy.recognize(PAGE, OcrHints.PDF_PAGE);
 
     assertThat(next).isEqualTo(RESULT);
-    assertThat(Duration.ofNanos(System.nanoTime() - started)).isLessThan(Duration.ofSeconds(1));
     assertThat(proxy.stats().timeouts()).isEqualTo(1);
   }
 
@@ -127,6 +126,7 @@ class GuardedOcrEngineTest {
   @Test
   void countersCountEveryPermittedCallAndInFlightReturnsToZero() throws InterruptedException {
     HeldEngine real = new HeldEngine();
+    // longer timeout on purpose: the call is held open while inFlight is read, it must not time out
     GuardedOcrEngine proxy = new GuardedOcrEngine(real, 1, Duration.ofSeconds(5), worker);
     CountDownLatch finished = new CountDownLatch(1);
     daemonFactory

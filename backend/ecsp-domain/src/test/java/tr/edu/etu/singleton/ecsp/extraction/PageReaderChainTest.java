@@ -18,6 +18,10 @@ import tr.edu.etu.singleton.ecsp.profile.PageText;
 /** Demonstrates PAT-16 Chain of Responsibility; Ports and adapters. */
 class PageReaderChainTest {
 
+  // a broken font map: glyph ids instead of letters, so the text layer exists but is unusable
+  private static final String GARBLED_LAYER =
+      "G38G43G36G39G3A G38G43G36G39G3A G38G43G36G39G3A G38G43G36G39G3A G38G43G36G39G3A";
+
   private static final String GOOD_LAYER =
       "Software engineer with five years of experience in Java, Spring Boot and PostgreSQL.";
   private static final OcrResult RECOGNISED = new OcrResult("Senior Java Developer", 91.5, 19, 3);
@@ -45,7 +49,8 @@ class PageReaderChainTest {
     RecordingOcrEngine engine = new RecordingOcrEngine(RECOGNISED);
     CountingImage image = new CountingImage();
 
-    PageText page = PageReaders.forPdf(gate, engine, true).read(new PageInput(2, "", 1.0, image));
+    PageText page =
+        PageReaders.forPdf(gate, engine, true).read(new PageInput(2, GARBLED_LAYER, 0.0, image));
 
     assertThat(engine.calls.get()).isEqualTo(1);
     assertThat(engine.lastHints).isEqualTo(OcrHints.PDF_PAGE);
