@@ -1,8 +1,8 @@
 # syntax=docker/dockerfile:1
 # ECSP dev container image (DEC-DEVENV). Build context = .devcontainer/ only (Dockerfile.dockerignore = "*").
 # NOTE: there is intentionally no COPY/ADD of the repository and no ARG/ENV that carries a secret.
-# Temurin 21.0.12.1+1 (DEC-STACK), Ubuntu 24.04, amd64 + arm64
-ARG TEMURIN_TAG=21.0.12.1_1-jdk-noble
+# Temurin 21.0.12.1+1 (DEC-STACK), Ubuntu 26.04, amd64 + arm64
+ARG TEMURIN_TAG=21.0.12.1_1-jdk-resolute
 FROM eclipse-temurin:${TEMURIN_TAG}
 
 ARG DEBIAN_FRONTEND=noninteractive
@@ -18,7 +18,7 @@ ENV LANG=C.UTF-8 LC_ALL=C.UTF-8 TZ=UTC \
     OMP_THREAD_LIMIT=1 \
     PLAYWRIGHT_BROWSERS_PATH=/home/ubuntu/.cache/ms-playwright
 
-# Tesseract 5.3.4 + tessdata_fast 4.1.0 eng/osd from Ubuntu 24.04; the -dev packages provide the unversioned
+# Tesseract 5.5.0 + tessdata_fast 4.1.0 eng/osd from Ubuntu 26.04; the -dev packages provide the unversioned
 # libtesseract.so / libleptonica.so links that JNA and Lept4J look for. Corpus tooling of 18.10: LibreOffice (headless
 # conversion), python-docx, img2pdf, poppler-utils (pdffonts, pdftotext, pdftoppm).
 RUN set -eux; \
