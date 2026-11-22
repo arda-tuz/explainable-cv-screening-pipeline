@@ -97,6 +97,12 @@ Open, for AR4-NERCAL on the real corpus:
 
 Works: health and readiness (`db`, `ocr`), the token gate, system info, strategies, postings, setting a strategy (idempotent), upload of all 38 corpus files with the per-file codes of 8.2.5, duplicate guard, mixed batches, the part limits, review (CONFIRM and REJECT), screening and rescoring with the fake LLM, the ranking, the SC-5 drill strategy. No CV text, name, file name or key in the log. In the UI: upload, the review drawer, CONFIRM, "Screen all pending" and the scored ranking; no console error after the font fix.
 
+Update 22 Nov, after the anonymization fixes (spec 2.22, 2.23), measured with the real extractors, NER and gate on the corpus:
+
+- 7 of the 15 CVs the manifest expects to pass now pass (was 1). CV16 is no longer BLOCKed. The National Insurance numbers, the UK street addresses ("Close", "Mews", "Crescent", "Gardens"), "Room 12" and a US date of birth that stayed in the text before are now removed: the leak sweep over every planted value finds 0 (was 18).
+- Still in review, on purpose: CV02, CV03, CV04, CV06 and ADV01 do not print the candidate's name (corpus generator, `cvgen.py`), so `NAME_NOT_FOUND` is right; CV07-CV11 and the gate files are OCR origin. CV05, CV16, CV18, CV19 keep a `capitalized-bigram` finding for employer names without a company suffix ("Sample Health", "Sample Design", "New York"): the narrow rule only skips a pair when an org word follows directly or "<org> of" comes before, because a wider window let names like "Chidi Whitlock Acme Ltd" through.
+- The synthetic English-CV check gives exactly the same 693 rows as before.
+
 Open, for AR4-NERCAL (#68) unless noted:
 
 - Only 1 of the 14 CVs the manifest expects to pass comes out ANONYMIZED, the rest go to review. Main reasons: the `capitalized-bigram` check of the gate takes employer names like "Sample Logistics" for a person ("Sample" is in `surnames.en.txt`), plus `NAME_NOT_FOUND` (CV02, CV03, CV06, CV08), `NAME_LOW_CONFIDENCE` and `DETECTOR_DISAGREEMENT`. In the review drawer an employer like "Cloud Storage Inc." also shows up as `[PERSON]`.
