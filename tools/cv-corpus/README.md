@@ -9,7 +9,7 @@ Every CV is English and every person is fictional (content rules of 18.10.7).
 
 | File | Role |
 |---|---|
-| `content/CVnn.json`, `content/ADV01.json` | one fictional person each: identity, planted personal values, skills, sections, intent score and the `document` text (written by the coding agents, AL2-CORPUS and MU2-CORPUS) |
+| `content/CVnn.json`, `content/ADV01.json` | one fictional person each: identity, planted personal values, skills, sections, intent score and the `document` text (written by the team in AL2-CORPUS and MU2-CORPUS) |
 | `matrix.json` | the 20 rows of the matrix of 18.10.1 (format, generator, layout, conventions, text layer, photo, header PII, pages) |
 | `fixtures.json` | the extra sets of 18.10.1 (`gate/`, `negative/`, `adversarial/`) with their expected outcomes |
 | `cvgen.py` | step 1: renders the sources (HTML+CSS for Chromium and raster rows, Flat ODT for LibreOffice rows, gate pages, synthetic flat-colour avatars) |

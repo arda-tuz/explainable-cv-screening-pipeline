@@ -677,7 +677,7 @@ Ordered by sprint and member. "Builds" lists the types (by package); "Shared-fil
 #### AL3-CORPUS - Corpus tooling: generator, manifest, validate.py, CorpusCheck, labels check
 
 - **Owner:** Ali. **Deadline:** Thu 5 Nov 23:59. **Effort:** 900 EP. **Kind:** test data. **Issue:** [#47](https://github.com/arda-tuz/explainable-cv-screening-pipeline/issues/47).
-- **Delivers:** Corpus generation and checks (18.10, 2.11): the `tools/cv-corpus/` recipe run by the coding agents, the 20 CV files in their formats, `manifest.json`, the `gate/`, `negative/` and `adversarial/` fixtures, `validate.py` and `CorpusCheck`; optional `realworld/` CVs.
+- **Delivers:** Corpus generation and checks (18.10, 2.11): the `tools/cv-corpus/` recipe run by the team, the 20 CV files in their formats, `manifest.json`, the `gate/`, `negative/` and `adversarial/` fixtures, `validate.py` and `CorpusCheck`; optional `realworld/` CVs.
 - **Files:** `data/samples/*.pdf|docx|odt` (generated), `manifest.json`, `gate/`, `negative/`, `adversarial/`, optional `realworld/`; `tools/cv-corpus/**`.
 - **Specification:** 2.11, 8.17, 18.10.1, 18.10.2, 18.10.3, 18.10.7.
 - **Uses:** AL2-CORPUS, MU2-CORPUS.
