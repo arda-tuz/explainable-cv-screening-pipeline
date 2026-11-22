@@ -251,6 +251,21 @@ class ArchitectureRulesTest {
           .dependOnClassesThat(
               resideInAPackage("java.awt..").and(not(resideInAPackage("java.awt.image.."))));
 
+  // A5 pdf_and_ocr_libraries_only_in_text_adapters - PAT-07; Ports and adapters (AR3-UC01)
+  @ArchTest
+  static final ArchRule pdf_and_ocr_libraries_only_in_text_adapters =
+      noClasses()
+          .that()
+          .resideOutsideOfPackage(ROOT + ".infrastructure.text..")
+          .should()
+          .dependOnClassesThat()
+          .resideInAnyPackage(
+              "org.apache.pdfbox..",
+              "org.apache.tika..",
+              "net.sourceforge.tess4j..",
+              "net.sourceforge.lept4j..",
+              "com.sun.jna..");
+
   // A8 jackson_only_at_the_json_edges - PAT-07 (MU2-JSON)
   @ArchTest
   static final ArchRule jackson_only_at_the_json_edges =
