@@ -7,9 +7,9 @@
   "linter": {
     "enabled": true,
     "rules": {
-      "recommended": true,
+      "preset": "recommended",
       "security": { "noDangerouslySetInnerHtml": "error" },
-      "a11y": { "recommended": true },
+      "a11y": { "preset": "recommended" },
       "suspicious": { "noExplicitAny": "error" }
     },
     "domains": { "react": "recommended" }
