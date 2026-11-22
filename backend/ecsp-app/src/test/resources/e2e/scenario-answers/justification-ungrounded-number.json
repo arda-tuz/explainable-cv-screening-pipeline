@@ -1,0 +1,25 @@
+{
+  "headline": "Offline justification derived from the recorded score breakdown.",
+  "summary": "The candidate has worked with Java since 2011. Every required requirement has at least partial evidence in the CV. This text was generated offline by the fake provider.",
+  "strengths": [
+    {
+      "text": "Strong result for required skills.",
+      "refs": [
+        "required_skills"
+      ]
+    },
+    {
+      "text": "Strong result for experience depth.",
+      "refs": [
+        "experience_depth"
+      ]
+    },
+    {
+      "text": "Strong result for relevant projects.",
+      "refs": [
+        "relevant_projects"
+      ]
+    }
+  ],
+  "gaps": []
+}
