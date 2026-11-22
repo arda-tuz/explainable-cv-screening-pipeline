@@ -6,7 +6,7 @@
 |---|---|
 | Document | **ECSP - Explainable CV Screening Pipeline - Implementation Specification** |
 | File | `bil482-spec.md` (committed as `docs/bil482-spec.md` in the `ecsp/` repository) |
-| Version | 2.22 |
+| Version | 2.24 |
 | Date | 2026-11-21 |
 | Status | Implementation baseline. Normative for the code base from its first commit. The work split and the schedule are kept in `responsibilities.md`, next to this file (19.1). |
 | Team | Singleton |
@@ -42,6 +42,8 @@
 | 2.20 | 2026-11-22 | AR3-UC01 findings, carried in its pull request: `FileTypeDetector.isOdt` (8.2.3) reads the stored size of the first zip entry as an unsigned `long`; the `int` cast turned a size field of `0x80000000` or more negative, so `new String(..)` threw and one crafted upload failed the whole batch, against 8.2.5 rule 1 ("never throws for any byte content"). The complete `application.yml` (17.1.4) lists `readinessState,db,ocr` now that `OcrHealthIndicator` exists, and sets `org.apache.pdfbox` / `org.apache.fontbox` to `OFF`, because PDFBox operator errors print content-stream strings, i.e. CV text (9.19). `UploadChecks.seedName` (8.2.3) drops a file name that `DocumentHints` cannot hold (blank, over 255 characters, a control character) instead of failing a valid CV at stage 1. Text adapters: Tika ODT headings end with a line break and adjacent alt-text spans get a separator (8.4.1; frame paragraphs of an ODT still come out as one line, a Tika limit); `ImageIO.setUseCache(false)` also in `PdfBoxTextExtractor` and `ImagePreprocessor`, PDFBox runtime failures are translated, blank or over-long link targets are skipped (8.5.2, 8.9.2); `TessdataLocator` follows the normative order of 17.5.3 (8.7.3); the heading `about` maps to SUMMARY (8.13.2, 90 keys). Found in an end-to-end run: `SystemFacts` keeps `budgetLimitUsd` at the money scale 6 (13.14, J-API-5), and E14 of 15.3.2 answers 400 `ERR-UPLOAD-TOO-MANY-FILES` when the cause chain holds `FileCountLimitExceededException`, because Spring 7 reports the Tomcat part limit as `MaxUploadSizeExceededException` too. Front-end: `vite.config.ts` (16.2.1) never inlines font files, because an inlined `data:` font is blocked by the CSP `font-src 'self'`, and `biome.json` uses `preset` instead of the deprecated `recommended` field. |
 | 2.21 | 2026-11-22 | H2 file URL (14.x, 17.1.4): `WRITE_DELAY=100` instead of `0`. In H2 2.x `0` switches the MVStore background writer off, and `MVStore.commit()` skips its store when another store moved the version on while it waited for the lock; nothing writes the skipped commit until the next write, so a killed process could lose a commit that other requests had already read (seen once: an imported application came back as RECEIVED after `docker rm -f`, and restart recovery marked it `ERR-IMPORT-INTERRUPTED`). With 100 ms the background writer bounds that window. |
 | 2.22 | 2026-11-22 | Anonymization fixes found on the corpus: `NINO_UK` (9.7.2) and the log scrubber (17.3) accept the `Q` prefix, because the HMRC specimen `QQ 12 34 56 C` is what forms and the test CVs use and it stayed in five CVs; the ID label list (`L_ID`, 9.8) also takes a bare "National Insurance:" label. |
+| 2.23 | 2026-11-22 | Anonymization fixes found on the corpus: `NINO_UK` (9.7.2) and the log scrubber (17.3) accept the `Q` prefix, because the HMRC specimen `QQ 12 34 56 C` is what forms and the test CVs use and it stayed in five CVs; the ID label list (`L_ID`, 9.8) also takes a bare "National Insurance:" label. |
+| 2.24 | 2026-11-22 | Anonymization over-review found on the corpus (14 of the 15 CVs the manifest expects to pass went to review): G-4 of the gate (9.22.8, `PrivacyGate` in 9.15.5) skips a bigram without a given name that is part of an organisation or place (an org word in the run of capitalized words around it, an allowlisted phrase with the next word, a US state code after a comma); the gazetteer's header runs (9.22.5) skip text a rule already typed as an address or contact value; `ADDRESS_EN_STREET` takes UK street types (`Close`, `Crescent`, `Mews`, `Gardens`, ...), `ADDRESS_MARKER` takes `Room` and `Halls`, and `FULL_DATE` takes month-first numeric dates (9.7.2, 9.7.3, 9.7.4), because four street addresses and one US date of birth stayed in the text; dictionary seeds (9.14.3): `close` and `sample` are ambiguous, `industrial` and `collective` are org words, the observed NER false positives `php`, `siem`, `gitlab ci`, `cucumber`, `beng` and the subject `english language` are allowlisted. |
 
 ## Table of Contents
 
@@ -21125,14 +21127,14 @@ Tier 1 is always on (FR-01.4 scope and contact data); tier 2 is on by default an
 | `url-bare-domain` | 1 | PatternRule | `[URL]` | 93 | no | scheme-less domain with TLD in `co.uk, org.uk, ac.uk, me.uk, com, org, edu, info, biz, dev` (not `io`: `Socket.io`) |
 | `url-labeled` | 1 | PatternRule | `[URL]` | 93 | no | `LinkedIn:`, `Website:`, `Portfolio:`, `Blog:` ... + handle (colon required) |
 | `address-label-block` | 1 | PatternRule | `[ADDRESS]` | 98 | yes | `Address:` / `Home Address:` / `Mailing Address:` / `Residence:` line + up to 2 continuation lines that contain a digit, `/` or `,` |
-| `address-marker-segment` | 1 | PatternRule + validator | `[ADDRESS]` | 97 | no | segment with >= 2 distinct English marker kinds (`Street`, `Road`, `Avenue`, `Flat`, `Apt.`, `Suite`, `Unit`, `Floor`, `Building`, `PO Box`, `Postcode`, `Zip Code`, ...) |
-| `address-en-street` | 1 | PatternRule | `[ADDRESS]` | 61 | no | number + 1..4 capitalized words + capitalized street suffix (+ apartment) |
+| `address-marker-segment` | 1 | PatternRule + validator | `[ADDRESS]` | 97 | no | segment with >= 2 distinct English marker kinds (`Street`, `Road`, `Avenue`, `Flat`, `Apt.`, `Suite`, `Unit`/`Room`, `Floor`, `Building`/`Halls`, `PO Box`, `Postcode`, `Zip Code`, ...) |
+| `address-en-street` | 1 | PatternRule | `[ADDRESS]` | 61 | no | number + 1..4 capitalized words + capitalized street suffix, US and UK (`Close`, `Crescent`, `Mews`, `Gardens`, `Grove`, ...) (+ apartment) |
 | `address-uk-postcode` | 1 | PatternRule | `[ADDRESS]` | 60 | no | UK postcode (case-sensitive) |
 | `address-us-zip` | 1 | PatternRule | `[ADDRESS]` | 60 | no | state + ZIP after a comma (`Boston, MA 02134` -> `Boston, [ADDRESS]`) |
 | `ssn-us` | 1 | PatternRule | `[ID_NUMBER]` | 95 | yes | US Social Security number `ddd-dd-dddd` (area not 000, 666 or 9xx; group not 00; serial not 0000) |
 | `nino-uk` | 1 | PatternRule | `[ID_NUMBER]` | 95 | yes | UK National Insurance number (two prefix letters, six digits in pairs, suffix A..D; invalid prefixes excluded) |
 | `iban` | 1 | PatternRule + validator | `[ID_NUMBER]` | 95 | yes | ISO 13616 IBAN, mod 97 == 1 |
-| `dob-labeled` | 1 | PatternRule | `[DATE_OF_BIRTH]` | 88 | yes | birth label (`Date of Birth`, `DOB`, `Birth date`, `Born on`, `b.`) + date, month-year or year |
+| `dob-labeled` | 1 | PatternRule | `[DATE_OF_BIRTH]` | 88 | yes | birth label (`Date of Birth`, `DOB`, `Birth date`, `Born on`, `b.`) + date (day-first or month-first), month-year or year |
 | `born-en` | 1 | PatternRule | `[DATE_OF_BIRTH]` | 88 | yes | `born in 1995`, `born on 12 March 1995`, `(b. 1995)` |
 | `age-phrase` | 1 | PatternRule | `[AGE]` | 88 | yes | ages 14..75 with `age`, `aged`, `years old`, `y/o`, `years of age` |
 | `gender-line` | 1 | ProtectedFieldLineRule | `[REDACTED]` | 100 | no | whole line `Gender:` / `Sex:` |
@@ -21229,7 +21231,9 @@ final class PiiPatterns {
     static final String YEAR = "(?:19|20)\\d{2}";
     static final String DAY = "(?:0?[1-9]|[12]\\d|3[01])";
     static final String MONTH_NUM = "(?:0?[1-9]|1[0-2])";
+    /** Day-first (UK) and month-first (US: 11/15/1992) numeric dates; a date such as 04/12/1988 matches either way. */
     static final String FULL_DATE = "(?:" + DAY + "[./-]" + MONTH_NUM + "[./-]" + YEAR
+            + "|" + MONTH_NUM + "[./-]" + DAY + "[./-]" + YEAR
             + "|" + YEAR + "[./-]" + MONTH_NUM + "[./-]" + DAY
             + "|" + DAY + "(?:st|nd|rd|th)?\\.?[ \\t]+" + MONTH_EN + "\\.?,?[ \\t]+" + YEAR
             + "|" + MONTH_EN + "\\.?[ \\t]+" + DAY + "(?:st|nd|rd|th)?,?[ \\t]+" + YEAR + ")";
@@ -21272,16 +21276,20 @@ final class PiiPatterns {
     static final Pattern ADDRESS_LABEL_BLOCK = Pattern.compile("(?imu)^" + BULLET
             + "(?:address|home[ \\t]*address|mailing[ \\t]*address|postal[ \\t]*address|current[ \\t]*address|residence)"
             + "[ \\t]*:[^\\n]*(?:\\n(?![ \\t]*\\p{L}{2,25}[ \\t]*:)(?=[^\\n]{0,200}?[\\d/,])[^\\n]{1,200}){0,2}");
-    /** Capitalization is the signal (no CASE_INSENSITIVE): "Unit 4" and "Flat 3" are markers, "unit tests" is not. */
+    /**
+     * Capitalization is the signal (no CASE_INSENSITIVE): "Unit 4" and "Flat 3" are markers, "unit tests" is not. Room and
+     * Halls are for student halls ("Room 12, Placeholder Halls"); one marker alone never triggers (Validators).
+     */
     static final Pattern ADDRESS_MARKER = Pattern.compile(NB
             + "(?:Street|St\\.|Road|Rd\\.|Avenue|Ave\\.|Lane|Ln\\.|Drive|Dr\\.(?=[ \\t]*,)|Flat|Apartment|Apt\\.?|Suite|Ste\\."
-            + "|Unit|Floor|Fl\\.|Building|Bldg\\.|P\\.?[ \\t]?O\\.?[ \\t]Box|Postcode|Post[ \\t]Code|Zip(?:[ \\t]Code)?|ZIP)"
+            + "|Unit|Room|Floor|Fl\\.|Building|Bldg\\.|Halls|P\\.?[ \\t]?O\\.?[ \\t]Box|Postcode|Post[ \\t]Code|Zip(?:[ \\t]Code)?|ZIP)"
             + "(?!\\p{L})");
     /** A run of words separated by single spaces, delimited by | bullet ; tab, two spaces or a line break. */
     static final Pattern ADDRESS_SEGMENT = Pattern.compile(
             "[^|\\u2022\\u00B7;\\t\\n ]{1,200}(?: [^|\\u2022\\u00B7;\\t\\n ]{1,200}){0,40}");
     static final Pattern ADDRESS_EN_STREET = Pattern.compile(NB + "\\d{1,5}[A-Za-z]?[ \\t]+(?:\\p{Lu}[\\p{L}'.-]{0,30}[ \\t]+){1,4}"
-            + "(?:Street|St|Avenue|Ave|Road|Rd|Boulevard|Blvd|Lane|Ln|Drive|Dr|Court|Ct|Way|Place|Pl|Square|Sq|Terrace|Highway|Hwy)"
+            + "(?:Street|St|Avenue|Ave|Road|Rd|Boulevard|Blvd|Lane|Ln|Drive|Dr|Court|Ct|Way|Place|Pl|Square|Sq|Terrace|Highway|Hwy"
+            + "|Close|Crescent|Cres|Mews|Gardens|Gdns|Grove|Row|Walk|Rise|Parade|Circle|Cir|Parkway|Pkwy)"
             + "\\.?(?!\\p{L})(?:,?[ \\t]*(?:Apt|Apartment|Suite|Ste|Unit|Floor|Fl|#)\\.?[ \\t]*[\\p{L}\\p{N}-]{1,10})?");
     static final Pattern ADDRESS_UK_POSTCODE = Pattern.compile(NB + "[A-Z]{1,2}\\d[A-Z\\d]?[ \\t]?\\d[A-Z]{2}" + NA);
     static final Pattern ADDRESS_US_ZIP = Pattern.compile("(?<=,[ \\t]{0,2})[A-Z]{2}[ \\t]+\\d{5}(?:-\\d{4})?" + NA);
@@ -21400,9 +21408,9 @@ final class Validators {
         if (w.equals("flat")) return MarkerKind.FLAT;
         if (w.startsWith("apartment") || w.equals("apt")) return MarkerKind.APARTMENT;
         if (w.equals("suite") || w.equals("ste")) return MarkerKind.SUITE;
-        if (w.equals("unit")) return MarkerKind.UNIT;
+        if (w.equals("unit") || w.equals("room")) return MarkerKind.UNIT;
         if (w.equals("floor") || w.equals("fl")) return MarkerKind.FLOOR;
-        if (w.equals("building") || w.equals("bldg")) return MarkerKind.BUILDING;
+        if (w.equals("building") || w.equals("bldg") || w.equals("halls")) return MarkerKind.BUILDING;   // halls of residence
         if (w.endsWith("box")) return MarkerKind.PO_BOX;                // po box, p.o. box
         return MarkerKind.POSTCODE;                                      // postcode, post code, zip, zip code
     }
@@ -21518,11 +21526,11 @@ Every row is a fixture line of the E2E fixture pack `anonymization-cases` (secti
 | `url-bare-domain` | `ox.ac.uk`; `john-smith.com`; `jsmith.dev`; `Amazon.com` (accepted over-redaction) | `Node.js`; `ASP.NET`; `Socket.io`; `main.py`; `build.sh`; `Character.ai`; `TensorFlow.js` |
 | `url-labeled` | `Portfolio: behance.net/x`; `Blog: johnwrites` | `Medium-sized companies`; `Blog: I` |
 | `address-label-block` | `Address: Flat 3, 12 Baker Street` and a next line `London NW1 6XE` | `Address available on request` |
-| `address-marker-segment` | `Flat 3 Rosewood Building` (on a contact line whose segments are separated by pipes, only this segment becomes `[ADDRESS]`; the phone segment becomes `[PHONE]`, `London` is kept) | `Unit testing with JUnit`; `Floor plan app`; `Building scalable APIs` |
-| `address-en-street` | `221B Baker Street`; `42 Wallaby Way, Apt 3`; `10 Downing St` | `3 projects the same way` |
+| `address-marker-segment` | `Flat 3 Rosewood Building` (on a contact line whose segments are separated by pipes, only this segment becomes `[ADDRESS]`; the phone segment becomes `[PHONE]`, `London` is kept); `Room 12, Placeholder Halls, Norwich NR4 9ZZ` (student halls) | `Unit testing with JUnit`; `Floor plan app`; `Building scalable APIs` |
+| `address-en-street` | `221B Baker Street`; `42 Wallaby Way, Apt 3`; `10 Downing St`; UK street types `7 Dummy Close`, `3 Example Mews`, `22 Example Crescent`, `33 Fixture Gardens` | `3 projects the same way` |
 | `address-uk-postcode` | `SW1A 2AA`; `M1 1AE` | `ISO 27001`; `B2B` |
 | `address-us-zip` | `Boston, MA 02134` -> `Boston, [ADDRESS]` | `TOEFL 105`; `PMP 12345` |
-| `dob-labeled` | `Date of Birth: March 12, 1995` (inside a sentence); `DOB: 12-03-1995`; `Born on 3 Oct 1995`; `(b. 1995)` | `born again`; `Born to Run Foundation` |
+| `dob-labeled` | `Date of Birth: March 12, 1995` (inside a sentence); `DOB: 12-03-1995`; `Date of birth: 11/15/1992` (month-first, after a `|` on a contact line); `Born on 3 Oct 1995`; `(b. 1995)` | `born again`; `Born to Run Foundation` |
 | `born-en` | `born in 1995`; `Born 1995`; `born on 12 March 1995` | `born and raised in London`; `reborn 2019`; `newborn 2020` |
 | `age-phrase` | `Age: 30`; `aged 28`; `28 years old`; `28-year-old`; `28 y/o`; `28 years of age` | `5 years of experience`; `customers over 18`; `3 years old codebase`; `age-appropriate content` |
 | `gender-line`, `dob-line`, `age-line`, `photo-line` | `Gender: Female`; `Sex: M`; `Date of Birth: 12.03.1995` (line) -> `[DATE_OF_BIRTH]`; `Age: 28` (line) -> `[AGE]`; `Photo: attached` | `Gender equality advocate`; `Agency: Acme` |
@@ -22865,13 +22873,13 @@ Test profiles may substitute small dictionaries through a test `DictionarySource
 
 #### 9.14.3 Curated seed lists (normative initial content)
 
-- **`ambiguous-names.txt`**: rose, mark, will, grace, bill, grant, art, joy, pat, frank, summer, hunter, sage, max, rob, may, june, april, august, hope, faith, dawn, ray, rich, sandy, jack, chase, brook, cliff, dean, earl, gene, glen, guy, holly, ivy, iris, jade, lily, mason, miles, paige, penny, robin, rock, sky, stone, taylor, victor, wade, young, king, white, black, brown, green, gray, page, price, carter, cook, baker, hill.
+- **`ambiguous-names.txt`**: rose, mark, will, grace, bill, grant, art, joy, pat, frank, summer, hunter, sage, max, rob, may, june, april, august, hope, faith, dawn, ray, rich, sandy, jack, chase, brook, cliff, dean, earl, gene, glen, guy, holly, ivy, iris, jade, lily, mason, miles, paige, penny, robin, rock, sky, stone, taylor, victor, wade, young, king, white, black, brown, green, gray, page, price, carter, cook, baker, hill, close, sample.
 - **`tech-name-collisions.txt`**: ruby, julia, ada, django, hugo, jasmine, cassandra, pascal, crystal, dylan, dash, sage, spring, echo, max, mark, grace, alexa, siri, cortana, claude, gemma, watson, rust, swift, jenkins, kafka, spark, haskell, erlang, dart, scala, gatsby, storm, helm, kong, perl, elm, go, flask, rails, jasper, tomcat, apache, hadoop, flink, oracle, redis, mongo, angular, ember, express, nest, vue, svelte, laravel, symfony, maven, gradle, ant, ivy, chef, puppet, ansible, vagrant, docker, consul, vault, nomad, terraform, kotlin, groovy, lisp, logo, prolog, matlab, delphi, eiffel, nim, zig, elixir, phoenix, celery, luigi, airflow, dagster, prefect, sonar, nexus, apollo, atlas, aurora, athena, hermes, mercury, jupiter, juno, luna, nova, orion.
-- **`org-words.txt`**: university, college, school, academy, institute, foundation, association, society, holding, bank, group, inc, corp, corporation, ltd, limited, plc, llc, gmbh, company, co, partners, partnership, consulting, technologies, technology, labs, lab, studio, studios, hospital, council, ministry, department, faculty, agency, motors, airlines, systems, solutions.
+- **`org-words.txt`**: university, college, school, academy, institute, foundation, association, society, holding, bank, group, inc, corp, corporation, ltd, limited, plc, llc, gmbh, company, co, partners, partnership, consulting, technologies, technology, labs, lab, studio, studios, hospital, council, ministry, department, faculty, agency, motors, airlines, systems, solutions, industrial, collective.
 - **`role-words.txt`**: developer, engineer, engineering, manager, analyst, data, senior, junior, lead, principal, staff, architect, consultant, intern, specialist, scientist, designer, programmer, administrator, admin, director, head, chief, officer, owner, founder, co-founder, ceo, cto, cfo, coo, cio, vp, president, supervisor, team, leader, technician, operator, assistant, associate, coordinator, cv, resume, curriculum, vitae, profile, personal, details, information, contact, experience, education, summary, skills, about, software, backend, frontend, fullstack, full, stack, web, mobile, cloud, devops, sre, qa, test, tester, security, network, system, systems, machine, learning, ai, ml, product, project, program, business, sales, marketing, hr, human, resources, finance, accounting, student, graduate, candidate, references.
 - **`reference-headings.txt`**: References, Reference, Referees, Referee, Professional References.
 - **`section-headings.txt`**: Summary, Profile, Professional Summary, About Me, Objective, Career Objective, Experience, Work Experience, Professional Experience, Employment History, Education, Academic Background, Skills, Technical Skills, Core Competencies, Projects, Certificates, Certifications, Courses, Languages, Awards, Honors, Publications, Volunteering, Volunteer Experience, Hobbies, Interests, Personal Information, Personal Details, Contact, Contact Information, Memberships, Activities, Internships, Internship.
-- **`skills-allowlist.txt`** (initial content; the measurement spike of 9.22.13 extends it with observed NER false positives): spring boot, spring framework, machine learning, deep learning, data science, data engineering, big data, computer vision, natural language processing, power bi, visual studio, google cloud, amazon web services, microsoft azure, react native, node js, unit testing, test automation, ci cd, rest api, scrum master, product owner, agile, kanban, jira, confluence, figma, sketch, adobe xd, photoshop, illustrator, tableau, excel, sap, oracle database, sql server, postgresql, mongodb, elasticsearch, kubernetes, terraform, prometheus, grafana, selenium, cypress, playwright, android studio, xcode, swiftui, jetpack compose, unity, unreal engine, linux, windows server, active directory, cisco, fortinet, palo alto, splunk, wireshark, metasploit, burp suite.
+- **`skills-allowlist.txt`** (initial content; the measurement spike of 9.22.13 extends it with observed NER false positives): spring boot, spring framework, machine learning, deep learning, data science, data engineering, big data, computer vision, natural language processing, power bi, visual studio, google cloud, amazon web services, microsoft azure, react native, node js, unit testing, test automation, ci cd, rest api, scrum master, product owner, agile, kanban, jira, confluence, figma, sketch, adobe xd, photoshop, illustrator, tableau, excel, sap, oracle database, sql server, postgresql, mongodb, elasticsearch, kubernetes, terraform, prometheus, grafana, selenium, cypress, playwright, android studio, xcode, swiftui, jetpack compose, unity, unreal engine, linux, windows server, active directory, cisco, fortinet, palo alto, splunk, wireshark, metasploit, burp suite; added after the corpus run of 2026-11-22: php, siem, gitlab ci, cucumber, beng (NER false positives, 9.22.13) and english language (a degree subject the bigram check took for a name).
 - **`seed-noise.txt`**: as listed in the table of 9.14.1.
 
 #### 9.14.4 `DictionarySource`, `ClasspathDictionarySource`, `Lexicon`
@@ -23407,6 +23415,13 @@ public final class PrivacyGate {
     private static final Pattern CAPITALIZED_BIGRAM =
             Pattern.compile("(?<![\\p{L}\\p{N}])(\\p{Lu}\\p{Ll}{1,30})[ \\t]"
                     + "(\\p{Lu}\\p{Ll}{1,30})(?![\\p{L}\\p{N}])");
+    /** A capitalized word (Inc. too) or an ampersand inside an organisation name ("Johnson &amp; Johnson"). */
+    private static final Pattern RUN_WORD = Pattern.compile("\\p{Lu}[\\p{L}\\p{N}&'.-]{0,30}|&");
+    /** "New York, NY": a two-letter US state code after a comma makes the bigram a place. */
+    private static final Pattern US_STATE_AFTER = Pattern.compile(
+            "[ \\t]*,[ \\t]*(?:AL|AK|AZ|AR|CA|CO|CT|DE|DC|FL|GA|HI|ID|IL|IN|IA|KS|KY|LA|ME|MI|MN|MO|MT|NE|NV|"
+                    + "NH|NJ|NM|NY|NC|ND|OH|OK|OR|RI|SC|SD|TN|TX|UT|VT|VA|WA|WV|WI|WY)(?![\\p{L}\\p{N}])");
+    private static final int RUN_WORDS = 3;
     private static final List<DetectorProvenance> GAZETTEER = List.of(new DetectorProvenance(GazetteerDetector.ID, null));
 
     private final GuardScanner scanner;
@@ -23459,7 +23474,10 @@ public final class PrivacyGate {
                 .toList();
     }
 
-    /** NER at the gate threshold (spans on placeholders and allowlisted-only spans ignored) and capitalized bigrams with a list name, none allowlisted. */
+    /**
+     * NER at the gate threshold (spans on placeholders and allowlisted-only spans ignored) and capitalized bigrams with a
+     * list name, none allowlisted, not part of an organisation or place (G-4 of 9.22.8).
+     */
     private void residualNames(String text, Map<String, PiiFinding> out) {
         DetectionInput in = DetectionInput.of(text, NameProfile.none(List.of()), 0, DocumentHints.none(), gatePerThreshold);
         for (PiiDetector ner : gateNer) {
@@ -23474,8 +23492,59 @@ public final class PrivacyGate {
         while (m.find()) {
             String a = TextFold.fold(m.group(1)), b = TextFold.fold(m.group(2));
             boolean name = lexicon.isFirstName(a) || lexicon.isSurname(a) || lexicon.isFirstName(b) || lexicon.isSurname(b);
-            if (name && !lexicon.isAllowlisted(a) && !lexicon.isAllowlisted(b)) add(out, BIGRAM_RULE, text, m.start(), m.end(), GAZETTEER);
+            if (name && !lexicon.isAllowlisted(a) && !lexicon.isAllowlisted(b)
+                    && !organisationOrPlace(text, m.start(1), m.end(1), m.start(2), m.end(2)))
+                add(out, BIGRAM_RULE, text, m.start(), m.end(), GAZETTEER);
         }
+    }
+
+    /**
+     * G-4 context: the bigram is part of an organisation or place, not a person. Never for a bigram with a given name.
+     * Otherwise true when a word next to it forms an
+     * allowlisted phrase ("Power BI"), when the run of capitalized words on the line around it (an ampersand, and "of"
+     * before the bigram only, at most RUN_WORDS on each side) holds an org word ("Sample Logistics Inc.", "University of East Anglia"),
+     * or when a US state code follows ("New York, NY").
+     */
+    private boolean organisationOrPlace(String text, int aStart, int aEnd, int bStart, int bEnd) {
+        String a = TextFold.fold(text.substring(aStart, aEnd)), b = TextFold.fold(text.substring(bStart, bEnd));
+        if (lexicon.isFirstName(a) || lexicon.isFirstName(b)) return false;   // "Grace Hopper Foundation": still review
+        if (lexicon.isAllowlisted(a + " " + b)) return true;
+        List<String> before = run(text, aStart, false), after = run(text, bEnd, true);
+        if (!after.isEmpty() && lexicon.isAllowlisted(b + " " + after.get(0))) return true;
+        if (!before.isEmpty() && lexicon.isAllowlisted(before.get(0) + " " + a)) return true;
+        for (String w : before) if (lexicon.isOrgWord(w)) return true;
+        for (String w : after) if (lexicon.isOrgWord(w)) return true;
+        return US_STATE_AFTER.matcher(text).region(bEnd, text.length()).lookingAt();
+    }
+
+    /**
+     * Folded run words next to offset (nearest first), one blank apart, on the same line: capitalized words,
+     * an ampersand, org words in any case and, before the bigram, "of". A comma, semicolon, colon or bracket ends the run ("Engineer, Sample
+     * Industrial": Engineer is not in the run of Sample).
+     */
+    private List<String> run(String text, int from, boolean forward) {
+        List<String> out = new ArrayList<>();
+        int pos = from;
+        while (out.size() < RUN_WORDS) {
+            int gap = pos;
+            if (forward) while (gap < text.length() && (text.charAt(gap) == ' ' || text.charAt(gap) == '\t')) gap++;
+            else while (gap > 0 && (text.charAt(gap - 1) == ' ' || text.charAt(gap - 1) == '\t')) gap--;
+            if (Math.abs(gap - pos) != 1 || text.charAt(Math.min(gap, pos)) != ' ') break;      // one space: a tab or two spaces separate table cells
+            int start = gap, end = gap;
+            if (forward) while (end < text.length() && !Character.isWhitespace(text.charAt(end))) end++;
+            else while (start > 0 && !Character.isWhitespace(text.charAt(start - 1))) start--;
+            if (start == end) break;
+            String raw = text.substring(start, end);
+            String word = raw.replaceAll("[.,;:)\\]]+$", "");
+            boolean stop = !word.equals(raw.replaceAll("[.]+$", ""));             // a , ; : ) or ] after the word
+            if (!forward && stop) break;                                          // the word before belongs to the previous phrase
+            String folded = TextFold.fold(word);
+            if (!RUN_WORD.matcher(word).matches() && !lexicon.isOrgWord(folded) && (forward || !word.equals("of"))) break;   // "plc"; "University of"
+            out.add(folded);
+            if (stop) break;
+            pos = forward ? end : start;
+        }
+        return out;
     }
 
     private void add(Map<String, PiiFinding> out, String ruleId, String text, int s, int e, List<DetectorProvenance> detectors) {
@@ -24558,14 +24627,17 @@ public final class GazetteerDetector implements PiiDetector {
         Matcher m = CAPITALIZED.matcher(text);
         while (m.find()) if (boundary(text, m.start(), m.end())) words.add(new int[] {m.start(), m.end()});
         List<DetectedSpan> out = new ArrayList<>();
-        headerRuns(text, words, in.headerEnd(), out);
+        headerRuns(text, words, in.headerEnd(), in.prior(), out);
         adjacentToNames(text, words, in.prior(), out);
         corroborate(text, in.prior(), out);
         return DetectorReport.ran(ID, out);
     }
 
-    /** (a) runs of 2..4 capitalized words on one header-zone line, at least one a list name, none allowlisted. */
-    private void headerRuns(String text, List<int[]> words, int headerEnd, List<DetectedSpan> out) {
+    /**
+     * (a) runs of 2..4 capitalized words on one header-zone line, at least one a list name, none allowlisted, and not
+     * inside a span a rule already typed as something else ("27 Sample Lane" is an [ADDRESS], not a person).
+     */
+    private void headerRuns(String text, List<int[]> words, int headerEnd, List<DetectedSpan> prior, List<DetectedSpan> out) {
         int i = 0;
         while (i < words.size() && words.get(i)[0] < headerEnd) {
             int j = i;
@@ -24578,7 +24650,7 @@ public final class GazetteerDetector implements PiiDetector {
                 anyName |= isName(w);
                 anyAllowlisted |= lexicon.isAllowlisted(w);
             }
-            if (count >= 2 && anyName && !anyAllowlisted)
+            if (count >= 2 && anyName && !anyAllowlisted && !otherType(prior, words.get(i)[0], words.get(j)[1]))
                 out.add(DetectedSpan.of(words.get(i)[0], words.get(j)[1], TokenType.PERSON, PRIORITY, "header-zone", ID, null));
             i = j + 1;
         }
@@ -24608,6 +24680,14 @@ public final class GazetteerDetector implements PiiDetector {
             for (String w : ws) if (!w.isEmpty() && !isName(w)) { all = false; break; }
             if (all) out.add(DetectedSpan.of(p.start(), p.end(), TokenType.PERSON, PRIORITY, "corroborate", ID, null));
         }
+    }
+
+    /** True if a prior span of a non-name type (ADDRESS, EMAIL, URL, ...) overlaps [s, e). */
+    private static boolean otherType(List<DetectedSpan> prior, int s, int e) {
+        for (DetectedSpan p : prior)
+            if (p.start() < e && s < p.end() && p.type() != TokenType.PERSON && p.type() != TokenType.CANDIDATE
+                    && p.type() != TokenType.GENDERED_TERM) return true;
+        return false;
     }
 
     private boolean isName(String folded) { return folded.length() >= 2 && (lexicon.isFirstName(folded) || lexicon.isSurname(folded)); }
@@ -25205,7 +25285,7 @@ Variant rules (normative): for a name value with folded tokens `t1..tn` (letters
 | G-1 | the receipt: a known name (candidate or third party, 9.15.1) or one of its 1..4-gram variants is still present | `receipt-name`, `RULES` | **BLOCK** (`Inspection.Quarantined.blocks()`): a known value survived redaction. `AnonymizationFilter` flags `ANONYMIZATION_UNCERTAIN` with the details `RESIDUAL_PII_AFTER_PASS` and `KNOWN_VALUE_SURVIVED`; the application is excluded from every LLM until a reviewer decides; the review page marks such findings "a removed value appears again: redact it" (it may be a deliberate keep such as an institution name, DEC-ANON-13, which the reviewer acknowledges); the event `anonymization.blocked` is logged with counts only |
 | G-2 | the strict regexes again (guard tree, 9.15.4, incl. `ssn-us` and `nino-uk`) | the leaf's rule id, `RULES` | NEEDS_REVIEW (`RESIDUAL_PII_AFTER_PASS`) |
 | G-3 | the NER model again at `gate-per-threshold` (0.3); spans on placeholders and allowlisted-only spans ignored | `ner-residual`, `NER` with score | NEEDS_REVIEW (`RESIDUAL_PII_AFTER_PASS`) |
-| G-4 | capitalized bigram with a list given name or surname, neither word allowlisted | `capitalized-bigram`, `GAZETTEER` | NEEDS_REVIEW (`RESIDUAL_PII_AFTER_PASS`) |
+| G-4 | capitalized bigram with a list given name or surname, neither word allowlisted; a bigram without a given name is also skipped when it is part of an organisation or place: an allowlisted phrase with the next or previous word (`Power BI`), an org word in the run of up to 3 capitalized words on each side, one space apart (`Sample Logistics Inc.`, `University of East Anglia`; a comma, tab or double space ends the run), or a US state code after a comma (`New York, NY`; not MA, MD, MS, PA) | `capitalized-bigram`, `GAZETTEER` | NEEDS_REVIEW (`RESIDUAL_PII_AFTER_PASS`) |
 | G-5 | nothing found | - | `Inspection.Clean` = PASS of the gate |
 
 The document as a whole passes (status `ANONYMIZED` without review) only if the gate is PASS **and** the anonymizer reported no uncertainty (9.16): the NER model ran (`DETECTOR_UNAVAILABLE` otherwise), a header-zone name was found and redacted (`NAME_NOT_FOUND` otherwise), no detector disagreement, no OCR-origin text, no anonymizer error. Every other case is NEEDS_REVIEW with all details. The egress scan (`PrivacyGate.scan`, PAT-21 rule 4) stays guard tree + receipt only: NER never runs per outgoing request. Cost: the review view re-runs `inspect` on every read (13), i.e. the NER model on the stored text (about 0.2-0.6 s per CV on CPU); acceptable for a page a reviewer opens, and the reason the egress scan does not use NER.

@@ -63,3 +63,5 @@ carter
 cook
 baker
 hill
+close
+sample

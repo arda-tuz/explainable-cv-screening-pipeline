@@ -107,11 +107,19 @@ final class PiiPatterns {
   static final String YEAR = "(?:19|20)\\d{2}";
   static final String DAY = "(?:0?[1-9]|[12]\\d|3[01])";
   static final String MONTH_NUM = "(?:0?[1-9]|1[0-2])";
+
+  /** Day-first (UK) and month-first (US: 11/15/1992) numeric dates; a date such as 04/12/1988 matches either way. */
   static final String FULL_DATE =
       "(?:"
           + DAY
           + "[./-]"
           + MONTH_NUM
+          + "[./-]"
+          + YEAR
+          + "|"
+          + MONTH_NUM
+          + "[./-]"
+          + DAY
           + "[./-]"
           + YEAR
           + "|"
@@ -133,6 +141,7 @@ final class PiiPatterns {
           + "(?:st|nd|rd|th)?,?[ \\t]+"
           + YEAR
           + ")";
+
   static final Pattern DOB_LABELED =
       Pattern.compile(
           NB
@@ -249,14 +258,17 @@ final class PiiPatterns {
               + "[ \\t]*:[^\\n]*(?:\\n(?![ \\t]*\\p{L}{2,25}[ \\t]*:)"
               + "(?=[^\\n]{0,200}?[\\d/,])[^\\n]{1,200}){0,2}");
 
-  /** Capitalization is the signal (no CASE_INSENSITIVE): "Unit 4" and "Flat 3" are markers, "unit tests" is not. */
+  /**
+   * Capitalization is the signal (no CASE_INSENSITIVE): "Unit 4" and "Flat 3" are markers, "unit tests" is not. Room and
+   * Halls are for student halls ("Room 12, Placeholder Halls"); one marker alone never triggers (Validators).
+   */
   static final Pattern ADDRESS_MARKER =
       Pattern.compile(
           NB
               + "(?:Street|St\\.|Road|Rd\\.|Avenue|Ave\\.|Lane|Ln\\.|"
               + "Drive|Dr\\.(?=[ \\t]*,)|Flat|Apartment|Apt\\.?|Suite|"
               + "Ste\\."
-              + "|Unit|Floor|Fl\\.|Building|Bldg\\.|"
+              + "|Unit|Room|Floor|Fl\\.|Building|Bldg\\.|Halls|"
               + "P\\.?[ \\t]?O\\.?[ \\t]Box|Postcode|Post[ \\t]Code|"
               + "Zip(?:[ \\t]Code)?|ZIP)"
               + "(?!\\p{L})");
@@ -273,7 +285,8 @@ final class PiiPatterns {
               + "t]+){1,4}"
               + "(?:Street|St|Avenue|Ave|Road|Rd|Boulevard|Blvd|Lane|Ln|"
               + "Drive|Dr|Court|Ct|Way|Place|Pl|Square|Sq|Terrace|"
-              + "Highway|Hwy)"
+              + "Highway|Hwy|Close|Crescent|Cres|Mews|Gardens|Gdns|Grove|"
+              + "Row|Walk|Rise|Parade|Circle|Cir|Parkway|Pkwy)"
               + "\\.?(?!\\p{L})(?:,?[ \\t]*(?:Apt|Apartment|Suite|Ste|"
               + "Unit|Floor|Fl|#)\\.?[ \\t]*[\\p{L}\\p{N}-]{1,10})?");
   static final Pattern ADDRESS_UK_POSTCODE =

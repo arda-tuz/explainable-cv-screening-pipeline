@@ -1,5 +1,6 @@
 package tr.edu.etu.singleton.ecsp.anonymization;
 
+import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -35,6 +36,18 @@ public final class PrivacyGate {
       Pattern.compile(
           "(?<![\\p{L}\\p{N}])(\\p{Lu}\\p{Ll}{1,30})[ \\t]"
               + "(\\p{Lu}\\p{Ll}{1,30})(?![\\p{L}\\p{N}])");
+
+  /** A capitalized word (Inc. too) or an ampersand inside an organisation name ("Johnson &amp; Johnson"). */
+  private static final Pattern RUN_WORD = Pattern.compile("\\p{Lu}[\\p{L}\\p{N}&'.-]{0,30}|&");
+
+  /** "New York, NY": a two-letter US state code after a comma makes the bigram a place. */
+  private static final Pattern US_STATE_AFTER =
+      Pattern.compile(
+          "[ \\t]*,[ \\t]*(?:AL|AK|AZ|AR|CA|CO|CT|DE|DC|FL|GA|HI|ID|IL|IN|IA|KS|KY|"
+              + "LA|ME|MI|MN|MO|MT|NE|NV|NH|NJ|NM|NY|NC|ND|OH|OK|OR|RI|SC|SD|"
+              + "TN|TX|UT|VT|VA|WA|WV|WI|WY)(?![\\p{L}\\p{N}])");
+
+  private static final int RUN_WORDS = 3;
   private static final List<DetectorProvenance> GAZETTEER =
       List.of(new DetectorProvenance(GazetteerDetector.ID, null));
 
@@ -134,9 +147,68 @@ public final class PrivacyGate {
               || lexicon.isSurname(a)
               || lexicon.isFirstName(b)
               || lexicon.isSurname(b);
-      if (name && !lexicon.isAllowlisted(a) && !lexicon.isAllowlisted(b))
+      if (name
+          && !lexicon.isAllowlisted(a)
+          && !lexicon.isAllowlisted(b)
+          && !organisationOrPlace(text, m.start(1), m.end(1), m.start(2), m.end(2)))
         add(out, BIGRAM_RULE, text, m.start(), m.end(), GAZETTEER);
     }
+  }
+
+  /**
+   * G-4 context: the bigram is part of an organisation or place, not a person. Never for a bigram with a given name.
+   * Otherwise true when a word next to it forms an
+   * allowlisted phrase ("Power BI"), when the run of capitalized words on the line around it (an ampersand, and "of"
+   * before the bigram only, at most RUN_WORDS on each side) holds an org word ("Sample Logistics Inc.", "University of East Anglia"),
+   * or when a US state code follows ("New York, NY").
+   */
+  private boolean organisationOrPlace(String text, int aStart, int aEnd, int bStart, int bEnd) {
+    String a = TextFold.fold(text.substring(aStart, aEnd));
+    String b = TextFold.fold(text.substring(bStart, bEnd));
+    if (lexicon.isFirstName(a) || lexicon.isFirstName(b))
+      return false; // "Grace Hopper Foundation": still review
+    if (lexicon.isAllowlisted(a + " " + b)) return true;
+    List<String> before = run(text, aStart, false), after = run(text, bEnd, true);
+    if (!after.isEmpty() && lexicon.isAllowlisted(b + " " + after.get(0))) return true;
+    if (!before.isEmpty() && lexicon.isAllowlisted(before.get(0) + " " + a)) return true;
+    for (String w : before) if (lexicon.isOrgWord(w)) return true;
+    for (String w : after) if (lexicon.isOrgWord(w)) return true;
+    Matcher state = US_STATE_AFTER.matcher(text).region(bEnd, text.length());
+    return state.lookingAt();
+  }
+
+  /**
+   * Folded run words next to offset (nearest first), one blank apart, on the same line: capitalized words, an
+   * ampersand, org words in any case and, before the bigram, "of". A comma, semicolon,
+   * colon or bracket ends the run ("Engineer, Sample Industrial": Engineer is not in the run of Sample).
+   */
+  private List<String> run(String text, int from, boolean forward) {
+    List<String> out = new ArrayList<>();
+    int pos = from;
+    while (out.size() < RUN_WORDS) {
+      int gap = pos;
+      if (forward)
+        while (gap < text.length() && (text.charAt(gap) == ' ' || text.charAt(gap) == '\t')) gap++;
+      else while (gap > 0 && (text.charAt(gap - 1) == ' ' || text.charAt(gap - 1) == '\t')) gap--;
+      if (Math.abs(gap - pos) != 1 || text.charAt(Math.min(gap, pos)) != ' ')
+        break; // one space: a tab or two spaces separate table cells
+      int start = gap, end = gap;
+      if (forward) while (end < text.length() && !Character.isWhitespace(text.charAt(end))) end++;
+      else while (start > 0 && !Character.isWhitespace(text.charAt(start - 1))) start--;
+      if (start == end) break;
+      String raw = text.substring(start, end);
+      String word = raw.replaceAll("[.,;:)\\]]+$", "");
+      boolean stop = !word.equals(raw.replaceAll("[.]+$", "")); // a , ; : ) or ] after the word
+      if (!forward && stop) break; // the word before belongs to the previous phrase
+      String folded = TextFold.fold(word);
+      if (!RUN_WORD.matcher(word).matches()
+          && !lexicon.isOrgWord(folded)
+          && (forward || !word.equals("of"))) break; // "plc"; "University of"
+      out.add(folded);
+      if (stop) break;
+      pos = forward ? end : start;
+    }
+    return out;
   }
 
   private void add(
