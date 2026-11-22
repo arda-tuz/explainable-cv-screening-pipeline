@@ -10,9 +10,9 @@ Dev image `ecsp-dev:local` built from `.devcontainer/` on Docker Engine (no Dock
 
 | # | Result | Notes |
 |---|---|---|
-| D1 | later | `tesseract --version` is 5.3.4, `--list-langs` lists `eng` and `osd`. The real check needs `UC01_SubmitAndAnonymizeApplicationTest` (AR3-UC01). |
+| D1 | fail, then pass after the fallback (22 Nov) | On the noble image Tess4J could not load: Lept4J 1.24.0 is built for Leptonica 1.87 and 27 native functions are missing from Ubuntu 24.04's Leptonica 1.82, so `TesseractOcrAdapter.isAvailable()` was false. Applied the documented fallback: `TEMURIN_TAG=21.0.12.1_1-jdk-resolute` (Ubuntu 26.04, Tesseract 5.5.0, Leptonica 1.86, same Temurin). With the AR3-UC01 adapters CV07-CV11 OCR at confidence 94-95, `gate-mixed` reads as MIXED, the near-blank and photo-only pages end `ERR-NO-TEXT`. The E2E class itself comes later. |
 | D2 | pass | `git ls-files --eol` shows `i/lf w/lf` for `backend/mvnw` and the scripts. Also tried a clone with `core.autocrlf=true` (what a Windows-side clone would do): scripts stay LF, only `mvnw.cmd` is CRLF. |
-| D3 | later | Install part only: the Playwright install put `chromium_headless_shell`, `firefox`, `webkit` and `ffmpeg` into the `pw-browsers` volume and the second run downloaded nothing. The engines were not started yet, that needs `SupportedBrowsersSmokeTest` (E2E-94). |
+| D3 | later | Install part only: the Playwright install put `chromium_headless_shell`, `firefox`, `webkit` and `ffmpeg` into the `pw-browsers` volume and the second run downloaded nothing. On the resolute image (22 Nov) the install took `webkit-ubuntu-26.04` and a `playwright screenshot` with each of the three engines worked. `SupportedBrowsersSmokeTest` (E2E-94) is still to come. |
 | D4 | pass | `scripts/dev touch .d4-probe` gives a file owned by my host user. |
 | D5 | pass | `scripts/fetch-models` prints `models ok`; since AR2-NER `/actuator/health` shows `ner` with `model` = `AVAILABLE` (5 Nov). |
 | D6 | pass | `.apikey` not tracked, `git check-ignore .apikey` prints it, `cmp AGENTS.md CLAUDE.md` ok. |
@@ -33,7 +33,7 @@ Dev image `ecsp-dev:local` built from `.devcontainer/` on Docker Engine (no Dock
 | S-BLD-14 | later | Needs `NegativeCompileTest`. |
 | S-BLD-15 | pass | No banned artifact. Playwright 1.63.0, Jackson databind 3.1.5, JUnit 6.0.3, PDFBox 3.0.8, ONNX Runtime 1.29.0. |
 | S-BLD-16 | pass | `versions:set` rewrote all six POMs (reverted after). |
-| S-BLD-17 | later | Needs the OCR adapter and CV07. |
+| S-BLD-17 | fail on noble, pass on resolute (22 Nov) | See D1. One OCR call on CV07 gives 701 letters at confidence 94.7, no `UnsatisfiedLinkError`. |
 | S-BLD-18 | pass (without CV01) | `models ok`, the ONNX session loads from the jar natives, `PER` spans found on a sample sentence, with no models the detector is `UnavailableDetector` and the app still starts. CV01 comes with the corpus. |
 
 Host side: `scripts/dev`, `scripts/fetch-models` and the pre-commit hook pass `dash -n`, `bash --posix -n` and `shellcheck -s sh`, so they should behave the same with macOS `/bin/sh` and the WSL shell.
@@ -51,6 +51,7 @@ Stand-in for Apple Silicon until someone runs it on a Mac: the dev image built w
 | S-BLD-01 | pass (build) | `clean verify` green; Temurin 21.0.12.1, Maven 3.9.16, Node 24.21.0. Same Flyway warning as amd64. |
 | app start | pass | jar starts with the dev profile, `/api/...` without token gives 401 `ERR-AUTH-REQUIRED`, health `UP`. |
 | S-BLD-18 | pass (without CV01) | 6 Nov, with AR2-NER: the model loads on arm64 and gives the same scores as amd64 (`John Smith` 0.961); `ner` health `AVAILABLE`, app start about 78 s under QEMU. |
+| resolute image | partly checked (22 Nov) | `docker build --platform linux/arm64` of the new base: the apt step installs Tesseract 5.5.0 and Leptonica 1.86 for arm64 and the Node archive checksum is OK, then `tar -x` fails with `Function not implemented`. That is QEMU 8.2.2 on this machine: a plain `tar -xf` in the bare `21.0.12.1_1-jdk-resolute` arm64 image fails the same way. The rest of the arm64 build needs a real Mac (or a newer QEMU). |
 
 ### macOS (Apple Silicon)
 
