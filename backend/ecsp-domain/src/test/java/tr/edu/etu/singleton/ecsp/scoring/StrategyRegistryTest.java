@@ -53,8 +53,9 @@ class StrategyRegistryTest {
             () -> provider.get(new StrategyConfig("NO_SUCH", WeightedParameters.DEFAULT)));
 
     assertThat(e.getMessage()).isEqualTo("ERR-UNKNOWN-STRATEGY");
+    // the shipped catalog in its order; a strategy added later comes after these (15.5.12, SC-5)
     assertThat(e.validNames())
-        .containsExactly(
+        .startsWith(
             LlmRubricScoringStrategy.NAME,
             WeightedSkillMatchStrategy.NAME,
             MustHaveFirstStrategy.NAME);
@@ -72,7 +73,7 @@ class StrategyRegistryTest {
 
     assertThat(provider.descriptors(true))
         .extracting(StrategyDescriptor::name)
-        .containsExactly(
+        .startsWith(
             LlmRubricScoringStrategy.NAME,
             WeightedSkillMatchStrategy.NAME,
             MustHaveFirstStrategy.NAME);
