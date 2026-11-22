@@ -47,6 +47,32 @@ public final class ClaudeContract {
 
   private static final Pattern LONG_BASE64 = Pattern.compile("[A-Za-z0-9+/=]{1025,}");
 
+  /** T2 of 10.7.2: range, length and item-count keywords that SchemaTransformer always removes. */
+  private static final Set<String> T2_REMOVED =
+      Set.of(
+          "minimum",
+          "maximum",
+          "exclusiveMinimum",
+          "exclusiveMaximum",
+          "multipleOf",
+          "minLength",
+          "maxLength",
+          "maxItems");
+
+  /** T2 of 10.7.2: the {@code format} values the provider accepts ({@code SchemaTransformer.FORMATS}). */
+  private static final Set<String> FORMATS =
+      Set.of(
+          "date-time",
+          "time",
+          "date",
+          "duration",
+          "email",
+          "hostname",
+          "uri",
+          "ipv4",
+          "ipv6",
+          "uuid");
+
   /** Expected {@code max_tokens} and effective effort of one stage (CC-9, CC-11). */
   public record StageExpectation(int maxTokens, String effort) {
     public StageExpectation {
@@ -113,6 +139,9 @@ public final class ClaudeContract {
       if (!h.keyEquals("x-api-key"))
         for (String value : h.values()) if (value.contains(key)) return "API key outside x-api-key";
     for (String s : strings(body)) if (s.contains(key)) return "API key outside x-api-key";
+    for (JsonNode n : nodes(body))
+      for (String name : n.propertyNames())
+        if (name.contains(key)) return "API key outside x-api-key";
     return null;
   }
 
@@ -194,8 +223,13 @@ public final class ClaudeContract {
   private static String schemaNode(JsonNode node, String at) {
     if (!node.isObject()) return null;
     for (String k : node.propertyNames())
-      if (SchemaKeywords.fail().contains(k) || SchemaKeywords.stripSilent().contains(k))
-        return "schema keyword " + k + " is not supported at " + at;
+      if (SchemaKeywords.fail().contains(k)
+          || SchemaKeywords.stripSilent().contains(k)
+          || T2_REMOVED.contains(k)) return "schema keyword " + k + " is not supported at " + at;
+    if (node.has("minItems") && node.path("minItems").asInt(-1) > 1)
+      return "schema keyword minItems above 1 is not supported at " + at;
+    if (node.has("format") && !FORMATS.contains(node.path("format").asString("")))
+      return "schema format " + node.path("format").asString("") + " is not supported at " + at;
     if ("object".equals(node.path("type").asString("")) || node.has("properties")) {
       JsonNode additional = node.path("additionalProperties");
       if (!additional.isBoolean() || additional.asBoolean())

@@ -25,7 +25,12 @@ public final class Journal {
     public static final Usage ZERO = new Usage(0, 0, 0, 0);
   }
 
-  /** One {@code POST /v1/messages} in arrival order (index from 0) with its detected prompt id and the answer's usage. */
+  /**
+   * One {@code POST /v1/messages} in arrival order (index from 0) with its detected prompt id and the answer's usage.
+   * {@code cvTag} attributes the call to an application (18.3.4): a stage-3 call carries the {@code cv_tag} of its own
+   * user turn; a call of stages 4-6 carries the tag of the latest stage-3 call before it (arrival order, one
+   * application at a time); "" when there is none.
+   */
   public record CapturedCall(
       int index,
       String promptId,
@@ -34,7 +39,8 @@ public final class Journal {
       String model,
       Usage usage,
       int status,
-      HttpHeaders headers) {
+      HttpHeaders headers,
+      String cvTag) {
     public CapturedCall {
       Objects.requireNonNull(promptId);
       Objects.requireNonNull(body);
@@ -42,11 +48,12 @@ public final class Journal {
       Objects.requireNonNull(model);
       Objects.requireNonNull(usage);
       Objects.requireNonNull(headers);
+      Objects.requireNonNull(cvTag);
     }
 
-    /** True when the user turn contains the application's cv tag or the scenario marker (18.3.4). */
+    /** True when the call is attributed to this cv tag, or its user turn contains the tag or marker (18.3.4). */
     public boolean belongsTo(String cvTagOrMarker) {
-      return userText.contains(cvTagOrMarker);
+      return cvTag.equals(cvTagOrMarker) || userText.contains(cvTagOrMarker);
     }
 
     @Override
@@ -60,6 +67,7 @@ public final class Journal {
   /** Every {@code POST /v1/messages} of the server's journal, oldest first. */
   public static List<CapturedCall> calls(WireMockServer server) {
     List<CapturedCall> calls = new ArrayList<>();
+    String lastTag = "";
     for (ServeEvent e : arrivalOrder(server)) {
       LoggedRequest r = e.getRequest();
       if (!"POST".equals(r.getMethod().getName()) || !MESSAGES_PATH.equals(path(r.getUrl())))
@@ -68,16 +76,20 @@ public final class Journal {
       if (body == null) body = MissingNode.getInstance();
       LoggedResponse response = e.getResponse();
       int status = response == null ? 0 : response.getStatus();
+      String promptId = StageDetector.promptId(body).orElse("");
+      String userText = ClaudeContract.userText(body);
+      if (promptId.equals("skill-extraction")) lastTag = cvTag(userText);
       calls.add(
           new CapturedCall(
               calls.size(),
-              StageDetector.promptId(body).orElse(""),
+              promptId,
               body,
-              ClaudeContract.userText(body),
+              userText,
               body.path("model").asString(""),
               status == 200 ? usage(response.getBodyAsString()) : Usage.ZERO,
               status,
-              r.getHeaders()));
+              r.getHeaders(),
+              lastTag));
     }
     return List.copyOf(calls);
   }
@@ -110,6 +122,15 @@ public final class Journal {
     List<ServeEvent> events = new ArrayList<>(server.getAllServeEvents()); // newest first
     java.util.Collections.reverse(events);
     return events;
+  }
+
+  /** The {@code cv_tag} variable of a stage-3 user turn, "" when it cannot be inverted. */
+  private static String cvTag(String userText) {
+    try {
+      return TemplateInverter.variables("skill-extraction", userText).getOrDefault("cv_tag", "");
+    } catch (IllegalStateException e) {
+      return "";
+    }
   }
 
   private static Usage usage(String responseBody) {

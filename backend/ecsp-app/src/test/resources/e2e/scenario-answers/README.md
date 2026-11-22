@@ -24,7 +24,7 @@ P01 (dump the journal with `Journal.redactedDump`), apply the same one edit, and
 
 | File | Stage | Base | Edit |
 |---|---|---|---|
-| `skills-fabricated-quote.json` | 3 | fake answer for CV01 | one more skill `Kubernetes` with evidence `Led a Kubernetes migration for 40 services` (not in CV01) |
+| `skills-fabricated-quote.json` | 3 | written by hand | the only item of all four lists is the skill `Kubernetes` with evidence `Led a Kubernetes migration for 40 services` (not in CV01); with any item whose evidence is found the verifier would drop Kubernetes and accept the answer (11.6.4 step 3, DEC-STG-10), so the rejection `EVIDENCE_NOT_FOUND` of E2E-12 needs every other list empty |
 | `project-summary-with-name.json` | 3 | fake answer for CV01 | one project (the fake gives none for CV01) whose `summary` is `Pair-programmed the billing module with Dashiell Kowalczyk` (CV01's `pii.fullName`); its evidence is a CV01 line |
 | `matching-unknown-requirement.json` | 4 | fake answer for CV01 and P01 | the verdict of `R5` has `requirement_id` `R99` |
 | `rubric-missing-criterion.json` | 5 | fake answer for the default rubric | criterion `relevant_projects` removed |
