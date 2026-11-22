@@ -6,7 +6,7 @@
 |---|---|
 | Document | **ECSP - Explainable CV Screening Pipeline - Implementation Specification** |
 | File | `bil482-spec.md` (committed as `docs/bil482-spec.md` in the `ecsp/` repository) |
-| Version | 2.24 |
+| Version | 2.25 |
 | Date | 2026-11-23 |
 | Status | Implementation baseline. Normative for the code base from its first commit. The work split and the schedule are kept in `responsibilities.md`, next to this file (19.1). |
 | Team | Singleton |
@@ -44,6 +44,7 @@
 | 2.22 | 2026-11-22 | Anonymization fixes found on the corpus: `NINO_UK` (9.7.2) and the log scrubber (17.3) accept the prefix `QQ` (and no other `Q` prefix), because the HMRC specimen `QQ 12 34 56 C` is what forms and the test CVs use and it stayed in five CVs; the ID label list (`L_ID`, 9.8) also takes a bare "National Insurance:" label. |
 | 2.23 | 2026-11-22 | Anonymization over-review found on the corpus (14 of the 15 CVs the manifest expects to pass went to review): G-4 of the gate (9.22.8, `PrivacyGate` in 9.15.5) skips a bigram without a given name only when the pair or its second word with the next word is an allowlisted phrase (`English Language`, `Power BI`), when its list name is on the first word only and an org word follows directly (`Sample Logistics Inc.`), or when an org word and `of` come directly before (`University of East Anglia`); the gazetteer's header runs (9.22.5) skip text a rule already typed as an address or contact value; `ADDRESS_EN_STREET` takes the UK street types `Close`, `Crescent`, `Mews`, `Gardens`, ... only before a comma and a town or postcode, `ADDRESS_MARKER` takes `Room` before a number and `Halls` after a capitalized word, and `FULL_DATE` takes month-first numeric dates (9.7.2, 9.7.3, 9.7.4), because four street addresses and one US date of birth stayed in the text; the NER false positives `php`, `siem`, `gitlab ci`, `cucumber`, `beng` and the subject `english language` are allowlisted (9.14.3). |
 | 2.24 | 2026-11-23 | Change request #109: the offline fake keeps its own copy of the no-evidence sentence (10.9.3 F-JU-3), as F-JU-5 does for the J-7 / J-8 lists, so it does not depend on `JustificationInput`; 10.12 counts four `MessagesJson` batch helpers. No behaviour change. |
+| 2.25 | 2026-11-23 | Change request #163: `ClaudeBatchLlmAdapter` (10.12) accepts a batch `results_url` only with the configured base URL's scheme, host and effective port and without user-info (an unparsable URL is refused the same way, `ERR-LLM-UNAVAILABLE`), so the API key rule of `ApiKey` ("a batch `results_url` on another host is refused") holds for every URL; a prefix check also accepted other hosts. Same behaviour for the Anthropic API and the WireMock batch stubs. |
 
 ## Table of Contents
 
@@ -27578,9 +27579,8 @@ public final class ClaudeBatchLlmAdapter implements LlmClient {
             pause();
             resultsUrl = json.resultsUrlIfEnded(exchange(key, settings.batchesUri(batchId), null));
         }
-        if (!resultsUrl.startsWith(settings.baseUrl().toString()))           // the key goes to the configured host only
-            throw new LlmUnavailableException("ERR-LLM-UNAVAILABLE");
-        String lines = exchange(key, URI.create(resultsUrl), null);
+        URI results = onConfiguredHost(resultsUrl);                           // the key goes to the configured host only
+        String lines = exchange(key, results, null);
         long latencyMs = (System.nanoTime() - started) / 1_000_000;
         return json.fromBatchResult(request, lines, CUSTOM_ID, batchId, latencyMs, prices);   // 10.6.4 rules, cost x 0.5
     }
@@ -27597,6 +27597,25 @@ public final class ClaudeBatchLlmAdapter implements LlmClient {
         String text = response.body() == null ? "" : response.body();
         if (response.statusCode() != 200) throw ClaudeLlmAdapter.failure(response, text, json);
         return text;
+    }
+
+    /** results_url with the base URL's scheme, host and effective port and no user-info (change request #163). */
+    private URI onConfiguredHost(String resultsUrl) {
+        URI base = settings.baseUrl();
+        URI u;
+        try { u = new URI(resultsUrl); }
+        catch (URISyntaxException e) { throw new LlmUnavailableException("ERR-LLM-UNAVAILABLE"); }
+        boolean same = u.getRawUserInfo() == null && u.getScheme() != null && u.getHost() != null
+                && u.getScheme().equalsIgnoreCase(base.getScheme())
+                && u.getHost().equalsIgnoreCase(base.getHost())
+                && port(u) == port(base);
+        if (!same) throw new LlmUnavailableException("ERR-LLM-UNAVAILABLE");
+        return u;
+    }
+
+    private static int port(URI u) {
+        if (u.getPort() != -1) return u.getPort();
+        return "https".equalsIgnoreCase(u.getScheme()) ? 443 : 80;
     }
 
     private void pause() {

@@ -1,6 +1,7 @@
 package tr.edu.etu.singleton.ecsp.infrastructure.llm;
 
 import java.net.URI;
+import java.net.URISyntaxException;
 import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
@@ -57,10 +58,8 @@ public final class ClaudeBatchLlmAdapter implements LlmClient {
       pause();
       resultsUrl = json.resultsUrlIfEnded(exchange(key, settings.batchesUri(batchId), null));
     }
-    if (!resultsUrl.startsWith(
-        settings.baseUrl().toString())) // the key goes to the configured host only
-    throw new LlmUnavailableException("ERR-LLM-UNAVAILABLE");
-    String lines = exchange(key, URI.create(resultsUrl), null);
+    URI results = onConfiguredHost(resultsUrl); // the key goes to the configured host only
+    String lines = exchange(key, results, null);
     long latencyMs = (System.nanoTime() - started) / 1_000_000;
     return json.fromBatchResult(
         request, lines, CUSTOM_ID, batchId, latencyMs, prices); // 10.6.4 rules, cost x 0.5
@@ -84,6 +83,31 @@ public final class ClaudeBatchLlmAdapter implements LlmClient {
     String text = response.body() == null ? "" : response.body();
     if (response.statusCode() != 200) throw ClaudeLlmAdapter.failure(response, text, json);
     return text;
+  }
+
+  /** results_url with the base URL's scheme, host and effective port and no user-info (change request #163). */
+  private URI onConfiguredHost(String resultsUrl) {
+    URI base = settings.baseUrl();
+    URI u;
+    try {
+      u = new URI(resultsUrl);
+    } catch (URISyntaxException e) {
+      throw new LlmUnavailableException("ERR-LLM-UNAVAILABLE");
+    }
+    boolean same =
+        u.getRawUserInfo() == null
+            && u.getScheme() != null
+            && u.getHost() != null
+            && u.getScheme().equalsIgnoreCase(base.getScheme())
+            && u.getHost().equalsIgnoreCase(base.getHost())
+            && port(u) == port(base);
+    if (!same) throw new LlmUnavailableException("ERR-LLM-UNAVAILABLE");
+    return u;
+  }
+
+  private static int port(URI u) {
+    if (u.getPort() != -1) return u.getPort();
+    return "https".equalsIgnoreCase(u.getScheme()) ? 443 : 80;
   }
 
   private void pause() {
