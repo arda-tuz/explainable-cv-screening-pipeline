@@ -83,8 +83,12 @@ public final class ClaudeContract {
 
   private static volatile Map<String, StageExpectation> stageExpectations = Map.of();
 
-  /** CC-1 in the default context: the content of {@code e2e/test.apikey}; null = any non-blank key. */
-  private static volatile String expectedApiKey;
+  /**
+   * CC-1: the key of every Spring context created so far (the default context: the content of {@code e2e/test.apikey});
+   * empty = any non-blank key. A set, because cached contexts with their own key file (E2E-108) live side by side.
+   */
+  private static final Set<String> ACCEPTED_KEYS =
+      java.util.concurrent.ConcurrentHashMap.newKeySet();
 
   private ClaudeContract() {}
 
@@ -93,9 +97,9 @@ public final class ClaudeContract {
     stageExpectations = Map.copyOf(expectations);
   }
 
-  /** CC-1: the exact key value of the default context (package-private, set by the support configuration). */
-  static void expectApiKey(String key /* nullable */) {
-    expectedApiKey = key;
+  /** CC-1: accepts the key of one Spring context (called by {@code E2eSupportConfiguration}). */
+  static void acceptApiKey(String key) {
+    ACCEPTED_KEYS.add(Objects.requireNonNull(key));
   }
 
   /** The first violated rule in the order CC-1, CC-3, CC-2, CC-4..CC-11, as the {@code error.message} text. */
@@ -128,8 +132,7 @@ public final class ClaudeContract {
       if (!headers.getHeader(h).isPresent() || headers.getHeader(h).firstValue().isBlank())
         return "missing header " + h;
     String key = headers.getHeader("x-api-key").firstValue();
-    String expected = expectedApiKey;
-    if (expected != null && !expected.equals(key)) return "invalid x-api-key";
+    if (!ACCEPTED_KEYS.isEmpty() && !ACCEPTED_KEYS.contains(key)) return "invalid x-api-key";
     if (!API_VERSION.equals(headers.getHeader("anthropic-version").firstValue()))
       return "missing header anthropic-version";
     if (!isJson(headers.getHeader("content-type").firstValue()))
