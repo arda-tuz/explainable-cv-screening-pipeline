@@ -232,8 +232,9 @@ class LlmGatewayAssemblerTest {
               assertThat(e.ruleIds()).isEmpty();
             });
     assertThat(cache.lookups).isZero();
+    assertThat(ledger.reads).isZero();
     assertThat(transport.requests()).isEmpty();
-    assertThat(log.entries).isEmpty();
+    assertThat(log.entries).isEmpty(); // 10.4.3 rule 3: no lookup, no budget read, no log row
   }
 
   // (f) the egress scan covers Candidate variables only
@@ -258,7 +259,9 @@ class LlmGatewayAssemblerTest {
               assertThat(e.getMessage()).doesNotContainIgnoringCase("mary");
             });
     assertThat(cache.lookups).isZero();
+    assertThat(ledger.reads).isZero();
     assertThat(transport.requests()).isEmpty();
+    assertThat(log.entries).isEmpty(); // 10.4.3 rule 3: no lookup, no budget read, no log row
   }
 
   @Test
@@ -440,9 +443,11 @@ class LlmGatewayAssemblerTest {
 
   private static final class MutableLedger implements SpendLedger {
     BigDecimal total = BigDecimal.ZERO;
+    int reads;
 
     @Override
     public BigDecimal totalUsd() {
+      reads++;
       return total;
     }
   }

@@ -42,7 +42,7 @@ class CircuitBreakerLlmClientTest {
     for (int i = 0; i < 3; i++) assertErrorCode(call(), "ERR-LLM-UNAVAILABLE");
 
     assertThat(breaker.llmAvailable()).isFalse();
-    assertErrorCode(call(), "ERR-LLM-CIRCUIT-OPEN");
+    assertCircuitOpen(call());
     assertThat(inner.requests()).hasSize(3); // the 4th call never reached inner
   }
 
@@ -69,7 +69,7 @@ class CircuitBreakerLlmClientTest {
     assertErrorCode(call(), "ERR-LLM-UNAVAILABLE"); // the trial reached inner and failed
     assertThat(inner.requests()).hasSize(4);
     assertThat(breaker.llmAvailable()).isFalse();
-    assertErrorCode(call(), "ERR-LLM-CIRCUIT-OPEN");
+    assertCircuitOpen(call());
     assertThat(inner.requests()).hasSize(4);
   }
 
@@ -167,6 +167,13 @@ class CircuitBreakerLlmClientTest {
   private static void assertErrorCode(LlmException e, String code) {
     assertThat(e).isNotNull();
     assertThat(e.errorCode()).isEqualTo(code);
+  }
+
+  /** Rule 4 of 4.23: the fail-fast reaches the pipeline as an LlmUnavailableException. */
+  private static void assertCircuitOpen(LlmException e) {
+    assertThat(e).isInstanceOf(LlmUnavailableException.class);
+    assertThat(e.errorCode()).isEqualTo("ERR-LLM-CIRCUIT-OPEN");
+    assertThat(e.attempts()).isEmpty(); // no attempt recorded, cost 0
   }
 
   private static LlmUnavailableException unavailable() {
