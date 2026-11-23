@@ -53,9 +53,22 @@ Stand-in for Apple Silicon until someone runs it on a Mac: the dev image built w
 | S-BLD-18 | pass (without CV01) | 6 Nov, with AR2-NER: the model loads on arm64 and gives the same scores as amd64 (`John Smith` 0.961); `ner` health `AVAILABLE`, app start about 78 s under QEMU. |
 | resolute image | partly checked (22 Nov) | `docker build --platform linux/arm64` of the new base: the apt step installs Tesseract 5.5.0 and Leptonica 1.86 for arm64 and the Node archive checksum is OK, then `tar -x` fails with `Function not implemented`. That is QEMU 8.2.2 on this machine: a plain `tar -xf` in the bare `21.0.12.1_1-jdk-resolute` arm64 image fails the same way. The rest of the arm64 build needs a real Mac (or a newer QEMU). |
 
-### macOS (Apple Silicon)
+### Berkay - macOS 27.2 (Apple Silicon), Apple M5 Pro, 24 GB, OrbStack 2.2.5 (Docker 29.8.2, arm64) - 23 Nov
 
-Not run yet on a real Mac.
+Dev image `ecsp-dev:local` built natively for arm64 (resolute base) in about 2 min, no emulation. Temurin 21.0.12.1, Maven 3.9.16 through the wrapper, Tesseract 5.5.0 (Leptonica 1.86), Node 24.21.0. Checks run on `main` at `6067344`. `main` has no composition root yet (MU4-INTEG), so the app stops at startup (`No qualifying bean of type 'ScreeningService'`); the `ocr` and `ner` checks below call, in the container, the same adapter methods the two health indicators read.
+
+| # | Result | Notes |
+|---|---|---|
+| D1 | later (Tesseract part pass) | `UC01_SubmitAndAnonymizeApplicationTest` does not exist yet: the D1 command is green with `No tests to run`. `tesseract --version` gives 5.5.0, `--list-langs` gives `eng` and `osd`. Tess4J 5.20.0 loads the natives (`event=ocr.native.loaded tesseract=5.5.0`), `TesseractOcrAdapter.isAvailable()` is true (what the `ocr` health reports as `UP`), and a rendered two-line English image OCRs to the exact text, 13 words at confidence 96.4. |
+| D2 | n/a | WSL check. On this clone `git ls-files --eol backend/mvnw scripts/dev` shows `i/lf w/lf` anyway. |
+| D3 | later | Install part only: the `pw-browsers` volume already held `chromium_headless_shell`, `firefox`, `webkit` and `ffmpeg` for arm64, and the Playwright install step of the gate run downloaded nothing. `npx playwright@1.63.0 install chromium firefox webkit` fetched only the full Chromium (the build installs the headless shell), a second run fetched nothing. A `playwright screenshot` with each of the three engines worked. `SupportedBrowsersSmokeTest` (E2E-94) is still to come. |
+| D4 | n/a | Linux check. Tried anyway: `scripts/dev touch .d4-probe` (container user UID 1000) gives a file owned by my host user (UID 501); OrbStack maps the owner. |
+| D5 | later (model part pass) | `scripts/fetch-models` prints `models ok`. `NerModels.load(models, true, 60s).status()` is available, the value the `ner` health reports as `model` = `AVAILABLE`. `/actuator/health` itself needs an app that starts (MU4-INTEG). See the note on ONNX Runtime below. |
+| D6 | pass | `git ls-files --error-unmatch .apikey` fails, `git check-ignore .apikey` prints `.apikey`, `cmp AGENTS.md CLAUDE.md` ok. |
+| D7 | pass | Started the jar with a 41-char fake `sk-ant-` value as `--server.port`: the log shows `Invalid value 'sk-ant-***'` and never the value. |
+| S-BLD-13 | pass | C2 with the bootstrap coverage flags (`-Dplaywright.install.skip=false clean verify -Dcoverage.minimum=0.0 -Dcoverage.package.minimum=0.0`) is green in about 25 s on `6067344`; no `apt-get` call. |
+
+ONNX Runtime on the M5: in the container, a JVM whose command line is longer than about 7 to 8 KB dies with `Segmentation fault` as soon as ONNX Runtime 1.29.0 initializes (`OrtEnvironment.getEnvironment()`), right after `onnxruntime cpuid_info warning: Unknown CPU vendor` (the CPU reports implementer `0x61`, part `0x000`). Padding the class path or a system property to 8,000 characters is enough; with 6,000 it works. The same class path passed as an `@argfile`, `java -jar` and the Surefire fork (manifest class path) keep the command line short and work. So a run that puts the full class path on the command line (an IDE launch without class path shortening, a hand-written `java -cp`) crashes on this Mac instead of degrading to `UnavailableDetector`. C8 (`spring-boot:run`) could not be tried, because the app does not start on `main` yet.
 
 ### Windows 11 + WSL 2
 
