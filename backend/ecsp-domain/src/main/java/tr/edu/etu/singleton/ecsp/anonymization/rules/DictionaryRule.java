@@ -58,6 +58,8 @@ final class DictionaryRule implements AnonymizationRule {
       }
       if (after != null && lexicon.isOrgWord(after.foldedCore()))
         continue; // "Johns Hopkins University"
+      if (Lexicon.isUsCity(f1 + " " + f2) && Lexicon.stateCodeAt(text, end))
+        continue; // "San Antonio, TX" is a city; "Grace Hopper, TX" stays a name
       spans.add(new Span(a.start(), end, TokenType.PERSON, PRIORITY, id));
     }
     return List.copyOf(spans);
