@@ -30,11 +30,16 @@ public final class StandaloneApp implements AutoCloseable {
 
   private final ConfigurableApplicationContext context;
   private final String jdbcUrl;
+  private final String jdbcUser;
+  private final String jdbcPassword;
   private final String baseUrl;
 
   private StandaloneApp(ConfigurableApplicationContext context, String jdbcUrl) {
     this.context = context;
     this.jdbcUrl = jdbcUrl;
+    // the application's own credentials (17.1.4), kept so that db() works after close()/kill()
+    this.jdbcUser = context.getEnvironment().getProperty("spring.datasource.username", "");
+    this.jdbcPassword = context.getEnvironment().getProperty("spring.datasource.password", "");
     this.baseUrl =
         "http://localhost:" + context.getEnvironment().getRequiredProperty("local.server.port");
   }
@@ -85,6 +90,8 @@ public final class StandaloneApp implements AutoCloseable {
     SimpleDriverDataSource ds = new SimpleDriverDataSource();
     ds.setDriverClass(org.h2.Driver.class);
     ds.setUrl(jdbcUrl);
+    ds.setUsername(jdbcUser);
+    ds.setPassword(jdbcPassword);
     return new TestDb(JdbcClient.create(ds));
   }
 
@@ -94,9 +101,28 @@ public final class StandaloneApp implements AutoCloseable {
     if (context.isActive()) SpringApplication.exit(context);
   }
 
-  /** No grace: {@link SpringApplication#exit} is skipped and the context is closed directly. */
+  /**
+   * No grace: every executor bean of the context is stopped with {@code shutdownNow()} (running jobs are interrupted,
+   * queued ones dropped), then the context is closed directly; {@link SpringApplication#exit} is skipped. A job runner
+   * that is not a bean cannot be reached here.
+   */
   public void kill() {
-    if (context.isActive()) context.close();
+    if (!context.isActive()) return;
+    context
+        .getBeansOfType(java.util.concurrent.ExecutorService.class)
+        .values()
+        .forEach(java.util.concurrent.ExecutorService::shutdownNow);
+    context
+        .getBeansOfType(
+            org.springframework.scheduling.concurrent.ExecutorConfigurationSupport.class)
+        .values()
+        .forEach(
+            e -> {
+              e.setWaitForTasksToCompleteOnShutdown(false);
+              e.setAwaitTerminationSeconds(0);
+              e.shutdown();
+            });
+    context.close();
   }
 
   /**

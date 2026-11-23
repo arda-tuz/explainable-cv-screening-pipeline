@@ -56,7 +56,16 @@ public final class CanaryRegistry {
       cvs.add(cv);
       all.addAll(canariesOf(cv));
     }
-    return new CanaryRegistry(all, cvs);
+    for (JsonNode f :
+        manifest.path("fixtures")) // adversarial files that carry their own person (ADV01)
+    if (f.has("pii")) {
+        cvs.add(f);
+        all.addAll(canariesOf(f));
+      }
+    CanaryRegistry partial = new CanaryRegistry(all, cvs);
+    List<Canary> withVariants = new ArrayList<>(all);
+    for (JsonNode cv : cvs) withVariants.addAll(partial.nameVariants(cv.path("id").asString("")));
+    return new CanaryRegistry(dedupe(withVariants), cvs);
   }
 
   /** Every canary whose hit fails a sweep ({@code failOnLeak = true}). */
@@ -104,7 +113,15 @@ public final class CanaryRegistry {
     }
     for (String p : parts) if (p.length() >= 3) forms.add(p + "'s");
     List<Canary> out = new ArrayList<>();
-    for (String f : forms) out.add(new Canary(cvId, Kind.NAME_FULL, f, matchFor(f), true));
+    for (String f : forms)
+      if (!f.isBlank()) // single tokens in token mode (18.10.3: name parts), phrases folded
+      out.add(
+            new Canary(
+                cvId,
+                Kind.NAME_FULL,
+                f,
+                f.strip().contains(" ") ? matchFor(f) : Match.TOKEN,
+                true));
     return out;
   }
 
@@ -121,7 +138,11 @@ public final class CanaryRegistry {
     for (int i = 0; i < parts.size(); i++) {
       String p = parts.get(i);
       if (p.length() < 3) continue;
-      out.add(new Canary(id, i == 0 ? Kind.NAME_FIRST : Kind.NAME_LAST, p, Match.TOKEN, true));
+      Kind kind = i == 0 ? Kind.NAME_FIRST : Kind.NAME_LAST;
+      out.add(new Canary(id, kind, p, Match.TOKEN, true));
+      String folded = asciiFolded(p);
+      if (!folded.equals(p))
+        out.add(new Canary(id, kind, folded, Match.TOKEN, true)); // José -> Jose
     }
     add(out, id, Kind.EMAIL, pii.path("email").asString(""), true);
     add(out, id, Kind.PHONE, pii.path("phone").asString(""), true);

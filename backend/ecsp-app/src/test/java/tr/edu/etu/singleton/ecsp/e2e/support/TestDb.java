@@ -11,7 +11,7 @@ import org.springframework.jdbc.core.simple.JdbcClient;
 
 /**
  * JDBC helper of the E2E tests (18.2.4): counts, the LLM cache eviction of DEC-TEST-05, the quiescence wait, the text
- * column sweep of {@link DbPiiScanner} and the damage helpers of the gap scenarios (7.5.3, E2E-45, E2E-98), which act on
+ * column sweep of {@link DbPiiScanner} and the damage helpers of the gap scenarios (7.5.3 G1-G6, G8, G9; E2E-45, E2E-98), which act on
  * the official run's rows of 14.3. Not pattern code.
  */
 public final class TestDb {
@@ -99,17 +99,6 @@ public final class TestDb {
                 .params(run, beforeStage)
                 .update();
     expectOne(n, "run_entry " + beforeStage);
-  }
-
-  /** G7: the official run's snapshot labelled {@code beforeStage} becomes the other application's snapshot. */
-  public void pointSnapshotToOtherApplication(
-      long applicationId, long otherApplicationId, String beforeStage) {
-    long foreign = snapshotId(otherApplicationId, beforeStage);
-    expectOne(
-        jdbc.sql("UPDATE run_entry SET snapshot_id = ? WHERE run_id = ? AND stage = ?")
-            .params(foreign, officialRun(applicationId), beforeStage)
-            .update(),
-        "run_entry " + beforeStage);
   }
 
   /** G8: deletes the official run's {@code candidate_profile} row. */

@@ -1,9 +1,10 @@
 # Copied from spec 9.7.4 (change request #167 grammar). MATCH<TAB>input[<TAB>expected], KEEP<TAB>text.
 # dob-labeled
-MATCH	Date of Birth: March 12, 1995
+# constructed from the description: inside a sentence
+MATCH	The form lists Date of Birth: March 12, 1995 for the record.
 MATCH	DOB: 12-03-1995
-MATCH	Date of birth: 11/15/1992
-MATCH	|
+# constructed from the description: month-first, after a | on a contact line
+MATCH	London, UK | Date of birth: 11/15/1992
 MATCH	Born on 3 Oct 1995
 MATCH	(b. 1995)
 KEEP	born again

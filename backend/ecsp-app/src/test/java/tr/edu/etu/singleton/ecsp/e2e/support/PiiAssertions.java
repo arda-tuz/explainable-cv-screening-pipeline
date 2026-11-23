@@ -17,6 +17,8 @@ public final class PiiAssertions {
   private static final Pattern NOT_DIGIT = Pattern.compile("[^0-9]");
   private static final Pattern LONG_BASE64 = Pattern.compile("[A-Za-z0-9+/=]{1025,}");
   private static final int CONTEXT = 40;
+  private static final Pattern IMAGE_BLOCK = Pattern.compile("\"type\"\\s*:\\s*\"image\"");
+  private static final Pattern LETTER_OR_DIGIT = Pattern.compile("[\\p{L}\\p{N}]");
 
   private PiiAssertions() {}
 
@@ -94,8 +96,7 @@ public final class PiiAssertions {
   }
 
   private static Hit photoHit(Canary c, String text) {
-    String compact = text.replace(" ", "");
-    int idx = compact.indexOf("\"type\":\"image\"");
+    int idx = IMAGE_BLOCK.matcher(text).find() ? 0 : -1;
     if (idx < 0) idx = text.indexOf("iVBORw0KGgo");
     if (idx < 0) idx = text.indexOf("/9j/");
     if (idx >= 0) return new Hit(c, 0, "image data");
@@ -147,6 +148,8 @@ public final class PiiAssertions {
   private static String mask(String haystack, int start, int end) {
     int from = Math.max(0, start - CONTEXT / 2),
         to = Math.min(haystack.length(), end + CONTEXT / 2);
-    return haystack.substring(from, start) + "***" + haystack.substring(end, to);
+    String before = LETTER_OR_DIGIT.matcher(haystack.substring(from, start)).replaceAll("x");
+    String after = LETTER_OR_DIGIT.matcher(haystack.substring(end, to)).replaceAll("x");
+    return before + "***" + after; // shape only: no character of any planted value
   }
 }

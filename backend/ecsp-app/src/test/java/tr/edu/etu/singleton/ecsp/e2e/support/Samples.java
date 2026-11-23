@@ -45,7 +45,7 @@ public final class Samples {
   private Samples() {}
 
   /** The repository's {@code data/} directory. */
-  public static Path dataDir() {
+  static Path dataDir() {
     String dir = System.getProperty(DATA_DIR_PROPERTY);
     if (dir == null || dir.isBlank())
       throw new IllegalStateException(
@@ -63,15 +63,15 @@ public final class Samples {
   }
 
   public static Path gate(String name) {
-    return existing(dataDir().resolve("samples/gate").resolve(name));
+    return fixture("samples/gate/" + name);
   }
 
   public static Path negative(String name) {
-    return existing(dataDir().resolve("samples/negative").resolve(name));
+    return fixture("samples/negative/" + name);
   }
 
   public static Path adversarial(String name) {
-    return existing(dataDir().resolve("samples/adversarial").resolve(name));
+    return fixture("samples/adversarial/" + name);
   }
 
   public static JsonNode manifestEntry(String id) {
@@ -276,9 +276,18 @@ public final class Samples {
     return m;
   }
 
-  private static Path existing(Path p) {
-    if (!Files.isRegularFile(p)) throw new IllegalArgumentException("no fixture " + p);
-    return p;
+  /** A file of the manifest's {@code fixtures} list, hash checked at first use (MF-2). */
+  private static Path fixture(String file) {
+    for (JsonNode f : manifest().path("fixtures"))
+      if (f.path("file").asString("").equals(file)) {
+        Path p = dataDir().resolve(file);
+        if (!Files.isRegularFile(p)) throw new IllegalArgumentException("no fixture " + p);
+        if (CHECKED.add(file) && !sha256(p).equals(f.path("sha256").asString("")))
+          throw new IllegalStateException(
+              "fixture " + f.path("id").asString("") + " changed; regenerate the manifest");
+        return p;
+      }
+    throw new IllegalArgumentException("no manifest entry for " + file);
   }
 
   private static Path padded(Path out, long size) {
@@ -336,7 +345,14 @@ public final class Samples {
     while (entries.hasMoreElements()) {
       ZipEntry e = entries.nextElement();
       if (e.getName().equals(skip)) continue;
-      zip.putNextEntry(new ZipEntry(e.getName()));
+      ZipEntry copy = new ZipEntry(e.getName());
+      if (e.getMethod() == ZipEntry.STORED) { // ODT: "mimetype" stays the first, STORED entry
+        copy.setMethod(ZipEntry.STORED);
+        copy.setSize(e.getSize());
+        copy.setCompressedSize(e.getSize());
+        copy.setCrc(e.getCrc());
+      }
+      zip.putNextEntry(copy);
       try (InputStream s = in.getInputStream(e)) {
         s.transferTo(zip);
       }
