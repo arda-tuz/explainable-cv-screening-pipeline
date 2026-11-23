@@ -6,7 +6,7 @@
 |---|---|
 | Document | **ECSP - Explainable CV Screening Pipeline - Implementation Specification** |
 | File | `bil482-spec.md` (committed as `docs/bil482-spec.md` in the `ecsp/` repository) |
-| Version | 2.27 |
+| Version | 2.28 |
 | Date | 2026-11-23 |
 | Status | Implementation baseline. Normative for the code base from its first commit. The work split and the schedule are kept in `responsibilities.md`, next to this file (19.1). |
 | Team | Singleton |
@@ -47,6 +47,7 @@
 | 2.25 | 2026-11-23 | Change request #163: `ClaudeBatchLlmAdapter` (10.12, code and the Key row) accepts a batch `results_url` only with the configured base URL's scheme, host and effective port and without user-info (an unparsable URL is refused the same way, `ERR-LLM-UNAVAILABLE`), so the API key rule of `ApiKey` ("a batch `results_url` on another host is refused") holds for every URL; a prefix check also accepted other hosts. Same behaviour for the Anthropic API and the WireMock batch stubs. |
 | 2.26 | 2026-11-23 | Change request #166: the batch stubs of the fake Claude (18.3.5 `batchFake`, 19 index) use the one transformer `fake-claude` that `E2ETestBase` registers (18.2.3), with the transformer parameter `batch` = `submit` / `poll` / `results`, instead of a second transformer `fake-claude-batch` that is never registered; 18.3.2 names the kept batch state. The variants are static (`batchResult(server, "expired")`, `foreignResultsUrl(server, foreign)`); a submitted item that breaks the contract of 18.3.3 gets an `errored` result. `CapturedCall` (18.3.7) gets the request `headers` that 18.2.4 already lists and a `cvTag` that attributes stage-4..6 calls by arrival order, as 18.3.4 requires of `belongsTo`. Same behaviour otherwise. |
 | 2.27 | 2026-11-23 | Change request #167: `E2eSupportConfiguration` (18.2.3) gets the constructor that hands the stage expectations and the context's API key to `ClaudeContract`, as 18.2.4 and 18.3.3 require; the fixture pack `anonymization-cases` (18.10.5) gets a grammar for the cases that one line cannot carry (`CANDIDATE` header line starting a document, `CONTEXT` lines, an optional expected output after `MATCH`, `#` comments); `names.txt` takes the gate examples of 9.10.3 and `pronouns.txt` the rows of 9.9; the worked examples are `D1` and `D2` (9.21 has no D3); G7 of 7.5.3 cannot be produced from stored rows (`StoredTrail` reports a foreign or mislabelled snapshot as G3), so `TestDb.pointSnapshotToOtherApplication` is dropped (18.2.4) and E2E-98 runs without G7; `EcspAssembly` (3.5.2) gets `closeNow()`, the no-grace close of AC-13-16 that `StandaloneApp.kill()` calls. |
+| 2.28 | 2026-11-23 | Change request #169: the Javadoc role line of the normative `LlmGatewayAssembler` listing (4.12) names both roles of the 3.4 role column (`Decorator (assembler / Client) - PAT-08; Sanitized Channel (BoundaryAssembler) - PAT-21`), as DoD-2 requires; no behaviour change. |
 
 ## Table of Contents
 
@@ -7664,8 +7665,8 @@ The `RetryingLlmClient` listing is copied from 10.4.8 (DEC-GW-05), which is norm
 package tr.edu.etu.singleton.ecsp.gateway;
 
 /**
- * Pattern: Sanitized Channel (BoundaryAssembler) - PAT-21. Assembles the PAT-08 chain in plain Java; the only constructor
- * of decorators (they are package-private). Reading top to bottom = innermost to outermost. Not itself a counted pattern.
+ * Pattern: Decorator (assembler / Client) - PAT-08; Sanitized Channel (BoundaryAssembler) - PAT-21. Assembles the PAT-08
+ * chain in plain Java; the only constructor of decorators (they are package-private). Reading top to bottom = innermost to outermost. Not itself a counted pattern.
  */
 public final class LlmGatewayAssembler {
     private LlmGatewayAssembler() { }
