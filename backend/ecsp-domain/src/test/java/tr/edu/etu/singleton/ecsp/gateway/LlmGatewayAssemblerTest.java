@@ -70,13 +70,7 @@ class LlmGatewayAssemblerTest {
       new Fingerprinter("test-only-key-test-only-key-test-only");
   private static final PrivacyGate GATE =
       PrivacyGate.standard(
-          Leaves.standard(
-              new DictionarySource() {
-                @Override
-                public List<String> lines(String resourceName) {
-                  return List.of();
-                }
-              }),
+          Leaves.standard(new EmptyDictionaries()), // only the receipt can match a name
           FINGERPRINTER,
           List.of(),
           0.3);
@@ -260,7 +254,7 @@ class LlmGatewayAssemblerTest {
             e -> {
               assertThat(e.errorCode()).isEqualTo("ERR-PII-BLOCKED");
               assertThat(e.variable()).isEqualTo("cv_text");
-              assertThat(e.ruleIds()).isNotEmpty().isSorted().doesNotHaveDuplicates();
+              assertThat(e.ruleIds()).containsExactly("receipt-name"); // the removed-name receipt
               assertThat(e.getMessage()).doesNotContainIgnoringCase("mary");
             });
     assertThat(cache.lookups).isZero();
@@ -459,6 +453,13 @@ class LlmGatewayAssemblerTest {
     @Override
     public void sleep(Duration duration) {
       waits.add(duration);
+    }
+  }
+
+  private static final class EmptyDictionaries implements DictionarySource {
+    @Override
+    public List<String> lines(String resourceName) {
+      return List.of();
     }
   }
 

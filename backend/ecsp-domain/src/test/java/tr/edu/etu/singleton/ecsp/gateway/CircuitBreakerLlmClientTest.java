@@ -5,6 +5,7 @@ import static org.assertj.core.api.Assertions.catchThrowableOfType;
 
 import java.time.Duration;
 import java.time.Instant;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.stream.Stream;
 import org.junit.jupiter.api.Test;
@@ -12,9 +13,11 @@ import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.MethodSource;
 import tr.edu.etu.singleton.ecsp.kernel.ApplicationId;
 import tr.edu.etu.singleton.ecsp.port.LlmBudgetExhaustedException;
+import tr.edu.etu.singleton.ecsp.port.LlmClient;
 import tr.edu.etu.singleton.ecsp.port.LlmException;
 import tr.edu.etu.singleton.ecsp.port.LlmInvalidOutputException;
 import tr.edu.etu.singleton.ecsp.port.LlmRequest;
+import tr.edu.etu.singleton.ecsp.port.LlmResponse;
 import tr.edu.etu.singleton.ecsp.port.LlmTruncatedException;
 import tr.edu.etu.singleton.ecsp.port.LlmUnavailableException;
 import tr.edu.etu.singleton.ecsp.testkit.MutableTestClock;
@@ -120,6 +123,35 @@ class CircuitBreakerLlmClientTest {
     inner.answers("{}");
     breaker.complete(REQUEST);
     assertThat(breaker.llmAvailable()).as("Closed(0) after the trial").isTrue();
+  }
+
+  @Test
+  void availabilityIsTrueWhileTheTrialRunsInHalfOpen() {
+    ProbingClient probe = new ProbingClient();
+    CircuitBreakerLlmClient probed = new CircuitBreakerLlmClient(probe, SETTINGS, clock);
+    probe.breaker = probed;
+    for (int i = 0; i < 3; i++)
+      catchThrowableOfType(LlmException.class, () -> probed.complete(REQUEST)); // Open
+    assertThat(probed.llmAvailable()).isFalse();
+    clock.advance(SETTINGS.openDuration());
+
+    probed.complete(REQUEST); // the trial: the state is HalfOpen while inner runs
+
+    assertThat(probe.availableDuringCall).containsExactly(true);
+  }
+
+  /** Fails three times, then answers and records what the breaker reports during that call. */
+  private static final class ProbingClient implements LlmClient {
+    CircuitBreakerLlmClient breaker;
+    final List<Boolean> availableDuringCall = new ArrayList<>();
+    int calls;
+
+    @Override
+    public LlmResponse complete(LlmRequest request) {
+      if (++calls <= 3) throw unavailable();
+      availableDuringCall.add(breaker.llmAvailable());
+      return new LlmResponse("{}", ScriptedLlmClient.paid(request, "{}"));
+    }
   }
 
   private void open() {
