@@ -6,7 +6,7 @@
 |---|---|
 | Document | **ECSP - Explainable CV Screening Pipeline - Implementation Specification** |
 | File | `bil482-spec.md` (committed as `docs/bil482-spec.md` in the `ecsp/` repository) |
-| Version | 2.29 |
+| Version | 2.30 |
 | Date | 2026-11-23 |
 | Status | Implementation baseline. Normative for the code base from its first commit. The work split and the schedule are kept in `responsibilities.md`, next to this file (19.1). |
 | Team | Singleton |
@@ -49,6 +49,7 @@
 | 2.27 | 2026-11-23 | Change request #167: `E2eSupportConfiguration` (18.2.3) gets the constructor that hands the stage expectations and the context's API key to `ClaudeContract`, as 18.2.4 and 18.3.3 require; the fixture pack `anonymization-cases` (18.10.5) gets a grammar for the cases that one line cannot carry (`CANDIDATE` header line starting a document, `CONTEXT` lines, an optional expected output after `MATCH`, `#` comments); `names.txt` takes the gate examples of 9.10.3 and `pronouns.txt` the rows of 9.9; the worked examples are `D1` and `D2` (9.21 has no D3); G7 of 7.5.3 cannot be produced from stored rows (`StoredTrail` reports a foreign or mislabelled snapshot as G3), so `TestDb.pointSnapshotToOtherApplication` is dropped (18.2.4) and E2E-98 runs without G7; `EcspAssembly` (3.5.2) gets `closeNow()`, the no-grace close of AC-13-16 that `StandaloneApp.kill()` calls. |
 | 2.28 | 2026-11-23 | Change request #169: the Javadoc role line of the normative `LlmGatewayAssembler` listing (4.12) names both roles of the 3.4 role column (`Decorator (assembler / Client) - PAT-08; Sanitized Channel (BoundaryAssembler) - PAT-21`), as DoD-2 requires; no behaviour change. |
 | 2.29 | 2026-11-23 | AR3-E2E findings, carried in its pull request: the OCR gate numbers (6.9.1 worked examples, 6.9 calibration, DEC-OCR-GATE, 18.10.1 gate rows, 18.10.2 manifest example, E2E-02) are measured again with Tesseract 5.5.0 of the dev image: `gate-lowdpi-7pt` now reads all 72 words at a mean confidence of about 70, so it is flagged by confidence only (`OCR_CONFIDENCE_BELOW_THRESHOLD`, no `OCR_PAGE_TOO_FEW_WORDS`), and `gate-borderline-72dpi-10pt` is about 90; E2E-02 A3 treats capital I and lower-case l as one letter (Tesseract reads `SwiftUI` as `SwiftUl` in the sans-serif raster) and A5 does not assert `OCR_LOW_CONFIDENCE` for `gate-mixed`, whose OCR page sits at the 50-word floor; `Samples.truncated` keeps the first 256 bytes of CV01 (18.10.6, E2E-04), because PDFBox 3 repairs a 2,048-byte prefix into a page without text; E2E-01 A1 reads the multipart parts from a page-side `FormData` record, because Chromium gives Playwright no body for a request with files; the upload queue keeps the order in which the files were picked (16.12.3.2). |
+| 2.30 | 2026-11-23 | Anonymization over-review found while writing AR3-E2E (CV05 must be ANONYMIZED in E2E-04, but went to review): G-4 of the gate (9.22.8, `PrivacyGate` in 9.15.5) also skips a bigram before a school word when the first word is no list surname and no "of" follows (`Placeholder Hill College`), a bigram whose org word comes after one more capitalized non-name word (`Sample Health Tech Ltd`) and a US city of a closed list before its state code (`San Antonio, TX`, `New York, NY`); `person-dictionary-pair` (9.11.2) no longer redacts such a city, so the city-level location survives (AC-ANON-02); `Lexicon` (9.14) holds the state codes (MA, MD, ME, MS, PA and DC left out: after a name they are degrees or titles) and the closed city list; 9.7.4 rows added. |
 
 ## Table of Contents
 
@@ -21555,7 +21556,7 @@ Every row is a fixture line of the E2E fixture pack `anonymization-cases` (secti
 | `table-labels` | `Date of Birth   Marital Status` followed by `12.03.1995   Married` -> one `[REDACTED]` | `Date of birth tracking feature` (no label line) |
 | `person-title-before` | `Prof. Dr. Grace Hopper`; `Assoc. Prof. Alan Turing`; `Mr. John Smith`; `Dr. Ada Lovelace` | `MS Excel`; `Dr.` without a following name; `Mr` inside `Mrs Smith's` is covered by the longer `Mrs` alternative |
 | `person-reference-line` | under `REFERENCES`: `Grace Hopper - Acme Ltd - 020 7946 0018` -> `[PERSON] - Acme Ltd - [PHONE]`; `Alan Turing, Project Manager` -> `[PERSON], Project Manager` | under the next heading `HOBBIES`: `Reading Books` |
-| `person-dictionary-pair` | `Grace Hopper told them` -> `[PERSON] told them` | `Mark Down`; `Julia Programming`; `Jordan Valley University` |
+| `person-dictionary-pair` | `Grace Hopper told them` -> `[PERSON] told them`; `Grace Hopper, TX` -> `[PERSON], TX` | `Mark Down`; `Julia Programming`; `Jordan Valley University`; the US cities `San Antonio, TX`, `Fort Worth, TX` |
 | `titles-en` | `Ms. Carter` (candidate Carter) -> `[CANDIDATE]` | `MS Excel`; `MS in Computer Science`; `Master` |
 | `military-line`, `military-status-line` | `Military service: completed (2019)`; `National service completed in 2015` | `Military logistics information system project` |
 | `marital-line`, `family-line`, `birthplace-line`, `nationality-line` | `Marital Status: Married`; `Number of children: 2`; `Father's name: Robert`; `Place of Birth: Leeds`; `Nationality: British` | `Children - educational app for kids`; `Work permit: EU` |
@@ -22335,6 +22336,7 @@ final class DictionaryRule implements AnonymizationRule {
                 continue;                                                                 // "Mark Down", "Julia Programming"
             }
             if (after != null && lexicon.isOrgWord(after.foldedCore())) continue;          // "Johns Hopkins University"
+            if (Lexicon.isUsCity(f1 + " " + f2) && Lexicon.stateCodeAt(text, end)) continue;   // "San Antonio, TX" is a city; "Grace Hopper, TX" stays a name
             spans.add(new Span(a.start(), end, TokenType.PERSON, PRIORITY, id));
         }
         return List.copyOf(spans);
@@ -22969,6 +22971,35 @@ public record Lexicon(Set<String> firstNames, Set<String> surnames, Set<String> 
 
     public static final int MAX_ENTRY_CHARS = 60;
 
+    /**
+     * US state codes: "Austin, TX" names a city, not a person (9.10.3). MA, MD, ME, MS, PA and DC are left out, because
+     * after a name they are degrees or titles ("Hill Smith, MD").
+     */
+    private static final Set<String> US_STATE_CODES = Set.of(
+            "AL", "AK", "AZ", "AR", "CA", "CO", "CT", "DE", "FL", "GA", "HI", "ID", "IL", "IN", "IA", "KS", "KY",
+            "LA", "MI", "MN", "MO", "MT", "NE", "NV", "NH", "NJ", "NM", "NY", "NC", "ND", "OH", "OK", "OR", "RI",
+            "SC", "SD", "TN", "TX", "UT", "VT", "VA", "WA", "WV", "WI", "WY");
+
+    /**
+     * Two-word US city names whose words are on the name lists ("San Antonio", "New York"), folded. A closed list: a
+     * person's name before a state code ("Hui Liu, TX") must stay a name.
+     */
+    private static final Set<String> US_CITIES = Set.of(
+            "new york", "los angeles", "san antonio", "san diego", "san jose", "san francisco", "fort worth", "las vegas",
+            "santa clara", "santa monica", "santa barbara", "saint paul", "new orleans", "kansas city", "oklahoma city",
+            "jersey city", "long beach", "el paso", "palo alto", "mountain view", "ann arbor", "grand rapids", "little rock",
+            "baton rouge", "fort lauderdale", "colorado springs", "des moines", "virginia beach");
+
+    /** True for a folded two-word US city name of the closed list ("san antonio"). */
+    public static boolean isUsCity(String foldedPair) { return US_CITIES.contains(foldedPair); }
+
+    /** True when a comma, one space and a US state code that ends the word start at {@code at} (", TX"). */
+    public static boolean stateCodeAt(String text, int at) {
+        return text.startsWith(", ", at) && at + 4 <= text.length()
+                && US_STATE_CODES.contains(text.substring(at + 2, at + 4))
+                && (at + 4 == text.length() || !Character.isLetter(text.charAt(at + 4)));
+    }
+
     public Lexicon {
         firstNames = Set.copyOf(firstNames); surnames = Set.copyOf(surnames); ambiguousNames = Set.copyOf(ambiguousNames);
         techCollisions = Set.copyOf(techCollisions); orgWords = Set.copyOf(orgWords); roleWords = Set.copyOf(roleWords);
@@ -23413,6 +23444,7 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
+import java.util.Set;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import tr.edu.etu.singleton.ecsp.anonymization.rules.Leaves;
@@ -23430,6 +23462,9 @@ public final class PrivacyGate {
 
     static final String NER_RULE = "ner-residual";
     static final String BIGRAM_RULE = "capitalized-bigram";
+
+    /** School words of the org-word list: a school is often named after a place or a person, and is neither (G-4). */
+    private static final Set<String> SCHOOL_WORDS = Set.of("university", "college", "school", "academy", "institute");
     private static final Pattern CAPITALIZED_BIGRAM =
             Pattern.compile("(?<![\\p{L}\\p{N}])(\\p{Lu}\\p{Ll}{1,30})[ \\t]"
                     + "(\\p{Lu}\\p{Ll}{1,30})(?![\\p{L}\\p{N}])");
@@ -23510,24 +23545,47 @@ public final class PrivacyGate {
     }
 
     /**
-     * G-4 context: the bigram is a skill phrase or part of an organisation name, not a person. Never when either word is a
-     * given name. Otherwise only (1) the pair is an allowlisted phrase or its second word forms one with the next word
-     * ("English Language", "Power BI"); (2) the list name is on the first word only and an org word follows directly
-     * ("Sample Logistics Inc."; "Chidi Whitlock Ltd" stays a finding because Whitlock is a list surname); (3) an org word
-     * and "of" come directly before ("University of East Anglia").
+     * G-4 context: the bigram is a skill phrase or part of an organisation or place name, not a person. A US city of the
+     * closed list before its state code ("San Antonio, TX", "New York, NY") always counts as a place; otherwise never
+     * when either word is a given name, and then only (1) the pair is an allowlisted phrase or its second word forms one
+     * with the next word ("English Language", "Power BI"); (2) a school word follows directly, the first word is no list
+     * surname and no "of" follows ("Placeholder Hill College"; "Hill Smith College" and "Chidi Whitlock University of
+     * Leeds" stay findings); (3) the list name is on the first word only and an org word follows, directly or after one
+     * more capitalized word that is not a list name ("Sample Logistics Inc.", "Sample Health Tech Ltd"; "Chidi Whitlock
+     * Ltd" and "Wang Xiaoming Acme Health Ltd" stay findings); (4) an org word and "of" come directly before
+     * ("University of East Anglia"). "Hui Liu, TX" and "Hill Smith, NY" stay findings.
      */
     private boolean skillOrOrganisation(String text, int aStart, int aEnd, int bStart, int bEnd) {
         String a = TextFold.fold(text.substring(aStart, aEnd)), b = TextFold.fold(text.substring(bStart, bEnd));
+        if (Lexicon.isUsCity(a + " " + b) && Lexicon.stateCodeAt(text, bEnd)) return true;
         if (lexicon.isFirstName(a) || lexicon.isFirstName(b)) return false;
         if (lexicon.isAllowlisted(a + " " + b)) return true;
         int nextEnd = wordEnd(text, bEnd);
         String next = nextEnd < 0 ? null : TextFold.fold(text.substring(bEnd + 1, nextEnd));
         if (next != null && lexicon.isAllowlisted(b + " " + next)) return true;
-        if (next != null && lexicon.isOrgWord(next) && !lexicon.isSurname(b)) return true;
+        if (next != null && SCHOOL_WORDS.contains(next) && !lexicon.isSurname(a) && !text.startsWith(" of ", nextEnd)) return true;
+        if (next != null && !lexicon.isSurname(b) && orgWordFollows(text, bEnd)) return true;
         int ofStart = wordStart(text, aStart);
         if (ofStart >= 0 && text.startsWith("of", ofStart) && ofStart + 2 == aStart - 1) {
             int orgStart = wordStart(text, ofStart);
             if (orgStart >= 0 && lexicon.isOrgWord(TextFold.fold(text.substring(orgStart, ofStart - 1)))) return true;
+        }
+        return false;
+    }
+
+    /**
+     * An org word is the next word or comes after one more word that starts with a capital and is not a list name, all
+     * on one line and one space apart.
+     */
+    private boolean orgWordFollows(String text, int from) {
+        int at = from;
+        for (int words = 0; words < 2; words++) {
+            int end = wordEnd(text, at);
+            if (end < 0) return false;
+            String word = text.substring(at + 1, end), folded = TextFold.fold(word);
+            if (lexicon.isOrgWord(folded)) return true;
+            if (!Character.isUpperCase(word.charAt(0)) || lexicon.isFirstName(folded) || lexicon.isSurname(folded)) return false;
+            at = end;
         }
         return false;
     }
@@ -25286,7 +25344,7 @@ Variant rules (normative): for a name value with folded tokens `t1..tn` (letters
 | G-1 | the receipt: a known name (candidate or third party, 9.15.1) or one of its 1..4-gram variants is still present | `receipt-name`, `RULES` | **BLOCK** (`Inspection.Quarantined.blocks()`): a known value survived redaction. `AnonymizationFilter` flags `ANONYMIZATION_UNCERTAIN` with the details `RESIDUAL_PII_AFTER_PASS` and `KNOWN_VALUE_SURVIVED`; the application is excluded from every LLM until a reviewer decides; the review page marks such findings "a removed value appears again: redact it" (it may be a deliberate keep such as an institution name, DEC-ANON-13, which the reviewer acknowledges); the event `anonymization.blocked` is logged with counts only |
 | G-2 | the strict regexes again (guard tree, 9.15.4, incl. `ssn-us` and `nino-uk`) | the leaf's rule id, `RULES` | NEEDS_REVIEW (`RESIDUAL_PII_AFTER_PASS`) |
 | G-3 | the NER model again at `gate-per-threshold` (0.3); spans on placeholders and allowlisted-only spans ignored | `ner-residual`, `NER` with score | NEEDS_REVIEW (`RESIDUAL_PII_AFTER_PASS`) |
-| G-4 | capitalized bigram with a list given name or surname, neither word allowlisted; a bigram in which neither word is a given name is also skipped when (1) the pair, or its second word with the next word, is an allowlisted phrase (`English Language`, `Power BI`), (2) the second word is no list name and the word directly after the pair (one space) is an org word (`Sample Logistics Inc.`; `Chidi Whitlock Ltd` stays a finding), or (3) the two words directly before it are an org word and `of` (`University of East Anglia`). Nothing further away counts. | `capitalized-bigram`, `GAZETTEER` | NEEDS_REVIEW (`RESIDUAL_PII_AFTER_PASS`) |
+| G-4 | capitalized bigram with a list given name or surname, neither word allowlisted; a US city of the closed list in `Lexicon` before `, ` and a US state code is skipped (`San Antonio, TX`, `New York, NY`; `Hui Liu, TX` stays a finding); a bigram in which neither word is a given name is also skipped when (1) the pair, or its second word with the next word, is an allowlisted phrase (`English Language`, `Power BI`), (2) a school word (`university`, `college`, `school`, `academy`, `institute`) follows directly, the first word is no list surname and no `of` follows (`Placeholder Hill College`; `Hill Smith College` and `Chidi Whitlock University of Leeds` stay findings), (3) the second word is no list name and an org word follows, directly or after one more capitalized word that is not a list name (`Sample Logistics Inc.`, `Sample Health Tech Ltd`; `Chidi Whitlock Ltd` and `Wang Xiaoming Acme Health Ltd` stay findings), or (4) the two words directly before it are an org word and `of` (`University of East Anglia`). Nothing further away counts. | `capitalized-bigram`, `GAZETTEER` | NEEDS_REVIEW (`RESIDUAL_PII_AFTER_PASS`) |
 | G-5 | nothing found | - | `Inspection.Clean` = PASS of the gate |
 
 The document as a whole passes (status `ANONYMIZED` without review) only if the gate is PASS **and** the anonymizer reported no uncertainty (9.16): the NER model ran (`DETECTOR_UNAVAILABLE` otherwise), a header-zone name was found and redacted (`NAME_NOT_FOUND` otherwise), no detector disagreement, no OCR-origin text, no anonymizer error. Every other case is NEEDS_REVIEW with all details. The egress scan (`PrivacyGate.scan`, PAT-21 rule 4) stays guard tree + receipt only: NER never runs per outgoing request. Cost: the review view re-runs `inspect` on every read (13), i.e. the NER model on the stored text (about 0.2-0.6 s per CV on CPU); acceptable for a page a reviewer opens, and the reason the egress scan does not use NER.
