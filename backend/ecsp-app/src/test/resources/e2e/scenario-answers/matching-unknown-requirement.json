@@ -1,0 +1,93 @@
+{
+  "verdicts": [
+    {
+      "requirement_id": "R1",
+      "verdict": "MET",
+      "strength": 0.9,
+      "reason": "Facts S1, E1, E2 name this requirement.",
+      "evidence_refs": [
+        "S1",
+        "E1",
+        "E2"
+      ]
+    },
+    {
+      "requirement_id": "R2",
+      "verdict": "MET",
+      "strength": 0.9,
+      "reason": "Facts S3, S9, E1, E2 name this requirement.",
+      "evidence_refs": [
+        "S3",
+        "S9",
+        "E1",
+        "E2"
+      ]
+    },
+    {
+      "requirement_id": "R3",
+      "verdict": "MET",
+      "strength": 0.9,
+      "reason": "Facts S2, E1, E2 name this requirement.",
+      "evidence_refs": [
+        "S2",
+        "E1",
+        "E2"
+      ]
+    },
+    {
+      "requirement_id": "R4",
+      "verdict": "MET",
+      "strength": 0.9,
+      "reason": "Facts S4, E2 name this requirement.",
+      "evidence_refs": [
+        "S4",
+        "E2"
+      ]
+    },
+    {
+      "requirement_id": "R99",
+      "verdict": "MET",
+      "strength": 0.9,
+      "reason": "Facts S7 name this requirement.",
+      "evidence_refs": [
+        "S7"
+      ]
+    },
+    {
+      "requirement_id": "R6",
+      "verdict": "MET",
+      "strength": 0.9,
+      "reason": "Facts S6 name this requirement.",
+      "evidence_refs": [
+        "S6"
+      ]
+    },
+    {
+      "requirement_id": "R7",
+      "verdict": "MET",
+      "strength": 0.9,
+      "reason": "Facts S8 name this requirement.",
+      "evidence_refs": [
+        "S8"
+      ]
+    },
+    {
+      "requirement_id": "R8",
+      "verdict": "NOT_MET",
+      "strength": 0,
+      "reason": "No fact in the candidate data names this requirement.",
+      "evidence_refs": []
+    },
+    {
+      "requirement_id": "R9",
+      "verdict": "NOT_MET",
+      "strength": 0,
+      "reason": "No fact in the candidate data names this requirement.",
+      "evidence_refs": []
+    }
+  ],
+  "relevant_experience_ids": [
+    "E1",
+    "E2"
+  ]
+}

@@ -1,0 +1,17 @@
+{
+  "text_quality": "GOOD",
+  "document_flags": [],
+  "skills": [
+    {
+      "name": "Kubernetes",
+      "category": "TOOL_OR_PLATFORM",
+      "level": "UNSPECIFIED",
+      "support": "APPLIED",
+      "years": 0,
+      "evidence": "Led a Kubernetes migration for 40 services"
+    }
+  ],
+  "experience": [],
+  "education": [],
+  "projects": []
+}
