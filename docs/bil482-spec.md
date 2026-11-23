@@ -6,7 +6,7 @@
 |---|---|
 | Document | **ECSP - Explainable CV Screening Pipeline - Implementation Specification** |
 | File | `bil482-spec.md` (committed as `docs/bil482-spec.md` in the `ecsp/` repository) |
-| Version | 2.30 |
+| Version | 2.31 |
 | Date | 2026-11-23 |
 | Status | Implementation baseline. Normative for the code base from its first commit. The work split and the schedule are kept in `responsibilities.md`, next to this file (19.1). |
 | Team | Singleton |
@@ -50,6 +50,7 @@
 | 2.28 | 2026-11-23 | Change request #169: the Javadoc role line of the normative `LlmGatewayAssembler` listing (4.12) names both roles of the 3.4 role column (`Decorator (assembler / Client) - PAT-08; Sanitized Channel (BoundaryAssembler) - PAT-21`), as DoD-2 requires; no behaviour change. |
 | 2.29 | 2026-11-23 | AR3-E2E findings, carried in its pull request: the OCR gate numbers (6.9.1 worked examples, 6.9 calibration, DEC-OCR-GATE, 18.10.1 gate rows, 18.10.2 manifest example, E2E-02) are measured again with Tesseract 5.5.0 of the dev image: `gate-lowdpi-7pt` now reads all 72 words at a mean confidence of about 70, so it is flagged by confidence only (`OCR_CONFIDENCE_BELOW_THRESHOLD`, no `OCR_PAGE_TOO_FEW_WORDS`), and `gate-borderline-72dpi-10pt` is about 90; E2E-02 A3 treats capital I and lower-case l as one letter (Tesseract reads `SwiftUI` as `SwiftUl` in the sans-serif raster) and A5 does not assert `OCR_LOW_CONFIDENCE` for `gate-mixed`, whose OCR page sits at the 50-word floor; `Samples.truncated` keeps the first 256 bytes of CV01 (18.10.6, E2E-04), because PDFBox 3 repairs a 2,048-byte prefix into a page without text; E2E-01 A1 reads the multipart parts from a page-side `FormData` record, because Chromium gives Playwright no body for a request with files; the upload queue keeps the order in which the files were picked (16.12.3.2). |
 | 2.30 | 2026-11-23 | Anonymization over-review found while writing AR3-E2E (CV05 must be ANONYMIZED in E2E-04, but went to review): G-4 of the gate (9.22.8, `PrivacyGate` in 9.15.5) also skips a bigram before a school word when the first word is no list surname and no "of" follows (`Placeholder Hill College`), a bigram whose org word comes after one more capitalized non-name word (`Sample Health Tech Ltd`) and a US city of a closed list before its state code (`San Antonio, TX`, `New York, NY`); `person-dictionary-pair` (9.11.2) no longer redacts such a city, so the city-level location survives (AC-ANON-02); `Lexicon` (9.14) holds the state codes (MA, MD, ME, MS, PA and DC left out: after a name they are degrees or titles) and the closed city list; 9.7.4 rows added. |
+| 2.31 | 2026-11-23 | The `tr-locale` execution runs no `e2e` class (DEC-BUILD-06, DEC-BUILD-07, the POM listing of 2.4, 2.9, 18.1.2 with the new rule TG-3, 18.1.3, the SC-1 procedure): Playwright for Java 1.63.0 lower-cases its protocol enums and header names with the JVM default locale, so under tr-TR `E2ETestBase` cannot even create a browser context (`lıght`). The seven E2E classes lose the `locale-sensitive` tag; the dotless-i guard stays on `RuleGroupTest` and `PiiDetectorEnsembleTest`, and the execution selects `locale-sensitive & !e2e`. |
 
 ## Table of Contents
 
@@ -1385,7 +1386,7 @@ Source: section 2.0 (authoritative). One line each:
 | DEC-BUILD-03 | Global bans in every module: Lombok, MapStruct, Anthropic Java SDK, OkHttp, JUnit 4 / Vintage, second SLF4J providers, `slf4j-jdk-platform-logging`, `spring-boot-jackson2`. | - | 2 |
 | DEC-BUILD-04 | `--release 21`, `-Xlint:all,-serial`, `-Xdoclint:all,-missing`, warnings fail the build everywhere (`failOnWarning`); infrastructure and app also disable lint `processing`, `path` and `classfile`; local escape `-Decsp.failOnWarning=false`, never in the merge gate. | - | 2 |
 | DEC-BUILD-05 | No `module-info.java`; everything on the class path (unnamed module). | - | 2 |
-| DEC-BUILD-06 | Surefire only (no Failsafe), one forked JVM per module; executions `default-test` (en-US) and `tr-locale` (tr-TR, tag `locale-sensitive`); test JVMs headless, UTF-8, UTC. | earlier test tooling | 2, 18 |
+| DEC-BUILD-06 | Surefire only (no Failsafe), one forked JVM per module; executions `default-test` (en-US) and `tr-locale` (tr-TR, tag `locale-sensitive`, never an `e2e` class); test JVMs headless, UTF-8, UTC. | earlier test tooling | 2, 18 |
 | DEC-BUILD-07 | JUnit tags `e2e`, `locale-sensitive`, `live-llm`; untagged tests always run. | - | 2, 18 |
 | DEC-BUILD-08 | JaCoCo instruments only `tr.edu.etu.singleton.ecsp.*`; gate LINE >= 0.70 over `pipeline`, `scoring`, `history` (bundle) and >= 0.50 per package on merged data; fail-closed when data is missing. | SC-9, NFR-07 | 2, 18 |
 | DEC-BUILD-09 | Mockito is not declared and no Mockito agent is configured (present only transitively through `spring-boot-starter-test`, unused). | earlier test tooling (Mockito for LLM stubbing; 1.8 row 32) | 2, 18 |
@@ -1804,8 +1805,8 @@ Not repeated here (cross-references): configuration files, profiles, secrets (in
 | DEC-BUILD-03 | Global bans in every module: Lombok, MapStruct, the Anthropic Java SDK, OkHttp, JUnit 4 and JUnit Vintage, second SLF4J providers (`slf4j-simple`, `log4j-slf4j*-impl`), `slf4j-jdk-platform-logging`, `spring-boot-jackson2`. | Owner directive 4 and DEC-LLM-SDK (no SDK, no hidden retries); DEC-OPS-08 (System.Logger routing); a second SLF4J provider breaks Logback startup. |
 | DEC-BUILD-04 | Compiler: `--release 21`; lint `-Xlint:all,-serial` (house rule J-14, 4.2) plus `-Xdoclint:all,-missing`; **warnings fail the build on every machine** (`failOnWarning`). `ecsp-infrastructure` and `ecsp-app` additionally disable the lint categories `processing`, `path` and `classfile`, which report properties of third-party jars (annotation processors, manifest `Class-Path` entries, annotations referencing classes absent from the class path), not of ECSP code. Local escape hatch `-Decsp.failOnWarning=false` (never used in the merge gate, 17.7.3). | Owner rule "lint failures are fixed, not tolerated"; doclint keeps the Javadoc role lines `/** Pattern: X (Role) - PAT-nn */` well-formed. One rule everywhere avoids "green on one machine, red on another". |
 | DEC-BUILD-05 | **No `module-info.java`** in any module; everything runs on the class path (unnamed module). | Spring Boot fat JAR plus reflection-heavy libraries; DEC-PAT-11 already relies on the unnamed-module rule that permitted subclasses of a sealed class share its package. |
-| DEC-BUILD-06 | Surefire only (Boot-managed 3.5.6), no Failsafe. One forked JVM per module. Two executions in every module: `default-test` (locale en-US) and `tr-locale` (locale tr-TR, tag `locale-sensitive` only, separate report directory). All test JVMs run headless, UTF-8, UTC. | One JaCoCo agent per module and no repackage trap; the tr-TR execution catches Turkish dotless-i defects; DEC-PAT-35 headless JVM. |
-| DEC-BUILD-07 | JUnit tag taxonomy used for selection: `e2e` (every test class that starts the Spring application, with or without a browser), `locale-sensitive` (also runs under tr-TR), `live-llm` (real Anthropic API; developer machines only, with the developer's own `.apikey`; OQ-65 decided (b)). Untagged tests (the pattern-demonstration tests of `ecsp-domain`, `ecsp-application` and `ecsp-infrastructure`, `NegativeCompileTest`, ArchUnit) always run. Section 18 assigns the tags to concrete classes. | One vocabulary for the build switches of 2.9 and the merge gate of 17.7.3. |
+| DEC-BUILD-06 | Surefire only (Boot-managed 3.5.6), no Failsafe. One forked JVM per module. Two executions in every module: `default-test` (locale en-US) and `tr-locale` (locale tr-TR, tag expression `locale-sensitive & !e2e`, separate report directory). All test JVMs run headless, UTF-8, UTC. | One JaCoCo agent per module and no repackage trap; the tr-TR execution catches Turkish dotless-i defects in our own text code (the anonymization rules and their case folding); DEC-PAT-35 headless JVM. It runs no `e2e` class, because Playwright for Java (1.63.0) lower-cases its protocol enums and header names with the JVM default locale: under tr-TR `ColorScheme.LIGHT` is sent as `lıght` and the browser context cannot even be created, so no browser or `APIRequestContext` test could pass whatever the application does. The CVs and the UI are English either way (DEC-ENGLISH-ONLY); the run is about the machine's locale, not the text's language. |
+| DEC-BUILD-07 | JUnit tag taxonomy used for selection: `e2e` (every test class that starts the Spring application, with or without a browser), `locale-sensitive` (also runs under tr-TR; pattern-demonstration classes only, never on an `e2e` class, DEC-BUILD-06), `live-llm` (real Anthropic API; developer machines only, with the developer's own `.apikey`; OQ-65 decided (b)). Untagged tests (the pattern-demonstration tests of `ecsp-domain`, `ecsp-application` and `ecsp-infrastructure`, `NegativeCompileTest`, ArchUnit) always run. Section 18 assigns the tags to concrete classes. | One vocabulary for the build switches of 2.9 and the merge gate of 17.7.3. |
 | DEC-BUILD-08 | Coverage: the JaCoCo agent is attached in every module but instruments only `tr.edu.etu.singleton.ecsp.*`; `ecsp-coverage` merges `jacoco.exec` of all four code modules (pattern-demonstration tests of `ecsp-domain`, `ecsp-application`, `ecsp-infrastructure` + E2E of `ecsp-app`), and gates LINE coverage >= 0.70 over the SC-9 core packages `pipeline`, `scoring`, `history` (bundle) and >= 0.50 per package. The gate is fail-closed: a missing merged data file fails the build. | SC-9 names exactly "pipeline, scoring, history"; the core classes live in `ecsp-domain` while the tests that execute them run in several modules, so only the merged data measures them. |
 | DEC-BUILD-09 | Mockito is **not declared** and no Mockito agent is configured. It is present transitively in `ecsp-app` through `spring-boot-starter-test`, but no test uses it (hand-written fakes, DEC-TEST-STRATEGY). | Simplest configuration that stays correct; a test that later needs Mockito adds the agent snippet of 2.7.5 in the same pull request. |
 | DEC-BUILD-10 | The negative compile checks of section 3.6.1 and sections 4.x are **neither a separate Maven module nor a separate build step**: fixtures live in `ecsp-domain/src/test/compile-fail/` (cases NC-00..NC-08, 2.7.4) and are compiled in-process by the JUnit test `NegativeCompileTest` through `javax.tools.JavaCompiler` against `ecsp-domain/target/classes`. This supersedes the wording "a module `backend/compile-fail-fixtures` compiled by a separate step" of sections 3.6.1 and 4 (2.14). | Every fixture targets `ecsp-domain` types only; a fixture directory run by `./mvnw verify` gives the same evidence on every machine without a sixth reactor entry or an extra step. Requires a JDK (not a JRE) for `mvn test`, which the dev container has. |
@@ -2450,7 +2451,7 @@ There is no `module-info.java` in any module (DEC-BUILD-05).
             <goals><goal>test</goal></goals>
             <configuration>
               <skipTests>${ecsp.trlocale.skip}</skipTests>
-              <groups>locale-sensitive</groups>
+              <groups>locale-sensitive &amp; !e2e</groups>                     <!-- never an e2e class: Playwright for Java breaks under tr-TR -->
               <excludedGroups>${ecsp.test.excludedGroups}</excludedGroups>
               <argLine>@{argLine} ${ecsp.test.jvm} -Duser.language=tr -Duser.country=TR</argLine>
               <reportsDirectory>${project.build.directory}/surefire-reports-tr</reportsDirectory>
@@ -3154,7 +3155,7 @@ Modules are built one after another in reactor order (2.3.1); inside a module th
 | `test-compile` | all jar modules | `compiler:testCompile` | same flags for test code | `-Dmaven.test.skip=true` |
 | `process-test-classes` | `ecsp-app` | `exec:exec` (`playwright-install`) | Chromium headless shell, Firefox and WebKit browser builds (OS libraries are in the dev image) | default (`playwright.install.skip=true`); the merge gate C2 enables |
 | `test` | all | `surefire:test` (`default-test`) | all tests except `${ecsp.test.excludedGroups}` (default `live-llm`), locale en-US | `-DskipTests`, `-Dmaven.test.skip=true` |
-| `test` | all | `surefire:test` (`tr-locale`) | `@Tag("locale-sensitive")` again with locale tr-TR, reports in `target/surefire-reports-tr` | `ecsp.trlocale.skip` (skip chain), `live-llm-smoke` |
+| `test` | all | `surefire:test` (`tr-locale`) | `@Tag("locale-sensitive")` classes that are not `e2e` again with locale tr-TR, reports in `target/surefire-reports-tr` | `ecsp.trlocale.skip` (skip chain), `live-llm-smoke` |
 | `package` | jar modules | `jar:jar` | module jars | - |
 | `package` | `ecsp-app` | `spring-boot:repackage` (`repackage`) | `target/ecsp.jar` (original kept as `ecsp.jar.original`) | - |
 | `prepare-package` | `ecsp-coverage` | `dependency:unpack-dependencies` (`unpack-core-classes`), `jacoco:merge` (`merge-exec`) | core classes into `target/classes`; merged `target/jacoco.exec` | `ecsp.coverage.skip` |
@@ -3177,7 +3178,7 @@ Section 18 owns *what* every test asserts. This subsection owns *where* tests li
 | `ecsp-infrastructure/src/test/java/..` | pattern-demonstration test `ProviderFactoriesTest` (`infrastructure.llm`, PAT-14, 18.7.3); JUnit 6 + AssertJ, hand-written fakes, no Spring context | none | every build |
 | `ecsp-app/src/test/java/tr/edu/etu/singleton/ecsp/ArchitectureRulesTest.java` (package `tr.edu.etu.singleton.ecsp`, section 3.6.2) | ArchUnit (rules A1..A51 of section 3.6.1) | none | every build |
 | `ecsp-app/src/test/java/tr/edu/etu/singleton/ecsp/api/OpenApiContractTest.java` | API contract drift check (16.4.1) | `e2e` (starts the application) | full build, `-DskipE2e` excludes it |
-| `ecsp-app/src/test/java/tr/edu/etu/singleton/ecsp/e2e/{ui,api}/..` | Playwright for Java and `RestTestClient` E2E (AT-01..AT-10, E2E-xx) | `e2e` (+ `locale-sensitive` for the PII sweep) | full build |
+| `ecsp-app/src/test/java/tr/edu/etu/singleton/ecsp/e2e/{ui,api}/..` | Playwright for Java and `RestTestClient` E2E (AT-01..AT-10, E2E-xx) | `e2e` (never `locale-sensitive`, DEC-BUILD-06) | full build |
 | `ecsp-app/src/test/java/tr/edu/etu/singleton/ecsp/e2e/live/LiveLlmSmokeTest.java` | real Anthropic API smoke (L7, section 18); reads the developer's own `.apikey` | `live-llm` | only `-Plive-llm-smoke`, on a developer machine inside the dev container (OQ-65 decided (b)) |
 
 #### 2.7.2 Selection switches
@@ -43458,18 +43459,18 @@ Owner directives applied (OD-1..OD-11, 0.9) and the owner's test policy (DEC-TES
 | Tag | Classes | Effect |
 |---|---|---|
 | `e2e` | every class extending `E2ETestBase` or using `StandaloneApp`; `OpenApiContractTest`, `ConfigurationFailFastTest`, `SecurityHeadersTest`, `AccessTokenGateTest` | excluded by `-DskipE2e` and `-Pbackend-only` |
-| `locale-sensitive` | `SC02_NoPiiReachesLlmTest`, `AnonymizationLeakTest`, `TextExtractionFidelityTest`, `UC01_SubmitAndAnonymizeApplicationTest`, `UC01_NeedsReviewFlowTest`, `UC01_RobustnessTest`, `AnonymizationToggleTest` (L1/L2); `RuleGroupTest`, `PiiDetectorEnsembleTest` (L3) | run a second time under `tr-TR` (`tr-locale` execution, reports in `target/surefire-reports-tr`) |
+| `locale-sensitive` | `RuleGroupTest`, `PiiDetectorEnsembleTest` (L3) | run a second time under `tr-TR` (`tr-locale` execution, reports in `target/surefire-reports-tr`) |
 | `live-llm` | `LiveLlmSmokeTest` only | runs only with `-Plive-llm-smoke` on a developer machine (never in the merge gate) |
 | none | every other L3 class, `NegativeCompileTest`, `ArchitectureRulesTest` | always run (`ArchitectureRulesTest` lives in `ecsp-app`, so `-Pbackend-only` runs it too: it skips Node, not the module) |
 
-Rule TG-1: a class that starts the application carries `@Tag("e2e")` on the class (inherited from `E2ETestBase`); a `locale-sensitive` E2E class carries both tags. Rule TG-2: tags are never placed on methods (selection is per class, so the `tr-locale` execution runs whole classes).
+Rule TG-1: a class that starts the application carries `@Tag("e2e")` on the class (inherited from `E2ETestBase`). Rule TG-2: tags are never placed on methods (selection is per class, so the `tr-locale` execution runs whole classes). Rule TG-3: an `e2e` class never carries `locale-sensitive`: Playwright for Java cannot run under the tr-TR default locale (DEC-BUILD-06), and the `tr-locale` execution selects `locale-sensitive & !e2e`, so such a tag would only be ignored.
 
 #### 18.1.3 Test inventory (every class; complete)
 
 | Class | Module / package | Level | Tags | Context | Proves (primary) |
 |---|---|---|---|---|---|
-| `UC01_SubmitAndAnonymizeApplicationTest` | ecsp-app `e2e.ui` | L1 | e2e, locale-sensitive | default | AT-01, AT-02, AT-04, UC-01 5a/5b/8a, anonymization proofs, FE-AC-04 (E2E-97), DOCX and ODT happy paths (E2E-103, E2E-104), duplicate upload (E2E-107); AC-8-01, 04, 05, 06, 08, 09, 10, 23; AC-ANON-02, 03, 04, 14, 15; AC-13-23, DB-AC-17 |
-| `UC01_NeedsReviewFlowTest` | ecsp-app `e2e.ui` | L1 | e2e, locale-sensitive | default | UC-01 5a/8a review loop, AC-ANON-06/07/11/13, AC-13-04b, AC-13-21, FE-AC-06 (reviewDetails lines, redaction provenance) |
+| `UC01_SubmitAndAnonymizeApplicationTest` | ecsp-app `e2e.ui` | L1 | e2e | default | AT-01, AT-02, AT-04, UC-01 5a/5b/8a, anonymization proofs, FE-AC-04 (E2E-97), DOCX and ODT happy paths (E2E-103, E2E-104), duplicate upload (E2E-107); AC-8-01, 04, 05, 06, 08, 09, 10, 23; AC-ANON-02, 03, 04, 14, 15; AC-13-23, DB-AC-17 |
+| `UC01_NeedsReviewFlowTest` | ecsp-app `e2e.ui` | L1 | e2e | default | UC-01 5a/8a review loop, AC-ANON-06/07/11/13, AC-13-04b, AC-13-21, FE-AC-06 (reviewDetails lines, redaction provenance) |
 | `UC02_ScreenApplicationTest` | ecsp-app `e2e.ui` | L1 | e2e | default | AT-05, AT-06, AT-07, UC-02 2a/2b/2c/3a/3b, RETRY runs, AC-STG-3/4/5/9/12 |
 | `UC03_ConfigureScoringStrategyTest` | ecsp-app `e2e.ui` | L1 | e2e | default | AT-08, UC-03 2a/3a, RESCORE runs, AC-13-12, AC-13-22 |
 | `UC04_ExplainCandidateScoreTest` | ecsp-app `e2e.ui` | L1 | e2e | default | AT-09, AT-10, UC-04 2a/3a, what-if rules, system-info contract (E2E-112: AC-GW-17, AC-13-24, AC-15-14) |
@@ -43477,14 +43478,14 @@ Rule TG-1: a class that starts the application carries `@Tag("e2e")` on the clas
 | `AccessibilityAndVisualTest` | ecsp-app `e2e.ui` | L1 | e2e | default | NFR-01, FE-AC-14, 18.12 matrix |
 | `SupportedBrowsersSmokeTest` | ecsp-app `e2e.ui` | L1 | e2e | default (launches its own Chromium, Firefox and WebKit browsers) | FE-AC-15, NFR-03 (E2E-94) |
 | `ClientServerBoundaryTest` | ecsp-app `e2e.ui` | L1 | e2e | default | Client-server (AD-1) demonstration, E2E-101 |
-| `SC02_NoPiiReachesLlmTest` | ecsp-app `e2e.api` | L2 | e2e, locale-sensitive | default | AT-03, SC-2 (merge-gate part), SEC-AC-06 |
-| `TextExtractionFidelityTest` | ecsp-app `e2e.api` | L2 | e2e, locale-sensitive | default | AC-8-02/03/07/15 |
+| `SC02_NoPiiReachesLlmTest` | ecsp-app `e2e.api` | L2 | e2e | default | AT-03, SC-2 (merge-gate part), SEC-AC-06 |
+| `TextExtractionFidelityTest` | ecsp-app `e2e.api` | L2 | e2e | default | AC-8-02/03/07/15 |
 | `SC03_OcrSkillRecallTest` | ecsp-app `e2e.api` | L2 | e2e | default | SC-3 regression signal in every `./mvnw verify` (lexicon extraction isolates OCR fidelity) |
 | `UploadIntakeTest` | ecsp-app `e2e.api` | L2 | e2e | default | UC-01 2a codes (AC-8-13) |
 | `InputFormatMatrixTest` | ecsp-app `e2e.api` | L1+L2 | e2e | default | DEC-INPUT-FORMATS: rejected-type matrix and detection boundaries (E2E-105, AC-8-11/12), zip safety pre-guard (E2E-106, AC-8-14) |
-| `AnonymizationLeakTest` | ecsp-app `e2e.api` | L2 | e2e, locale-sensitive | default | DEC-ANON-ENSEMBLE leak check over the 20 CVs + adversarial set, per-detector recall artifact (E2E-109), SC-2, AC-ANON-01, AC-8-20 |
+| `AnonymizationLeakTest` | ecsp-app `e2e.api` | L2 | e2e | default | DEC-ANON-ENSEMBLE leak check over the 20 CVs + adversarial set, per-detector recall artifact (E2E-109), SC-2, AC-ANON-01, AC-8-20 |
 | `ClaudeRequestShapeTest` | ecsp-app `e2e.api` | L2 | e2e | default (+ `StandaloneApp` for the per-stage effort variant) | DEC-LLM-MODEL, DEC-LLM-EFFORT, DEC-LLM-EFFICIENCY request shape and prompt caching, AC-GW-01, AC-GW-15 (E2E-111) |
-| `UC01_RobustnessTest` | ecsp-app `e2e.api` | L2 | e2e, locale-sensitive | default | AC-ANON-10, FR-01.6, 9.18 limits |
+| `UC01_RobustnessTest` | ecsp-app `e2e.api` | L2 | e2e | default | AC-ANON-10, FR-01.6, 9.18 limits |
 | `UC02_PiiGuardTest` | ecsp-app `e2e.api` | L2 | e2e | default | UC-02 2c, AC-ANON-08, AC-STG-13 |
 | `ApiErrorModelE2ETest`, `UploadApiE2ETest`, `JobApiE2ETest`, `ExplanationApiE2ETest` | ecsp-app `api` | L2 | e2e | default | AC-15-02..08, 10..12 (section 15 wire contract) |
 | `ScoringStrategyMatrixTest` | ecsp-app `e2e.api` | L2 | e2e | default | EX-1..EX-5 over REST, FR-03.x, rounding, ties |
@@ -43498,7 +43499,7 @@ Rule TG-1: a class that starts the application carries `@Tag("e2e")` on the clas
 | `PurgePostingScriptTest` | ecsp-app `e2e.api` | L2 | e2e | `StandaloneApp` x 2 | DB-AC-10 (E2E-90) |
 | `OpenApiContractTest` | ecsp-app `api` | L2 | e2e | default | API contract drift (16.4.1) |
 | `ProviderFamilyTest` | ecsp-app `e2e.api` | L2 | e2e | own: `ecsp.llm.provider=fake` (+ `StandaloneApp` with the Anthropic family and `ecsp.llm.anthropic.transport=batch` for E2E-113) | PAT-14, PAT-07 (`ClaudeBatchLlmAdapter`), AC-GW-12, AC-GW-18 (E2E-113) |
-| `AnonymizationToggleTest` | ecsp-app `e2e.api` | L1+L2 | e2e, locale-sensitive | own: `ecsp.anonymization.disabled-rules=tier-2,email` | PAT-15, AC-ANON-05, FE-AC-06 (still-present branch, E2E-83) |
+| `AnonymizationToggleTest` | ecsp-app `e2e.api` | L1+L2 | e2e | own: `ecsp.anonymization.disabled-rules=tier-2,email` | PAT-15, AC-ANON-05, FE-AC-06 (still-present branch, E2E-83) |
 | `OcrDisabledTest` | ecsp-app `e2e.api` | L2 | e2e | own: `ecsp.ocr.enabled=false` | AC-8-16 |
 | `OcrGuardTest` | ecsp-app `e2e.api` | L2 | e2e | own: `ecsp.ocr.page-timeout=5s` + `Overrides(null, null, SleepingOcrEngine(8 s))` | PAT-17, AC-8-17 |
 | `LlmCircuitBreakerTest` | ecsp-app `e2e.api` | L1+L2 | e2e | own: breaker enabled + `Overrides(MutableTestClock, null, null)` | PAT-19, UC-04 7a, AC-07-09, AC-SC-6 |
@@ -44836,7 +44837,7 @@ Each procedure names who runs it, where, the exact computation, the threshold an
 
 #### 18.11.1 SC-1 - all four use cases pass their acceptance tests
 
-Procedure: `./mvnw -B clean verify` on `main` inside the dev container (merge gate C2, 17.7.3). Pass: the Surefire reports of `ecsp-app` contain the 15 `ATnn_` methods (DEC-TEST-10: E2E-01..E2E-10 with both AT-02 and both AT-10 methods, plus `AT01_importIsSilent` E2E-11, `AT05_fabricatedQuoteIsCorrected` E2E-12 and `AT07_liveStageProgressPerApplication` E2E-21) with result "passed" in the default execution, and the `locale-sensitive` ones also in `surefire-reports-tr`. The test report (18.13) lists AT id -> class.method -> result -> merge-gate run date -> commit SHA.
+Procedure: `./mvnw -B clean verify` on `main` inside the dev container (merge gate C2, 17.7.3). Pass: the Surefire reports of `ecsp-app` contain the 15 `ATnn_` methods (DEC-TEST-10: E2E-01..E2E-10 with both AT-02 and both AT-10 methods, plus `AT01_importIsSilent` E2E-11, `AT05_fabricatedQuoteIsCorrected` E2E-12 and `AT07_liveStageProgressPerApplication` E2E-21) with result "passed" in the default execution (E2E classes do not run in the `tr-locale` execution, DEC-BUILD-06). The test report (18.13) lists AT id -> class.method -> result -> merge-gate run date -> commit SHA.
 
 #### 18.11.2 SC-2 - no protected attribute in anonymized text or any LLM request
 

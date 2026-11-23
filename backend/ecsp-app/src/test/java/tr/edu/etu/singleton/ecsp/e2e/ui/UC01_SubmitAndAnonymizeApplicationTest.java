@@ -14,7 +14,6 @@ import java.util.List;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import org.junit.jupiter.api.Disabled;
-import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 import tools.jackson.databind.JsonNode;
@@ -32,7 +31,6 @@ import tr.edu.etu.singleton.ecsp.e2e.support.UiPages;
  * UC-01 Submit and anonymize an application, through the Upload page (18.4, 18.5). This class has the acceptance
  * scenarios E2E-01, E2E-02 and E2E-04; the other UC-01 scenarios are added by AR4-E2E.
  */
-@Tag("locale-sensitive")
 @Disabled("#52: pending S4 integration")
 class UC01_SubmitAndAnonymizeApplicationTest extends E2ETestBase {
 

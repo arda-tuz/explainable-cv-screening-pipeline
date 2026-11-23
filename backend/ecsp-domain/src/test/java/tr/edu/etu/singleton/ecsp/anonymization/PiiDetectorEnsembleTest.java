@@ -5,6 +5,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import java.lang.reflect.Field;
 import java.util.ArrayList;
 import java.util.List;
+import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 import tr.edu.etu.singleton.ecsp.anonymization.rules.DictionarySource;
 import tr.edu.etu.singleton.ecsp.anonymization.rules.Leaves;
@@ -13,6 +14,7 @@ import tr.edu.etu.singleton.ecsp.kernel.TokenType;
 import tr.edu.etu.singleton.ecsp.profile.DocumentHints;
 
 /** Demonstrates PAT-03 Strategy (detector set), the Null Object idiom and PAT-08 Decorator (propagation). */
+@Tag("locale-sensitive")
 class PiiDetectorEnsembleTest {
 
   private static final Leaves LEAVES = Leaves.standard(new EmptyDictionarySource());
