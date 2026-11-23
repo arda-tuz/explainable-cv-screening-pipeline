@@ -1,0 +1,23 @@
+[CANDIDATE]
+Senior Data Engineer
+[EMAIL] | [PHONE] | London, UK
+[URL] | [URL]
+
+Profile
+They are a data engineer with 8 years of experience. [CANDIDATE] led their team of 5 engineers building pipelines in Python and Rust. [DATE_OF_BIRTH], they enjoys mentoring.
+Personal Details
+[DATE_OF_BIRTH]
+[REDACTED]
+[REDACTED]
+[REDACTED]
+
+Experience
+Lead Engineer, Swift Logistics (2019 - Present)
+ - Mentored a junior engineer on Apache Spark and Jenkins pipelines; improved their onboarding by 30%
+Education
+MS in Computer Science, University of Manchester, 2014
+Skills
+Python, Julia, R, Kafka, Django
+References
+[PERSON], Manager, Acme Corp, [EMAIL], [PHONE]
+[PERSON] told them about it.

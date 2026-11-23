@@ -1,0 +1,14 @@
+# Copied from spec 9.7.4 (change request #167 grammar). MATCH<TAB>input[<TAB>expected], KEEP<TAB>text.
+# email
+MATCH	jose.alvarez@example.com
+MATCH	JOHN.SMITH@EXAMPLE.ORG
+MATCH	jane+cv@example.net
+KEEP	@mention
+KEEP	foo@bar
+KEEP	user @ example
+# email-obfuscated
+MATCH	john (at) example (dot) com
+MATCH	john[at]example[dot]com
+MATCH	john @ example . com
+KEEP	meet at the office
+KEEP	user @ example
