@@ -139,8 +139,13 @@ public final class ClaudeContract {
       return "missing header content-type";
     if (!isJson(headers.getHeader("accept").firstValue())) return "missing header accept";
     for (HttpHeader h : headers.all())
-      if (!h.keyEquals("x-api-key"))
+      if (!h.keyEquals("x-api-key")) {
+        if (h.key()
+            .toLowerCase(java.util.Locale.ROOT)
+            .contains(key.toLowerCase(java.util.Locale.ROOT)))
+          return "API key outside x-api-key"; // header names are case-insensitive
         for (String value : h.values()) if (value.contains(key)) return "API key outside x-api-key";
+      }
     for (String s : strings(body)) if (s.contains(key)) return "API key outside x-api-key";
     for (JsonNode n : nodes(body))
       for (String name : n.propertyNames())

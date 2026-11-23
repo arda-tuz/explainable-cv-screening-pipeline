@@ -5,19 +5,19 @@
     {
       "text": "Strong result for required skills.",
       "refs": [
-        "required_skills"
+        "C:required_skills"
       ]
     },
     {
       "text": "Strong result for experience depth.",
       "refs": [
-        "experience_depth"
+        "C:experience_depth"
       ]
     },
     {
       "text": "Strong result for relevant projects.",
       "refs": [
-        "relevant_projects"
+        "C:relevant_projects"
       ]
     }
   ],
