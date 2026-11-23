@@ -46,7 +46,7 @@
 | 2.24 | 2026-11-23 | Change request #109: the offline fake keeps its own copy of the no-evidence sentence (10.9.3 F-JU-3), as F-JU-5 does for the J-7 / J-8 lists, so it does not depend on `JustificationInput`; 10.12 counts four `MessagesJson` batch helpers. No behaviour change. |
 | 2.25 | 2026-11-23 | Change request #163: `ClaudeBatchLlmAdapter` (10.12, code and the Key row) accepts a batch `results_url` only with the configured base URL's scheme, host and effective port and without user-info (an unparsable URL is refused the same way, `ERR-LLM-UNAVAILABLE`), so the API key rule of `ApiKey` ("a batch `results_url` on another host is refused") holds for every URL; a prefix check also accepted other hosts. Same behaviour for the Anthropic API and the WireMock batch stubs. |
 | 2.26 | 2026-11-23 | Change request #166: the batch stubs of the fake Claude (18.3.5 `batchFake`, 19 index) use the one transformer `fake-claude` that `E2ETestBase` registers (18.2.3), with the transformer parameter `batch` = `submit` / `poll` / `results`, instead of a second transformer `fake-claude-batch` that is never registered; 18.3.2 names the kept batch state. The variants are static (`batchResult(server, "expired")`, `foreignResultsUrl(server, foreign)`); a submitted item that breaks the contract of 18.3.3 gets an `errored` result. `CapturedCall` (18.3.7) gets the request `headers` that 18.2.4 already lists and a `cvTag` that attributes stage-4..6 calls by arrival order, as 18.3.4 requires of `belongsTo`. Same behaviour otherwise. |
-| 2.27 | 2026-11-23 | Change request #167: the fixture pack `anonymization-cases` (18.10.5) gets a grammar for the cases that one line cannot carry (`CANDIDATE` header line starting a document, `CONTEXT` lines, an optional expected output after `MATCH`, `#` comments); `names.txt` takes the gate examples of 9.10.3 and `pronouns.txt` the rows of 9.9; the worked examples are `D1` and `D2` (9.21 has no D3). |
+| 2.27 | 2026-11-23 | Change request #167: `E2eSupportConfiguration` (18.2.3) gets the constructor that hands the stage expectations and the context's API key to `ClaudeContract`, as 18.2.4 and 18.3.3 require; the fixture pack `anonymization-cases` (18.10.5) gets a grammar for the cases that one line cannot carry (`CANDIDATE` header line starting a document, `CONTEXT` lines, an optional expected output after `MATCH`, `#` comments); `names.txt` takes the gate examples of 9.10.3 and `pronouns.txt` the rows of 9.9; the worked examples are `D1` and `D2` (9.21 has no D3). |
 
 ## Table of Contents
 
@@ -43670,6 +43670,20 @@ package tr.edu.etu.singleton.ecsp.e2e.support;
 /** Test-only beans of the E2E contexts (EB-5). Not pattern code. */
 @TestConfiguration(proxyBeanMethods = false)
 public class E2eSupportConfiguration {
+
+    /** Hands the bound per-stage max_tokens and effort (CC-9, CC-11) and this context's API key (CC-1) to ClaudeContract (18.3.3); registers no bean (change request #167). */
+    public E2eSupportConfiguration(EcspProperties properties) {
+        EcspProperties.Llm llm = properties.llm();
+        EcspProperties.Stages s = llm.stages();
+        Map<String, ClaudeContract.StageExpectation> m = new LinkedHashMap<>();
+        m.put("skill-extraction", expectation(s.skillExtraction(), llm.effort()));
+        m.put("requirement-matching", expectation(s.requirementMatching(), llm.effort()));
+        m.put("rubric-scoring", expectation(s.rubricScoring(), llm.effort()));
+        m.put("justification", expectation(s.justification(), llm.effort()));
+        ClaudeContract.expectStageSettings(m);
+        String key = firstLine(Path.of(llm.apiKeyFile()));   // first line, byte order mark and blanks removed, as ApiKeyFile reads it; null if unreadable
+        if (key != null) ClaudeContract.acceptApiKey(key);
+    }
 
     @Bean TestDb testDb(JdbcClient jdbc) { return new TestDb(jdbc); }
 
