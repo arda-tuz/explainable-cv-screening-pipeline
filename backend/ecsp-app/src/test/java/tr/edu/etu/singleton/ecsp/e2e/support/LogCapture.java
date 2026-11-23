@@ -20,7 +20,7 @@ public final class LogCapture {
 
   private final ListAppender<ILoggingEvent> appender = new ListAppender<>();
 
-  public LogCapture() {
+  LogCapture() {
     appender.setName(NAME);
   }
 
@@ -40,7 +40,7 @@ public final class LogCapture {
   }
 
   public void clear() {
-    synchronized (appender.list) {
+    synchronized (appender) {
       appender.list.clear();
     }
   }
@@ -48,7 +48,7 @@ public final class LogCapture {
   /** One line per event: logger, raw message, every argument, the MDC and the throwable chain with messages. */
   public Stream<String> rawLines() {
     List<ILoggingEvent> events;
-    synchronized (appender.list) {
+    synchronized (appender) {
       events = new ArrayList<>(appender.list);
     }
     return events.stream().map(LogCapture::raw);

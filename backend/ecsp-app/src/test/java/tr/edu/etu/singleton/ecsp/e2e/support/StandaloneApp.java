@@ -102,26 +102,27 @@ public final class StandaloneApp implements AutoCloseable {
   }
 
   /**
-   * No grace: every executor bean of the context is stopped with {@code shutdownNow()} (running jobs are interrupted,
-   * queued ones dropped), then the context is closed directly; {@link SpringApplication#exit} is skipped. A job runner
-   * that is not a bean cannot be reached here.
+   * No grace (AC-13-16): {@code EcspAssembly.closeNow()} interrupts the running job item, then the context is closed;
+   * {@link SpringApplication#exit} is skipped. {@code EcspAssembly} is reached by its simple name because it comes with
+   * the composition root (MU4-INTEG); until then every executor bean is stopped with {@code shutdownNow()}.
    */
   public void kill() {
     if (!context.isActive()) return;
-    context
-        .getBeansOfType(java.util.concurrent.ExecutorService.class)
-        .values()
-        .forEach(java.util.concurrent.ExecutorService::shutdownNow);
-    context
-        .getBeansOfType(
-            org.springframework.scheduling.concurrent.ExecutorConfigurationSupport.class)
-        .values()
-        .forEach(
-            e -> {
-              e.setWaitForTasksToCompleteOnShutdown(false);
-              e.setAwaitTerminationSeconds(0);
-              e.shutdown();
-            });
+    boolean assembly = false;
+    for (Object bean : context.getBeansOfType(AutoCloseable.class).values())
+      if (bean.getClass().getSimpleName().equals("EcspAssembly")) {
+        try {
+          bean.getClass().getMethod("closeNow").invoke(bean);
+          assembly = true;
+        } catch (ReflectiveOperationException e) {
+          throw new IllegalStateException("EcspAssembly.closeNow() not callable", e);
+        }
+      }
+    if (!assembly)
+      context
+          .getBeansOfType(java.util.concurrent.ExecutorService.class)
+          .values()
+          .forEach(java.util.concurrent.ExecutorService::shutdownNow);
     context.close();
   }
 

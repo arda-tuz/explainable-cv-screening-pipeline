@@ -25,7 +25,7 @@ public final class TestDb {
 
   private final JdbcClient jdbc;
 
-  public TestDb(JdbcClient jdbc) {
+  TestDb(JdbcClient jdbc) {
     this.jdbc = Objects.requireNonNull(jdbc);
   }
 
