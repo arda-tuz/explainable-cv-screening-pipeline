@@ -351,7 +351,8 @@
             <goals><goal>test</goal></goals>
             <configuration>
               <skipTests>${ecsp.trlocale.skip}</skipTests>
-              <groups>locale-sensitive</groups>
+              <!-- never an e2e class: Playwright for Java breaks under tr-TR (DEC-BUILD-06) -->
+              <groups>locale-sensitive &amp; !e2e</groups>
               <excludedGroups>${ecsp.test.excludedGroups}</excludedGroups>
               <argLine>@{argLine} ${ecsp.test.jvm} -Duser.language=tr -Duser.country=TR</argLine>
               <reportsDirectory>${project.build.directory}/surefire-reports-tr</reportsDirectory>
