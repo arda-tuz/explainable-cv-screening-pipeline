@@ -5,6 +5,7 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
+import java.util.Set;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import tr.edu.etu.singleton.ecsp.anonymization.rules.Leaves;
@@ -31,6 +32,11 @@ public final class PrivacyGate {
 
   static final String NER_RULE = "ner-residual";
   static final String BIGRAM_RULE = "capitalized-bigram";
+
+  /** School words of the org-word list: a school is often named after a place or a person, and is neither (G-4). */
+  private static final Set<String> SCHOOL_WORDS =
+      Set.of("university", "college", "school", "academy", "institute");
+
   private static final Pattern CAPITALIZED_BIGRAM =
       Pattern.compile(
           "(?<![\\p{L}\\p{N}])(\\p{Lu}\\p{Ll}{1,30})[ \\t]"
@@ -144,26 +150,55 @@ public final class PrivacyGate {
   }
 
   /**
-   * G-4 context: the bigram is a skill phrase or part of an organisation name, not a person. Never when either word is a given name.
-   * Otherwise only (1) the pair is an allowlisted phrase or its second word forms one with the next word ("English
-   * Language", "Power BI"); (2) the list name is on the first word only and an org word follows directly ("Sample
-   * Logistics Inc."; "Chidi Whitlock Ltd" stays a finding because Whitlock is a list surname); (3) an org word and "of"
-   * come directly before ("University of East Anglia").
+   * G-4 context: the bigram is a skill phrase or part of an organisation or place name, not a person. A US city of the
+   * closed list before its state code ("San Antonio, TX", "New York, NY") always counts as a place; otherwise never
+   * when either word is a given name, and then only (1) the pair is an allowlisted phrase or its second word forms one
+   * with the next word ("English Language", "Power BI"); (2) a school word follows directly, the first word is no list
+   * surname and no "of" follows ("Placeholder Hill College"; "Hill Smith College" and "Chidi Whitlock University of
+   * Leeds" stay findings); (3) the list name is on the first word only and an org word follows, directly or after one
+   * more capitalized word that is not a list name ("Sample Logistics Inc.", "Sample Health Tech Ltd"; "Chidi Whitlock
+   * Ltd" and "Wang Xiaoming Acme Health Ltd" stay findings); (4) an org word and "of" come directly before
+   * ("University of East Anglia"). "Hui Liu, TX" and "Hill Smith, NY" stay findings.
    */
   private boolean skillOrOrganisation(String text, int aStart, int aEnd, int bStart, int bEnd) {
     String a = TextFold.fold(text.substring(aStart, aEnd));
     String b = TextFold.fold(text.substring(bStart, bEnd));
+    if (Lexicon.isUsCity(a + " " + b) && Lexicon.stateCodeAt(text, bEnd)) return true;
     if (lexicon.isFirstName(a) || lexicon.isFirstName(b)) return false;
     if (lexicon.isAllowlisted(a + " " + b)) return true;
     int nextEnd = wordEnd(text, bEnd);
     String next = nextEnd < 0 ? null : TextFold.fold(text.substring(bEnd + 1, nextEnd));
     if (next != null && lexicon.isAllowlisted(b + " " + next)) return true;
-    if (next != null && lexicon.isOrgWord(next) && !lexicon.isSurname(b)) return true;
+    if (next != null
+        && SCHOOL_WORDS.contains(next)
+        && !lexicon.isSurname(a)
+        && !text.startsWith(" of ", nextEnd)) return true;
+    if (next != null && !lexicon.isSurname(b) && orgWordFollows(text, bEnd)) return true;
     int ofStart = wordStart(text, aStart);
     if (ofStart >= 0 && text.startsWith("of", ofStart) && ofStart + 2 == aStart - 1) {
       int orgStart = wordStart(text, ofStart);
       if (orgStart >= 0 && lexicon.isOrgWord(TextFold.fold(text.substring(orgStart, ofStart - 1))))
         return true;
+    }
+    return false;
+  }
+
+  /**
+   * An org word is the next word or comes after one more word that starts with a capital and is not a list name, all
+   * on one line and one space apart.
+   */
+  private boolean orgWordFollows(String text, int from) {
+    int at = from;
+    for (int words = 0; words < 2; words++) {
+      int end = wordEnd(text, at);
+      if (end < 0) return false;
+      String word = text.substring(at + 1, end);
+      String folded = TextFold.fold(word);
+      if (lexicon.isOrgWord(folded)) return true;
+      if (!Character.isUpperCase(word.charAt(0))
+          || lexicon.isFirstName(folded)
+          || lexicon.isSurname(folded)) return false;
+      at = end;
     }
     return false;
   }

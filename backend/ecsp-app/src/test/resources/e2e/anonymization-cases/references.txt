@@ -8,9 +8,12 @@ KEEP	MS Excel
 KEEP	Dr.
 # person-dictionary-pair
 MATCH	Grace Hopper told them	[PERSON] told them
+MATCH	Grace Hopper, TX	[PERSON], TX
 KEEP	Mark Down
 KEEP	Julia Programming
 KEEP	Jordan Valley University
+KEEP	San Antonio, TX
+KEEP	Fort Worth, TX
 # person-reference-line (lines under the REFERENCES heading; the next heading HOBBIES ends the zone)
 CONTEXT	REFERENCES
 MATCH	Grace Hopper - Acme Ltd - 020 7946 0018	[PERSON] - Acme Ltd - [PHONE]

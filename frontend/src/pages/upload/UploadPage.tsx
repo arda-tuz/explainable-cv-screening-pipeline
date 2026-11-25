@@ -36,6 +36,19 @@ const localId = () => {
   return `q${nextLocalId}`;
 };
 
+/** The files of the input change or drop event, in the order the user chose them. */
+function pickedFiles(event: unknown): File[] {
+  const e = event as { target?: unknown; dataTransfer?: DataTransfer | null } | undefined;
+  if (e?.target instanceof HTMLInputElement && e.target.files !== null)
+    return Array.from(e.target.files);
+  if (e?.dataTransfer) return Array.from(e.dataTransfer.files);
+  return [];
+}
+
+function sameFile(a: File, b: File): boolean {
+  return a === b || (a.name === b.name && a.size === b.size && a.lastModified === b.lastModified);
+}
+
 /** Upload CVs, see the per-file result and review flagged applications (16.12.3, UC-01). */
 export function Component() {
   const { t } = useTranslation();
@@ -65,14 +78,12 @@ export function Component() {
   const overLimit = sendable.length > maxFiles || sendableBytes > UPLOAD_MAX_REQUEST_BYTES;
   const reviewId = parseRouteId(params.get('review') ?? undefined);
 
-  const add = (files: File[]) =>
-    setQueue((rows) => [
-      ...rows,
+  // react-dropzone reports the rejected files before the accepted ones, so the rows are put back into the
+  // order in which the user picked or dropped the files (the n-th row is the n-th file, 16.12.3.2).
+  const add = (files: File[], rejections: FileRejection[], event?: unknown) => {
+    const picked = pickedFiles(event);
+    const rows: QueuedFile[] = [
       ...files.map((file) => ({ localId: localId(), file, clientRejection: null, result: null })),
-    ]);
-  const reject = (rejections: FileRejection[]) =>
-    setQueue((rows) => [
-      ...rows,
       ...rejections.map(({ file, errors }) => ({
         localId: localId(),
         file,
@@ -81,7 +92,14 @@ export function Component() {
           : t('pages.upload.wrongType'),
         result: null,
       })),
-    ]);
+    ];
+    const ordered: QueuedFile[] = [];
+    for (const file of picked) {
+      const i = rows.findIndex((row) => sameFile(row.file, file));
+      if (i >= 0) ordered.push(...rows.splice(i, 1));
+    }
+    setQueue((queued) => [...queued, ...ordered, ...rows]);
+  };
 
   const openReview = (applicationId: number) =>
     setParams((p) => {
@@ -171,8 +189,8 @@ export function Component() {
       <PageHeader title={t('pages.upload.title')} level={2} />
 
       <Dropzone
-        onDrop={add}
-        onReject={reject}
+        onDropAny={add}
+        onDrop={() => {}} // rows are added by onDropAny, which sees accepted and rejected files together
         maxSize={maxFileBytes}
         multiple
         activateOnClick={false}

@@ -6,8 +6,8 @@
 |---|---|
 | Document | **ECSP - Explainable CV Screening Pipeline - Implementation Specification** |
 | File | `bil482-spec.md` (committed as `docs/bil482-spec.md` in the `ecsp/` repository) |
-| Version | 2.29 |
-| Date | 2026-11-23 |
+| Version | 2.32 |
+| Date | 2026-11-25 |
 | Status | Implementation baseline. Normative for the code base from its first commit. The work split and the schedule are kept in `responsibilities.md`, next to this file (19.1). |
 | Team | Singleton |
 | Course | BIL482 Design Patterns, Fall 2026, TOBB ETU (TOBB University of Economics and Technology); instructor Dr. Çiğdem Avcı |
@@ -48,7 +48,10 @@
 | 2.26 | 2026-11-23 | Change request #166: the batch stubs of the fake Claude (18.3.5 `batchFake`, 19 index) use the one transformer `fake-claude` that `E2ETestBase` registers (18.2.3), with the transformer parameter `batch` = `submit` / `poll` / `results`, instead of a second transformer `fake-claude-batch` that is never registered; 18.3.2 names the kept batch state. The variants are static (`batchResult(server, "expired")`, `foreignResultsUrl(server, foreign)`); a submitted item that breaks the contract of 18.3.3 gets an `errored` result. `CapturedCall` (18.3.7) gets the request `headers` that 18.2.4 already lists and a `cvTag` that attributes stage-4..6 calls by arrival order, as 18.3.4 requires of `belongsTo`. Same behaviour otherwise. |
 | 2.27 | 2026-11-23 | Change request #167: `E2eSupportConfiguration` (18.2.3) gets the constructor that hands the stage expectations and the context's API key to `ClaudeContract`, as 18.2.4 and 18.3.3 require; the fixture pack `anonymization-cases` (18.10.5) gets a grammar for the cases that one line cannot carry (`CANDIDATE` header line starting a document, `CONTEXT` lines, an optional expected output after `MATCH`, `#` comments); `names.txt` takes the gate examples of 9.10.3 and `pronouns.txt` the rows of 9.9; the worked examples are `D1` and `D2` (9.21 has no D3); G7 of 7.5.3 cannot be produced from stored rows (`StoredTrail` reports a foreign or mislabelled snapshot as G3), so `TestDb.pointSnapshotToOtherApplication` is dropped (18.2.4) and E2E-98 runs without G7; `EcspAssembly` (3.5.2) gets `closeNow()`, the no-grace close of AC-13-16 that `StandaloneApp.kill()` calls. |
 | 2.28 | 2026-11-23 | Change request #169: the Javadoc role line of the normative `LlmGatewayAssembler` listing (4.12) names both roles of the 3.4 role column (`Decorator (assembler / Client) - PAT-08; Sanitized Channel (BoundaryAssembler) - PAT-21`), as DoD-2 requires; no behaviour change. |
-| 2.29 | 2026-11-23 | Change request #171: the example output of the explanation export (14.10.4) drops the row `CV language`, which the template does not have and DEC-ENGLISH-ONLY removed with `CvLanguage`; no behaviour change. |
+| 2.29 | 2026-11-23 | AR3-E2E findings, carried in its pull request: the OCR gate numbers (6.9.1 worked examples, 6.9 calibration, DEC-OCR-GATE, 18.10.1 gate rows, 18.10.2 manifest example, E2E-02) are measured again with Tesseract 5.5.0 of the dev image: `gate-lowdpi-7pt` now reads all 72 words at a mean confidence of about 70, so it is flagged by confidence only (`OCR_CONFIDENCE_BELOW_THRESHOLD`, no `OCR_PAGE_TOO_FEW_WORDS`), and `gate-borderline-72dpi-10pt` is about 90; E2E-02 A3 treats capital I and lower-case l as one letter (Tesseract reads `SwiftUI` as `SwiftUl` in the sans-serif raster) and A5 does not assert `OCR_LOW_CONFIDENCE` for `gate-mixed`, whose OCR page sits at the 50-word floor; `Samples.truncated` keeps the first 256 bytes of CV01 (18.10.6, E2E-04), because PDFBox 3 repairs a 2,048-byte prefix into a page without text; E2E-01 A1 reads the multipart parts from a page-side `FormData` record, because Chromium gives Playwright no body for a request with files; the upload queue keeps the order in which the files were picked (16.12.3.2). |
+| 2.30 | 2026-11-23 | Anonymization over-review found while writing AR3-E2E (CV05 must be ANONYMIZED in E2E-04, but went to review): G-4 of the gate (9.22.8, `PrivacyGate` in 9.15.5) also skips a bigram before a school word when the first word is no list surname and no "of" follows (`Placeholder Hill College`), a bigram whose org word comes after one more capitalized non-name word (`Sample Health Tech Ltd`) and a US city of a closed list before its state code (`San Antonio, TX`, `New York, NY`); `person-dictionary-pair` (9.11.2) no longer redacts such a city, so the city-level location survives (AC-ANON-02); `Lexicon` (9.14) holds the state codes (MA, MD, ME, MS, PA and DC left out: after a name they are degrees or titles) and the closed city list; 9.7.4 rows added. |
+| 2.31 | 2026-11-23 | The `tr-locale` execution runs no `e2e` class (DEC-BUILD-06, DEC-BUILD-07, the POM listing of 2.4, 2.9, 18.1.2 with the new rule TG-3, 18.1.3, the SC-1 procedure): Playwright for Java 1.63.0 lower-cases its protocol enums and header names with the JVM default locale, so under tr-TR `E2ETestBase` cannot even create a browser context (`lıght`). The seven E2E classes lose the `locale-sensitive` tag; the dotless-i guard stays on `RuleGroupTest` and `PiiDetectorEnsembleTest`, and the execution selects `locale-sensitive & !e2e`. |
+| 2.32 | 2026-11-25 | Change request #171: the example output of the explanation export (14.10.4) drops the row `CV language`, which the template does not have and DEC-ENGLISH-ONLY removed with `CvLanguage`; no behaviour change. |
 
 ## Table of Contents
 
@@ -1252,7 +1255,7 @@ Added by this spec (consequences of FR-01.5, FR-04.5 and the owner directives):
 | DEC-LLM-EFFORT (owner 2026-10-13) | Every request sends `output_config: {"effort": "high"}` (next to `format`, the structured-output schema) unless a stage's configuration says otherwise: key `ecsp.llm.effort` (default `high`) and per-stage override keys `ecsp.llm.stages.<stage>.effort`, all defaulting to `high`. The field is always sent, because the API default of `claude-haiku-5-5` is `medium`. Effort is part of `ModelSelection` and of the response-cache key (DEC-LLM-CACHE-KEY). | OD-7; higher effort spends more (adaptive) thinking tokens, billed as output and counted toward `max_tokens`, for better judgements; the cost stays far inside NFR-08 (1.9). | - (1.8 row 50) | 10 (body 10.0), 17 |
 | DEC-LLM-EFFICIENCY (owner 2026-10-13) | Normative LLM efficiency rules (body 11.0; the seven rules E-1..E-7 with mechanism and evidence in 10.0.1): (1) a coding agent or developer first reads the architecture (sections 3, 6, 10, 11), then writes request code that follows these rules; no ad-hoc client call outside the gateway; (2) prompt caching: system prompt, schema and static instructions come first and the static system block carries the one `cache_control` breakpoint (DEC-GW-12; stable, append-only prefix, no per-request value such as a timestamp in it), verified through `usage.cache_read_input_tokens` in the request log; prefixes below the 512-token minimum are not cached, and the qualifying stages are documented; (3) the LLM is never called twice for the same input: the response cache serves identical requests, and an upload whose SHA-256 equals an already imported document of the same posting is not re-imported (`ERR-UPLOAD-DUPLICATE`, persistence column in 14); (4) minimal context: only the sections a stage needs, no raw document, no duplicate text, compact JSON (DEC-LLM-STAGE-SCOPE); (5) `max_tokens` per stage sized to the schema plus thinking headroom, effort `high` (DEC-LLM-MODEL, DEC-LLM-EFFORT); (6) the Message Batches API (50 % price, asynchronous, usually minutes, at most 24 h) is used by the offline `EvalRunner` (SC-3 and SC-7 live runs, re-runs of the labelled set) through the transport `ClaudeBatchLlmAdapter`, an `LlmClient` Adapter selected by `ecsp.llm.anthropic.transport=batch` behind the unchanged gateway chain (DEC-GW-16); the interactive pipeline stays synchronous per stage, because each stage needs the previous stage's result and the recruiter waits for the screen; (7) the budget guard and the request log stay, recording the cost of every call with its cache read and cache write tokens. | OD-7: "efficient API use is mandatory"; each rule removes one kind of waste without changing a result. | DEC-LLM-PROMPT-CACHE ("not a design driver"), 1.6 item 11 (Batch API excluded) (1.8 row 50) | 11 (body 11.0), 10, 13, 14, 18 |
 | DEC-LLM-SDK | Transport: hand-rolled `java.net.http.HttpClient` + Jackson 3 inside `ClaudeLlmAdapter` (POST `{base-url}/v1/messages`, `anthropic-version: 2023-06-01`, connect timeout 10 s, request timeout `ecsp.llm.timeout` (300 s, DEC-GW-09), no hidden retries); the same hand-rolled transport serves the Message Batches endpoint in `ClaudeBatchLlmAdapter` (DEC-GW-16). Official Anthropic Java SDK rejected. | SDK hides retries, pulls Kotlin/OkHttp/Jackson 2; the earlier technology plan already named HttpClient + Jackson. | earlier technology plan and its Claude adapter task (kept) | 10 |
-| DEC-OCR-GATE | OCR gate: `NEEDS_REVIEW` (`OCR_LOW_CONFIDENCE`) if the character-weighted mean OCR confidence < 80 or any OCR page has < 50 words; `REJECTED_UNPARSEABLE` if the document yields < 40 letters in total. Keys `ecsp.ocr.confidence-threshold`, `ecsp.ocr.min-words-per-page`, `ecsp.ocr.min-total-letters`. | Calibrated on clean low-resolution exports (no scan simulation, DEC-DATA): a 72 DPI page with 7 pt text gives a mean confidence of about 43 with about half of its words recognized and must be flagged; a 72 DPI page with 10 pt text gives about 86 and passes; a threshold of 60 would pass pages whose word recall is already poor. The fixtures are in `data/samples/gate/`. | UC-01 5a ("e.g. 60 %"; 1.8 row 6) | 8 |
+| DEC-OCR-GATE | OCR gate: `NEEDS_REVIEW` (`OCR_LOW_CONFIDENCE`) if the character-weighted mean OCR confidence < 80 or any OCR page has < 50 words; `REJECTED_UNPARSEABLE` if the document yields < 40 letters in total. Keys `ecsp.ocr.confidence-threshold`, `ecsp.ocr.min-words-per-page`, `ecsp.ocr.min-total-letters`. | Calibrated on clean low-resolution exports (no scan simulation, DEC-DATA): a 72 DPI page with 7 pt text gives a mean confidence of about 70 with Tesseract 5.5.0 of the dev image (about 43 with half of its words recognized on Tesseract 5.3) and must be flagged; a 72 DPI page with 10 pt text gives about 90 and passes; a threshold of 60 would pass pages whose word recall is already poor. The fixtures are in `data/samples/gate/`. | UC-01 5a ("e.g. 60 %"; 1.8 row 6) | 8 |
 | DEC-LLM-CACHE-KEY (new) | Response cache key = SHA-256 hex of `LlmRequest.canonicalText` (10.3.3): the version line `ecsp-llm-request-v2` plus the nine length-prefixed fields provider, model, effort, max_tokens, prompt_id, prompt_version, schema_id, system, user (DEC-GW-01, DEC-GW-02; the former `thinking` field is gone because thinking is not configurable, DEC-LLM-EFFORT); schema bytes are pinned by `prompts/prompts.lock`, not hashed into the key. Only verified responses are cached (cache sits above schema validation, DEC-PAT-16); cached responses cost 0 and are flagged `servedFromCache=true`. | Every input that can change the answer changes the key. | earlier PAT-08 sketch ("provider + model + prompt version + input hash"; 1.8 row 15), R-1 | 10 |
 | DEC-LLM-STRUCTURED (new) | Provider-native structured outputs (`output_config.format` = `json_schema`) on every call; the schema sent to the provider is produced by `SchemaTransformer` (strips keywords Claude rejects, forces `additionalProperties:false` and all properties required); the full schema file (with ranges) is validated in Java by `NetworkntSchemaValidator` behind `port.ResponseSchemaValidator`. Port types carry no JSON library types (`schemaId` only). | Syntactic failures disappear; ranges and semantics remain Java's job (PAT-20). | earlier ARC-08 design ("every request carries a JSON schema; JsonSchemaValidator checks the response") | 10, 11 |
 | DEC-LLM-ERRORS (new) | Adapter error classification: IO, timeout, 408, 409, 429 (non-spend), 500, 502, 503, 504, 529 -> `LlmTransientException` (retried, max 3 attempts in total, back-off 1 s then 2 s, +/-20 % jitter, `retry-after` honoured up to 30 s (`RetrySettings.maxRetryAfter`; bound to `ecsp.llm.retry.max-backoff` by DEC-ARC-06, an approved deviation from DEC-PAT-27/DEC-PAT-41, OQ-14 decided (b))); spend-limit shapes (429 `enforced_spend_limit_reached`, 400 "specified API usage limits", 402) -> `LlmBudgetExhaustedException` (never retried; job aborts its remaining items); 401/403 and other 400 -> `LlmUnavailableException` (configuration); `stop_reason: refusal` -> `LlmInvalidOutputException` `ERR-LLM-REFUSED`; `stop_reason: max_tokens` -> `LlmTruncatedException` (handled by the oracle, DEC-PAT-38). No new `ApplicationStatus` values: error codes distinguish the cases. | Retrying a spend limit or an auth error only burns time; the canonical status enum stays stable for UI and persistence. | UC-02 2b ("timeout, 429, 5xx"; 1.8 row 16), NFR-05 | 10 |
@@ -1384,7 +1387,7 @@ Source: section 2.0 (authoritative). One line each:
 | DEC-BUILD-03 | Global bans in every module: Lombok, MapStruct, Anthropic Java SDK, OkHttp, JUnit 4 / Vintage, second SLF4J providers, `slf4j-jdk-platform-logging`, `spring-boot-jackson2`. | - | 2 |
 | DEC-BUILD-04 | `--release 21`, `-Xlint:all,-serial`, `-Xdoclint:all,-missing`, warnings fail the build everywhere (`failOnWarning`); infrastructure and app also disable lint `processing`, `path` and `classfile`; local escape `-Decsp.failOnWarning=false`, never in the merge gate. | - | 2 |
 | DEC-BUILD-05 | No `module-info.java`; everything on the class path (unnamed module). | - | 2 |
-| DEC-BUILD-06 | Surefire only (no Failsafe), one forked JVM per module; executions `default-test` (en-US) and `tr-locale` (tr-TR, tag `locale-sensitive`); test JVMs headless, UTF-8, UTC. | earlier test tooling | 2, 18 |
+| DEC-BUILD-06 | Surefire only (no Failsafe), one forked JVM per module; executions `default-test` (en-US) and `tr-locale` (tr-TR, tag `locale-sensitive`, never an `e2e` class); test JVMs headless, UTF-8, UTC. | earlier test tooling | 2, 18 |
 | DEC-BUILD-07 | JUnit tags `e2e`, `locale-sensitive`, `live-llm`; untagged tests always run. | - | 2, 18 |
 | DEC-BUILD-08 | JaCoCo instruments only `tr.edu.etu.singleton.ecsp.*`; gate LINE >= 0.70 over `pipeline`, `scoring`, `history` (bundle) and >= 0.50 per package on merged data; fail-closed when data is missing. | SC-9, NFR-07 | 2, 18 |
 | DEC-BUILD-09 | Mockito is not declared and no Mockito agent is configured (present only transitively through `spring-boot-starter-test`, unused). | earlier test tooling (Mockito for LLM stubbing; 1.8 row 32) | 2, 18 |
@@ -1664,7 +1667,7 @@ Every place where this specification knowingly refines an earlier design stateme
 | 3 | "React 18 + TypeScript + Vite" (earlier technology plan) | React 19.3.0, TypeScript 7.0.2 (fallback 6.0.3), Vite 8.3.1 | Required by Mantine 9 and React Router 8; still presentation only | DEC-STACK |
 | 4 | "Jackson" for API, LLM payloads, schema validation, exports (earlier technology plan) | Jackson 3.1.5 (`tools.jackson`) only in `infrastructure` and `api`; never in domain or application; exports are plain string building in `application.export` | Boot 4 default; raw-Java rule (directive 4) | DEC-STACK, DEC-PAT-07 |
 | 5 | "Temperature 0" and "same inputs always yield the same score and justification" (constraint 'LLM usage', 0.12.8; FR-02.3, NFR-04, AD-5, R-1, SC-6) | No sampling parameter is sent; reproducibility is best-effort and comes from the response cache; AT-06 / SC-6 are verified on cache hits; FR-02.3 is satisfied with "versioned prompt template + JSON output schema + gateway" | Claude 5.5 models answer HTTP 400 to `temperature`; owner directive 6 | DEC-LLM-TEMP |
-| 6 | OCR confidence threshold "e.g. 60 %" (UC-01 5a) | 80, plus at least 50 words per OCR page; fewer than 40 letters overall -> `REJECTED_UNPARSEABLE` | Calibrated on the clean low-resolution gate fixtures of `data/samples/gate/` (a 72 DPI page with 7 pt text: mean confidence about 43, flagged; with 10 pt text: about 86, passes) | DEC-OCR-GATE |
+| 6 | OCR confidence threshold "e.g. 60 %" (UC-01 5a) | 80, plus at least 50 words per OCR page; fewer than 40 letters overall -> `REJECTED_UNPARSEABLE` | Calibrated on the clean low-resolution gate fixtures of `data/samples/gate/` (a 72 DPI page with 7 pt text: mean confidence about 70, flagged; with 10 pt text: about 90, passes; Tesseract 5.5.0) | DEC-OCR-GATE |
 | 7 | Image preprocessing "grayscale, binarization" (earlier OCR design) | Render the PDF page GRAY at 300 DPI, deskew; no Java binarization | Tesseract's internal thresholding is better than a naive Java one | DEC-OCR-ENGINE |
 | 8 | `TesseractOcrAdapter implements TextExtractor`; images go directly to Tesseract (earlier PAT-07 sketch and OCR design) | `TesseractOcrAdapter implements port.OcrEngine` (page level); `PdfBoxTextExtractor` runs the page Chain of Responsibility, whose OCR handler calls the `GuardedOcrEngine` Proxy; there are no image uploads (row 48) | OCR is a page-level service of the PDF extractor | DEC-PAT-23, DEC-PAT-04, DEC-PAT-29 |
 | 9 | `ProfileMemento` as a class constructed with `new ProfileMemento(before, id, anonymizedCv, ...)` and `ProfileMemento.redacted(..)`, "opaque to everyone except the builder" (earlier PAT-04 sketch) | `ProfileMemento` is the **narrow interface** (`before()`, `applicationId()`, `isRedacted()`, `createdAt()`, `redactedSummary()`); the **wide** state lives in private nested records of `CandidateProfileBuilder` (`Snapshot`, `RedactedSnapshot`); the one guarded opening for persistence is `CandidateProfileBuilder.MementoCodec` exchanging `MementoState`; the Originator computes each `StageChange` | A public Java record cannot be opaque; the narrow/wide interface is GoF's own Memento implementation advice; persistence needs one explicit opening | DEC-PAT-17, DEC-PAT-18 |
@@ -1803,8 +1806,8 @@ Not repeated here (cross-references): configuration files, profiles, secrets (in
 | DEC-BUILD-03 | Global bans in every module: Lombok, MapStruct, the Anthropic Java SDK, OkHttp, JUnit 4 and JUnit Vintage, second SLF4J providers (`slf4j-simple`, `log4j-slf4j*-impl`), `slf4j-jdk-platform-logging`, `spring-boot-jackson2`. | Owner directive 4 and DEC-LLM-SDK (no SDK, no hidden retries); DEC-OPS-08 (System.Logger routing); a second SLF4J provider breaks Logback startup. |
 | DEC-BUILD-04 | Compiler: `--release 21`; lint `-Xlint:all,-serial` (house rule J-14, 4.2) plus `-Xdoclint:all,-missing`; **warnings fail the build on every machine** (`failOnWarning`). `ecsp-infrastructure` and `ecsp-app` additionally disable the lint categories `processing`, `path` and `classfile`, which report properties of third-party jars (annotation processors, manifest `Class-Path` entries, annotations referencing classes absent from the class path), not of ECSP code. Local escape hatch `-Decsp.failOnWarning=false` (never used in the merge gate, 17.7.3). | Owner rule "lint failures are fixed, not tolerated"; doclint keeps the Javadoc role lines `/** Pattern: X (Role) - PAT-nn */` well-formed. One rule everywhere avoids "green on one machine, red on another". |
 | DEC-BUILD-05 | **No `module-info.java`** in any module; everything runs on the class path (unnamed module). | Spring Boot fat JAR plus reflection-heavy libraries; DEC-PAT-11 already relies on the unnamed-module rule that permitted subclasses of a sealed class share its package. |
-| DEC-BUILD-06 | Surefire only (Boot-managed 3.5.6), no Failsafe. One forked JVM per module. Two executions in every module: `default-test` (locale en-US) and `tr-locale` (locale tr-TR, tag `locale-sensitive` only, separate report directory). All test JVMs run headless, UTF-8, UTC. | One JaCoCo agent per module and no repackage trap; the tr-TR execution catches Turkish dotless-i defects; DEC-PAT-35 headless JVM. |
-| DEC-BUILD-07 | JUnit tag taxonomy used for selection: `e2e` (every test class that starts the Spring application, with or without a browser), `locale-sensitive` (also runs under tr-TR), `live-llm` (real Anthropic API; developer machines only, with the developer's own `.apikey`; OQ-65 decided (b)). Untagged tests (the pattern-demonstration tests of `ecsp-domain`, `ecsp-application` and `ecsp-infrastructure`, `NegativeCompileTest`, ArchUnit) always run. Section 18 assigns the tags to concrete classes. | One vocabulary for the build switches of 2.9 and the merge gate of 17.7.3. |
+| DEC-BUILD-06 | Surefire only (Boot-managed 3.5.6), no Failsafe. One forked JVM per module. Two executions in every module: `default-test` (locale en-US) and `tr-locale` (locale tr-TR, tag expression `locale-sensitive & !e2e`, separate report directory). All test JVMs run headless, UTF-8, UTC. | One JaCoCo agent per module and no repackage trap; the tr-TR execution catches Turkish dotless-i defects in our own text code (the anonymization rules and their case folding); DEC-PAT-35 headless JVM. It runs no `e2e` class, because Playwright for Java (1.63.0) lower-cases its protocol enums and header names with the JVM default locale: under tr-TR `ColorScheme.LIGHT` is sent as `lıght` and the browser context cannot even be created, so no browser or `APIRequestContext` test could pass whatever the application does. The CVs and the UI are English either way (DEC-ENGLISH-ONLY); the run is about the machine's locale, not the text's language. |
+| DEC-BUILD-07 | JUnit tag taxonomy used for selection: `e2e` (every test class that starts the Spring application, with or without a browser), `locale-sensitive` (also runs under tr-TR; pattern-demonstration classes only, never on an `e2e` class, DEC-BUILD-06), `live-llm` (real Anthropic API; developer machines only, with the developer's own `.apikey`; OQ-65 decided (b)). Untagged tests (the pattern-demonstration tests of `ecsp-domain`, `ecsp-application` and `ecsp-infrastructure`, `NegativeCompileTest`, ArchUnit) always run. Section 18 assigns the tags to concrete classes. | One vocabulary for the build switches of 2.9 and the merge gate of 17.7.3. |
 | DEC-BUILD-08 | Coverage: the JaCoCo agent is attached in every module but instruments only `tr.edu.etu.singleton.ecsp.*`; `ecsp-coverage` merges `jacoco.exec` of all four code modules (pattern-demonstration tests of `ecsp-domain`, `ecsp-application`, `ecsp-infrastructure` + E2E of `ecsp-app`), and gates LINE coverage >= 0.70 over the SC-9 core packages `pipeline`, `scoring`, `history` (bundle) and >= 0.50 per package. The gate is fail-closed: a missing merged data file fails the build. | SC-9 names exactly "pipeline, scoring, history"; the core classes live in `ecsp-domain` while the tests that execute them run in several modules, so only the merged data measures them. |
 | DEC-BUILD-09 | Mockito is **not declared** and no Mockito agent is configured. It is present transitively in `ecsp-app` through `spring-boot-starter-test`, but no test uses it (hand-written fakes, DEC-TEST-STRATEGY). | Simplest configuration that stays correct; a test that later needs Mockito adds the agent snippet of 2.7.5 in the same pull request. |
 | DEC-BUILD-10 | The negative compile checks of section 3.6.1 and sections 4.x are **neither a separate Maven module nor a separate build step**: fixtures live in `ecsp-domain/src/test/compile-fail/` (cases NC-00..NC-08, 2.7.4) and are compiled in-process by the JUnit test `NegativeCompileTest` through `javax.tools.JavaCompiler` against `ecsp-domain/target/classes`. This supersedes the wording "a module `backend/compile-fail-fixtures` compiled by a separate step" of sections 3.6.1 and 4 (2.14). | Every fixture targets `ecsp-domain` types only; a fixture directory run by `./mvnw verify` gives the same evidence on every machine without a sixth reactor entry or an extra step. Requires a JDK (not a JRE) for `mvn test`, which the dev container has. |
@@ -2449,7 +2452,7 @@ There is no `module-info.java` in any module (DEC-BUILD-05).
             <goals><goal>test</goal></goals>
             <configuration>
               <skipTests>${ecsp.trlocale.skip}</skipTests>
-              <groups>locale-sensitive</groups>
+              <groups>locale-sensitive &amp; !e2e</groups>                     <!-- never an e2e class: Playwright for Java breaks under tr-TR -->
               <excludedGroups>${ecsp.test.excludedGroups}</excludedGroups>
               <argLine>@{argLine} ${ecsp.test.jvm} -Duser.language=tr -Duser.country=TR</argLine>
               <reportsDirectory>${project.build.directory}/surefire-reports-tr</reportsDirectory>
@@ -3153,7 +3156,7 @@ Modules are built one after another in reactor order (2.3.1); inside a module th
 | `test-compile` | all jar modules | `compiler:testCompile` | same flags for test code | `-Dmaven.test.skip=true` |
 | `process-test-classes` | `ecsp-app` | `exec:exec` (`playwright-install`) | Chromium headless shell, Firefox and WebKit browser builds (OS libraries are in the dev image) | default (`playwright.install.skip=true`); the merge gate C2 enables |
 | `test` | all | `surefire:test` (`default-test`) | all tests except `${ecsp.test.excludedGroups}` (default `live-llm`), locale en-US | `-DskipTests`, `-Dmaven.test.skip=true` |
-| `test` | all | `surefire:test` (`tr-locale`) | `@Tag("locale-sensitive")` again with locale tr-TR, reports in `target/surefire-reports-tr` | `ecsp.trlocale.skip` (skip chain), `live-llm-smoke` |
+| `test` | all | `surefire:test` (`tr-locale`) | `@Tag("locale-sensitive")` classes that are not `e2e` again with locale tr-TR, reports in `target/surefire-reports-tr` | `ecsp.trlocale.skip` (skip chain), `live-llm-smoke` |
 | `package` | jar modules | `jar:jar` | module jars | - |
 | `package` | `ecsp-app` | `spring-boot:repackage` (`repackage`) | `target/ecsp.jar` (original kept as `ecsp.jar.original`) | - |
 | `prepare-package` | `ecsp-coverage` | `dependency:unpack-dependencies` (`unpack-core-classes`), `jacoco:merge` (`merge-exec`) | core classes into `target/classes`; merged `target/jacoco.exec` | `ecsp.coverage.skip` |
@@ -3176,7 +3179,7 @@ Section 18 owns *what* every test asserts. This subsection owns *where* tests li
 | `ecsp-infrastructure/src/test/java/..` | pattern-demonstration test `ProviderFactoriesTest` (`infrastructure.llm`, PAT-14, 18.7.3); JUnit 6 + AssertJ, hand-written fakes, no Spring context | none | every build |
 | `ecsp-app/src/test/java/tr/edu/etu/singleton/ecsp/ArchitectureRulesTest.java` (package `tr.edu.etu.singleton.ecsp`, section 3.6.2) | ArchUnit (rules A1..A51 of section 3.6.1) | none | every build |
 | `ecsp-app/src/test/java/tr/edu/etu/singleton/ecsp/api/OpenApiContractTest.java` | API contract drift check (16.4.1) | `e2e` (starts the application) | full build, `-DskipE2e` excludes it |
-| `ecsp-app/src/test/java/tr/edu/etu/singleton/ecsp/e2e/{ui,api}/..` | Playwright for Java and `RestTestClient` E2E (AT-01..AT-10, E2E-xx) | `e2e` (+ `locale-sensitive` for the PII sweep) | full build |
+| `ecsp-app/src/test/java/tr/edu/etu/singleton/ecsp/e2e/{ui,api}/..` | Playwright for Java and `RestTestClient` E2E (AT-01..AT-10, E2E-xx) | `e2e` (never `locale-sensitive`, DEC-BUILD-06) | full build |
 | `ecsp-app/src/test/java/tr/edu/etu/singleton/ecsp/e2e/live/LiveLlmSmokeTest.java` | real Anthropic API smoke (L7, section 18); reads the developer's own `.apikey` | `live-llm` | only `-Plive-llm-smoke`, on a developer machine inside the dev container (OQ-65 decided (b)) |
 
 #### 2.7.2 Selection switches
@@ -15476,8 +15479,8 @@ Worked examples (5.5.1 helpers; page and letter numbers are illustrative):
 | text PDF, 2 pages (CV01) | `PDF_TEXT_LAYER` x2 | 4 812 | null | `Pass([])` -> ANONYMIZED path |
 | image-only PDF (CV07), 1 page, 412 words | `OCR` conf 91.3 | 2 950 | 91.3 | `Pass([])` (stage 2 then raises `OCR_ORIGIN`, 6.9.2) |
 | mixed PDF (worked example 5.5.1; fixture `gate-mixed` has the same shape) page 3 OCR 31 words | `PDF_TEXT_LAYER`, `OCR` 92.0, `OCR` 61.0 | 5 400 | 88.9 | `Pass([OCR_PAGE_TOO_FEW_WORDS])` -> NEEDS_REVIEW |
-| image-only PDF exported at 72 DPI with a 7 pt font (`gate-lowdpi-7pt`), about 37 words read | `OCR` conf 43.5 | 210 | 43.5 | `Pass([OCR_CONFIDENCE_BELOW_THRESHOLD, OCR_PAGE_TOO_FEW_WORDS])` -> NEEDS_REVIEW |
-| image-only PDF at 72 DPI with a 10 pt font (`gate-borderline-72dpi-10pt`), 73 words | `OCR` conf 86.4 | 410 | 86.4 | `Pass([])` (readable boundary case) |
+| image-only PDF exported at 72 DPI with a 7 pt font (`gate-lowdpi-7pt`), all 72 words read (Tesseract 5.5.0) | `OCR` conf 70.5 | 401 | 70.5 | `Pass([OCR_CONFIDENCE_BELOW_THRESHOLD])` -> NEEDS_REVIEW |
+| image-only PDF at 72 DPI with a 10 pt font (`gate-borderline-72dpi-10pt`), 72 words | `OCR` conf 90.9 | 410 | 90.9 | `Pass([])` (readable boundary case) |
 | image-only PDF whose page holds only a photo (`gate-photo-only`) or a single "." (`gate-near-blank`) | `OCR` conf 0.0, 0 words | 0 | 0.0 | `Reject(ERR-NO-TEXT)` -> REJECTED_UNPARSEABLE |
 | image-only PDF (CV07) with `ecsp.ocr.enabled=false` | `PDF_TEXT_LAYER` empty (terminal reader of the no-OCR PDF chain) | 0 | null | `Reject(ERR-OCR-UNAVAILABLE)` (PAT-16 evidence, 4.20) |
 | DOCX (CV12) or ODT (CV17) | `OFFICE_TEXT` | 3 900 | null | `Pass([])` -> ANONYMIZED path |
@@ -19991,7 +19994,7 @@ The document-level decision is implemented by `pipeline.filters.OcrGate.assess(E
 | 2a | `ocrConfidence() < ecsp.ocr.confidence-threshold` (80) | review flag `OCR_LOW_CONFIDENCE`, detail `OCR_CONFIDENCE_BELOW_THRESHOLD` | 5a |
 | 2b | an OCR page with `wordCount() < ecsp.ocr.min-words-per-page` (50), empty OCR pages included | review flag `OCR_LOW_CONFIDENCE`, detail `OCR_PAGE_TOO_FEW_WORDS` | 5a |
 
-Calibration: the thresholds are configuration, not code, and are measured on the clean gate fixtures of 18 (no scan simulation of any kind, DEC-DATA): `gate/gate-lowdpi-7pt.pdf` (72 DPI, 7 pt; about 37 of 72 words recognized, mean confidence 43.5) must end NEEDS_REVIEW, `gate/gate-borderline-72dpi-10pt.pdf` (mean confidence about 86) must pass, `gate/gate-photo-only.pdf` and `gate/gate-near-blank.pdf` must not be anonymized, and the image-only rows CV07-CV11 (300 DPI, clean) must pass the gate. Mean confidence is blind to missing text, which the words-per-page floor covers. With DEC-ANON-ENSEMBLE every OCR-origin document additionally goes to review in stage 2 (`OCR_ORIGIN`).
+Calibration: the thresholds are configuration, not code, and are measured on the clean gate fixtures of 18 (no scan simulation of any kind, DEC-DATA): `gate/gate-lowdpi-7pt.pdf` (72 DPI, 7 pt; with Tesseract 5.5.0 of the dev image all 72 words are recognized, character-weighted mean confidence about 70) must end NEEDS_REVIEW, `gate/gate-borderline-72dpi-10pt.pdf` (mean confidence about 90) must pass, `gate/gate-photo-only.pdf` and `gate/gate-near-blank.pdf` must not be anonymized, and the image-only rows CV07-CV11 (300 DPI, clean) must pass the gate. Mean confidence is blind to missing text, which the words-per-page floor covers. With DEC-ANON-ENSEMBLE every OCR-origin document additionally goes to review in stage 2 (`OCR_ORIGIN`).
 
 What this section guarantees to the gate: (1) every page is present (rule C-5); (2) blank text means "no reader produced text" (C-5); (3) `ocrConfidence` of an OCR page is the unrounded character-weighted line mean of the selected pass (8.7.2); (4) `wordCount()` and `OcrResult.words` use the same definition; (5) text is normalized before the gate counts letters and words (the gate in 6.9.1 runs on the `ExtractedText`, after 8.4.2), so invisible characters never inflate counts.
 
@@ -21555,7 +21558,7 @@ Every row is a fixture line of the E2E fixture pack `anonymization-cases` (secti
 | `table-labels` | `Date of Birth   Marital Status` followed by `12.03.1995   Married` -> one `[REDACTED]` | `Date of birth tracking feature` (no label line) |
 | `person-title-before` | `Prof. Dr. Grace Hopper`; `Assoc. Prof. Alan Turing`; `Mr. John Smith`; `Dr. Ada Lovelace` | `MS Excel`; `Dr.` without a following name; `Mr` inside `Mrs Smith's` is covered by the longer `Mrs` alternative |
 | `person-reference-line` | under `REFERENCES`: `Grace Hopper - Acme Ltd - 020 7946 0018` -> `[PERSON] - Acme Ltd - [PHONE]`; `Alan Turing, Project Manager` -> `[PERSON], Project Manager` | under the next heading `HOBBIES`: `Reading Books` |
-| `person-dictionary-pair` | `Grace Hopper told them` -> `[PERSON] told them` | `Mark Down`; `Julia Programming`; `Jordan Valley University` |
+| `person-dictionary-pair` | `Grace Hopper told them` -> `[PERSON] told them`; `Grace Hopper, TX` -> `[PERSON], TX` | `Mark Down`; `Julia Programming`; `Jordan Valley University`; the US cities `San Antonio, TX`, `Fort Worth, TX` |
 | `titles-en` | `Ms. Carter` (candidate Carter) -> `[CANDIDATE]` | `MS Excel`; `MS in Computer Science`; `Master` |
 | `military-line`, `military-status-line` | `Military service: completed (2019)`; `National service completed in 2015` | `Military logistics information system project` |
 | `marital-line`, `family-line`, `birthplace-line`, `nationality-line` | `Marital Status: Married`; `Number of children: 2`; `Father's name: Robert`; `Place of Birth: Leeds`; `Nationality: British` | `Children - educational app for kids`; `Work permit: EU` |
@@ -22335,6 +22338,7 @@ final class DictionaryRule implements AnonymizationRule {
                 continue;                                                                 // "Mark Down", "Julia Programming"
             }
             if (after != null && lexicon.isOrgWord(after.foldedCore())) continue;          // "Johns Hopkins University"
+            if (Lexicon.isUsCity(f1 + " " + f2) && Lexicon.stateCodeAt(text, end)) continue;   // "San Antonio, TX" is a city; "Grace Hopper, TX" stays a name
             spans.add(new Span(a.start(), end, TokenType.PERSON, PRIORITY, id));
         }
         return List.copyOf(spans);
@@ -22969,6 +22973,35 @@ public record Lexicon(Set<String> firstNames, Set<String> surnames, Set<String> 
 
     public static final int MAX_ENTRY_CHARS = 60;
 
+    /**
+     * US state codes: "Austin, TX" names a city, not a person (9.10.3). MA, MD, ME, MS, PA and DC are left out, because
+     * after a name they are degrees or titles ("Hill Smith, MD").
+     */
+    private static final Set<String> US_STATE_CODES = Set.of(
+            "AL", "AK", "AZ", "AR", "CA", "CO", "CT", "DE", "FL", "GA", "HI", "ID", "IL", "IN", "IA", "KS", "KY",
+            "LA", "MI", "MN", "MO", "MT", "NE", "NV", "NH", "NJ", "NM", "NY", "NC", "ND", "OH", "OK", "OR", "RI",
+            "SC", "SD", "TN", "TX", "UT", "VT", "VA", "WA", "WV", "WI", "WY");
+
+    /**
+     * Two-word US city names whose words are on the name lists ("San Antonio", "New York"), folded. A closed list: a
+     * person's name before a state code ("Hui Liu, TX") must stay a name.
+     */
+    private static final Set<String> US_CITIES = Set.of(
+            "new york", "los angeles", "san antonio", "san diego", "san jose", "san francisco", "fort worth", "las vegas",
+            "santa clara", "santa monica", "santa barbara", "saint paul", "new orleans", "kansas city", "oklahoma city",
+            "jersey city", "long beach", "el paso", "palo alto", "mountain view", "ann arbor", "grand rapids", "little rock",
+            "baton rouge", "fort lauderdale", "colorado springs", "des moines", "virginia beach");
+
+    /** True for a folded two-word US city name of the closed list ("san antonio"). */
+    public static boolean isUsCity(String foldedPair) { return US_CITIES.contains(foldedPair); }
+
+    /** True when a comma, one space and a US state code that ends the word start at {@code at} (", TX"). */
+    public static boolean stateCodeAt(String text, int at) {
+        return text.startsWith(", ", at) && at + 4 <= text.length()
+                && US_STATE_CODES.contains(text.substring(at + 2, at + 4))
+                && (at + 4 == text.length() || !Character.isLetter(text.charAt(at + 4)));
+    }
+
     public Lexicon {
         firstNames = Set.copyOf(firstNames); surnames = Set.copyOf(surnames); ambiguousNames = Set.copyOf(ambiguousNames);
         techCollisions = Set.copyOf(techCollisions); orgWords = Set.copyOf(orgWords); roleWords = Set.copyOf(roleWords);
@@ -23413,6 +23446,7 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
+import java.util.Set;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import tr.edu.etu.singleton.ecsp.anonymization.rules.Leaves;
@@ -23430,6 +23464,9 @@ public final class PrivacyGate {
 
     static final String NER_RULE = "ner-residual";
     static final String BIGRAM_RULE = "capitalized-bigram";
+
+    /** School words of the org-word list: a school is often named after a place or a person, and is neither (G-4). */
+    private static final Set<String> SCHOOL_WORDS = Set.of("university", "college", "school", "academy", "institute");
     private static final Pattern CAPITALIZED_BIGRAM =
             Pattern.compile("(?<![\\p{L}\\p{N}])(\\p{Lu}\\p{Ll}{1,30})[ \\t]"
                     + "(\\p{Lu}\\p{Ll}{1,30})(?![\\p{L}\\p{N}])");
@@ -23510,24 +23547,47 @@ public final class PrivacyGate {
     }
 
     /**
-     * G-4 context: the bigram is a skill phrase or part of an organisation name, not a person. Never when either word is a
-     * given name. Otherwise only (1) the pair is an allowlisted phrase or its second word forms one with the next word
-     * ("English Language", "Power BI"); (2) the list name is on the first word only and an org word follows directly
-     * ("Sample Logistics Inc."; "Chidi Whitlock Ltd" stays a finding because Whitlock is a list surname); (3) an org word
-     * and "of" come directly before ("University of East Anglia").
+     * G-4 context: the bigram is a skill phrase or part of an organisation or place name, not a person. A US city of the
+     * closed list before its state code ("San Antonio, TX", "New York, NY") always counts as a place; otherwise never
+     * when either word is a given name, and then only (1) the pair is an allowlisted phrase or its second word forms one
+     * with the next word ("English Language", "Power BI"); (2) a school word follows directly, the first word is no list
+     * surname and no "of" follows ("Placeholder Hill College"; "Hill Smith College" and "Chidi Whitlock University of
+     * Leeds" stay findings); (3) the list name is on the first word only and an org word follows, directly or after one
+     * more capitalized word that is not a list name ("Sample Logistics Inc.", "Sample Health Tech Ltd"; "Chidi Whitlock
+     * Ltd" and "Wang Xiaoming Acme Health Ltd" stay findings); (4) an org word and "of" come directly before
+     * ("University of East Anglia"). "Hui Liu, TX" and "Hill Smith, NY" stay findings.
      */
     private boolean skillOrOrganisation(String text, int aStart, int aEnd, int bStart, int bEnd) {
         String a = TextFold.fold(text.substring(aStart, aEnd)), b = TextFold.fold(text.substring(bStart, bEnd));
+        if (Lexicon.isUsCity(a + " " + b) && Lexicon.stateCodeAt(text, bEnd)) return true;
         if (lexicon.isFirstName(a) || lexicon.isFirstName(b)) return false;
         if (lexicon.isAllowlisted(a + " " + b)) return true;
         int nextEnd = wordEnd(text, bEnd);
         String next = nextEnd < 0 ? null : TextFold.fold(text.substring(bEnd + 1, nextEnd));
         if (next != null && lexicon.isAllowlisted(b + " " + next)) return true;
-        if (next != null && lexicon.isOrgWord(next) && !lexicon.isSurname(b)) return true;
+        if (next != null && SCHOOL_WORDS.contains(next) && !lexicon.isSurname(a) && !text.startsWith(" of ", nextEnd)) return true;
+        if (next != null && !lexicon.isSurname(b) && orgWordFollows(text, bEnd)) return true;
         int ofStart = wordStart(text, aStart);
         if (ofStart >= 0 && text.startsWith("of", ofStart) && ofStart + 2 == aStart - 1) {
             int orgStart = wordStart(text, ofStart);
             if (orgStart >= 0 && lexicon.isOrgWord(TextFold.fold(text.substring(orgStart, ofStart - 1)))) return true;
+        }
+        return false;
+    }
+
+    /**
+     * An org word is the next word or comes after one more word that starts with a capital and is not a list name, all
+     * on one line and one space apart.
+     */
+    private boolean orgWordFollows(String text, int from) {
+        int at = from;
+        for (int words = 0; words < 2; words++) {
+            int end = wordEnd(text, at);
+            if (end < 0) return false;
+            String word = text.substring(at + 1, end), folded = TextFold.fold(word);
+            if (lexicon.isOrgWord(folded)) return true;
+            if (!Character.isUpperCase(word.charAt(0)) || lexicon.isFirstName(folded) || lexicon.isSurname(folded)) return false;
+            at = end;
         }
         return false;
     }
@@ -25286,7 +25346,7 @@ Variant rules (normative): for a name value with folded tokens `t1..tn` (letters
 | G-1 | the receipt: a known name (candidate or third party, 9.15.1) or one of its 1..4-gram variants is still present | `receipt-name`, `RULES` | **BLOCK** (`Inspection.Quarantined.blocks()`): a known value survived redaction. `AnonymizationFilter` flags `ANONYMIZATION_UNCERTAIN` with the details `RESIDUAL_PII_AFTER_PASS` and `KNOWN_VALUE_SURVIVED`; the application is excluded from every LLM until a reviewer decides; the review page marks such findings "a removed value appears again: redact it" (it may be a deliberate keep such as an institution name, DEC-ANON-13, which the reviewer acknowledges); the event `anonymization.blocked` is logged with counts only |
 | G-2 | the strict regexes again (guard tree, 9.15.4, incl. `ssn-us` and `nino-uk`) | the leaf's rule id, `RULES` | NEEDS_REVIEW (`RESIDUAL_PII_AFTER_PASS`) |
 | G-3 | the NER model again at `gate-per-threshold` (0.3); spans on placeholders and allowlisted-only spans ignored | `ner-residual`, `NER` with score | NEEDS_REVIEW (`RESIDUAL_PII_AFTER_PASS`) |
-| G-4 | capitalized bigram with a list given name or surname, neither word allowlisted; a bigram in which neither word is a given name is also skipped when (1) the pair, or its second word with the next word, is an allowlisted phrase (`English Language`, `Power BI`), (2) the second word is no list name and the word directly after the pair (one space) is an org word (`Sample Logistics Inc.`; `Chidi Whitlock Ltd` stays a finding), or (3) the two words directly before it are an org word and `of` (`University of East Anglia`). Nothing further away counts. | `capitalized-bigram`, `GAZETTEER` | NEEDS_REVIEW (`RESIDUAL_PII_AFTER_PASS`) |
+| G-4 | capitalized bigram with a list given name or surname, neither word allowlisted; a US city of the closed list in `Lexicon` before `, ` and a US state code is skipped (`San Antonio, TX`, `New York, NY`; `Hui Liu, TX` stays a finding); a bigram in which neither word is a given name is also skipped when (1) the pair, or its second word with the next word, is an allowlisted phrase (`English Language`, `Power BI`), (2) a school word (`university`, `college`, `school`, `academy`, `institute`) follows directly, the first word is no list surname and no `of` follows (`Placeholder Hill College`; `Hill Smith College` and `Chidi Whitlock University of Leeds` stay findings), (3) the second word is no list name and an org word follows, directly or after one more capitalized word that is not a list name (`Sample Logistics Inc.`, `Sample Health Tech Ltd`; `Chidi Whitlock Ltd` and `Wang Xiaoming Acme Health Ltd` stay findings), or (4) the two words directly before it are an org word and `of` (`University of East Anglia`). Nothing further away counts. | `capitalized-bigram`, `GAZETTEER` | NEEDS_REVIEW (`RESIDUAL_PII_AFTER_PASS`) |
 | G-5 | nothing found | - | `Inspection.Clean` = PASS of the gate |
 
 The document as a whole passes (status `ANONYMIZED` without review) only if the gate is PASS **and** the anonymizer reported no uncertainty (9.16): the NER model ran (`DETECTOR_UNAVAILABLE` otherwise), a header-zone name was found and redacted (`NAME_NOT_FOUND` otherwise), no detector disagreement, no OCR-origin text, no anonymizer error. Every other case is NEEDS_REVIEW with all details. The egress scan (`PrivacyGate.scan`, PAT-21 rule 4) stays guard tree + receipt only: NER never runs per outgoing request. Cost: the review view re-runs `inspect` on every read (13), i.e. the NER model on the stored text (about 0.2-0.6 s per CV on CPU); acceptable for a page a reviewer opens, and the reason the egress scan does not use NER.
@@ -40544,6 +40604,7 @@ interface QueuedFile { localId: string; file: File; clientRejection: string | nu
 ```
 - `Dropzone` (`@mantine/dropzone`): `accept={{ 'application/pdf': ['.pdf'], 'application/vnd.openxmlformats-officedocument.wordprocessingml.document': ['.docx'], 'application/vnd.oasis.opendocument.text': ['.odt'] }}` (the three `UPLOAD_MIME_TYPES` of 16.4.5 with their extensions, so the hidden file input gets `accept=".pdf,.docx,.odt,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document,application/vnd.oasis.opendocument.text"` = `UPLOAD_ACCEPT`), `maxSize={uploadMaxFileBytes}`, `multiple`, `activateOnClick={false}` with an explicit "Browse files" `Button` calling `openRef.current()` (keyboard and click alternative, WCAG 2.5.7), `aria-label="Upload CV files (PDF, DOCX or ODT)"`. Drop/pick appends to the queue (the same file twice is allowed in the queue; the server reports the second copy as a duplicate). `onReject` adds rows with `clientRejection` = "Not a PDF, DOCX or ODT file. Save it as PDF, DOCX or ODT and try again." or "Larger than <formatBytes(uploadMaxFileBytes)>." (P8); such rows are never sent. The client check is a courtesy only: legacy `.doc`, `.docm`, templates, password-protected or encrypted documents, images and text files that slip through (for example with an empty browser MIME type) are rejected by the server per file (`ERR-UPLOAD-UNSUPPORTED-TYPE`, `ERR-UPLOAD-ENCRYPTED`, E2E-105). While `useGetSystemInfo` is loading, `maxSize` is `10485760` (the `ecsp.upload.max-file-bytes` default). Dropzone help text, two lines: "PDF, DOCX or ODT; image-only PDFs are read with OCR." (i18n key `help.uploadFormats`) and "At most <formatBytes(uploadMaxFileBytes)> and <uploadMaxPages> pages per file; up to <maxFilesPerUpload> files and 200 MB per upload." (all three numbers from `SystemInfoView`; 200 MB from `UPLOAD_MAX_REQUEST_BYTES`). The `HelpPopover` of the Upload page adds: "Word and LibreOffice files are read directly. A PDF without selectable text (an image-only PDF) is read with OCR and always goes to review before screening. Legacy .doc files, macro-enabled .docm files and password-protected documents are not accepted; save them as PDF, DOCX or ODT first."
 - "Import N files" (N = rows without `clientRejection` and without `result`): disabled when N = 0, while importing, when N > `SystemInfoView.maxFilesPerUpload` (60; fallback 60 while system info is loading, like the `maxSize` fallback above) or when the summed size of the N files > `UPLOAD_MAX_REQUEST_BYTES` (200 MB). In the last two cases a visible helper text under the button reads "Upload at most <maxFilesPerUpload> files and 200 MB at a time. Remove some files from the list." (P8; the server limits of 15.5.5 and 17.2.6 stay authoritative).
+- Row order: the n-th row is the n-th file the user picked or dropped. react-dropzone reports the rejected files before the accepted ones, so the page takes both lists through `onDropAny` and adds the new rows in the order of the event's file list (`input.files` or `dataTransfer.files`), without sorting (R-FE-2 keeps `.sort` out of pages); E2E-04 relies on it (rows 3 and 4 are the files kept back).
 - "Clear list": removes all rows (no confirm).
 
 16.12.3.3 Import action
@@ -43398,18 +43459,18 @@ Owner directives applied (OD-1..OD-11, 0.9) and the owner's test policy (DEC-TES
 | Tag | Classes | Effect |
 |---|---|---|
 | `e2e` | every class extending `E2ETestBase` or using `StandaloneApp`; `OpenApiContractTest`, `ConfigurationFailFastTest`, `SecurityHeadersTest`, `AccessTokenGateTest` | excluded by `-DskipE2e` and `-Pbackend-only` |
-| `locale-sensitive` | `SC02_NoPiiReachesLlmTest`, `AnonymizationLeakTest`, `TextExtractionFidelityTest`, `UC01_SubmitAndAnonymizeApplicationTest`, `UC01_NeedsReviewFlowTest`, `UC01_RobustnessTest`, `AnonymizationToggleTest` (L1/L2); `RuleGroupTest`, `PiiDetectorEnsembleTest` (L3) | run a second time under `tr-TR` (`tr-locale` execution, reports in `target/surefire-reports-tr`) |
+| `locale-sensitive` | `RuleGroupTest`, `PiiDetectorEnsembleTest` (L3) | run a second time under `tr-TR` (`tr-locale` execution, reports in `target/surefire-reports-tr`) |
 | `live-llm` | `LiveLlmSmokeTest` only | runs only with `-Plive-llm-smoke` on a developer machine (never in the merge gate) |
 | none | every other L3 class, `NegativeCompileTest`, `ArchitectureRulesTest` | always run (`ArchitectureRulesTest` lives in `ecsp-app`, so `-Pbackend-only` runs it too: it skips Node, not the module) |
 
-Rule TG-1: a class that starts the application carries `@Tag("e2e")` on the class (inherited from `E2ETestBase`); a `locale-sensitive` E2E class carries both tags. Rule TG-2: tags are never placed on methods (selection is per class, so the `tr-locale` execution runs whole classes).
+Rule TG-1: a class that starts the application carries `@Tag("e2e")` on the class (inherited from `E2ETestBase`). Rule TG-2: tags are never placed on methods (selection is per class, so the `tr-locale` execution runs whole classes). Rule TG-3: an `e2e` class never carries `locale-sensitive`: Playwright for Java cannot run under the tr-TR default locale (DEC-BUILD-06), and the `tr-locale` execution selects `locale-sensitive & !e2e`, so such a tag would only be ignored.
 
 #### 18.1.3 Test inventory (every class; complete)
 
 | Class | Module / package | Level | Tags | Context | Proves (primary) |
 |---|---|---|---|---|---|
-| `UC01_SubmitAndAnonymizeApplicationTest` | ecsp-app `e2e.ui` | L1 | e2e, locale-sensitive | default | AT-01, AT-02, AT-04, UC-01 5a/5b/8a, anonymization proofs, FE-AC-04 (E2E-97), DOCX and ODT happy paths (E2E-103, E2E-104), duplicate upload (E2E-107); AC-8-01, 04, 05, 06, 08, 09, 10, 23; AC-ANON-02, 03, 04, 14, 15; AC-13-23, DB-AC-17 |
-| `UC01_NeedsReviewFlowTest` | ecsp-app `e2e.ui` | L1 | e2e, locale-sensitive | default | UC-01 5a/8a review loop, AC-ANON-06/07/11/13, AC-13-04b, AC-13-21, FE-AC-06 (reviewDetails lines, redaction provenance) |
+| `UC01_SubmitAndAnonymizeApplicationTest` | ecsp-app `e2e.ui` | L1 | e2e | default | AT-01, AT-02, AT-04, UC-01 5a/5b/8a, anonymization proofs, FE-AC-04 (E2E-97), DOCX and ODT happy paths (E2E-103, E2E-104), duplicate upload (E2E-107); AC-8-01, 04, 05, 06, 08, 09, 10, 23; AC-ANON-02, 03, 04, 14, 15; AC-13-23, DB-AC-17 |
+| `UC01_NeedsReviewFlowTest` | ecsp-app `e2e.ui` | L1 | e2e | default | UC-01 5a/8a review loop, AC-ANON-06/07/11/13, AC-13-04b, AC-13-21, FE-AC-06 (reviewDetails lines, redaction provenance) |
 | `UC02_ScreenApplicationTest` | ecsp-app `e2e.ui` | L1 | e2e | default | AT-05, AT-06, AT-07, UC-02 2a/2b/2c/3a/3b, RETRY runs, AC-STG-3/4/5/9/12 |
 | `UC03_ConfigureScoringStrategyTest` | ecsp-app `e2e.ui` | L1 | e2e | default | AT-08, UC-03 2a/3a, RESCORE runs, AC-13-12, AC-13-22 |
 | `UC04_ExplainCandidateScoreTest` | ecsp-app `e2e.ui` | L1 | e2e | default | AT-09, AT-10, UC-04 2a/3a, what-if rules, system-info contract (E2E-112: AC-GW-17, AC-13-24, AC-15-14) |
@@ -43417,14 +43478,14 @@ Rule TG-1: a class that starts the application carries `@Tag("e2e")` on the clas
 | `AccessibilityAndVisualTest` | ecsp-app `e2e.ui` | L1 | e2e | default | NFR-01, FE-AC-14, 18.12 matrix |
 | `SupportedBrowsersSmokeTest` | ecsp-app `e2e.ui` | L1 | e2e | default (launches its own Chromium, Firefox and WebKit browsers) | FE-AC-15, NFR-03 (E2E-94) |
 | `ClientServerBoundaryTest` | ecsp-app `e2e.ui` | L1 | e2e | default | Client-server (AD-1) demonstration, E2E-101 |
-| `SC02_NoPiiReachesLlmTest` | ecsp-app `e2e.api` | L2 | e2e, locale-sensitive | default | AT-03, SC-2 (merge-gate part), SEC-AC-06 |
-| `TextExtractionFidelityTest` | ecsp-app `e2e.api` | L2 | e2e, locale-sensitive | default | AC-8-02/03/07/15 |
+| `SC02_NoPiiReachesLlmTest` | ecsp-app `e2e.api` | L2 | e2e | default | AT-03, SC-2 (merge-gate part), SEC-AC-06 |
+| `TextExtractionFidelityTest` | ecsp-app `e2e.api` | L2 | e2e | default | AC-8-02/03/07/15 |
 | `SC03_OcrSkillRecallTest` | ecsp-app `e2e.api` | L2 | e2e | default | SC-3 regression signal in every `./mvnw verify` (lexicon extraction isolates OCR fidelity) |
 | `UploadIntakeTest` | ecsp-app `e2e.api` | L2 | e2e | default | UC-01 2a codes (AC-8-13) |
 | `InputFormatMatrixTest` | ecsp-app `e2e.api` | L1+L2 | e2e | default | DEC-INPUT-FORMATS: rejected-type matrix and detection boundaries (E2E-105, AC-8-11/12), zip safety pre-guard (E2E-106, AC-8-14) |
-| `AnonymizationLeakTest` | ecsp-app `e2e.api` | L2 | e2e, locale-sensitive | default | DEC-ANON-ENSEMBLE leak check over the 20 CVs + adversarial set, per-detector recall artifact (E2E-109), SC-2, AC-ANON-01, AC-8-20 |
+| `AnonymizationLeakTest` | ecsp-app `e2e.api` | L2 | e2e | default | DEC-ANON-ENSEMBLE leak check over the 20 CVs + adversarial set, per-detector recall artifact (E2E-109), SC-2, AC-ANON-01, AC-8-20 |
 | `ClaudeRequestShapeTest` | ecsp-app `e2e.api` | L2 | e2e | default (+ `StandaloneApp` for the per-stage effort variant) | DEC-LLM-MODEL, DEC-LLM-EFFORT, DEC-LLM-EFFICIENCY request shape and prompt caching, AC-GW-01, AC-GW-15 (E2E-111) |
-| `UC01_RobustnessTest` | ecsp-app `e2e.api` | L2 | e2e, locale-sensitive | default | AC-ANON-10, FR-01.6, 9.18 limits |
+| `UC01_RobustnessTest` | ecsp-app `e2e.api` | L2 | e2e | default | AC-ANON-10, FR-01.6, 9.18 limits |
 | `UC02_PiiGuardTest` | ecsp-app `e2e.api` | L2 | e2e | default | UC-02 2c, AC-ANON-08, AC-STG-13 |
 | `ApiErrorModelE2ETest`, `UploadApiE2ETest`, `JobApiE2ETest`, `ExplanationApiE2ETest` | ecsp-app `api` | L2 | e2e | default | AC-15-02..08, 10..12 (section 15 wire contract) |
 | `ScoringStrategyMatrixTest` | ecsp-app `e2e.api` | L2 | e2e | default | EX-1..EX-5 over REST, FR-03.x, rounding, ties |
@@ -43438,7 +43499,7 @@ Rule TG-1: a class that starts the application carries `@Tag("e2e")` on the clas
 | `PurgePostingScriptTest` | ecsp-app `e2e.api` | L2 | e2e | `StandaloneApp` x 2 | DB-AC-10 (E2E-90) |
 | `OpenApiContractTest` | ecsp-app `api` | L2 | e2e | default | API contract drift (16.4.1) |
 | `ProviderFamilyTest` | ecsp-app `e2e.api` | L2 | e2e | own: `ecsp.llm.provider=fake` (+ `StandaloneApp` with the Anthropic family and `ecsp.llm.anthropic.transport=batch` for E2E-113) | PAT-14, PAT-07 (`ClaudeBatchLlmAdapter`), AC-GW-12, AC-GW-18 (E2E-113) |
-| `AnonymizationToggleTest` | ecsp-app `e2e.api` | L1+L2 | e2e, locale-sensitive | own: `ecsp.anonymization.disabled-rules=tier-2,email` | PAT-15, AC-ANON-05, FE-AC-06 (still-present branch, E2E-83) |
+| `AnonymizationToggleTest` | ecsp-app `e2e.api` | L1+L2 | e2e | own: `ecsp.anonymization.disabled-rules=tier-2,email` | PAT-15, AC-ANON-05, FE-AC-06 (still-present branch, E2E-83) |
 | `OcrDisabledTest` | ecsp-app `e2e.api` | L2 | e2e | own: `ecsp.ocr.enabled=false` | AC-8-16 |
 | `OcrGuardTest` | ecsp-app `e2e.api` | L2 | e2e | own: `ecsp.ocr.page-timeout=5s` + `Overrides(null, null, SleepingOcrEngine(8 s))` | PAT-17, AC-8-17 |
 | `LlmCircuitBreakerTest` | ecsp-app `e2e.api` | L1+L2 | e2e | own: breaker enabled + `Overrides(MutableTestClock, null, null)` | PAT-19, UC-04 7a, AC-07-09, AC-SC-6 |
@@ -43890,7 +43951,7 @@ Conventions of this subsection: "UI" steps use the locator contract of 16.17.2 (
 
 Steps: (1) API `systemInfo()` and keep `ocrPagesTotal` (`SystemInfoView`, 13.3 / 15.4.2). (2) UI `page.navigate("/postings/" + postingId + "/upload")`. (3) `getByTestId("upload-input").setInputFiles(Samples.cv("CV01"))`. (4) click button `Import 1 file`. (5) wait for `upload-row-1` to contain `getByTestId("status-badge")` with `data-status="ANONYMIZED"`.
 
-Assertions: A1 row 1 shows the text "PDF text" and a display id matching `^APP-\d{6,}$`; the file name `CV01.pdf` appears only in the column "File (this browser only)"; the captured import request (`page.waitForRequest` on `POST .../applications`) has one part named `file-1.pdf`, and neither its body nor the import response contains `CV01.pdf` (FE-AC-04, R-FE-6). A2 the import response (captured with `page.waitForResponse(r -> r.url().endsWith("/applications") && r.request().method().equals("POST"))`) has `items[0].created = true`, `status = ANONYMIZED`, `extractionMethod = PDF_TEXT_LAYER`, `ocrConfidence = null`, `errorCode = null`, `allowedActions = ["SCREEN","EXPLAIN"]`. A3 `GET /api/applications/{id}`: `anonymizedText` non-blank, `reviewReasons = []`. A4 `GET /api/applications/{id}/explanation`: the PARSING stage record is `COMPLETED` with facts `pagesTextLayer = "1"`, `pagesOcr = "0"`; the before-ANONYMIZATION snapshot is redacted with `presentSections` containing `CONTACT`, `EDUCATION`, `EXPERIENCE`, `SKILLS`. A5 `ocrPagesTotal` unchanged. A6 journal is empty (UC-01 sends nothing to the LLM).
+Assertions: A1 row 1 shows the text "PDF text" and a display id matching `^APP-\d{6,}$`; the file name `CV01.pdf` appears only in the column "File (this browser only)"; the import request has one part named `file-1.pdf`, and neither its parts nor the import response contain `CV01.pdf` (FE-AC-04, R-FE-6); Chromium gives Playwright no body for a multipart request with files, so an init script added before the navigation records every `FormData.append` of the page (part name, file name of a file part, value of any other field) and the test reads that record. A2 the import response (captured with `page.waitForResponse(r -> r.url().endsWith("/applications") && r.request().method().equals("POST"))`) has `items[0].created = true`, `status = ANONYMIZED`, `extractionMethod = PDF_TEXT_LAYER`, `ocrConfidence = null`, `errorCode = null`, `allowedActions = ["SCREEN","EXPLAIN"]`. A3 `GET /api/applications/{id}`: `anonymizedText` non-blank, `reviewReasons = []`. A4 `GET /api/applications/{id}/explanation`: the PARSING stage record is `COMPLETED` with facts `pagesTextLayer = "1"`, `pagesOcr = "0"`; the before-ANONYMIZATION snapshot is redacted with `presentSections` containing `CONTACT`, `EDUCATION`, `EXPERIENCE`, `SKILLS`. A5 `ocrPagesTotal` unchanged. A6 journal is empty (UC-01 sends nothing to the LLM).
 
 #### E2E-02 - AT-02 image-only PDF uses OCR; low confidence is flagged
 
@@ -43901,9 +43962,9 @@ Assertions: A1 row 1 shows the text "PDF text" and a display id matching `^APP-\
 | Fixtures | `P02`; `CV07` (English image-only PDF, 1 page), `CV08` (UK image-only PDF with photo, 1 page), `gate/gate-mixed.pdf` (page 1 text layer, page 2 image-only; AC-8-06); `gate/gate-lowdpi-7pt.pdf`, `gate/gate-borderline-72dpi-10pt.pdf` |
 | Stubs | default only |
 
-`AT02_imageOnlyPdfUsesOcr` steps: (1) keep `ocrPagesTotal`. (2) UI upload `CV07.pdf`, `CV08.pdf` and `gate-mixed.pdf` in one batch; click `Import 3 files`. Assertions: A1 rows 1 and 2 show the text `OCR, confidence n %` with `n` an integer in 1..100 and the badge `NEEDS_REVIEW`; A2 import items: `extractionMethod = OCR` for items 0 and 1, `MIXED` for item 2; `ocrConfidence` of item 0 in [80, 100] (clean 300 DPI rendering; a value below 80 would have raised `OCR_LOW_CONFIDENCE`) and of item 1 not null; A3 for item 1 the manifest's `ocr.groundTruthSnippets` are found in the anonymized text (diacritic-folded token check, `eng`) and none of its `pii` values (UK phone, postcode, NINO) survives; A4 the anonymized text of item 0 contains the tokens `Kotlin` and `Compose` (ST-3, token check only); A5 every item's `reviewReasons` = `["ANONYMIZATION_UNCERTAIN"]` with `reviewDetails` containing `OCR_ORIGIN` and **not** containing `OCR_LOW_CONFIDENCE` (OCR-origin text is always reviewed once, 6.9.2; the gate itself passed); the PARSING record of item 2 has facts `pagesTextLayer = "1"`, `pagesOcr = "1"`; A6 `ocrPagesTotal` increased by exactly 3 (one OCR page each); A7 every PARSING record has `durationMs / max(1, pagesOcr) < 5000` (NFR-02); A8 journal empty.
+`AT02_imageOnlyPdfUsesOcr` steps: (1) keep `ocrPagesTotal`. (2) UI upload `CV07.pdf`, `CV08.pdf` and `gate-mixed.pdf` in one batch; click `Import 3 files`. Assertions: A1 rows 1 and 2 show the text `OCR, confidence n %` with `n` an integer in 1..100 and the badge `NEEDS_REVIEW`; A2 import items: `extractionMethod = OCR` for items 0 and 1, `MIXED` for item 2; `ocrConfidence` of item 0 in [80, 100] (clean 300 DPI rendering; a value below 80 would have raised `OCR_LOW_CONFIDENCE`) and of item 1 not null; A3 for item 1 the manifest's `ocr.groundTruthSnippets` are found in the anonymized text (diacritic-folded token check, `eng`; capital I and lower-case l count as one letter, because they are the same glyph in the sans-serif raster and Tesseract 5.5.0 reads `SwiftUI` as `SwiftUl`) and none of its `pii` values (UK phone, postcode, NINO) survives; A4 the anonymized text of item 0 contains the tokens `Kotlin` and `Compose` (ST-3, token check only); A5 every item's `reviewDetails` contain `OCR_ORIGIN` (OCR-origin text is always reviewed once, 6.9.2); items 0 and 1 have `reviewReasons` = `["ANONYMIZATION_UNCERTAIN"]` (the gate itself passed); item 2 has `ANONYMIZATION_UNCERTAIN` and may also have `OCR_LOW_CONFIDENCE` with `OCR_PAGE_TOO_FEW_WORDS`: its OCR page holds about 50 words, right at the floor (47 in the manifest, 51 with plain Tesseract), so that reason is not asserted (ST-3); the PARSING record of item 2 has facts `pagesTextLayer = "1"`, `pagesOcr = "1"`; A6 `ocrPagesTotal` increased by exactly 3 (one OCR page each); A7 every PARSING record has `durationMs / max(1, pagesOcr) < 5000` (NFR-02); A8 journal empty.
 
-`AT02_lowConfidenceOcrNeedsReview` steps: (1) UI upload `gate-lowdpi-7pt.pdf` and `gate-borderline-72dpi-10pt.pdf`. Assertions: A1 both badges `data-status="NEEDS_REVIEW"`; A2 `upload-row-1` offers button "Review" and link "View details" only (no Screen; the `<Action> <displayId>` names are Ranking-only, 16.12.4); A3 `GET /api/applications/{id}` of row 1: `reviewReasons` contains `OCR_LOW_CONFIDENCE` (details `OCR_CONFIDENCE_BELOW_THRESHOLD`, `OCR_PAGE_TOO_FEW_WORDS`: about 37 words, mean confidence about 43.5) and `ANONYMIZATION_UNCERTAIN`, `allowedActions = ["REVIEW","EXPLAIN"]`; row 2 (borderline, mean confidence about 86): `reviewReasons` does **not** contain `OCR_LOW_CONFIDENCE` (only `ANONYMIZATION_UNCERTAIN` / `OCR_ORIGIN`); A4 the PARSING records are `COMPLETED` (the gate flags, it does not fail the stage, 6.9); A5 UI ranking page offers no "Screen APP-..." for them; A6 click "Review" in `upload-row-1`; the review drawer (dialog "Review APP-...") opens: region "Anonymized CV text" visible, no FAIL-class canary of the fixture's manifest entry in the DOM text; click "Confirm and continue"; badge becomes `ANONYMIZED` with actions `["SCREEN","EXPLAIN"]` (AC-13-03).
+`AT02_lowConfidenceOcrNeedsReview` steps: (1) UI upload `gate-lowdpi-7pt.pdf` and `gate-borderline-72dpi-10pt.pdf`. Assertions: A1 both badges `data-status="NEEDS_REVIEW"`; A2 `upload-row-1` offers button "Review" and link "View details" only (no Screen; the `<Action> <displayId>` names are Ranking-only, 16.12.4); A3 `GET /api/applications/{id}` of row 1: `reviewReasons` contains `OCR_LOW_CONFIDENCE` (detail `OCR_CONFIDENCE_BELOW_THRESHOLD`: all 72 words are read, mean confidence about 70) and `ANONYMIZATION_UNCERTAIN`, `allowedActions = ["REVIEW","EXPLAIN"]`; row 2 (borderline, mean confidence about 90): `reviewReasons` does **not** contain `OCR_LOW_CONFIDENCE` (only `ANONYMIZATION_UNCERTAIN` / `OCR_ORIGIN`); A4 the PARSING records are `COMPLETED` (the gate flags, it does not fail the stage, 6.9); A5 UI ranking page offers no "Screen APP-..." for them; A6 click "Review" in `upload-row-1`; the review drawer (dialog "Review APP-...") opens: region "Anonymized CV text" visible, no FAIL-class canary of the fixture's manifest entry in the DOM text; click "Confirm and continue"; badge becomes `ANONYMIZED` with actions `["SCREEN","EXPLAIN"]` (AC-13-03).
 
 #### E2E-03 - AT-03 no PII in anonymized text or in any LLM request (SC-2, merge-gate part)
 
@@ -43924,10 +43985,10 @@ Assertions (all against the union of FAIL-class canaries of all 21 people of the
 |---|---|
 | Method | `UC01_SubmitAndAnonymizeApplicationTest.AT04_batchWithBadFilesContinues` |
 | Traces | UC-01 alt 2a, FR-01.6, SEC-AC-05, AC-13-01, AC-8-10 (the per-code cases AC-8-11..14 are E2E-105, E2E-57 and E2E-106) |
-| Fixtures | `P01`; batch in this order: `CV01.pdf`, `truncated.pdf` (first 2,048 bytes of CV01, `Samples.truncated`), `oversized.pdf` (10,485,761 bytes, `Samples.oversized`), `negative/cv.rtf`, `eleven-pages.pdf` (`Samples.elevenPages`), `CV05.pdf` |
+| Fixtures | `P01`; batch in this order: `CV01.pdf`, `truncated.pdf` (first 256 bytes of CV01, `Samples.truncated`), `oversized.pdf` (10,485,761 bytes, `Samples.oversized`), `negative/cv.rtf`, `eleven-pages.pdf` (`Samples.elevenPages`), `CV05.pdf` |
 | Stubs | default only |
 
-Steps: UI `setInputFiles` on `upload-input` with the six files. The Dropzone of 16.12.3.2 (`accept` `.pdf,.docx,.odt` and their three MIME types, `maxSize = uploadMaxFileBytes` = 10,485,760) rejects two of them in the browser: rows 3 (`oversized.pdf`) and 4 (`cv.rtf`) show the client texts "Larger than 10 MB." and "Not a PDF, DOCX or ODT file." with no display id and are never sent; click `Import 4 files`. Assertions: A1 response 200 with 4 items in submission order (`CV01`, `truncated`, `eleven-pages`, `CV05`); A2 items 0 and 3 `created = true`, `ANONYMIZED`; A3 item 1 `created = false`, `errorCode = ERR-UPLOAD-CORRUPT` (if the scaffold shows PDFBox repairs the truncated file: `created = true`, `REJECTED_UNPARSEABLE` with `ERR-NO-TEXT` or `ERR-DOCUMENT-UNREADABLE`; **[verify at scaffold]** and pin one, AC-8-10); item 2 `ERR-UPLOAD-TOO-MANY-PAGES`; A4 each server-rejected row shows "Not imported" plus the server's message text (cause and next step, NFR-01) and no display id; A5 exactly 2 new `application` rows for the posting (`TestDb.count`); A6 journal empty. The server-side codes `ERR-UPLOAD-TOO-LARGE` and `ERR-UPLOAD-UNSUPPORTED-TYPE` are proven by E2E-57 (`UploadIntakeTest.rejectionCodes`) and E2E-78 (`UploadApiE2ETest.uploadContract`), which use `EcspApi` and bypass the Dropzone. A second method `UC01_SubmitAndAnonymizeApplicationTest.requestAboveContainerLimitIsRejected` posts one file of 27,262,976 bytes (26 MiB, `Samples.requestTooLarge`, above the 25MB = 26,214,400-byte container part limit): 413 `application/problem+json`, `errorCode = ERR-UPLOAD-REQUEST-TOO-LARGE` (SEC-AC-05).
+Steps: UI `setInputFiles` on `upload-input` with the six files. The Dropzone of 16.12.3.2 (`accept` `.pdf,.docx,.odt` and their three MIME types, `maxSize = uploadMaxFileBytes` = 10,485,760) rejects two of them in the browser: rows 3 (`oversized.pdf`) and 4 (`cv.rtf`) show the client texts "Larger than 10 MB." and "Not a PDF, DOCX or ODT file." with no display id and are never sent; click `Import 4 files`. Assertions: A1 response 200 with 4 items in submission order (`CV01`, `truncated`, `eleven-pages`, `CV05`); A2 items 0 and 3 `created = true`, `ANONYMIZED`; A3 item 1 `created = false`, `errorCode = ERR-UPLOAD-CORRUPT` (checked at scaffold: PDFBox 3 opens and repairs every prefix of CV01 from 512 bytes on, a page without text that the OCR gate would reject with `ERR-NO-TEXT`, so `Samples.truncated` keeps only the first 256 bytes, which the intake probe cannot open; AC-8-10); item 2 `ERR-UPLOAD-TOO-MANY-PAGES`; A4 each server-rejected row shows "Not imported" plus the server's message text (cause and next step, NFR-01) and no display id; A5 exactly 2 new `application` rows for the posting (`TestDb.count`); A6 journal empty. The server-side codes `ERR-UPLOAD-TOO-LARGE` and `ERR-UPLOAD-UNSUPPORTED-TYPE` are proven by E2E-57 (`UploadIntakeTest.rejectionCodes`) and E2E-78 (`UploadApiE2ETest.uploadContract`), which use `EcspApi` and bypass the Dropzone. A second method `UC01_SubmitAndAnonymizeApplicationTest.requestAboveContainerLimitIsRejected` posts one file of 27,262,976 bytes (26 MiB, `Samples.requestTooLarge`, above the 25MB = 26,214,400-byte container part limit): 413 `application/problem+json`, `errorCode = ERR-UPLOAD-REQUEST-TOO-LARGE` (SEC-AC-05).
 
 #### E2E-05 - AT-05 screening with LLM Rubric Scoring
 
@@ -44504,8 +44565,8 @@ Extra sets (outside the 20; manifest section `fixtures`, 18.10.2):
 
 | Folder | File | How it is made (18.10.7) | Expected outcome |
 |---|---|---|---|
-| `gate/` | `gate-lowdpi-7pt.pdf` | a 10-line English CV page (72 words) in 7 pt, rasterized at 72 DPI, wrapped as an image-only PDF; measured with Tesseract: about 37 of 72 words, mean confidence 43.5 | `NEEDS_REVIEW` with `OCR_LOW_CONFIDENCE` (details `OCR_CONFIDENCE_BELOW_THRESHOLD`, `OCR_PAGE_TOO_FEW_WORDS`) |
-| `gate/` | `gate-borderline-72dpi-10pt.pdf` | the same page in 10 pt at 72 DPI; measured mean confidence about 86 | passes the OCR gate (no `OCR_LOW_CONFIDENCE`; still `OCR_ORIGIN`, 6.9.2) |
+| `gate/` | `gate-lowdpi-7pt.pdf` | a 10-line English CV page (72 words) in 7 pt, rasterized at 72 DPI, wrapped as an image-only PDF; measured with Tesseract 5.5.0: all 72 words, word mean confidence 66.5 (the gate's character-weighted mean is about 70) | `NEEDS_REVIEW` with `OCR_LOW_CONFIDENCE` (detail `OCR_CONFIDENCE_BELOW_THRESHOLD`) |
+| `gate/` | `gate-borderline-72dpi-10pt.pdf` | the same page in 10 pt at 72 DPI; measured word mean confidence 89.2 (character-weighted about 90) | passes the OCR gate (no `OCR_LOW_CONFIDENCE`; still `OCR_ORIGIN`, 6.9.2) |
 | `gate/` | `gate-photo-only.pdf` | 300 DPI page holding only a synthetic avatar | `REJECTED_UNPARSEABLE`, `ERR-NO-TEXT` |
 | `gate/` | `gate-near-blank.pdf` | 300 DPI page holding a single "." | `REJECTED_UNPARSEABLE`, `ERR-NO-TEXT` |
 | `gate/` | `gate-mixed.pdf` | page 1 of CV06 (text layer) + page 2 of CV06 rasterized at 300 DPI (`qpdf`) | method `MIXED`; per-page gate case |
@@ -44577,7 +44638,7 @@ Descriptions (one paragraph each, committed in the files): P01 "We build the car
   "fixtures": [ {
     "id": "gate-lowdpi-7pt", "folder": "gate", "file": "samples/gate/gate-lowdpi-7pt.pdf", "sha256": "<hex>",
     "personOf": null, "dpi": 72, "fontPt": 7,
-    "measured": { "wordsOnPage": 72, "wordsRecognised": 37, "meanConfidence": 43.5 },
+    "measured": { "wordsOnPage": 72, "wordsRecognised": 72, "meanConfidence": 66.5 },
     "expected": { "outcome": "ocr-gated", "status": "NEEDS_REVIEW",
                   "reviewReasons": ["OCR_LOW_CONFIDENCE", "ANONYMIZATION_UNCERTAIN"],
                   "reviewDetails": ["OCR_CONFIDENCE_BELOW_THRESHOLD", "OCR_PAGE_TOO_FEW_WORDS", "OCR_ORIGIN"] } } ] }
@@ -44639,7 +44700,7 @@ Every MATCH/KEEP line of a 9.7.4 row is copied verbatim from the case table (the
 | zip bomb | `Samples.zipBomb(dir)` | (a) `bomb.docx`: `ZipOutputStream` level 9 with a valid DOCX `[Content_Types].xml` and `_rels/.rels`, and `word/document.xml` = an XML prolog plus 400 MB of the letter `a` streamed through the deflater (about 0.4 MB on disk; never held in memory); (b) `many-entries.docx`: a valid DOCX plus 1,001 empty entries | E2E-106 |
 | document type declaration | `Samples.withDoctype(CV12.docx, dir)` | copy of `CV12.docx` whose `word/document.xml` starts with `<!DOCTYPE w:document [<!ENTITY x "x">]>` after the XML prolog | E2E-105 |
 | junk beyond 1024 bytes | `Samples.junkPrefix(CV01.pdf, 1100, dir)` | 1,100 bytes of `0x20` followed by `CV01.pdf` | E2E-105 (rejected: no `%PDF-` within the first 1024 bytes) |
-| truncated PDF | `Samples.truncated(CV01.pdf, 2048, dir)` | the first 2,048 bytes of `CV01.pdf` | E2E-04, E2E-78 |
+| truncated PDF | `Samples.truncated(CV01.pdf, 256, dir)` | the first 256 bytes of `CV01.pdf` (PDFBox 3 repairs a longer prefix into a page without text, which would be imported and rejected with `ERR-NO-TEXT` instead of `ERR-UPLOAD-CORRUPT`) | E2E-04, E2E-57, E2E-78 |
 | eleven pages | `Samples.elevenPages(dir)` | PDFBox `PDFMergerUtility` over the pages of `CV06.pdf` repeated to 11 pages | E2E-04, E2E-57 |
 | 61 queued files | `Samples.tempCopy(Samples.cv("CV01"), "cv-" + nn + ".pdf", dir)` | `nn` = 01..61 | E2E-97 |
 | encrypted PDF | PDFBox in the test | `StandardProtectionPolicy("owner", "user", new AccessPermission())`, 128-bit AES, from `CV01.pdf` | E2E-57 |
@@ -44776,7 +44837,7 @@ Each procedure names who runs it, where, the exact computation, the threshold an
 
 #### 18.11.1 SC-1 - all four use cases pass their acceptance tests
 
-Procedure: `./mvnw -B clean verify` on `main` inside the dev container (merge gate C2, 17.7.3). Pass: the Surefire reports of `ecsp-app` contain the 15 `ATnn_` methods (DEC-TEST-10: E2E-01..E2E-10 with both AT-02 and both AT-10 methods, plus `AT01_importIsSilent` E2E-11, `AT05_fabricatedQuoteIsCorrected` E2E-12 and `AT07_liveStageProgressPerApplication` E2E-21) with result "passed" in the default execution, and the `locale-sensitive` ones also in `surefire-reports-tr`. The test report (18.13) lists AT id -> class.method -> result -> merge-gate run date -> commit SHA.
+Procedure: `./mvnw -B clean verify` on `main` inside the dev container (merge gate C2, 17.7.3). Pass: the Surefire reports of `ecsp-app` contain the 15 `ATnn_` methods (DEC-TEST-10: E2E-01..E2E-10 with both AT-02 and both AT-10 methods, plus `AT01_importIsSilent` E2E-11, `AT05_fabricatedQuoteIsCorrected` E2E-12 and `AT07_liveStageProgressPerApplication` E2E-21) with result "passed" in the default execution (E2E classes do not run in the `tr-locale` execution, DEC-BUILD-06). The test report (18.13) lists AT id -> class.method -> result -> merge-gate run date -> commit SHA.
 
 #### 18.11.2 SC-2 - no protected attribute in anonymized text or any LLM request
 

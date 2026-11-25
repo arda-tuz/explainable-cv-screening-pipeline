@@ -23,6 +23,64 @@ public record Lexicon(
 
   public static final int MAX_ENTRY_CHARS = 60;
 
+  /**
+   * US state codes: "Austin, TX" names a city, not a person (9.10.3). MA, MD, ME, MS, PA and DC are left out, because
+   * after a name they are degrees or titles ("Hill Smith, MD").
+   */
+  private static final Set<String> US_STATE_CODES =
+      Set.of(
+          "AL", "AK", "AZ", "AR", "CA", "CO", "CT", "DE", "FL", "GA", "HI", "ID", "IL", "IN", "IA",
+          "KS", "KY", "LA", "MI", "MN", "MO", "MT", "NE", "NV", "NH", "NJ", "NM", "NY", "NC", "ND",
+          "OH", "OK", "OR", "RI", "SC", "SD", "TN", "TX", "UT", "VT", "VA", "WA", "WV", "WI", "WY");
+
+  /**
+   * Two-word US city names whose words are on the name lists ("San Antonio", "New York"), folded. A closed list: a
+   * person's name before a state code ("Hui Liu, TX") must stay a name.
+   */
+  private static final Set<String> US_CITIES =
+      Set.of(
+          "new york",
+          "los angeles",
+          "san antonio",
+          "san diego",
+          "san jose",
+          "san francisco",
+          "fort worth",
+          "las vegas",
+          "santa clara",
+          "santa monica",
+          "santa barbara",
+          "saint paul",
+          "new orleans",
+          "kansas city",
+          "oklahoma city",
+          "jersey city",
+          "long beach",
+          "el paso",
+          "palo alto",
+          "mountain view",
+          "ann arbor",
+          "grand rapids",
+          "little rock",
+          "baton rouge",
+          "fort lauderdale",
+          "colorado springs",
+          "des moines",
+          "virginia beach");
+
+  /** True for a folded two-word US city name of the closed list ("san antonio"). */
+  public static boolean isUsCity(String foldedPair) {
+    return US_CITIES.contains(foldedPair);
+  }
+
+  /** True when a comma, one space and a US state code that ends the word start at {@code at} (", TX"). */
+  public static boolean stateCodeAt(String text, int at) {
+    return text.startsWith(", ", at)
+        && at + 4 <= text.length()
+        && US_STATE_CODES.contains(text.substring(at + 2, at + 4))
+        && (at + 4 == text.length() || !Character.isLetter(text.charAt(at + 4)));
+  }
+
   public Lexicon {
     firstNames = Set.copyOf(firstNames);
     surnames = Set.copyOf(surnames);
