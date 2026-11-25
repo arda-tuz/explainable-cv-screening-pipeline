@@ -266,9 +266,13 @@ class ApiKeyLeakTest extends E2ETestBase {
       assertThat(harText.contains(u.substring(0, u.lastIndexOf(' ')).replace("\"", "\\\"")))
           .as("response %s recorded in the HAR file", u)
           .isTrue();
-    apiBodies.add(api.application(id).toString());
-    apiBodies.add(api.explanation(id).toString());
-    apiBodies.add(api.ranking(postingId).toString());
+    for (String path :
+        List.of(
+            "/api/applications/" + id,
+            "/api/applications/" + id + "/explanation",
+            "/api/postings/" + postingId + "/ranking",
+            "/api/system/info"))
+      apiBodies.add(withHeaders(path)); // headers and body of the API answers of the run
     assertNoMarker("EcspApi answers", String.join("\n", apiBodies));
     assertNoMarker("ranking export", rankingExport + api.exportRanking(postingId));
     assertNoMarker("explanation export", explanationExport + api.exportExplanation(id));
@@ -344,6 +348,20 @@ class ApiKeyLeakTest extends E2ETestBase {
   }
 
   // ---- helpers ------------------------------------------------------------------------------
+
+  /** Status, every header and the body of {@code GET path}, with the bearer header. */
+  private String withHeaders(String path) {
+    APIResponse r =
+        page.request()
+            .get(
+                path,
+                com.microsoft.playwright.options.RequestOptions.create()
+                    .setHeader("Authorization", "Bearer " + TOKEN));
+    assertThat(r.status()).as(path).isEqualTo(200);
+    StringBuilder b = new StringBuilder(path).append(' ').append(r.status()).append('\n');
+    r.headersArray().forEach(h -> b.append(h.name).append(": ").append(h.value).append('\n'));
+    return b.append(r.text()).toString();
+  }
 
   private static void assertNoMarker(String channel, String text) {
     assertThat(text.contains(MARKER) || text.contains(TAIL)).as("marker in " + channel).isFalse();
