@@ -136,6 +136,14 @@ def ordered_sections(cv):
     return [], order
 
 
+def name_line(cv):
+    """The candidate's name as the first line of the page, unless the headline or the page header already shows it."""
+    doc = cv["document"]
+    name = cv["pii"]["fullName"]
+    shown = [doc["headline"]] + list(doc.get("headerLines") or []) + list(doc["contact"])
+    return None if any(name in line for line in shown) else name
+
+
 def top_lines(cv):
     """Contact and personal lines of the top block; header rows keep their header lines only in the header."""
     doc = cv["document"]
@@ -162,6 +170,7 @@ CSS = """
 * { box-sizing: border-box; }
 body { font-family: 'DejaVu Sans', sans-serif; font-size: 9.4pt; line-height: 1.32; color: #1d1d1d; margin: 0; }
 h1 { font-size: 17pt; margin: 0 0 1.5mm 0; }
+.headline { font-size: 12pt; font-weight: bold; margin: 0 0 1.5mm 0; }
 h2 { font-size: 11pt; margin: 3.2mm 0 1.2mm 0; padding-bottom: 0.6mm; border-bottom: 0.4pt solid #888; }
 p { margin: 0 0 1.2mm 0; }
 .contact p { margin: 0; font-size: 8.6pt; }
@@ -226,7 +235,12 @@ def render_html(cv, avatar):
     if cv["photo"]["present"]:
         b64 = base64.b64encode(avatar).decode("ascii")
         top.append(f'<img class="photo" alt="{esc(cv["photo"]["altText"])}" src="data:image/png;base64,{b64}">')
-    top.append(f"<h1>{esc(doc['headline'])}</h1>")
+    name = name_line(cv)
+    if name:
+        top.append(f"<h1>{esc(name)}</h1>")
+        top.append(f'<p class="headline">{esc(doc["headline"])}</p>')
+    else:
+        top.append(f"<h1>{esc(doc['headline'])}</h1>")
     top.append('<div class="contact">' + "".join(f"<p>{esc(t)}</p>" for t in top_lines(cv)) + "</div>")
     main_html = "\n".join(html_section(k, h, cv, breaks) for k, h in main)
     if cv["layout"] == "sidebar-grid":
@@ -363,7 +377,12 @@ def render_fodt(cv, avatar):
                     'text:anchor-type="as-char" svg:width="2.6cm" svg:height="2.6cm" draw:z-index="1">'
                     f'<draw:image><office:binary-data>{b64}</office:binary-data></draw:image>'
                     f'<svg:title>{alt}</svg:title><svg:desc>{alt}</svg:desc></draw:frame></text:p>')
-    body.append(f'<text:p text:style-name="Title">{x(doc["headline"])}</text:p>')
+    name = name_line(cv)
+    if name:
+        body.append(f'<text:p text:style-name="Title">{x(name)}</text:p>')
+        body.append(f'<text:p text:style-name="EntryTitle">{x(doc["headline"])}</text:p>')
+    else:
+        body.append(f'<text:p text:style-name="Title">{x(doc["headline"])}</text:p>')
     body += [f'<text:p text:style-name="Contact">{x(t)}</text:p>' for t in top_lines(cv)]
 
     main_paras = [p for k, h in main for p in fodt_paragraphs(k, h, cv, breaks)]
