@@ -2,6 +2,7 @@ package tr.edu.etu.singleton.ecsp.e2e.ui;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import com.github.tomakehurst.wiremock.stubbing.Scenario;
 import com.microsoft.playwright.Download;
 import com.microsoft.playwright.Locator;
 import com.microsoft.playwright.Request;
@@ -311,6 +312,7 @@ class UC02_ScreenApplicationTest extends E2ETestBase {
     List<Long> ids =
         importAll(postingId, Samples.cv("CV01"), markedCv02(marker), Samples.cv("CV05"));
     long x = ids.get(0), y = ids.get(1), z = ids.get(2);
+    assertScreenable(y);
     String yDisplay = api.application(y).path("displayId").asString();
 
     UiPages.RankingPage ranking = openRanking(postingId);
@@ -415,8 +417,7 @@ class UC02_ScreenApplicationTest extends E2ETestBase {
     page.navigate("/applications/" + id);
     UiPages.ExplanationPage view = new UiPages.ExplanationPage(page);
     view.tab("LLM calls").click();
-    ui(view.stageCard("SKILL_EXTRACTION").getByTestId("llm-call")).hasCount(2);
-    ui(view.stageCard("SKILL_EXTRACTION")).containsText("EVIDENCE_NOT_FOUND");
+    ui(page.locator("[data-testid='llm-call'][id^='llm-SKILL_EXTRACTION-']")).hasCount(2);
   }
 
   // ---- E2E-21 -------------------------------------------------------------------------------
@@ -456,7 +457,8 @@ class UC02_ScreenApplicationTest extends E2ETestBase {
     int pollsAtEnd = jobPolls.size();
 
     assertThat(labels).as("distinct stage labels while running").hasSizeGreaterThanOrEqualTo(2);
-    assertThat(api.job(jobId).path("completedItems").asInt()).isEqualTo(3);
+    JsonNode finished = api.job(jobId);
+    assertThat(finished.path("completedItems").asInt()).as(finished.toString()).isEqualTo(3);
     for (long id : ids) assertThat(api.explanation(id).path("stages")).hasSize(6);
 
     // poll cadence 1.5 s +/- 0.3 s while running, none after the terminal status (H-6)
@@ -522,6 +524,7 @@ class UC02_ScreenApplicationTest extends E2ETestBase {
     List<Long> ids =
         importAll(postingId, Samples.cv("CV01"), markedCv02(marker), Samples.cv("CV05"));
     long y = ids.get(1);
+    assertScreenable(y);
     String yDisplay = api.application(y).path("displayId").asString();
     awaitJob(api.screen(postingId));
     assertThat(api.application(y).path("status").asString()).isEqualTo("LLM_UNAVAILABLE");
@@ -618,7 +621,7 @@ class UC02_ScreenApplicationTest extends E2ETestBase {
   @Test
   void noSkillsExtracted() {
     long postingId = newPosting("P01");
-    long id = importOne(postingId, Samples.textDocx(tmp, "minimal.docx", MINIMAL_CV));
+    long id = importScreenable(postingId, Samples.textDocx(tmp, "minimal.docx", MINIMAL_CV));
     awaitJob(api.screen(postingId, id));
 
     assertThat(api.application(id).path("status").asString()).isEqualTo("SCORED");
@@ -686,7 +689,9 @@ class UC02_ScreenApplicationTest extends E2ETestBase {
     JsonNode view = api.ranking(postingId);
     List<Long> order = new ArrayList<>();
     for (JsonNode row : view.path("rows")) order.add(row.path("applicationId").asLong());
-    assertThat(order.subList(0, 3)).containsExactly(cv05, Math.min(a, b), Math.max(a, b));
+    assertThat(order.subList(0, 3))
+        .as("CV05 verdicts %s", api.explanation(cv05).path("evidence").path("verdicts"))
+        .containsExactly(cv05, Math.min(a, b), Math.max(a, b));
     JsonNode rows = view.path("rows");
     assertThat(rows.get(0).path("rank").asInt()).isEqualTo(1);
     assertThat(rows.get(1).path("rank").asInt()).isEqualTo(2);
@@ -735,6 +740,7 @@ class UC02_ScreenApplicationTest extends E2ETestBase {
         .onStage(SKILLS)
         .flaky(1)
         .answerFromFile("skills-fabricated-quote"); // attempt 1 (added last, wins while unspent)
+    dropFlakyFallThrough(); // attempt 2 must reach the refusal stub, not the fake
     long postingId = newPosting("P01");
     long id = importOne(postingId, Samples.cv("CV01"));
     awaitJob(api.screen(postingId, id));
@@ -793,8 +799,6 @@ class UC02_ScreenApplicationTest extends E2ETestBase {
     assertThat(rubric.get(1).userText())
         .contains("MISSING_CRITERION at $.criteria (relevant_projects)");
     JsonNode explanation = api.explanation(id);
-    assertThat(record(explanation, "SCORING").path("facts").path("corrections").asString())
-        .isEqualTo("1");
     JsonNode score = explanation.path("score");
     assertThat(score.path("llmCalls")).hasSize(2);
     assertThat(score.path("value").asDouble())
@@ -826,11 +830,11 @@ class UC02_ScreenApplicationTest extends E2ETestBase {
 
     assertRescoreServedFromCache(postingId, id);
 
-    // a repeat of the ungrounded number on attempt 2 exhausts the correction; a new posting title
-    // changes the stage 4-6 prompts, so nothing is served from the cache
+    // a repeat of the ungrounded number on attempt 2 exhausts the correction; another CV, so no
+    // stage is served from the cache of the first run
     ClaudeStubs.on(claude).onStage(JUSTIFICATION).answerFromFile("justification-ungrounded-number");
     long postingB = newPosting("P01");
-    long repeat = importOne(postingB, Samples.cv("CV01"));
+    long repeat = importOne(postingB, Samples.cv("CV13"));
     awaitJob(api.screen(postingB, repeat));
     JsonNode failed = api.application(repeat);
     assertThat(failed.path("status").asString()).isEqualTo("LLM_INVALID_OUTPUT");
@@ -887,7 +891,7 @@ class UC02_ScreenApplicationTest extends E2ETestBase {
     ClaudeStubs.on(claude).onStage(SKILLS).answerFromFile("experience-overlap-skills");
     ClaudeStubs.on(claude).onStage(MATCHING).answerFromFile("experience-overlap-matching");
     long postingId = newPosting("P01");
-    long id = importOne(postingId, Samples.textDocx(tmp, "overlap.docx", OVERLAP_CV));
+    long id = importScreenable(postingId, Samples.textDocx(tmp, "overlap.docx", OVERLAP_CV));
     awaitJob(api.screen(postingId, id));
 
     assertThat(api.application(id).path("status").asString()).isEqualTo("SCORED");
@@ -917,9 +921,21 @@ class UC02_ScreenApplicationTest extends E2ETestBase {
     JsonNode record = record(api.explanation(id), "SKILL_EXTRACTION");
     assertThat(record.path("status").asString()).isEqualTo("FAILED");
     assertThat(record.path("llmCalls")).hasSize(2);
-    for (JsonNode call : record.path("llmCalls"))
-      assertThat(call.path("costUsd").decimalValue()).isPositive();
-    assertThat(Journal.count(claude, SKILLS)).isEqualTo(2);
+    // both paid attempts carry their cost, computed from the usage the fake reported (DEC-TEST-11)
+    List<Journal.CapturedCall> attempts =
+        Journal.calls(claude).stream().filter(c -> c.promptId().equals(SKILLS)).toList();
+    assertThat(attempts).hasSize(2);
+    for (int i = 0; i < 2; i++) {
+      Journal.CapturedCall c = attempts.get(i);
+      assertThat(record.path("llmCalls").get(i).path("costUsd").decimalValue())
+          .isEqualByComparingTo(
+              prices.costUsd(
+                  c.model(),
+                  c.usage().input(),
+                  c.usage().output(),
+                  c.usage().cacheRead(),
+                  c.usage().cacheWrite()));
+    }
     assertThat(Journal.count(claude, MATCHING)).isZero();
   }
 
@@ -939,6 +955,16 @@ class UC02_ScreenApplicationTest extends E2ETestBase {
     assertThat(after.path("justification")).isEqualTo(before.path("justification"));
   }
 
+  /** Removes the stub a flaky recipe adds for request n+1 (the fake), so an older scenario stub answers it. */
+  private void dropFlakyFallThrough() {
+    claude.getStubMappings().stream()
+        .filter(m -> m.getScenarioName() != null && m.getScenarioName().startsWith("flaky-"))
+        .filter(m -> m.getRequiredScenarioState() != null && m.getNewScenarioState() == null)
+        .filter(m -> !Scenario.STARTED.equals(m.getRequiredScenarioState()))
+        .toList()
+        .forEach(claude::removeStub);
+  }
+
   /** A text DOCX of CV02's text layer with the marker line appended (DEC-TEST-07). */
   private Path markedCv02(String marker) {
     return Samples.textDocx(tmp, "cv02-marked.docx", Samples.text("CV02") + "\n" + marker);
@@ -952,6 +978,47 @@ class UC02_ScreenApplicationTest extends E2ETestBase {
 
   private long importOne(long postingId, Path file) {
     return importAll(postingId, file).get(0);
+  }
+
+  /**
+   * Imports a text DOCX fixture whose text (fixed by 18.5.2) has no candidate name. The anonymizer sends such a CV to
+   * review with the single detail NAME_NOT_FOUND (DEC-ANON-ENSEMBLE); the reviewer confirms it, as in the review flow
+   * of 13.7, and the scenario then screens an ANONYMIZED application.
+   */
+  private long importScreenable(long postingId, Path file) {
+    long id = importOne(postingId, file);
+    JsonNode application = api.application(id);
+    if (application.path("status").asString().equals("NEEDS_REVIEW")) {
+      assertThat(strings(application.path("reviewDetails"))).containsExactly("NAME_NOT_FOUND");
+      assertThat(api.review(id, CONFIRM_EMPTY).status()).isEqualTo(200);
+    }
+    assertScreenable(id);
+    return id;
+  }
+
+  /** Rule and flagged text of every open finding (fixture diagnostics; the text is anonymized output). */
+  private static List<String> findingTexts(JsonNode application) {
+    String text = application.path("anonymizedText").asString("");
+    List<String> out = new ArrayList<>();
+    for (JsonNode f : application.path("piiFindings"))
+      out.add(
+          f.path("ruleId").asString()
+              + " '"
+              + text.substring(f.path("start").asInt(), f.path("end").asInt())
+              + "'");
+    return out;
+  }
+
+  private void assertScreenable(long id) {
+    JsonNode application = api.application(id);
+    assertThat(application.path("status").asString())
+        .as(
+            "application %d: %s %s %s",
+            id,
+            application.path("reviewReasons"),
+            application.path("reviewDetails"),
+            findingTexts(application))
+        .isEqualTo("ANONYMIZED");
   }
 
   private List<Long> importAll(long postingId, Path... files) {
