@@ -356,8 +356,9 @@ public final class MarkdownExporter {
     return r.toString();
   }
 
+  /** One output line; never ends with a blank (14.10.1), even when an escaped value is empty. */
   private static void line(StringBuilder b, String text) {
-    b.append(text).append('\n');
+    b.append(text.stripTrailing()).append('\n');
   }
 
   private static String one(double v) {

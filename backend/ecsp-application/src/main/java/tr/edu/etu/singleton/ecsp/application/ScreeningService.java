@@ -453,15 +453,14 @@ public final class ScreeningService {
     return result;
   }
 
-  // ================================================================ exports (F18)
+  // ================================================================ exports (F17, F18) and system
+  // info (F19)
 
   public String exportExplanationMarkdown(ApplicationId id) {
     Objects.requireNonNull(id);
     Instant now = clock.instant();
     return tx.readOnly(() -> markdown.explanation(explanations.assemble(id), now));
   }
-
-  // ================================================================ system info (F19)
 
   public SystemInfoView systemInfo() {
     SystemFacts f = systemFacts;
@@ -498,6 +497,44 @@ public final class ScreeningService {
   }
 
   // ================================================================ private helpers
+
+  /**
+   * UC-04 what-if input (7.6.2): requireAllowed(WHAT_IF) BEFORE anything else is loaded (409 first). The sandbox
+   * repeats the same check as its guard 1 (7.6.2) on the loaded lifecycle; the duplicate is deliberate and harmless.
+   * A posting that gained a requirement after the official match is refused here (13.10): the replay from SCORING would
+   * meet a MatchResult without a verdict for it and fail with a generic ERR-INVARIANT.
+   */
+  private OfficialRun officialRun(ApplicationId id) {
+    ApplicationRecord rec = requireApplication(id);
+    ApplicationLifecycle lifecycle = rec.lifecycle();
+    lifecycle.requireAllowed(ApplicationAction.WHAT_IF); // SCORED only (T16)
+    JobPosting posting =
+        postings
+            .find(rec.postingId())
+            .orElseThrow(
+                () -> new IllegalStateException("ERR-POSTING-NOT-FOUND")); // FK guarantees it
+    ReadableTrail trail =
+        histories
+            .officialTrail(id)
+            .orElseThrow(() -> new IllegalStateException("ERR-RECORD-MISSING"));
+    ScreeningRun run =
+        histories
+            .officialRun(id)
+            .orElseThrow(() -> new IllegalStateException("ERR-RECORD-MISSING"));
+    CandidateProfile profile =
+        profiles
+            .profileOf(run.id())
+            .orElseThrow(() -> new IllegalStateException("ERR-PROFILE-MISSING"));
+    if (MatchCoverage.missesRequirement(
+        profile, posting)) // 13.10: a new requirement has no verdict
+    throw new SandboxRefusedException(
+          List.of(
+              Violation.of(
+                  MatchCoverage.ERROR,
+                  "requirements",
+                  "a requirement was added after this application was matched")));
+    return new OfficialRun(id, posting, trail, profile, lifecycle, rec.privacyScope());
+  }
 
   /** DEC-APP-08 / 9.17 step 4, shape checks that need no database read (422 before the transaction). */
   private static void requireWellFormed(ReviewDecision d) {
@@ -728,44 +765,6 @@ public final class ScreeningService {
 
   private JobPosting requirePosting(PostingId id) {
     return postings.find(id).orElseThrow(() -> new NotFoundException("ERR-POSTING-NOT-FOUND"));
-  }
-
-  /**
-   * UC-04 what-if input (7.6.2): requireAllowed(WHAT_IF) BEFORE anything else is loaded (409 first). The sandbox
-   * repeats the same check as its guard 1 (7.6.2) on the loaded lifecycle; the duplicate is deliberate and harmless.
-   * A posting that gained a requirement after the official match is refused here (13.10): the replay from SCORING would
-   * meet a MatchResult without a verdict for it and fail with a generic ERR-INVARIANT.
-   */
-  private OfficialRun officialRun(ApplicationId id) {
-    ApplicationRecord rec = requireApplication(id);
-    ApplicationLifecycle lifecycle = rec.lifecycle();
-    lifecycle.requireAllowed(ApplicationAction.WHAT_IF); // SCORED only (T16)
-    JobPosting posting =
-        postings
-            .find(rec.postingId())
-            .orElseThrow(
-                () -> new IllegalStateException("ERR-POSTING-NOT-FOUND")); // FK guarantees it
-    ReadableTrail trail =
-        histories
-            .officialTrail(id)
-            .orElseThrow(() -> new IllegalStateException("ERR-RECORD-MISSING"));
-    ScreeningRun run =
-        histories
-            .officialRun(id)
-            .orElseThrow(() -> new IllegalStateException("ERR-RECORD-MISSING"));
-    CandidateProfile profile =
-        profiles
-            .profileOf(run.id())
-            .orElseThrow(() -> new IllegalStateException("ERR-PROFILE-MISSING"));
-    if (MatchCoverage.missesRequirement(
-        profile, posting)) // 13.10: a new requirement has no verdict
-    throw new SandboxRefusedException(
-          List.of(
-              Violation.of(
-                  MatchCoverage.ERROR,
-                  "requirements",
-                  "a requirement was added after this application was matched")));
-    return new OfficialRun(id, posting, trail, profile, lifecycle, rec.privacyScope());
   }
 
   private ApplicationRecord requireApplication(ApplicationId id) {
