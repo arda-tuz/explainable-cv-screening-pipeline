@@ -212,8 +212,8 @@ class LlmFailurePolicyTest extends E2ETestBase {
 
           // (3) the uncached items: the first fails on the budget, the second is skipped
           JsonNode job = awaitJob(a, a.screen(postingId, cv02, cv05));
-          assertThat(job.path("failedItems").asInt()).isEqualTo(1);
-          assertThat(job.path("skippedItems").asInt()).isEqualTo(1);
+          assertThat(job.path("failedItems").asInt()).as(job.toString()).isEqualTo(1);
+          assertThat(job.path("skippedItems").asInt()).as(job.toString()).isEqualTo(1);
           JsonNode failed = a.application(cv02);
           assertThat(failed.path("status").asString()).isEqualTo("LLM_UNAVAILABLE");
           assertThat(failed.path("failure").path("errorCode").asString())
@@ -251,10 +251,10 @@ class LlmFailurePolicyTest extends E2ETestBase {
     JobAwaiter.awaitTerminal(api, blocker.jobId());
     JsonNode a = JobAwaiter.awaitTerminal(api, jobA.jobId());
     JsonNode b = JobAwaiter.awaitTerminal(api, jobB.jobId());
-    assertThat(a.path("succeededItems").asInt()).isEqualTo(1);
+    assertThat(a.path("succeededItems").asInt()).as(a.toString()).isEqualTo(1);
     assertThat(api.application(x).path("status").asString()).isEqualTo("SCORED");
-    assertThat(b.path("status").asString()).isEqualTo("COMPLETED");
-    assertThat(b.path("skippedItems").asInt()).isEqualTo(1);
+    assertThat(b.path("status").asString()).as(b.toString()).isEqualTo("COMPLETED");
+    assertThat(b.path("skippedItems").asInt()).as(b.toString()).isEqualTo(1);
     assertThat(itemErrorCodes(jdbc, jobB.jobId())).containsExactly("ERR-NOT-SCREENABLE");
     assertThat(
             jdbc.sql(
@@ -276,9 +276,11 @@ class LlmFailurePolicyTest extends E2ETestBase {
         importAll(api, postingId, Samples.cv("CV01"), Samples.cv("CV02"), Samples.cv("CV05"));
     JsonNode job = awaitJob(api, api.screen(postingId, ids.get(0), ids.get(1), ids.get(2)));
 
-    assertThat(job.path("status").asString()).isEqualTo("COMPLETED_WITH_FAILURES");
-    assertThat(job.path("failedItems").asInt()).isEqualTo(1);
-    assertThat(job.path("skippedItems").asInt()).isEqualTo(2);
+    assertThat(job.path("status").asString())
+        .as(job.toString())
+        .isEqualTo("COMPLETED_WITH_FAILURES");
+    assertThat(job.path("failedItems").asInt()).as(job.toString()).isEqualTo(1);
+    assertThat(job.path("skippedItems").asInt()).as(job.toString()).isEqualTo(2);
     assertThat(Journal.calls(claude)).hasSize(1);
     JsonNode first = api.application(ids.get(0));
     assertThat(first.path("status").asString()).isEqualTo("LLM_UNAVAILABLE");
