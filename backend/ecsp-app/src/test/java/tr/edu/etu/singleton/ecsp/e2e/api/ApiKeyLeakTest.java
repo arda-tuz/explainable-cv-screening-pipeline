@@ -99,19 +99,23 @@ class ApiKeyLeakTest extends E2ETestBase {
 
   @Test
   void keyLeavesOnlyInTheApiKeyHeader() throws IOException {
+    // the startup lines so far: no marker (an eager read that logged would show here)
+    assertNoMarker("log events up to the start", String.join("\n", logs.rawLines().toList()));
+
     // (1) lazy read (DEC-GW-15): with the file moved away the first real call fails without a
-    // request, so
-    // nothing was read at context start; a failed read is retried once the file is back
+    // request, so nothing was read at context start; a failed read is retried once it is back
     Path away = tmp.resolve("moved.apikey");
     Files.move(KEY_FILE, away);
-    long probePosting = newPosting("P01");
-    long probe = importOne(api, probePosting, Samples.cv("CV05"));
-    awaitJob(api, api.screen(probePosting, probe));
-    assertThat(api.application(probe).path("failure").path("errorCode").asString())
-        .isEqualTo("ERR-LLM-KEY-MISSING");
-    assertThat(Journal.calls(claude)).as("no request without a key").isEmpty();
-    Files.move(away, KEY_FILE);
-    logs.clear();
+    try {
+      long probePosting = newPosting("P01");
+      long probe = importOne(api, probePosting, Samples.cv("CV05"));
+      awaitJob(api, api.screen(probePosting, probe));
+      assertThat(api.application(probe).path("failure").path("errorCode").asString())
+          .isEqualTo("ERR-LLM-KEY-MISSING");
+      assertThat(Journal.calls(claude)).as("no request without a key").isEmpty();
+    } finally {
+      Files.move(away, KEY_FILE);
+    }
 
     // the UI flow with trace and HAR recording
     expectHttpErrors(404, 422);
@@ -121,8 +125,9 @@ class ApiKeyLeakTest extends E2ETestBase {
     List<String> responses = new CopyOnWriteArrayList<>();
     List<String> console = new CopyOnWriteArrayList<>();
     long postingId = newPosting("P01");
-    long id = importOne(api, postingId, Samples.cv("CV01"));
-    String displayId = api.application(id).path("displayId").asString();
+    List<String> apiBodies = new ArrayList<>(); // answers of the EcspApi calls of the run (A2)
+    long id;
+    String displayId;
     String rankingExport;
     String explanationExport;
     BrowserContext recorded = recordingContext(har);
@@ -135,6 +140,28 @@ class ApiKeyLeakTest extends E2ETestBase {
               console.add(m.text() + " @ " + (m.location() == null ? "" : m.location()));
           });
       ui.onResponse(r -> responses.add(capture(r)));
+
+      // import CV01 through the upload page
+      ui.navigate("/postings/" + postingId + "/upload");
+      UiPages.UploadPage upload = new UiPages.UploadPage(ui);
+      upload.input().setInputFiles(Samples.cv("CV01"));
+      Response imported =
+          ui.waitForResponse(
+              r -> r.url().endsWith("/api/postings/" + postingId + "/applications"),
+              () -> upload.importButton().click());
+      assertThat(imported.status()).isEqualTo(200);
+      id =
+          tools.jackson.databind.json.JsonMapper.builder()
+              .build()
+              .readTree(imported.text())
+              .path("items")
+              .get(0)
+              .path("applicationId")
+              .asLong();
+      JsonNode application = api.application(id);
+      apiBodies.add(application.toString());
+      assertThat(application.path("status").asString()).isEqualTo("ANONYMIZED");
+      displayId = application.path("displayId").asString();
 
       // screen it from the ranking page
       ui.navigate("/postings/" + postingId + "/ranking");
@@ -220,16 +247,17 @@ class ApiKeyLeakTest extends E2ETestBase {
     // A2: nowhere else
     assertNoMarker("log events", String.join("\n", logs.rawLines().toList()));
     assertNoMarker("API responses of the run", String.join("\n", responses));
+    apiBodies.add(api.application(id).toString());
+    apiBodies.add(api.explanation(id).toString());
+    apiBodies.add(api.ranking(postingId).toString());
+    assertNoMarker("EcspApi answers", String.join("\n", apiBodies));
     assertNoMarker("ranking export", rankingExport + api.exportRanking(postingId));
     assertNoMarker("explanation export", explanationExport + api.exportExplanation(id));
     assertNoMarker("database text columns", String.join("\n", db.allTextColumnValues()));
     assertNoMarker("system info", api.systemInfo().toString());
     assertNoMarker("Playwright trace", zipText(trace));
     assertNoMarker("HAR file", Files.readString(har, StandardCharsets.UTF_8));
-    for (Path s : screenshots)
-      assertNoMarker(
-          "screenshot " + s.getFileName(),
-          new String(Files.readAllBytes(s), StandardCharsets.ISO_8859_1));
+    // the full-page screenshots are images; their text is in the trace (DOM snapshots, above)
 
     // A3: a line with the key pattern, logged through the application logger, is masked by the log
     // layout

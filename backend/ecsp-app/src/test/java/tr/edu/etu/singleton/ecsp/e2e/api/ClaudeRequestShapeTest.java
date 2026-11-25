@@ -91,6 +91,8 @@ class ClaudeRequestShapeTest extends E2ETestBase {
     postingTexts.add(Postings.load("P01").description());
     List<String> prose = new ArrayList<>(proseLines(cv01));
     prose.addAll(proseLines(cv13));
+    for (long id : List.of(cv01, cv13))
+      prose.addAll(evidenceQuotes(api.explanation(id))); // AC-STG-9
 
     // (a) the request shape of every captured call
     for (Journal.CapturedCall c : calls) {
@@ -326,6 +328,17 @@ class ClaudeRequestShapeTest extends E2ETestBase {
     assertThat(ref.status()).as(ref.body().toString()).isEqualTo(202);
     JobAwaiter.awaitTerminal(api, ref.jobId());
     return id;
+  }
+
+  /** Every stored evidence quote of the report: skills, experience, education, projects, verdicts. */
+  private static List<String> evidenceQuotes(JsonNode report) {
+    List<String> quotes = new ArrayList<>();
+    for (String list : List.of("skills", "experience", "education", "projects", "verdicts"))
+      for (JsonNode item : report.path("evidence").path(list)) {
+        String quote = item.path("evidence").asString("");
+        if (!quote.isBlank()) quotes.add(quote);
+      }
+    return quotes;
   }
 
   /** Lines of the application's anonymized text that are long enough to count as CV prose. */

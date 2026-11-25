@@ -52,9 +52,6 @@ class MarkdownExportTest extends E2ETestBase {
               + "|Justification|LLM usage|Gaps|Ranking|Justifications"
               + "|\\d+\\. APP-\\d{6,} - \\d{1,3}\\.\\d");
 
-  /** The characters 14.10.2 escapes with a backslash. */
-  private static final String ESCAPED = "\\`*_[]<>|#&~";
-
   // ---- E2E-88 -------------------------------------------------------------------------------
 
   @Test
@@ -104,7 +101,7 @@ class MarkdownExportTest extends E2ETestBase {
 
   // ---- helpers ------------------------------------------------------------------------------
 
-  /** Every untrusted string is present in its escaped form and its special characters never appear unescaped. */
+  /** Every untrusted string is present in its 14.10.2 form; the strict parse below finds any markup it could start. */
   private static void assertEscaped(String channel, String markdown, List<String> untrusted) {
     for (String s : untrusted) {
       if (s == null || s.isBlank()) continue;
@@ -112,10 +109,6 @@ class MarkdownExportTest extends E2ETestBase {
       assertThat(markdown)
           .as("%s contains an untrusted string escaped (14.10.2)", channel)
           .contains(escaped);
-      if (s.chars().anyMatch(ch -> ESCAPED.indexOf(ch) >= 0) && !escaped.equals(s.strip()))
-        assertThat(markdown)
-            .as("%s never contains the untrusted string unescaped", channel)
-            .doesNotContain(s.strip());
     }
   }
 
@@ -190,9 +183,8 @@ class MarkdownExportTest extends E2ETestBase {
     List<String> out = new ArrayList<>();
     for (JsonNode s : report.path("stages"))
       if ("SCORING".equals(s.path("stage").asString()) && s.path("change").isObject())
-        // the export writes the StageSummaries sentence with the registry name; the API shows the
-        // label
-        // (DEC-API-13), so the sentence is rebuilt from the change
+        // the export writes the StageSummaries sentence with the registry name, the API the
+        // label (DEC-API-13): the sentence is rebuilt from the change
         out.add(
             "Score "
                 + String.format(
@@ -240,10 +232,14 @@ class MarkdownExportTest extends E2ETestBase {
     return line.replaceFirst("^(\\d+)([.)])", "$1\\\\$2");
   }
 
+  /** DB-AC-15: the raw export without its one table line whose first cell is {@code Generated}. */
   private static String withoutGenerated(String markdown) {
-    List<String> lines = new ArrayList<>(markdown.lines().toList());
-    assertThat(lines.removeIf(l -> l.startsWith("| Generated |"))).as("Generated line").isTrue();
-    return String.join("\n", lines);
+    java.util.regex.Matcher m =
+        java.util.regex.Pattern.compile("(?m)^\\| Generated \\|[^\n]*\n").matcher(markdown);
+    assertThat(m.find()).as("Generated line").isTrue();
+    String rest = markdown.substring(0, m.start()) + markdown.substring(m.end());
+    assertThat(m.find()).as("one Generated line").isFalse();
+    return rest;
   }
 
   private static void assertHeaders(APIResponse r, String fileName) {

@@ -24,7 +24,9 @@ import org.junit.jupiter.api.io.TempDir;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.Arguments;
 import org.junit.jupiter.params.provider.MethodSource;
+import org.springframework.beans.factory.annotation.Autowired;
 import tools.jackson.databind.JsonNode;
+import tr.edu.etu.singleton.ecsp.application.ScreeningService;
 import tr.edu.etu.singleton.ecsp.e2e.E2ETestBase;
 import tr.edu.etu.singleton.ecsp.e2e.support.Canary;
 import tr.edu.etu.singleton.ecsp.e2e.support.CanaryRegistry;
@@ -37,6 +39,7 @@ import tr.edu.etu.singleton.ecsp.e2e.support.PiiAssertions;
 import tr.edu.etu.singleton.ecsp.e2e.support.Samples;
 import tr.edu.etu.singleton.ecsp.e2e.support.TestDb;
 import tr.edu.etu.singleton.ecsp.e2e.support.UiPages;
+import tr.edu.etu.singleton.ecsp.kernel.ApplicationId;
 
 /**
  * Section 15 wire contract of the explanation endpoints (15.12, 18.5.5 E2E-48, 18.5.7 E2E-80, E2E-98, E2E-99): the
@@ -55,6 +58,8 @@ class ExplanationApiE2ETest extends E2ETestBase {
   /** AC-8-15: more than 40 letters and no skill, tool or requirement of P01 (the minimal DOCX of E2E-25). */
   private static final String MINIMAL_CV =
       "I enjoy hiking in the hills, reading long novels and cooking for my friends.";
+
+  @Autowired ScreeningService facade;
 
   @TempDir Path tmp;
 
@@ -78,6 +83,9 @@ class ExplanationApiE2ETest extends E2ETestBase {
     assertThat(first).contains(displayId);
     for (String stage : STAGES) assertThat(first).contains("| " + stage + " |");
     PiiAssertions.assertNoLeak("explanation export", first, canaries);
+    assertThat(withoutGenerated(facade.exportExplanationMarkdown(new ApplicationId(id))))
+        .as("AC-15-11: the body is the Facade output")
+        .isEqualTo(withoutGenerated(first));
     page.navigate("/applications/" + id);
     UiPages.ExplanationPage view = new UiPages.ExplanationPage(page);
     PlaywrightAssertions.assertThat(view.heading(displayId)).isVisible();
@@ -297,7 +305,8 @@ class ExplanationApiE2ETest extends E2ETestBase {
         .isEqualTo("Text extracted via the PDF text layer");
     assertThat(stage(a, "SCORING").path("summary").asString())
         .startsWith("Score ")
-        .endsWith(" by " + a.path("score").path("strategyLabel").asString());
+        .endsWith(" by " + a.path("score").path("strategyLabel").asString())
+        .endsWith(" by LLM Rubric Scoring"); // spec 2.33, DEC-API-13
 
     // (b) image-only PDF: OCR with its confidence
     JsonNode b = api.explanation(ocr);
@@ -398,11 +407,14 @@ class ExplanationApiE2ETest extends E2ETestBase {
     return n + " " + (n == 1 ? singular : plural);
   }
 
-  /** DB-AC-15: an export without its one table line whose first cell is {@code Generated}. */
+  /** DB-AC-15: the raw export without its one table line whose first cell is {@code Generated}. */
   private static String withoutGenerated(String markdown) {
-    List<String> lines = new ArrayList<>(markdown.lines().toList());
-    assertThat(lines.removeIf(l -> l.startsWith("| Generated |"))).as("Generated line").isTrue();
-    return String.join("\n", lines);
+    java.util.regex.Matcher m =
+        java.util.regex.Pattern.compile("(?m)^\\| Generated \\|[^\n]*\n").matcher(markdown);
+    assertThat(m.find()).as("Generated line").isTrue();
+    String rest = markdown.substring(0, m.start()) + markdown.substring(m.end());
+    assertThat(m.find()).as("one Generated line").isFalse();
+    return rest;
   }
 
   /** E2E-03 step 3: a NEEDS_REVIEW application is confirmed with no extra terms, acknowledging every finding. */

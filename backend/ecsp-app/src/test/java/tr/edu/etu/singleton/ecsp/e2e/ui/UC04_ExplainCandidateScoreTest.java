@@ -17,8 +17,6 @@ import java.util.ArrayList;
 import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
-import java.util.concurrent.CompletableFuture;
-import java.util.concurrent.TimeUnit;
 import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -167,13 +165,13 @@ class UC04_ExplainCandidateScoreTest extends E2ETestBase {
 
   @Test
   void AT10_redactedSummaryOnly() {
+    logs.clear(); // the log channel covers import, screening and the explanation
     long postingId = newPosting("P01");
     List<Long> ids = importAll(postingId, Samples.cv("CV13"), Samples.cv("CV12"));
     awaitJob(api.screen(postingId, ids.get(0), ids.get(1)));
     CanaryRegistry registry = CanaryRegistry.load();
     List<Canary> canaries = new ArrayList<>(registry.forCv("CV13"));
     canaries.addAll(registry.forCv("CV12"));
-    logs.clear();
 
     for (long id : ids) {
       assertThat(status(id)).isEqualTo("SCORED");
@@ -208,7 +206,11 @@ class UC04_ExplainCandidateScoreTest extends E2ETestBase {
                 new Locator.GetByRoleOptions().setName(java.util.regex.Pattern.compile("^Show")))
             .click();
       }
-      ui(view.snapshot("PARSING")).containsText("No text had been extracted yet.");
+      Locator parsing = view.snapshot("PARSING");
+      ui(parsing).containsText("No text had been extracted yet.");
+      ui(parsing).not().containsText("Sections present"); // nothing before stage 1
+      ui(parsing).not().containsText("Text extraction");
+      ui(parsing).not().containsText("Raw-text fingerprint");
       Locator anonymization = view.snapshot("ANONYMIZATION");
       for (String label :
           List.of("Sections present", "Text extraction", "OCR confidence", "Pages", "Images"))
@@ -217,8 +219,8 @@ class UC04_ExplainCandidateScoreTest extends E2ETestBase {
       assertThat(anonymization.innerText()).doesNotContain(hmac.substring(0, 13));
 
       // A3: no FAIL-class canary in the DOM, the JSON, the stored snapshots
-      // the UI's duration unit "ms" is not the title canary "Ms" (FOLD match): durations are
-      // removed first
+      // the UI's duration unit "ms" is not the title canary "Ms" (a case-insensitive token
+      // match): durations are removed first
       PiiAssertions.assertNoLeak(
           "explanation DOM",
           DURATION.matcher(page.locator("body").innerText()).replaceAll(" "),
@@ -252,8 +254,7 @@ class UC04_ExplainCandidateScoreTest extends E2ETestBase {
     ui(view.tab("What-if")).isEnabled();
     page.navigate("/applications/" + anonymized);
     ui(view.heading(displayId(anonymized))).isVisible();
-    Locator tab = view.tab("What-if");
-    if (tab.count() > 0) ui(tab).isDisabled();
+    ui(view.tab("What-if")).isDisabled(); // 16.12.6: disabled unless allowedActions has WHAT_IF
 
     APIResponse r = api.whatIf(anonymized, WEIGHTED);
     assertThat(r.status()).as(r.text()).isEqualTo(409);
@@ -383,6 +384,8 @@ class UC04_ExplainCandidateScoreTest extends E2ETestBase {
     assertThat(info.path("provider").asString()).isEqualTo("anthropic");
     assertThat(info.path("model").asString()).isEqualTo(MODEL);
     info.path("stages").forEach(s -> assertThat(s.path("effort").asString()).isEqualTo("high"));
+    // the model catalog of the Anthropic family is not a bean; its source is the price table
+    // (17.1.4)
     assertThat(properties.llm().pricing().keySet())
         .as("priced models of the Anthropic family")
         .containsExactly(MODEL);
@@ -401,7 +404,7 @@ class UC04_ExplainCandidateScoreTest extends E2ETestBase {
   // ---- E2E-49 -------------------------------------------------------------------------------
 
   @Test
-  void whatIfDuringRunningJob() throws Exception {
+  void whatIfDuringRunningJob() {
     long postingId = newPosting("P01");
     List<Long> ids =
         importAll(postingId, Samples.cv("CV01"), Samples.cv("CV02"), Samples.cv("CV05"));
@@ -413,11 +416,11 @@ class UC04_ExplainCandidateScoreTest extends E2ETestBase {
     ClaudeStubs.delayAllBy(claude, 700);
     JobRef job = api.screen(postingId, ids.get(1), ids.get(2));
     assertThat(job.status()).isEqualTo(202);
-    awaitRunning(job.jobId());
+    JobAwaiter.awaitStatus(api, ids.get(1), "SCREENING"); // the job is RUNNING its first item
+    assertThat(api.job(job.jobId()).path("status").asString()).isEqualTo("RUNNING");
 
     long start = System.nanoTime();
-    APIResponse r =
-        CompletableFuture.supplyAsync(() -> api.whatIf(scored, WEIGHTED)).get(5, TimeUnit.SECONDS);
+    APIResponse r = api.whatIf(scored, WEIGHTED); // on the test thread (ST-5)
     assertThat(r.status()).as(r.text()).isEqualTo(200);
     assertThat((System.nanoTime() - start) / 1_000_000)
         .as("what-if during a running job")
@@ -484,8 +487,14 @@ class UC04_ExplainCandidateScoreTest extends E2ETestBase {
         .click();
     Locator popover = page.getByRole(AriaRole.DIALOG);
     ui(popover).containsText(MODEL);
-    ui(popover.getByRole(AriaRole.ROW)).hasCount(5); // header and four stages
-    for (String effort : List.of("high")) ui(popover).containsText(effort);
+    for (String prompt : PROMPT_OF.values()) {
+      Locator row =
+          popover
+              .getByRole(AriaRole.ROW)
+              .filter(new Locator.FilterOptions().setHasText(prompt + " v1"));
+      ui(row).hasCount(1);
+      ui(row).containsText("high");
+    }
     ui(popover.getByRole(AriaRole.COMBOBOX)).hasCount(0);
     ui(popover.getByRole(AriaRole.LISTBOX)).hasCount(0);
   }
@@ -521,15 +530,6 @@ class UC04_ExplainCandidateScoreTest extends E2ETestBase {
     config.put("strategyName", "LLM_RUBRIC");
     config.set("parameters", params);
     return body.toString();
-  }
-
-  /** Polls the job until it is RUNNING (at most 5 s; DEC-TEST-15 polling, no fixed wait). */
-  private void awaitRunning(String jobId) throws InterruptedException {
-    long deadline = System.nanoTime() + TimeUnit.SECONDS.toNanos(5);
-    while (!"RUNNING".equals(api.job(jobId).path("status").asString())) {
-      assertThat(System.nanoTime()).as("job %s RUNNING", jobId).isLessThan(deadline);
-      Thread.onSpinWait();
-    }
   }
 
   private Map<String, String> applicationRow(long id) {
