@@ -58,6 +58,12 @@ def tokens(s):
     return [fold(t) for t in re.findall(r"[\w'.+#/-]+", s) if fold(t)]
 
 
+def ocr_tokens(s):
+    """Tokens for the OCR compare: capital I and lower-case l are one glyph in the sans-serif raster of the corpus,
+    and Tesseract 5.5 reads "SwiftUI" as "SwiftUl" (ST-3; the same fold as UC01_SubmitAndAnonymizeApplicationTest)."""
+    return [t.replace("l", "i") for t in tokens(s)]
+
+
 # ---------------------------------------------------------------- content type (mirror of FileTypeDetector, 8.2.3)
 
 def detect(b):
@@ -207,8 +213,8 @@ def check_cv_pdf(entry, path):
         run("pdftoppm", "-r", str(ocr["dpi"]), "-gray", "-png", str(path), f"{tmp}/p")
         text = " ".join(run("tesseract", str(png), "-", "-l", ocr["language"])
                         for png in sorted(Path(tmp).glob("p-*.png")))
-    found = set(tokens(text))
-    wanted = [t for s in ocr["groundTruthSnippets"] for t in tokens(s)]
+    found = set(ocr_tokens(text))
+    wanted = [t for s in ocr["groundTruthSnippets"] for t in ocr_tokens(s)]
     recall = sum(t in found for t in wanted) / len(wanted)
     if recall < ocr["minTokenRecall"]:
         fail(f"{eid}: OCR token recall {recall:.2f} below {ocr['minTokenRecall']}")
