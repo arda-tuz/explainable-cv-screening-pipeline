@@ -5,8 +5,11 @@ import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import java.net.URI;
+import java.nio.charset.StandardCharsets;
 import java.util.List;
 import java.util.Objects;
+import org.springframework.http.ContentDisposition;
+import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -24,6 +27,8 @@ import tr.edu.etu.singleton.ecsp.application.ScreeningService;
 @Tag(name = "Postings")
 public final class PostingController {
 
+  private static final MediaType MARKDOWN =
+      new MediaType("text", "markdown", StandardCharsets.UTF_8); // BE3-UC04 (15.8, 15.10.1)
   private final ScreeningService service;
 
   public PostingController(ScreeningService service) {
@@ -80,5 +85,15 @@ public final class PostingController {
   public PostingViewDto setStrategy(
       @PathVariable String postingId, @Valid @RequestBody StrategyConfigDto body) {
     return PostingViewDto.from(service.setStrategy(ApiIds.posting(postingId), body.toDomain()));
+  }
+
+  /** Markdown download (15.8): attachment with an ECSP-generated file name; shared with ExplanationController (BE3-UC04). */
+  static ResponseEntity<String> markdown(String body, String fileName) {
+    return ResponseEntity.ok()
+        .contentType(MARKDOWN)
+        .header(
+            HttpHeaders.CONTENT_DISPOSITION,
+            ContentDisposition.attachment().filename(fileName).build().toString())
+        .body(body);
   }
 }
