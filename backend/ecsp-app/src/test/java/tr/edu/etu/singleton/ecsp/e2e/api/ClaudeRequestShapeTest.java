@@ -123,7 +123,9 @@ class ClaudeRequestShapeTest extends E2ETestBase {
       if (c.promptId().equals(SKILLS))
         postingTexts.forEach(t -> assertThat(c.userText() + systemText).as(what).doesNotContain(t));
       else
-        prose.forEach(line -> assertThat(c.userText()).as(what + " CV prose").doesNotContain(line));
+        prose.forEach(
+            line ->
+                assertThat(c.userText() + systemText).as(what + " CV prose").doesNotContain(line));
     }
 
     // (b) prompt caching of the second application's requests
@@ -203,7 +205,10 @@ class ClaudeRequestShapeTest extends E2ETestBase {
     assertThat(((Number) row.get("OUTPUT_TOKENS")).intValue()).isEqualTo(3000);
     assertThat(((Number) row.get("CACHE_READ_TOKENS")).intValue()).isEqualTo(1100);
     assertThat(((Number) row.get("CACHE_WRITE_TOKENS")).intValue()).isZero();
-    BigDecimal expected = new BigDecimal("0.001851");
+    BigDecimal expected = new BigDecimal("0.001851"); // the AC-GW-15 worked example
+    assertThat(cost(Journal.calls(claude).get(0).usage()))
+        .as("DEC-TEST-11 over the usage the stub returned")
+        .isEqualByComparingTo(expected);
     assertThat((BigDecimal) row.get("COST_USD")).isEqualByComparingTo(expected);
     JsonNode call = record(api.explanation(fixed), "SKILL_EXTRACTION").path("llmCalls").get(0);
     assertThat(call.path("costUsd").decimalValue()).isEqualByComparingTo(expected);
@@ -223,15 +228,19 @@ class ClaudeRequestShapeTest extends E2ETestBase {
     JsonNode failed = record(api.explanation(refused), "SKILL_EXTRACTION");
     assertThat(failed.path("status").asString()).isEqualTo("FAILED");
     assertThat(failed.path("llmCalls")).hasSize(1);
-    assertThat(failed.path("llmCalls").get(0).path("costUsd").isNumber()).isTrue();
+    List<Journal.CapturedCall> refusal = Journal.calls(claude);
+    assertThat(refusal).extracting(Journal.CapturedCall::promptId).containsExactly(SKILLS);
+    assertThat(failed.path("llmCalls").get(0).path("costUsd").decimalValue())
+        .as("the paid attempt's cost (DEC-TEST-11)")
+        .isEqualByComparingTo(cost(refusal.get(0).usage()));
     assertThat(db.count("llm_response_cache")).as("nothing cached").isEqualTo(cacheRows);
     List<String> refusalLines =
         logs.rawLines().filter(l -> l.contains("event=llm.refusal")).toList();
     assertThat(refusalLines).hasSize(1);
-    assertThat(refusalLines.get(0)).startsWith("INFO ");
-    String anonymized = api.application(refused).path("anonymizedText").asString("");
-    for (String line : anonymized.lines().filter(l -> l.strip().length() >= PROSE).toList())
-      assertThat(refusalLines.get(0)).doesNotContain(line.strip());
+    // 10.6 A6: logged once, without content: only the request id and the category
+    assertThat(refusalLines.get(0))
+        .matches(
+            "^INFO \\S+ event=llm\\.refusal requestId=\\S+ category=cyber( \\| mdc=\\{[^}]*\\})?$");
   }
 
   // ---- E2E-111 (e) --------------------------------------------------------------------------

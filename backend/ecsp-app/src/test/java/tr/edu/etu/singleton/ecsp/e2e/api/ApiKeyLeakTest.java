@@ -124,6 +124,8 @@ class ApiKeyLeakTest extends E2ETestBase {
     List<Path> screenshots = new ArrayList<>();
     List<String> responses = new CopyOnWriteArrayList<>();
     List<String> console = new CopyOnWriteArrayList<>();
+    List<String> unreadable =
+        new CopyOnWriteArrayList<>(); // responses whose body could not be read
     long postingId = newPosting("P01");
     List<String> apiBodies = new ArrayList<>(); // answers of the EcspApi calls of the run (A2)
     long id;
@@ -139,7 +141,8 @@ class ApiKeyLeakTest extends E2ETestBase {
             if ("error".equals(m.type()) || "warning".equals(m.type()))
               console.add(m.text() + " @ " + (m.location() == null ? "" : m.location()));
           });
-      ui.onResponse(r -> responses.add(capture(r)));
+      ui.onPageError(e -> console.add("pageerror: " + e + " @ "));
+      ui.onResponse(r -> responses.add(capture(r, unreadable)));
 
       // import CV01 through the upload page
       ui.navigate("/postings/" + postingId + "/upload");
@@ -218,8 +221,11 @@ class ApiKeyLeakTest extends E2ETestBase {
       assertThat(missing.status()).isEqualTo(404);
       screenshots.add(screenshot(ui, "not-found"));
     } finally {
-      recorded.tracing().stop(new Tracing.StopOptions().setPath(trace));
-      recorded.close(); // writes the HAR file
+      try {
+        recorded.tracing().stop(new Tracing.StopOptions().setPath(trace));
+      } finally {
+        recorded.close(); // writes the HAR file
+      }
     }
 
     // the recording page has the base class's console rule (EB-1, EB-6): only the declared 404 and
@@ -237,16 +243,29 @@ class ApiKeyLeakTest extends E2ETestBase {
     for (ServeEvent e : events) {
       LoggedRequest r = e.getRequest();
       HttpHeader key = r.getHeaders().getHeader("x-api-key");
-      assertThat(key.values()).as("x-api-key of " + r.getUrl()).containsExactly(MARKER);
+      // boolean checks: a failure names the channel, never the marker or the payload
+      assertThat(key.values().size() == 1 && key.values().get(0).equals(MARKER))
+          .as("x-api-key of %s is exactly the marker (no BOM, no CR)", r.getUrl())
+          .isTrue();
       for (HttpHeader h : r.getHeaders().all())
         if (!h.keyEquals("x-api-key"))
-          assertThat(String.join(",", h.values())).as("header " + h.key()).doesNotContain(TAIL);
-      assertThat(r.getBodyAsString()).as("request body").doesNotContain(TAIL);
+          assertThat(String.join(",", h.values()).contains(TAIL))
+              .as("marker in header %s", h.key())
+              .isFalse();
+      assertThat(r.getBodyAsString().contains(TAIL)).as("marker in a request body").isFalse();
     }
 
     // A2: nowhere else
     assertNoMarker("log events", String.join("\n", logs.rawLines().toList()));
     assertNoMarker("API responses of the run", String.join("\n", responses));
+    // a body the listener could not read (the page had moved on, a download, a binary asset) is in
+    // the
+    // HAR file, which embeds response content and is scanned below
+    String harText = Files.readString(har, StandardCharsets.UTF_8);
+    for (String u : unreadable)
+      assertThat(harText.contains(u.substring(0, u.lastIndexOf(' ')).replace("\"", "\\\"")))
+          .as("response %s recorded in the HAR file", u)
+          .isTrue();
     apiBodies.add(api.application(id).toString());
     apiBodies.add(api.explanation(id).toString());
     apiBodies.add(api.ranking(postingId).toString());
@@ -256,7 +275,7 @@ class ApiKeyLeakTest extends E2ETestBase {
     assertNoMarker("database text columns", String.join("\n", db.allTextColumnValues()));
     assertNoMarker("system info", api.systemInfo().toString());
     assertNoMarker("Playwright trace", zipText(trace));
-    assertNoMarker("HAR file", Files.readString(har, StandardCharsets.UTF_8));
+    assertNoMarker("HAR file", harText);
     // the full-page screenshots are images; their text is in the trace (DOM snapshots, above)
 
     // A3: a line with the key pattern, logged through the application logger, is masked by the log
@@ -327,7 +346,7 @@ class ApiKeyLeakTest extends E2ETestBase {
   // ---- helpers ------------------------------------------------------------------------------
 
   private static void assertNoMarker(String channel, String text) {
-    assertThat(text).as("marker in " + channel).doesNotContain(MARKER).doesNotContain(TAIL);
+    assertThat(text.contains(MARKER) || text.contains(TAIL)).as("marker in " + channel).isFalse();
   }
 
   /** A browser context like the base one (18.2.3) that records a HAR file. */
@@ -341,20 +360,21 @@ class ApiKeyLeakTest extends E2ETestBase {
                 .setLocale("en-US")
                 .setTimezoneId("Europe/Istanbul")
                 .setColorScheme(ColorScheme.LIGHT)
-                .setRecordHarPath(har));
+                .setRecordHarPath(har)
+                .setRecordHarContent(com.microsoft.playwright.options.HarContentPolicy.EMBED));
     c.setDefaultTimeout(10_000);
     c.addInitScript("window.sessionStorage.setItem('" + TOKEN_KEY + "', '" + TOKEN + "')");
     return c;
   }
 
   /** Headers and body of one response (bodies of downloads and redirects may be unavailable). */
-  private static String capture(Response r) {
+  private static String capture(Response r, List<String> unreadable) {
     StringBuilder b = new StringBuilder(r.url()).append(' ').append(r.status()).append('\n');
     r.allHeaders().forEach((k, v) -> b.append(k).append(": ").append(v).append('\n'));
     try {
       b.append(r.text());
     } catch (RuntimeException e) {
-      b.append("(no body)");
+      unreadable.add(r.url() + " " + r.status());
     }
     return b.toString();
   }

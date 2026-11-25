@@ -37,7 +37,6 @@ import tr.edu.etu.singleton.ecsp.e2e.support.LogCapture;
 import tr.edu.etu.singleton.ecsp.e2e.support.PiiAssertions;
 import tr.edu.etu.singleton.ecsp.e2e.support.Samples;
 import tr.edu.etu.singleton.ecsp.e2e.support.UiPages;
-import tr.edu.etu.singleton.ecsp.infrastructure.config.EcspProperties;
 import tr.edu.etu.singleton.ecsp.kernel.Decimals;
 
 /**
@@ -65,17 +64,10 @@ class UC04_ExplainCandidateScoreTest extends E2ETestBase {
       "{\"strategyConfig\":{\"strategyName\":\"WEIGHTED_SKILL_MATCH\",\"parameters\":{\"type\":"
           + "\"WEIGHTED\",\"requiredWeightPct\":60,\"preferredWeightPct\":25,"
           + "\"experienceWeightPct\":15}}}";
-  private static final List<String> APPLICATION_COLUMNS =
-      List.of("status", "official_run_id", "version", "updated_at", "anonymized_cv_json");
   private static final JsonMapper JSON = JsonMapper.builder().build();
-
-  /** A rendered duration such as "412 ms" (16.11 formatDuration). */
-  private static final java.util.regex.Pattern DURATION =
-      java.util.regex.Pattern.compile("\\b\\d[\\d,.]* ms\\b");
 
   @Autowired JdbcClient jdbc;
   @Autowired LogCapture logs;
-  @Autowired EcspProperties properties;
 
   // ---- E2E-09 -------------------------------------------------------------------------------
 
@@ -120,14 +112,22 @@ class UC04_ExplainCandidateScoreTest extends E2ETestBase {
       if (PROMPT_OF.containsKey(stage)) {
         ui(card).containsText(PROMPT_OF.get(stage) + " v1");
         ui(card).containsText(MODEL);
+        JsonNode call = stageOf(report, stage).path("record").path("llmCalls").get(0);
+        ui(card).containsText(" in / "); // the record's token line (16.12.6 Timeline)
+        ui(card)
+            .containsText(
+                String.format(java.util.Locale.ROOT, "%,d", call.path("inputTokens").asInt()));
       }
     }
     ui(view.snapshot("COMPLETED")).isVisible();
 
     // A3: the justification on the Score tab
     view.tab("Score").click();
-    ui(page.getByRole(AriaRole.TABPANEL))
-        .containsText(report.path("justification").path("summary").asString());
+    Locator scorePanel = page.getByRole(AriaRole.TABPANEL);
+    ui(scorePanel).containsText(report.path("justification").path("summary").asString());
+    String firstParagraph =
+        report.path("justification").path("text").asString().split("\\n\\s*\\n")[0].strip();
+    ui(scorePanel).containsText(firstParagraph);
 
     // (4), A4: the what-if, not saved, side by side, one new request
     view.tab("What-if").click();
@@ -140,10 +140,17 @@ class UC04_ExplainCandidateScoreTest extends E2ETestBase {
     JsonNode comparison = JSON.readTree(response.text());
     Locator result = view.whatIfResult();
     ui(result).containsText("What-if result - not saved");
-    ui(result)
+    Locator officialSide =
+        result.getByRole(
+            AriaRole.REGION, new Locator.GetByRoleOptions().setName("Official").setExact(true));
+    Locator variantSide =
+        result.getByRole(
+            AriaRole.REGION,
+            new Locator.GetByRoleOptions().setName("What-if (not saved)").setExact(true));
+    ui(officialSide)
         .containsText(
             oneDecimal(comparison.path("official").path("score").path("value").asDouble()));
-    ui(result)
+    ui(variantSide)
         .containsText(
             oneDecimal(comparison.path("variant").path("score").path("value").asDouble()));
     assertThat(comparison.path("variant").path("score").path("strategyName").asString())
@@ -220,11 +227,8 @@ class UC04_ExplainCandidateScoreTest extends E2ETestBase {
 
       // A3: no FAIL-class canary in the DOM, the JSON, the stored snapshots
       // the UI's duration unit "ms" is not the title canary "Ms" (a case-insensitive token
-      // match): durations are removed first
-      PiiAssertions.assertNoLeak(
-          "explanation DOM",
-          DURATION.matcher(page.locator("body").innerText()).replaceAll(" "),
-          canaries);
+      // match): text nodes that are only a duration are left out, every other text node is scanned
+      PiiAssertions.assertNoLeak("explanation DOM", domTextWithoutDurations(), canaries);
       PiiAssertions.assertNoLeak("explanation JSON", report.toString(), canaries);
       PiiAssertions.assertNoLeak(
           "profile_snapshot.state_json",
@@ -283,10 +287,16 @@ class UC04_ExplainCandidateScoreTest extends E2ETestBase {
     long id = importAll(postingId, Samples.cv("CV02")).get(0);
     awaitJob(api.screen(postingId, id));
     Map<String, Long> before = db.counts(TRAIL_TABLES.toArray(String[]::new));
-    Map<String, String> row = applicationRow(id);
+    Map<String, Object> row = applicationRow(id);
+    Map<String, List<Map<String, Object>>> trail = trailRows(id);
+    double rankingBefore = rankingScore(postingId, id);
+    JsonNode scoreBefore = api.explanation(id).path("score").path("value");
     int n = Journal.calls(claude).size();
 
-    APIResponse r = api.whatIf(id, rubricWhatIf(25, 25, 25, 25));
+    // 25/25/25/25 with a variant-only criterion in place of preferred_skills, so that rows() must
+    // append it
+    APIResponse r =
+        api.whatIf(id, rubricWhatIf(Map.of("preferred_skills", "team_leadership"), 25, 25, 25, 25));
     assertThat(r.status()).as(r.text()).isEqualTo(200);
     JsonNode comparison = JSON.readTree(r.text());
     assertThat(comparison.path("persisted").asBoolean()).isFalse();
@@ -297,6 +307,9 @@ class UC04_ExplainCandidateScoreTest extends E2ETestBase {
 
     assertThat(db.counts(TRAIL_TABLES.toArray(String[]::new))).isEqualTo(before);
     assertThat(applicationRow(id)).isEqualTo(row);
+    assertThat(trailRows(id)).isEqualTo(trail);
+    assertThat(rankingScore(postingId, id)).isEqualTo(rankingBefore);
+    assertThat(api.explanation(id).path("score").path("value")).isEqualTo(scoreBefore);
 
     // rows: the official criteria in official order, variant-only keys appended; scoreDelta as 7.6
     List<String> officialKeys =
@@ -304,7 +317,9 @@ class UC04_ExplainCandidateScoreTest extends E2ETestBase {
     List<String> variantKeys = keys(comparison.path("variant").path("score").path("contributions"));
     List<String> expected = new ArrayList<>(officialKeys);
     variantKeys.stream().filter(k -> !officialKeys.contains(k)).forEach(expected::add);
+    assertThat(variantKeys).contains("team_leadership").doesNotContain("preferred_skills");
     assertThat(keys(comparison.path("rows"))).containsExactlyElementsOf(expected);
+    assertThat(expected.get(expected.size() - 1)).isEqualTo("team_leadership");
     double delta =
         Decimals.round1(
             comparison.path("variant").path("score").path("value").asDouble()
@@ -384,15 +399,19 @@ class UC04_ExplainCandidateScoreTest extends E2ETestBase {
     assertThat(info.path("provider").asString()).isEqualTo("anthropic");
     assertThat(info.path("model").asString()).isEqualTo(MODEL);
     info.path("stages").forEach(s -> assertThat(s.path("effort").asString()).isEqualTo("high"));
-    // the model catalog of the Anthropic family is not a bean; its source is the price table
-    // (17.1.4)
-    assertThat(properties.llm().pricing().keySet())
-        .as("priced models of the Anthropic family")
-        .containsExactly(MODEL);
 
     long postingId = newPosting("P01");
     long id = importAll(postingId, Samples.cv("CV01")).get(0);
     awaitJob(api.screen(postingId, id));
+    // the family's catalog (ConfiguredModelCatalog, built inside the factory) seen through its use:
+    // every LLM call of a screening names the one model
+    JsonNode report = api.explanation(id);
+    assertThat(report.path("totals").path("models"))
+        .extracting(JsonNode::asString)
+        .containsExactly(MODEL);
+    for (JsonNode st : report.path("stages"))
+      for (JsonNode c : st.path("record").path("llmCalls"))
+        assertThat(c.path("model").asString()).isEqualTo(MODEL);
     page.navigate("/applications/" + id + "?tab=what-if");
     UiPages.ExplanationPage view = new UiPages.ExplanationPage(page);
     ui(view.whatIfStrategy()).isVisible();
@@ -410,8 +429,8 @@ class UC04_ExplainCandidateScoreTest extends E2ETestBase {
         importAll(postingId, Samples.cv("CV01"), Samples.cv("CV02"), Samples.cv("CV05"));
     long scored = ids.get(0);
     awaitJob(api.screen(postingId, scored));
-    Map<String, String> row = applicationRow(scored);
-    Map<String, Long> rows = rowsOf(scored);
+    Map<String, Object> row = applicationRow(scored);
+    Map<String, List<Map<String, Object>>> rows = trailRows(scored);
 
     ClaudeStubs.delayAllBy(claude, 700);
     JobRef job = api.screen(postingId, ids.get(1), ids.get(2));
@@ -431,7 +450,7 @@ class UC04_ExplainCandidateScoreTest extends E2ETestBase {
     assertThat(status(ids.get(1))).isEqualTo("SCORED");
     assertThat(status(ids.get(2))).isEqualTo("SCORED");
     assertThat(applicationRow(scored)).isEqualTo(row);
-    assertThat(rowsOf(scored)).isEqualTo(rows);
+    assertThat(trailRows(scored)).isEqualTo(rows);
   }
 
   // ---- E2E-112 ------------------------------------------------------------------------------
@@ -510,6 +529,11 @@ class UC04_ExplainCandidateScoreTest extends E2ETestBase {
 
   /** A what-if body with the default rubric criteria of LLM_RUBRIC and the given weights. */
   private String rubricWhatIf(int... weights) {
+    return rubricWhatIf(Map.of(), weights);
+  }
+
+  /** As above, with criterion keys renamed ({@code old -> new}). */
+  private String rubricWhatIf(Map<String, String> renamed, int... weights) {
     JsonNode rubric = null;
     APIResponse r =
         page.request()
@@ -523,8 +547,15 @@ class UC04_ExplainCandidateScoreTest extends E2ETestBase {
     ObjectNode params = (ObjectNode) rubric.deepCopy();
     ArrayNode criteria = (ArrayNode) params.path("criteria");
     assertThat(criteria).hasSize(weights.length);
-    for (int i = 0; i < weights.length; i++)
-      ((ObjectNode) criteria.get(i)).put("weightPct", weights[i]);
+    for (int i = 0; i < weights.length; i++) {
+      ObjectNode c = (ObjectNode) criteria.get(i);
+      c.put("weightPct", weights[i]);
+      String key = c.path("key").asString();
+      if (renamed.containsKey(key)) {
+        c.put("key", renamed.get(key));
+        c.put("label", "Team leadership");
+      }
+    }
     ObjectNode body = JSON.createObjectNode();
     ObjectNode config = body.putObject("strategyConfig");
     config.put("strategyName", "LLM_RUBRIC");
@@ -532,27 +563,59 @@ class UC04_ExplainCandidateScoreTest extends E2ETestBase {
     return body.toString();
   }
 
-  private Map<String, String> applicationRow(long id) {
-    Map<String, String> m = new java.util.LinkedHashMap<>();
-    for (String c : APPLICATION_COLUMNS) m.put(c, db.applicationColumn(id, c));
-    return m;
+  /** Every column of the application row. */
+  private Map<String, Object> applicationRow(long id) {
+    return normalized(
+        jdbc.sql("SELECT * FROM application WHERE id = ?").params(id).query().singleRow());
   }
 
-  /** Row counts of the application's own trail rows. */
-  private Map<String, Long> rowsOf(long applicationId) {
-    Map<String, Long> m = new java.util.LinkedHashMap<>();
+  /** Every row (all columns) of the application's trail tables, in id order. */
+  private Map<String, List<Map<String, Object>>> trailRows(long applicationId) {
+    Map<String, List<Map<String, Object>>> m = new java.util.LinkedHashMap<>();
     for (String t : TRAIL_TABLES)
       m.put(
           t,
-          jdbc.sql(
+          jdbc
+              .sql(
                   t.equals("run_entry") // run_entry has no application column (14.3)
-                      ? "SELECT COUNT(*) FROM run_entry e JOIN screening_run r ON e.run_id = r.id"
-                          + " WHERE r.application_id = ?"
-                      : "SELECT COUNT(*) FROM " + t + " WHERE application_id = ?")
+                      ? "SELECT e.* FROM run_entry e JOIN screening_run r ON e.run_id = r.id"
+                          + " WHERE r.application_id = ? ORDER BY e.id"
+                      : "SELECT * FROM "
+                          + t
+                          + " WHERE application_id = ? ORDER BY "
+                          + (t.equals("candidate_profile") ? "run_id" : "id"))
               .params(applicationId)
-              .query(Long.class)
-              .single());
+              .query()
+              .listOfRows()
+              .stream()
+              .map(UC04_ExplainCandidateScoreTest::normalized)
+              .toList());
     return m;
+  }
+
+  /** CLOB values as strings, so that two reads of the same row compare equal. */
+  private static Map<String, Object> normalized(Map<String, Object> row) {
+    Map<String, Object> m = new java.util.LinkedHashMap<>();
+    row.forEach(
+        (k, v) -> {
+          try {
+            m.put(k, v instanceof java.sql.Clob c ? c.getSubString(1, (int) c.length()) : v);
+          } catch (java.sql.SQLException e) {
+            throw new IllegalStateException(e);
+          }
+        });
+    return m;
+  }
+
+  /** The text of every text node of the page, except nodes that are only a duration such as "412 ms". */
+  private String domTextWithoutDurations() {
+    return (String)
+        page.evaluate(
+            "() => { const w = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);"
+                + " const out = []; let n; while ((n = w.nextNode())) { const t ="
+                + " n.textContent.trim(); if (t && !/^\\d[\\d,.]*\\s?ms$/.test(t)) out.push(t); }"
+                + " return out.join('\\n"
+                + "'); }");
   }
 
   private double rankingScore(long postingId, long applicationId) {

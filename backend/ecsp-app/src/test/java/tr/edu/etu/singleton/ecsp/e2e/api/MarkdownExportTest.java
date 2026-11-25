@@ -8,7 +8,6 @@ import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
-import java.util.regex.Pattern;
 import org.commonmark.ext.gfm.tables.TablesExtension;
 import org.commonmark.node.AbstractVisitor;
 import org.commonmark.node.Emphasis;
@@ -45,13 +44,6 @@ class MarkdownExportTest extends E2ETestBase {
   private static final Parser PARSER =
       Parser.builder().extensions(List.of(TablesExtension.create())).build();
 
-  /** The headings the two templates write (14.10.3, 14.10.4); a ranking justification heading is "rank. id - score". */
-  private static final Pattern TEMPLATE_HEADING =
-      Pattern.compile(
-          "Explanation: APP-\\d{6,}|Ranking: .+|Stages|Requirement verdicts|Skills|Score breakdown"
-              + "|Justification|LLM usage|Gaps|Ranking|Justifications"
-              + "|\\d+\\. APP-\\d{6,} - \\d{1,3}\\.\\d");
-
   // ---- E2E-88 -------------------------------------------------------------------------------
 
   @Test
@@ -66,7 +58,20 @@ class MarkdownExportTest extends E2ETestBase {
     String explanation = api.exportExplanation(id);
     assertEscaped("explanation export", explanation, untrusted);
     assertThat(explanation).contains(esc(title));
-    assertOnlyTemplateMarkup("explanation export", explanation, report);
+    assertThat(report.path("gaps")).isEmpty();
+    String displayId = report.path("displayId").asString();
+    assertOnlyTemplateMarkup(
+        "explanation export",
+        explanation,
+        report,
+        List.of(
+            "1 Explanation: " + displayId,
+            "2 Stages",
+            "2 Requirement verdicts",
+            "2 Skills",
+            "2 Score breakdown",
+            "2 Justification",
+            "2 LLM usage"));
 
     String ranking = api.exportRanking(postingId);
     List<String> rankingUntrusted = new ArrayList<>();
@@ -77,7 +82,19 @@ class MarkdownExportTest extends E2ETestBase {
     justification.path("gaps").forEach(n -> rankingUntrusted.add(n.asString()));
     assertEscaped("ranking export", ranking, rankingUntrusted);
     assertThat(ranking).contains("# Ranking: " + esc(title));
-    assertOnlyTemplateMarkup("ranking export", ranking, report);
+    assertOnlyTemplateMarkup(
+        "ranking export",
+        ranking,
+        report,
+        List.of(
+            "1 Ranking: " + title,
+            "2 Ranking",
+            "2 Justifications",
+            "3 1. "
+                + displayId
+                + " - "
+                + String.format(
+                    java.util.Locale.ROOT, "%.1f", report.path("score").path("value").asDouble())));
   }
 
   // ---- E2E-89 -------------------------------------------------------------------------------
@@ -109,16 +126,24 @@ class MarkdownExportTest extends E2ETestBase {
       assertThat(markdown)
           .as("%s contains an untrusted string escaped (14.10.2)", channel)
           .contains(escaped);
+      if (!escaped.equals(s.strip()))
+        assertThat(markdown.replace(escaped, ""))
+            .as("%s has no unescaped occurrence of an untrusted string", channel)
+            .doesNotContain(s.strip());
     }
   }
 
   /**
-   * DB-AC-14: no link, image or raw HTML at all; emphasis only as the template's bold justification summary; headings
-   * only those of the template.
+   * DB-AC-14: no link, image, raw HTML or emphasis at all; exactly the template's headings (level, text, order) and
+   * exactly one bold node, the justification summary.
    */
-  private static void assertOnlyTemplateMarkup(String channel, String markdown, JsonNode report) {
-    String summary = report.path("justification").path("summary").asString();
+  private static void assertOnlyTemplateMarkup(
+      String channel, String markdown, JsonNode report, List<String> headings) {
+    String summary =
+        report.path("justification").path("summary").asString().replaceAll("\\s+", " ").strip();
     List<String> found = new ArrayList<>();
+    List<String> seenHeadings = new ArrayList<>();
+    List<String> bold = new ArrayList<>();
     PARSER
         .parse(markdown)
         .accept(
@@ -150,19 +175,17 @@ class MarkdownExportTest extends E2ETestBase {
 
               @Override
               public void visit(StrongEmphasis strong) {
-                if (!text(strong).equals(summary.replaceAll("\\s+", " ").strip()))
-                  found.add("strong emphasis " + text(strong));
+                bold.add(text(strong));
               }
 
               @Override
               public void visit(Heading heading) {
-                if (!TEMPLATE_HEADING.matcher(text(heading)).matches()
-                    && !text(heading).equals("Ranking: " + report.path("postingTitle").asString()))
-                  found.add("heading " + text(heading));
-                visitChildren(heading);
+                seenHeadings.add(heading.getLevel() + " " + text(heading));
               }
             });
     assertThat(found).as("%s: markup the template did not write", channel).isEmpty();
+    assertThat(seenHeadings).as("%s: headings", channel).containsExactlyElementsOf(headings);
+    assertThat(bold).as("%s: bold text", channel).containsExactly(summary);
   }
 
   /** The literal text of a node's descendants. */

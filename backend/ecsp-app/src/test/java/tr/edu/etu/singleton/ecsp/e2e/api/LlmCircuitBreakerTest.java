@@ -125,7 +125,21 @@ class LlmCircuitBreakerTest extends E2ETestBase {
           .as("item %d fails fast", i)
           .isEqualTo("ERR-LLM-CIRCUIT-OPEN");
     }
-    assertThat(Journal.calls(claude)).as("3 exhausted calls of 3 attempts, then none").hasSize(9);
+    List<Journal.CapturedCall> calls = Journal.calls(claude);
+    assertThat(calls).as("3 exhausted calls of 3 attempts, then none").hasSize(9);
+    // per application (18.3.7, one item at a time): B, C, D 3 stage-3 attempts each, E and F none
+    List<String> tags = new ArrayList<>();
+    for (Journal.CapturedCall c : calls) {
+      assertThat(c.promptId()).isEqualTo("skill-extraction");
+      tags.add(c.cvTag());
+    }
+    for (int k = 0; k < 3; k++) {
+      assertThat(tags.subList(3 * k, 3 * k + 3))
+          .as("attempts of item %d", k)
+          .containsOnly(tags.get(3 * k));
+      assertThat(tags.get(3 * k)).as("cv tag of item %d", k).isNotBlank();
+    }
+    assertThat(java.util.Set.copyOf(tags)).as("three applications, three tags").hasSize(3);
     e = ids.get(3);
 
     // (4) the descriptors while open (the test clock does not move)
@@ -136,10 +150,10 @@ class LlmCircuitBreakerTest extends E2ETestBase {
     awaitJob(api.screen(postingId, a2));
     assertThat(api.application(a2).path("status").asString()).isEqualTo("SCORED");
     assertThat(Journal.calls(claude)).as("no new request for cache hits").hasSize(9);
-    List<JsonNode> calls = new ArrayList<>();
+    List<JsonNode> cached = new ArrayList<>();
     for (JsonNode s : api.explanation(a2).path("stages"))
-      s.path("record").path("llmCalls").forEach(calls::add);
-    assertThat(calls)
+      s.path("record").path("llmCalls").forEach(cached::add);
+    assertThat(cached)
         .hasSize(4)
         .allSatisfy(c -> assertThat(c.path("servedFromCache").asBoolean()).isTrue());
   }
@@ -191,6 +205,9 @@ class LlmCircuitBreakerTest extends E2ETestBase {
     JsonNode comparison = JSON.readTree(weighted.text());
     assertThat(comparison.path("persisted").asBoolean()).isFalse();
     assertThat(comparison.path("variant").isNull()).isTrue();
+    assertThat(comparison.path("scoreDelta").isNull())
+        .as("no delta on the wire (15.5.16)")
+        .isTrue();
     assertThat(comparison.path("failure").path("stage").asString()).isEqualTo("JUSTIFICATION");
     assertThat(comparison.path("failure").path("errorCode").asString())
         .isEqualTo("ERR-LLM-CIRCUIT-OPEN");

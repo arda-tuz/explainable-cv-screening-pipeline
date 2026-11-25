@@ -272,12 +272,13 @@ class UC03_ConfigureScoringStrategyTest extends E2ETestBase {
     awaitJob(api.screen(postingId, id));
     assertThat(status(id)).isEqualTo("SCORED");
     long official = officialRunId(id);
-    JsonNode reportBefore = api.explanation(id);
     double rankingBefore = rankingScore(postingId, id);
 
     ClaudeStubs.on(claude).onStage("justification").overloaded();
     APIResponse set = api.putStrategy(postingId, MUST_HAVE_FIRST);
     assertThat(set.status()).as(set.text()).isEqualTo(200);
+    // after the save (it sets postingEditedAfterRun), before the failed re-score
+    JsonNode reportBefore = api.explanation(id);
     JobRef ref = api.rescore(postingId);
     JsonNode job = awaitJob(ref);
 
@@ -286,8 +287,7 @@ class UC03_ConfigureScoringStrategyTest extends E2ETestBase {
     assertThat(officialRunId(id)).isEqualTo(official);
     assertThat(rankingScore(postingId, id)).isEqualTo(rankingBefore);
     JsonNode reportAfter = api.explanation(id);
-    for (String part : List.of("officialRun", "stages", "score", "justification", "evidence"))
-      assertThat(reportAfter.path(part)).as(part).isEqualTo(reportBefore.path(part));
+    assertThat(reportAfter).as("the whole explanation").isEqualTo(reportBefore);
     Map<String, Object> failed =
         jdbc.sql(
                 "SELECT official, outcome FROM screening_run WHERE application_id = ? AND kind ="
@@ -418,6 +418,13 @@ class UC03_ConfigureScoringStrategyTest extends E2ETestBase {
     assertThat(whatIf.status()).as(whatIf.text()).isEqualTo(422);
     assertThat(JSON.readTree(whatIf.text()).path("errorCode").asString())
         .isEqualTo("ERR-REQUIREMENTS-CHANGED");
+
+    // AC-13-22: the same CV file can be uploaded again (the duplicate guard was released)
+    ImportResponse again = api.upload(postingId, Samples.cv("CV01"));
+    assertThat(again.status()).isEqualTo(200);
+    JsonNode item = again.body().path("items").get(0);
+    assertThat(item.path("created").asBoolean()).as(item.toString()).isTrue();
+    assertThat(item.path("applicationId").asLong()).isNotEqualTo(id);
 
     // (3) a removed requirement does not block the re-score
     long second = newPosting("P01");
@@ -585,9 +592,7 @@ class UC03_ConfigureScoringStrategyTest extends E2ETestBase {
   private JsonNode posting(long postingId) {
     APIResponse r = get("/api/postings/" + postingId);
     assertThat(r.status()).isEqualTo(200);
-    ObjectNode n = (ObjectNode) JSON.readTree(r.text());
-    n.remove("updatedAt"); // bookkeeping; the content is compared
-    return n;
+    return JSON.readTree(r.text());
   }
 
   private APIResponse get(String path) {

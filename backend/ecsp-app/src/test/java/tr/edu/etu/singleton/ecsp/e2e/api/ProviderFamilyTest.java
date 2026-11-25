@@ -140,10 +140,11 @@ class ProviderFamilyTest extends E2ETestBase {
   void batchTransportIsTheSameFamily() throws IOException {
     String key = testKey();
     PostingRequest posting = Postings.load("P01").withUniqueTitle(TestNames.unique());
-    WireMockServer batchServer = wireMock();
-    WireMockServer syncServer = wireMock();
-    WireMockServer foreign = wireMock();
+    List<WireMockServer> servers = new ArrayList<>(); // each one stopped, whatever fails later
     try (Playwright pw = Playwright.create()) {
+      WireMockServer batchServer = wireMock(servers);
+      WireMockServer syncServer = wireMock(servers);
+      WireMockServer foreign = wireMock(servers);
       // the synchronous run of the same input: the reference request bodies of A1
       List<JsonNode> syncBodies = new ArrayList<>();
       List<Journal.CapturedCall> syncCalls;
@@ -211,8 +212,17 @@ class ProviderFamilyTest extends E2ETestBase {
                 .as("polls of " + batchId)
                 .hasSizeGreaterThanOrEqualTo(2);
           }
-          assertThat(requestsStartingWith(batchServer, "GET", "/results/"))
-              .hasSize(batchIds.size());
+          java.util.Map<String, JsonNode> usageOf = new java.util.HashMap<>();
+          for (String batchId : batchIds) {
+            List<ServeEvent> results = new ArrayList<>();
+            for (ServeEvent e : events(batchServer))
+              if (e.getRequest().getMethod().getName().equals("GET")
+                  && path(e.getRequest().getUrl()).equals("/results/" + batchId)) results.add(e);
+            assertThat(results).as("results fetches of " + batchId).hasSize(1);
+            // the usage the fake returned for this batch (DEC-TEST-11: read back from the journal)
+            JsonNode line = JSON.readTree(results.get(0).getResponse().getBodyAsString().strip());
+            usageOf.put(batchId, line.path("result").path("message").path("usage"));
+          }
 
           // A3: half the synchronous price, the batch id as provider request id
           JsonNode report = a.explanation(id);
@@ -220,13 +230,15 @@ class ProviderFamilyTest extends E2ETestBase {
           assertThat(calls).hasSize(4);
           for (int i = 0; i < calls.size(); i++) {
             JsonNode c = calls.get(i);
+            JsonNode u = usageOf.get(batchIds.get(i));
+            assertThat(u.isObject()).as("usage of batch " + i).isTrue();
             BigDecimal sync =
                 prices.costUsd(
-                    c.path("model").asString(),
-                    c.path("inputTokens").asInt(),
-                    c.path("outputTokens").asInt(),
-                    c.path("cacheReadTokens").asInt(),
-                    c.path("cacheWriteTokens").asInt());
+                    "claude-haiku-5-5",
+                    u.path("input_tokens").asInt(),
+                    u.path("output_tokens").asInt(),
+                    u.path("cache_read_input_tokens").asInt(),
+                    u.path("cache_creation_input_tokens").asInt());
             assertThat(c.path("costUsd").decimalValue())
                 .as("batch cost of call " + i)
                 .isEqualByComparingTo( // DEC-GW-17: 0.5x at the stored cost scale
@@ -236,6 +248,7 @@ class ProviderFamilyTest extends E2ETestBase {
           }
 
           // A4: an expired result is retried by RetryingLlmClient
+          assertKeyOnly(batchServer, key); // A6 for the journal that the reset discards
           app.db().clearLlmCache();
           batchServer.resetAll();
           ClaudeStubs.batchResult(batchServer, "expired");
@@ -260,6 +273,13 @@ class ProviderFamilyTest extends E2ETestBase {
           assertThat(r.path("status").asString()).isEqualTo("LLM_UNAVAILABLE");
           assertThat(r.path("failure").path("errorCode").asString())
               .isEqualTo("ERR-LLM-UNAVAILABLE");
+          boolean foreignUrlServed = false; // the poll did hand the adapter the foreign results URL
+          for (ServeEvent e : events(batchServer))
+            if (e.getRequest().getMethod().getName().equals("GET")
+                && e.getRequest().getUrl().startsWith(BATCHES + "/")
+                && e.getResponse().getBodyAsString().contains(foreign.baseUrl() + "/results/"))
+              foreignUrlServed = true;
+          assertThat(foreignUrlServed).as("an ended poll with the foreign results_url").isTrue();
           assertThat(foreign.getAllServeEvents())
               .as("requests that reached the foreign host")
               .isEmpty();
@@ -271,9 +291,7 @@ class ProviderFamilyTest extends E2ETestBase {
       // A6: every request carried the key of the test key file
       assertKeyOnly(syncServer, key);
     } finally {
-      batchServer.stop();
-      syncServer.stop();
-      foreign.stop();
+      servers.forEach(WireMockServer::stop);
     }
   }
 
@@ -298,10 +316,11 @@ class ProviderFamilyTest extends E2ETestBase {
         .strip();
   }
 
-  private static WireMockServer wireMock() {
+  private static WireMockServer wireMock(List<WireMockServer> started) {
     WireMockServer s =
         new WireMockServer(
             wireMockConfig().dynamicPort().extensions(FakeClaudeTransformer.create()));
+    started.add(s);
     s.start();
     return s;
   }
@@ -316,14 +335,6 @@ class ProviderFamilyTest extends E2ETestBase {
     return events(server).stream()
         .map(ServeEvent::getRequest)
         .filter(r -> r.getMethod().getName().equals(method) && path(r.getUrl()).equals(path))
-        .toList();
-  }
-
-  private static List<LoggedRequest> requestsStartingWith(
-      WireMockServer server, String method, String prefix) {
-    return events(server).stream()
-        .map(ServeEvent::getRequest)
-        .filter(r -> r.getMethod().getName().equals(method) && r.getUrl().startsWith(prefix))
         .toList();
   }
 
