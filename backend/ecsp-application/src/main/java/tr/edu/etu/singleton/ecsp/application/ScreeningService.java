@@ -1,6 +1,7 @@
 package tr.edu.etu.singleton.ecsp.application;
 
 import java.time.Clock;
+import java.time.Instant;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.LinkedHashMap;
@@ -21,11 +22,16 @@ import tr.edu.etu.singleton.ecsp.anonymization.PrivacyGate;
 import tr.edu.etu.singleton.ecsp.anonymization.PrivacyScope;
 import tr.edu.etu.singleton.ecsp.anonymization.RedactionSpan;
 import tr.edu.etu.singleton.ecsp.anonymization.ReviewTerms;
+import tr.edu.etu.singleton.ecsp.application.export.MarkdownExporter;
 import tr.edu.etu.singleton.ecsp.application.job.JobItemRow;
+import tr.edu.etu.singleton.ecsp.application.job.MatchCoverage;
 import tr.edu.etu.singleton.ecsp.application.job.ScreeningJobRunner;
+import tr.edu.etu.singleton.ecsp.explanation.ExplanationAssembler;
+import tr.edu.etu.singleton.ecsp.explanation.ExplanationReport;
 import tr.edu.etu.singleton.ecsp.extraction.OcrStats;
 import tr.edu.etu.singleton.ecsp.history.MissingRecordException;
 import tr.edu.etu.singleton.ecsp.history.ReadableTrail;
+import tr.edu.etu.singleton.ecsp.history.ScreeningRun;
 import tr.edu.etu.singleton.ecsp.history.StageRecord;
 import tr.edu.etu.singleton.ecsp.kernel.ApplicationId;
 import tr.edu.etu.singleton.ecsp.kernel.ApplicationStatus;
@@ -52,6 +58,11 @@ import tr.edu.etu.singleton.ecsp.posting.JobPosting;
 import tr.edu.etu.singleton.ecsp.posting.StrategyBinding;
 import tr.edu.etu.singleton.ecsp.posting.StrategyConfig;
 import tr.edu.etu.singleton.ecsp.profile.AnonymizedCv;
+import tr.edu.etu.singleton.ecsp.profile.CandidateProfile;
+import tr.edu.etu.singleton.ecsp.sandbox.OfficialRun;
+import tr.edu.etu.singleton.ecsp.sandbox.SandboxRefusedException;
+import tr.edu.etu.singleton.ecsp.sandbox.WhatIfComparison;
+import tr.edu.etu.singleton.ecsp.sandbox.WhatIfSandbox;
 import tr.edu.etu.singleton.ecsp.scoring.ScoringStrategyProvider;
 import tr.edu.etu.singleton.ecsp.scoring.StrategyDescriptor;
 import tr.edu.etu.singleton.ecsp.spec.Violation;
@@ -81,6 +92,9 @@ public final class ScreeningService {
       ScreeningJobRunner jobRunner, // MU3-JOBS (F9, F10, F11, F14)
       ScoringStrategyProvider strategies,
       String defaultStrategyName,
+      ExplanationAssembler explanations, // BE3-UC04 (F15, F18)
+      MarkdownExporter markdown, // BE3-UC04 (F18)
+      WhatIfSandbox sandbox, // BE3-UC04 (F16)
       Anonymizer anonymizer, // AR3-UC01 (F8)
       PrivacyGate privacyGate, // AR3-UC01 (F7, F8)
       LlmAvailability llmAvailability, // AR3-SCORING (F12)
@@ -97,6 +111,9 @@ public final class ScreeningService {
       Objects.requireNonNull(jobRunner);
       Objects.requireNonNull(strategies);
       Objects.requireNonNull(defaultStrategyName);
+      Objects.requireNonNull(explanations);
+      Objects.requireNonNull(markdown);
+      Objects.requireNonNull(sandbox);
       Objects.requireNonNull(anonymizer);
       Objects.requireNonNull(privacyGate);
       Objects.requireNonNull(llmAvailability);
@@ -116,6 +133,9 @@ public final class ScreeningService {
   private final ScoringStrategyProvider strategies;
   private final RankingAssembler rankings;
   private final String defaultStrategyName;
+  private final ExplanationAssembler explanations;
+  private final MarkdownExporter markdown;
+  private final WhatIfSandbox sandbox;
   private final Anonymizer anonymizer;
   private final PrivacyGate privacyGate;
   private final LlmAvailability llmAvailability;
@@ -135,6 +155,9 @@ public final class ScreeningService {
     this.strategies = c.strategies();
     this.rankings = new RankingAssembler(); // package-private helper, stateless
     this.defaultStrategyName = c.defaultStrategyName();
+    this.explanations = c.explanations();
+    this.markdown = c.markdown();
+    this.sandbox = c.sandbox();
     this.anonymizer = c.anonymizer();
     this.privacyGate = c.privacyGate();
     this.llmAvailability = c.llmAvailability();
@@ -404,7 +427,40 @@ public final class ScreeningService {
     return strategies.descriptors(llmAvailability.llmAvailable()); // UC-04 7a hint (PAT-19)
   }
 
-  // ================================================================ system info (F19)
+  // ================================================================ UC-04 (F15, F16)
+
+  public ExplanationReport explain(ApplicationId id) {
+    Objects.requireNonNull(id);
+    return tx.readOnly(() -> explanations.assemble(id)); // no LLM call (NFR-02 < 1 s, AT-09)
+  }
+
+  public WhatIfComparison whatIf(ApplicationId id, WhatIfRequest request) {
+    Objects.requireNonNull(id);
+    Objects.requireNonNull(request);
+    OfficialRun official = tx.readOnly(() -> officialRun(id)); // DEC-ARC-04: the facade loads
+    WhatIfComparison result =
+        sandbox.run(official, request.substitution()); // outside any transaction (FR-04.5)
+    LOG.log(
+        System.Logger.Level.INFO,
+        "event=whatif.finished app="
+            + id.displayId()
+            + " strategy="
+            + request.strategyConfig().strategyName()
+            + " failed="
+            + result.variantProfile().isEmpty()
+            + " costUsd="
+            + result.costUsd());
+    return result;
+  }
+
+  // ================================================================ exports (F17, F18) and system
+  // info (F19)
+
+  public String exportExplanationMarkdown(ApplicationId id) {
+    Objects.requireNonNull(id);
+    Instant now = clock.instant();
+    return tx.readOnly(() -> markdown.explanation(explanations.assemble(id), now));
+  }
 
   public SystemInfoView systemInfo() {
     SystemFacts f = systemFacts;
@@ -441,6 +497,44 @@ public final class ScreeningService {
   }
 
   // ================================================================ private helpers
+
+  /**
+   * UC-04 what-if input (7.6.2): requireAllowed(WHAT_IF) BEFORE anything else is loaded (409 first). The sandbox
+   * repeats the same check as its guard 1 (7.6.2) on the loaded lifecycle; the duplicate is deliberate and harmless.
+   * A posting that gained a requirement after the official match is refused here (13.10): the replay from SCORING would
+   * meet a MatchResult without a verdict for it and fail with a generic ERR-INVARIANT.
+   */
+  private OfficialRun officialRun(ApplicationId id) {
+    ApplicationRecord rec = requireApplication(id);
+    ApplicationLifecycle lifecycle = rec.lifecycle();
+    lifecycle.requireAllowed(ApplicationAction.WHAT_IF); // SCORED only (T16)
+    JobPosting posting =
+        postings
+            .find(rec.postingId())
+            .orElseThrow(
+                () -> new IllegalStateException("ERR-POSTING-NOT-FOUND")); // FK guarantees it
+    ReadableTrail trail =
+        histories
+            .officialTrail(id)
+            .orElseThrow(() -> new IllegalStateException("ERR-RECORD-MISSING"));
+    ScreeningRun run =
+        histories
+            .officialRun(id)
+            .orElseThrow(() -> new IllegalStateException("ERR-RECORD-MISSING"));
+    CandidateProfile profile =
+        profiles
+            .profileOf(run.id())
+            .orElseThrow(() -> new IllegalStateException("ERR-PROFILE-MISSING"));
+    if (MatchCoverage.missesRequirement(
+        profile, posting)) // 13.10: a new requirement has no verdict
+    throw new SandboxRefusedException(
+          List.of(
+              Violation.of(
+                  MatchCoverage.ERROR,
+                  "requirements",
+                  "a requirement was added after this application was matched")));
+    return new OfficialRun(id, posting, trail, profile, lifecycle, rec.privacyScope());
+  }
 
   /** DEC-APP-08 / 9.17 step 4, shape checks that need no database read (422 before the transaction). */
   private static void requireWellFormed(ReviewDecision d) {

@@ -1,6 +1,6 @@
 # ECSP - Responsibilities and Schedule
 
-Version 1.14, 2026-11-23. Companion of `bil482-spec.md` (version 2.25); both are mirrored by the GitHub issues of the work packages (rule GR-12). The specification says **what** ECSP is; this file says **who** builds each part, **in which sprint**, and **how** the work is handed over. Plain numbers such as 9.22 or 13.5.1 always refer to sections of the specification; this file's own parts are written Part 1 to Part 12 (part 1.2 is the Definition of Done). Identifiers such as PAT-21, AT-03 or E2E-75 are defined in the specification.
+Version 1.15, 2026-11-25. Companion of `bil482-spec.md` (version 2.32); both are mirrored by the GitHub issues of the work packages (rule GR-12). The specification says **what** ECSP is; this file says **who** builds each part, **in which sprint**, and **how** the work is handed over. Plain numbers such as 9.22 or 13.5.1 always refer to sections of the specification; this file's own parts are written Part 1 to Part 12 (part 1.2 is the Definition of Done). Identifiers such as PAT-21, AT-03 or E2E-75 are defined in the specification.
 
 Scope: development of the product only. Reports, other documents, presentations and course assignment packages are not part of this plan (part 11).
 
@@ -968,7 +968,7 @@ The owner of an F-method also writes its endpoint, the DTOs of 15.4 it needs and
 
 | Controller | Created by | Endpoints added by others |
 |---|---|---|
-| `PostingController` | MU2-FACADE (`getPosting`) | `listPostings` (MU3-CORE), `createPosting` (MU3-CORE), `updatePosting` (MU3-CORE), `setStrategy` (AR3-SCORING), `getRanking` (MU3-JOBS), `exportRankingMarkdown` (BE4-F17) |
+| `PostingController` | MU2-FACADE (`getPosting`) | `listPostings` (MU3-CORE), `createPosting` (MU3-CORE), `updatePosting` (MU3-CORE), `setStrategy` (AR3-SCORING), `getRanking` (MU3-JOBS), `exportRankingMarkdown` (BE4-F17), `MARKDOWN` and `markdown(..)` of 15.10.1 (BE3-UC04, change request #171) |
 | `ApplicationController` | MU2-FACADE (`listApplications`) | `importApplications` (AR3-UC01), `getApplication` (AR3-UC01), `reviewApplication` (AR3-UC01) |
 | `JobController` | MU3-JOBS (`startScreening`, `getJob`, `startRescoring`) | - |
 | `StrategyController` | AR3-SCORING (`listStrategies`) | - |
@@ -991,7 +991,7 @@ The owner of an F-method also writes its endpoint, the DTOs of 15.4 it needs and
 | ASM:6 | block 6: gateway chain (guard, cache, budget, schema, breaker, retry, request log) | BE3-GWASM (Berkay) | S3, merged S4 |
 | ASM:7 | block 7: Verified Oracle, request factory, strategy registry binding | MU4-INTEG (Mustafa) | S4 |
 | ASM:8 | block 8: the six-filter pipeline | MU4-INTEG (Mustafa) | S4 |
-| ASM:9 | block 9: application layer (importer, screener, job runner, recovery, sandbox, explanation, system facts, Facade) | MU4-INTEG (Mustafa) | S4 |
+| ASM:9 | block 9: application layer (importer, screener, job runner, recovery, sandbox, explanation, system facts, Facade); the three lines that build `WhatIfSandbox`, `ExplanationAssembler` and `MarkdownExporter` and their three `Collaborators` arguments are written by BE3-UC04 (change request #171) | MU4-INTEG (Mustafa) | S4 |
 | CFG:core | `EcspConfiguration`: properties, guard, job ids | AR1-SHELL (Arda) | S1 |
 | CFG:json | `EcspConfiguration`: `MementoStateJson` and `DomainJson` beans | MU2-PERSIST (Mustafa) | S2 |
 | CFG:ports | `EcspConfiguration`: the JPA adapters as `EcspAssembly.Ports` | MU2-PERSIST (Mustafa) | S2, merged S4 |

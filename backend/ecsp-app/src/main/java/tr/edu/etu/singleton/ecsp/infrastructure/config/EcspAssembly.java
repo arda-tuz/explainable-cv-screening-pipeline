@@ -32,6 +32,7 @@ import tr.edu.etu.singleton.ecsp.anonymization.rules.RuleCatalog;
 import tr.edu.etu.singleton.ecsp.application.ApplicationImporter;
 import tr.edu.etu.singleton.ecsp.application.ScreeningService;
 import tr.edu.etu.singleton.ecsp.application.SystemFacts;
+import tr.edu.etu.singleton.ecsp.application.export.MarkdownExporter;
 import tr.edu.etu.singleton.ecsp.application.intake.UploadChecks;
 import tr.edu.etu.singleton.ecsp.application.job.ApplicationScreener;
 import tr.edu.etu.singleton.ecsp.application.job.JobItemCommands;
@@ -40,6 +41,7 @@ import tr.edu.etu.singleton.ecsp.application.job.JobRepository;
 import tr.edu.etu.singleton.ecsp.application.job.RestartRecovery;
 import tr.edu.etu.singleton.ecsp.application.job.ScreeningJobRunner;
 import tr.edu.etu.singleton.ecsp.application.job.TransactionalJobRepository;
+import tr.edu.etu.singleton.ecsp.explanation.ExplanationAssembler;
 import tr.edu.etu.singleton.ecsp.extraction.GuardedOcrEngine;
 import tr.edu.etu.singleton.ecsp.extraction.PageReader;
 import tr.edu.etu.singleton.ecsp.extraction.PageReaders;
@@ -100,6 +102,7 @@ import tr.edu.etu.singleton.ecsp.port.Sleeper;
 import tr.edu.etu.singleton.ecsp.port.SpendLedger;
 import tr.edu.etu.singleton.ecsp.port.TextExtractor;
 import tr.edu.etu.singleton.ecsp.port.TransactionRunner;
+import tr.edu.etu.singleton.ecsp.sandbox.WhatIfSandbox;
 import tr.edu.etu.singleton.ecsp.scoring.RegisteredStrategyProvider;
 import tr.edu.etu.singleton.ecsp.scoring.ScoringServices;
 import tr.edu.etu.singleton.ecsp.scoring.StrategyRegistry;
@@ -392,8 +395,15 @@ public final class EcspAssembly implements AutoCloseable {
     this.recovery =
         new RestartRecovery(
             jobs, ports.applications(), ports.histories(), ports.tx(), clock); // 13.8.7
-    // TODO(#54): WhatIfSandbox, ExplanationAssembler, MarkdownExporter and their Collaborators
-    //  components (3.5.2 step 9)
+    WhatIfSandbox sandbox =
+        new WhatIfSandbox(pipeline, strategies, gateway.availability(), clock, fingerprinter);
+    ExplanationAssembler explanations =
+        new ExplanationAssembler(
+            ports.postings(),
+            ports.applications(),
+            ports.histories(),
+            ports.profiles()); // DEC-MEM-06
+    MarkdownExporter markdown = new MarkdownExporter(); // time passed per call (14.10.1)
     String llmTransport =
         llm.provider() == EcspProperties.Provider.ANTHROPIC
             ? llm.anthropic().transport().name().toLowerCase(Locale.ROOT) // sync | batch
@@ -426,6 +436,9 @@ public final class EcspAssembly implements AutoCloseable {
                 jobRunner,
                 strategies,
                 StrategyRegistry.INSTANCE.defaultName(),
+                explanations,
+                markdown,
+                sandbox,
                 anonymizer,
                 privacyGate,
                 gateway.availability(),

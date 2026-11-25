@@ -64,8 +64,12 @@ import tr.edu.etu.singleton.ecsp.pipeline.AbstractLlmStageFilter;
 import tr.edu.etu.singleton.ecsp.pipeline.AbstractPipelineFilter;
 import tr.edu.etu.singleton.ecsp.pipeline.PipelineListener;
 import tr.edu.etu.singleton.ecsp.pipeline.ScreeningPipeline;
+import tr.edu.etu.singleton.ecsp.port.LlmCacheStore;
 import tr.edu.etu.singleton.ecsp.port.LlmClient;
+import tr.edu.etu.singleton.ecsp.port.LlmRequestLog;
 import tr.edu.etu.singleton.ecsp.port.PromptVariable;
+import tr.edu.etu.singleton.ecsp.port.SpendLedger;
+import tr.edu.etu.singleton.ecsp.port.TransactionRunner;
 import tr.edu.etu.singleton.ecsp.posting.StrategyParameters;
 import tr.edu.etu.singleton.ecsp.profile.CandidateFact;
 import tr.edu.etu.singleton.ecsp.profile.CandidateProfile;
@@ -682,6 +686,20 @@ class ArchitectureRulesTest {
           .dependOnClassesThat()
           .haveFullyQualifiedName(HISTORY_REPOSITORY)
           .allowEmptyShould(true);
+
+  // A38 sandbox_has_no_repository - PAT-09 Sandboxed variant; Repository (BE3-UC04)
+  @ArchTest
+  static final ArchRule sandbox_has_no_repository =
+      noClasses()
+          .that()
+          .resideInAPackage(ROOT + ".sandbox..")
+          .should()
+          .dependOnClassesThat()
+          .haveSimpleNameEndingWith("Repository")
+          .orShould()
+          .dependOnClassesThat()
+          .belongToAnyOf(
+              TransactionRunner.class, LlmCacheStore.class, LlmRequestLog.class, SpendLedger.class);
 
   // A39 no_static_mutable_fields - PAT-06 (the enum instance is the only static state, J-5)
   // (BE1-ARCH)

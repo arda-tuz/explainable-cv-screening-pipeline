@@ -6,8 +6,8 @@
 |---|---|
 | Document | **ECSP - Explainable CV Screening Pipeline - Implementation Specification** |
 | File | `bil482-spec.md` (committed as `docs/bil482-spec.md` in the `ecsp/` repository) |
-| Version | 2.31 |
-| Date | 2026-11-23 |
+| Version | 2.32 |
+| Date | 2026-11-25 |
 | Status | Implementation baseline. Normative for the code base from its first commit. The work split and the schedule are kept in `responsibilities.md`, next to this file (19.1). |
 | Team | Singleton |
 | Course | BIL482 Design Patterns, Fall 2026, TOBB ETU (TOBB University of Economics and Technology); instructor Dr. Çiğdem Avcı |
@@ -51,6 +51,7 @@
 | 2.29 | 2026-11-23 | AR3-E2E findings, carried in its pull request: the OCR gate numbers (6.9.1 worked examples, 6.9 calibration, DEC-OCR-GATE, 18.10.1 gate rows, 18.10.2 manifest example, E2E-02) are measured again with Tesseract 5.5.0 of the dev image: `gate-lowdpi-7pt` now reads all 72 words at a mean confidence of about 70, so it is flagged by confidence only (`OCR_CONFIDENCE_BELOW_THRESHOLD`, no `OCR_PAGE_TOO_FEW_WORDS`), and `gate-borderline-72dpi-10pt` is about 90; E2E-02 A3 treats capital I and lower-case l as one letter (Tesseract reads `SwiftUI` as `SwiftUl` in the sans-serif raster) and A5 does not assert `OCR_LOW_CONFIDENCE` for `gate-mixed`, whose OCR page sits at the 50-word floor; `Samples.truncated` keeps the first 256 bytes of CV01 (18.10.6, E2E-04), because PDFBox 3 repairs a 2,048-byte prefix into a page without text; E2E-01 A1 reads the multipart parts from a page-side `FormData` record, because Chromium gives Playwright no body for a request with files; the upload queue keeps the order in which the files were picked (16.12.3.2). |
 | 2.30 | 2026-11-23 | Anonymization over-review found while writing AR3-E2E (CV05 must be ANONYMIZED in E2E-04, but went to review): G-4 of the gate (9.22.8, `PrivacyGate` in 9.15.5) also skips a bigram before a school word when the first word is no list surname and no "of" follows (`Placeholder Hill College`), a bigram whose org word comes after one more capitalized non-name word (`Sample Health Tech Ltd`) and a US city of a closed list before its state code (`San Antonio, TX`, `New York, NY`); `person-dictionary-pair` (9.11.2) no longer redacts such a city, so the city-level location survives (AC-ANON-02); `Lexicon` (9.14) holds the state codes (MA, MD, ME, MS, PA and DC left out: after a name they are degrees or titles) and the closed city list; 9.7.4 rows added. |
 | 2.31 | 2026-11-23 | The `tr-locale` execution runs no `e2e` class (DEC-BUILD-06, DEC-BUILD-07, the POM listing of 2.4, 2.9, 18.1.2 with the new rule TG-3, 18.1.3, the SC-1 procedure): Playwright for Java 1.63.0 lower-cases its protocol enums and header names with the JVM default locale, so under tr-TR `E2ETestBase` cannot even create a browser context (`lıght`). The seven E2E classes lose the `locale-sensitive` tag; the dotless-i guard stays on `RuleGroupTest` and `PiiDetectorEnsembleTest`, and the execution selects `locale-sensitive & !e2e`. |
+| 2.32 | 2026-11-25 | Change request #171: the example output of the explanation export (14.10.4) drops the row `CV language`, which the template does not have and DEC-ENGLISH-ONLY removed with `CvLanguage`; no behaviour change. |
 
 ## Table of Contents
 
@@ -36625,7 +36626,6 @@ Example (application 42, run 1 INITIAL, scored; abbreviated only where marked `.
 | Status | SCORED |
 | Official run | Run 1 (INITIAL), started 2026-10-13T09:01:12.004Z, finished 2026-10-13T09:15:40.517Z |
 | Score | 81.5 by `WEIGHTED_SKILL_MATCH` |
-| CV language | EN |
 | Generated | 2026-10-13T09:31:05.250Z |
 
 ## Stages
