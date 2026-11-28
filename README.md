@@ -9,9 +9,9 @@ Everything is built, tested and run inside one dev container (`.devcontainer/`);
 1. Install Docker (Docker Engine on Linux, Docker Desktop on macOS and Windows with WSL 2) and VS Code with the "Dev Containers" extension.
 2. Clone the repository (on Windows inside WSL, never under `/mnt/c`) and create your own `.apikey` in the repository root: one line, your Anthropic key (`printf '%s\n' '<your key>' > .apikey && chmod 600 .apikey`). It is git-ignored and never committed.
 3. Open the folder in VS Code and run "Dev Containers: Reopen in Container". The first build takes several minutes; it also activates the git hooks and fetches the NER models.
-4. In the container terminal: `cd backend && ./mvnw -B verify`. Until the front-end exists (`frontend/`), build with `./mvnw -B -Pbackend-only verify`.
+4. In the container terminal: `cd backend && ./mvnw -B verify` (the merge gate C2 adds `-Dplaywright.install.skip=false clean`; `-Pbackend-only` skips the front-end for a quick back-end build).
 
-From a host terminal, `scripts/dev <command>` runs one command inside the container, for example `scripts/dev ./mvnw -B -Pbackend-only verify`.
+From a host terminal, `scripts/dev <command>` runs one command inside the container, for example `scripts/dev ./mvnw -B verify`. After a change of `.devcontainer/`, build the image again once: `docker compose -f .devcontainer/compose.yaml up -d --build dev` (`scripts/dev` builds only when the container is not running).
 
 ## Running ECSP
 

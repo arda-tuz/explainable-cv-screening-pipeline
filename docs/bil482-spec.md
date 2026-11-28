@@ -6,7 +6,7 @@
 |---|---|
 | Document | **ECSP - Explainable CV Screening Pipeline - Implementation Specification** |
 | File | `bil482-spec.md` (committed as `docs/bil482-spec.md` in the `ecsp/` repository) |
-| Version | 2.37 |
+| Version | 2.38 |
 | Date | 2026-11-28 |
 | Status | Implementation baseline. Normative for the code base from its first commit. The work split and the schedule are kept in `responsibilities.md`, next to this file (19.1). |
 | Team | Singleton |
@@ -57,6 +57,7 @@
 | 2.35 | 2026-11-28 | Change requests #178, #184, #185 and #189, whose code is already on `main` (#177, #188, #190): the `nerModels` bean of `EcspConfiguration` (3.5.4) declares `destroyMethod = ""`, so Spring no longer closes the NER sessions before `EcspAssembly.close()` has waited the job grace, with a line on inferred destroy methods in the Spring-side facts; E2E-101 step (3) expects the card of a strategy the server reports unavailable to stay selectable with the served reason, as 16.12.5 rule 2 says; EB-4 (18.2.3) adds `LogLeakTest.noPiiInRawLogEvents` (600 s) and `ConfigurationFailFastTest` (300 s on the class) to the raised timeouts and E2E-68 notes its timeout and the one-request-per-file import; the `OpenApiConfiguration` listing of 15.9 is the merged code (`ModelResolver.enumsAsRef`, the `ContractShapes` customizer, the O-10 `ParameterCustomizer`, the `@NotBlank` `ModelConverter`) with the measured springdoc defaults it corrects, O-10 names the customizer instead of `@Parameter` annotations and 16.5 names the enum of `ReviewDecision.kind` `Kind`. No behaviour change. |
 | 2.36 | 2026-11-28 | AR4-NERCAL, the measurement spike of 9.22.13 on the corpus and the English CV check: name recall per detector, leaks 0, 20 of 20 manifest statuses, 0.54 s per CV; a threshold sweep changed no silent name, so `per-threshold` 0.5 and `gate-per-threshold` 0.3 are frozen as calibrated. The gate gains G-5 (9.22.8, finding rule id `name-pair`): a list given name followed by a list surname, both in lower case or both in capitals, goes to review (the model hardly ever marks such names; silent names of the English CV check 65 -> 35); the old G-5 is G-6; the `PrivacyGate` listing (9.15.5) and the finding rule ids follow. `skills-allowlist.txt` (9.14.3) adds seven observed employer false positives. |
 | 2.37 | 2026-11-28 | AR4-E2E findings, carried in its pull request. Fake lexicon (10.9.3): the 13 `mustExtract` skills of the image-only CVs CV07..CV11 are appended, because E2E-73 can count only skills the lexicon names; E2E-73 records the measured SC-3 figures on Tesseract 5.5.0 (micro 0.96). Anonymization: `skills-allowlist.txt` (9.14.3) adds 34 common skill words (the model scores `Python` 0.98 as a person) and the employer `ford motor`; gate 3 of 9.10.3 (`NameTokenGate`, 9.22.7) also accepts an allowlisted pair of the token and its neighbour (`Morgan Stanley's` for a candidate Morgan), the dictionary pair rule (9.11.2) and G-4 (9.22.8) skip allowlisted pairs; the reversed name variant of `KnownValues` (9.22.7) crosses a line break only after a comma, and `OnnxNerDetector` (9.22.4) splits person spans at line breaks and no longer joins them across one (`Rose Grant` over `rose garden`); `phone-uk` (9.7.1, 9.7.3) skips a bare run of nine digits (`078051120`). Case table and scenarios aligned with the normative rules: the UK street types of 9.7.4 before a comma and a town, E2E-18 (`marital-line` replaces the whole line), E2E-103 A2 (every text box line once) and A4 (alt text not in the body text). Upload page (16.12.3.2): the file list block is always shown, so "Import 0 files" stays visible and disabled after "Clear list" (E2E-97). |
+| 2.38 | 2026-11-28 | `logback-spring.xml` (17.3.7) writes the `conversionRule` converter with the attribute `class`; Logback 1.5 deprecates `converterClass` and printed four warnings at every start. No behaviour change. |
 
 ## Table of Contents
 
@@ -42954,10 +42955,10 @@ public final class ApiKeyMaskingThrowableConverter
 
 ```xml
 <configuration>
-  <conversionRule conversionWord="m" converterClass="tr.edu.etu.singleton.ecsp.infrastructure.config.logging.ApiKeyMaskingConverter"/>
-  <conversionRule conversionWord="msg" converterClass="tr.edu.etu.singleton.ecsp.infrastructure.config.logging.ApiKeyMaskingConverter"/>
-  <conversionRule conversionWord="message" converterClass="tr.edu.etu.singleton.ecsp.infrastructure.config.logging.ApiKeyMaskingConverter"/>
-  <conversionRule conversionWord="maskedEx" converterClass="tr.edu.etu.singleton.ecsp.infrastructure.config.logging.ApiKeyMaskingThrowableConverter"/>
+  <conversionRule conversionWord="m" class="tr.edu.etu.singleton.ecsp.infrastructure.config.logging.ApiKeyMaskingConverter"/>
+  <conversionRule conversionWord="msg" class="tr.edu.etu.singleton.ecsp.infrastructure.config.logging.ApiKeyMaskingConverter"/>
+  <conversionRule conversionWord="message" class="tr.edu.etu.singleton.ecsp.infrastructure.config.logging.ApiKeyMaskingConverter"/>
+  <conversionRule conversionWord="maskedEx" class="tr.edu.etu.singleton.ecsp.infrastructure.config.logging.ApiKeyMaskingThrowableConverter"/>
   <include resource="org/springframework/boot/logging/logback/base.xml"/>
 </configuration>
 ```

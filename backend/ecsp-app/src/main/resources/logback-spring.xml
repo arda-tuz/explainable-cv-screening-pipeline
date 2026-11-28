@@ -1,7 +1,7 @@
 <configuration>
-  <conversionRule conversionWord="m" converterClass="tr.edu.etu.singleton.ecsp.infrastructure.config.logging.ApiKeyMaskingConverter"/>
-  <conversionRule conversionWord="msg" converterClass="tr.edu.etu.singleton.ecsp.infrastructure.config.logging.ApiKeyMaskingConverter"/>
-  <conversionRule conversionWord="message" converterClass="tr.edu.etu.singleton.ecsp.infrastructure.config.logging.ApiKeyMaskingConverter"/>
-  <conversionRule conversionWord="maskedEx" converterClass="tr.edu.etu.singleton.ecsp.infrastructure.config.logging.ApiKeyMaskingThrowableConverter"/>
+  <conversionRule conversionWord="m" class="tr.edu.etu.singleton.ecsp.infrastructure.config.logging.ApiKeyMaskingConverter"/>
+  <conversionRule conversionWord="msg" class="tr.edu.etu.singleton.ecsp.infrastructure.config.logging.ApiKeyMaskingConverter"/>
+  <conversionRule conversionWord="message" class="tr.edu.etu.singleton.ecsp.infrastructure.config.logging.ApiKeyMaskingConverter"/>
+  <conversionRule conversionWord="maskedEx" class="tr.edu.etu.singleton.ecsp.infrastructure.config.logging.ApiKeyMaskingThrowableConverter"/>
   <include resource="org/springframework/boot/logging/logback/base.xml"/>
 </configuration>
