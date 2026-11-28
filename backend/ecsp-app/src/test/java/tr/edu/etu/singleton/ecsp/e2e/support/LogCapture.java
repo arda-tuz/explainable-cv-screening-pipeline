@@ -10,6 +10,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.stream.Stream;
 import org.slf4j.LoggerFactory;
+import org.slf4j.bridge.SLF4JBridgeHandler;
 
 /**
  * Logback {@code ListAppender} named {@code e2e-capture} on the root logger (18.2.4, 18.11.2 channel 6): the raw events
@@ -42,9 +43,15 @@ public final class LogCapture {
   /**
    * Empties the list and re-attaches the appender if Logback was reset in the meantime: every other SpringApplication
    * started in this JVM (StandaloneApp, ConfigurationFailFastTest) re-initialises Logback, which stops and drops the
-   * appender of the cached context.
+   * appender of the cached context. Closing such an application also uninstalls the JUL bridge (Spring Boot's
+   * LoggingSystem.cleanUp), after which the System.Logger events of the product never reach Logback; it is put back
+   * here.
    */
   public void clear() {
+    if (!SLF4JBridgeHandler.isInstalled()) {
+      SLF4JBridgeHandler.removeHandlersForRootLogger();
+      SLF4JBridgeHandler.install();
+    }
     Logger root = (Logger) LoggerFactory.getLogger(org.slf4j.Logger.ROOT_LOGGER_NAME);
     if (root.getAppender(NAME) != appender) {
       appender.setContext(root.getLoggerContext());

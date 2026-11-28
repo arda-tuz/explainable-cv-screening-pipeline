@@ -12,7 +12,6 @@ import org.apache.pdfbox.Loader;
 import org.apache.pdfbox.pdmodel.PDDocument;
 import org.apache.pdfbox.pdmodel.encryption.AccessPermission;
 import org.apache.pdfbox.pdmodel.encryption.StandardProtectionPolicy;
-import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.io.TempDir;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.Arguments;
@@ -28,7 +27,6 @@ import tr.edu.etu.singleton.ecsp.e2e.support.Samples;
  * code and message, the valid part is imported, and no application row is written for the rejected part. The
  * format-specific cases are E2E-105 ({@code InputFormatMatrixTest}).
  */
-@Disabled("#55: pending S4 integration")
 class UploadIntakeTest extends E2ETestBase {
 
   @TempDir Path tmp;

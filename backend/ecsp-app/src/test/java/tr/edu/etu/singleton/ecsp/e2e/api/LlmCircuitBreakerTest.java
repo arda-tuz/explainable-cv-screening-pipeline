@@ -13,7 +13,6 @@ import java.time.Duration;
 import java.time.Instant;
 import java.util.ArrayList;
 import java.util.List;
-import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.MethodOrderer;
 import org.junit.jupiter.api.Order;
 import org.junit.jupiter.api.Test;
@@ -42,7 +41,6 @@ import tr.edu.etu.singleton.ecsp.infrastructure.config.EcspAssembly;
  * hits through, offers only the deterministic strategies to a what-if, and closes after a passing trial call once the
  * test clock has moved past the open duration. The methods depend on each other in order (CT-4).
  */
-@Disabled("#55: pending S4 integration")
 @TestPropertySource(
     properties = {
       "ecsp.llm.circuit.enabled=true",

@@ -20,7 +20,6 @@ import java.util.List;
 import java.util.Map;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
-import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Qualifier;
@@ -51,7 +50,6 @@ import tr.edu.etu.singleton.ecsp.port.PromptRenderer;
  * {@code StandaloneApp} against its own WireMock server. E2E-113 is the pattern-demonstration evidence of {@code
  * ClaudeBatchLlmAdapter} (DEC-TEST-16).
  */
-@Disabled("#55: pending S4 integration")
 @TestPropertySource(
     properties = {
       "ecsp.llm.provider=fake",

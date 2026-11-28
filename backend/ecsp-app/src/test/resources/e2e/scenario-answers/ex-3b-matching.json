@@ -1,0 +1,51 @@
+{
+  "verdicts": [
+    {
+      "requirement_id": "R1",
+      "verdict": "MET",
+      "strength": 0.9,
+      "reason": "Facts S1, E1 name this requirement.",
+      "evidence_refs": [
+        "S1",
+        "E1"
+      ]
+    },
+    {
+      "requirement_id": "R2",
+      "verdict": "NOT_MET",
+      "strength": 0,
+      "reason": "No fact in the candidate data names this requirement.",
+      "evidence_refs": []
+    },
+    {
+      "requirement_id": "R3",
+      "verdict": "NOT_MET",
+      "strength": 0,
+      "reason": "No fact in the candidate data names this requirement.",
+      "evidence_refs": []
+    },
+    {
+      "requirement_id": "R4",
+      "verdict": "MET",
+      "strength": 0.9,
+      "reason": "Facts S2, E1 name this requirement.",
+      "evidence_refs": [
+        "S2",
+        "E1"
+      ]
+    },
+    {
+      "requirement_id": "R5",
+      "verdict": "MET",
+      "strength": 0.9,
+      "reason": "Facts S3, E1 name this requirement.",
+      "evidence_refs": [
+        "S3",
+        "E1"
+      ]
+    }
+  ],
+  "relevant_experience_ids": [
+    "E1"
+  ]
+}

@@ -17,7 +17,6 @@ import java.util.ArrayList;
 import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
-import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.jdbc.core.simple.JdbcClient;
@@ -44,7 +43,6 @@ import tr.edu.etu.singleton.ecsp.kernel.Decimals;
  * UC-04 alternative flows 2a and 3a, the what-if rules (only for SCORED, validated, never persisted, concurrent with a
  * running job) and the system-info contract of the only model (E2E-47, E2E-112).
  */
-@Disabled("#55: pending S4 integration")
 class UC04_ExplainCandidateScoreTest extends E2ETestBase {
 
   private static final List<String> STAGES =

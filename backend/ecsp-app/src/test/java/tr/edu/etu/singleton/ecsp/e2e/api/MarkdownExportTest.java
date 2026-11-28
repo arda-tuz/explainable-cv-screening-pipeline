@@ -20,7 +20,6 @@ import org.commonmark.node.Node;
 import org.commonmark.node.StrongEmphasis;
 import org.commonmark.node.Text;
 import org.commonmark.parser.Parser;
-import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.Test;
 import tools.jackson.databind.JsonNode;
 import tr.edu.etu.singleton.ecsp.e2e.E2ETestBase;
@@ -35,7 +34,6 @@ import tr.edu.etu.singleton.ecsp.e2e.support.Samples;
  * markup that the templates of 14.10.3 / 14.10.4 did not write; two exports of unchanged data differ only in the
  * Generated line.
  */
-@Disabled("#55: pending S4 integration")
 class MarkdownExportTest extends E2ETestBase {
 
   private static final String MARKDOWN = "text/markdown;charset=UTF-8";
