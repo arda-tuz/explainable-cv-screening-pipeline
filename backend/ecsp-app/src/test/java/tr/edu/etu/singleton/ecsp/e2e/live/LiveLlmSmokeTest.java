@@ -21,12 +21,16 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.resttestclient.autoconfigure.AutoConfigureRestTestClient;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.core.io.ByteArrayResource;
+import org.springframework.http.ContentDisposition;
+import org.springframework.http.HttpEntity;
+import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
-import org.springframework.http.client.MultipartBodyBuilder;
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.web.servlet.client.EntityExchangeResult;
 import org.springframework.test.web.servlet.client.RestTestClient;
+import org.springframework.util.LinkedMultiValueMap;
+import org.springframework.util.MultiValueMap;
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.json.JsonMapper;
 import tools.jackson.databind.node.ObjectNode;
@@ -107,25 +111,27 @@ class LiveLlmSmokeTest {
 
     // (3) CV01 and CV12 in one request, both anonymized; parts are named file-<n>, never the
     // original name (SUP-2)
-    MultipartBodyBuilder parts = new MultipartBodyBuilder();
+    MultiValueMap<String, Object> parts = new LinkedMultiValueMap<>();
     for (int i = 0; i < CVS.size(); i++) {
       Path cv = CVS.get(i);
       boolean pdf = cv.toString().endsWith(".pdf");
-      parts
-          .part("files", new ByteArrayResource(Files.readAllBytes(cv)))
-          .filename("file-" + (i + 1) + (pdf ? ".pdf" : ".docx"))
-          .contentType(
-              pdf
-                  ? MediaType.APPLICATION_PDF
-                  : MediaType.parseMediaType(
-                      "application/vnd.openxmlformats-officedocument.wordprocessingml.document"));
+      String name = "file-" + (i + 1) + (pdf ? ".pdf" : ".docx");
+      HttpHeaders headers = new HttpHeaders();
+      headers.setContentDisposition(
+          ContentDisposition.formData().name("files").filename(name).build());
+      headers.setContentType(
+          pdf
+              ? MediaType.APPLICATION_PDF
+              : MediaType.parseMediaType(
+                  "application/vnd.openxmlformats-officedocument.wordprocessingml.document"));
+      parts.add("files", new HttpEntity<>(new ByteArrayResource(Files.readAllBytes(cv)), headers));
     }
     EntityExchangeResult<String> imported =
         http.post()
             .uri("/api/postings/{id}/applications", postingId)
             .headers(h -> h.setBearerAuth(TOKEN))
             .contentType(MediaType.MULTIPART_FORM_DATA)
-            .body(parts.build())
+            .body(parts)
             .exchange()
             .returnResult(String.class);
     JsonNode items = ok("POST /api/postings/{id}/applications", imported).path("items");
@@ -135,8 +141,12 @@ class LiveLlmSmokeTest {
       assertThat(item.path("created").asBoolean())
           .as("import created, errorCode %s", item.path("errorCode").asString(""))
           .isTrue();
-      assertThat(item.path("status").asString()).isEqualTo("ANONYMIZED");
-      applicationIds.add(item.path("applicationId").asLong());
+      long id = item.path("applicationId").asLong();
+      JsonNode view = get("/api/applications/" + id);
+      assertThat(item.path("status").asString())
+          .as("application %d: %s %s", id, view.path("reviewReasons"), view.path("reviewDetails"))
+          .isEqualTo("ANONYMIZED");
+      applicationIds.add(id);
     }
 
     // (4) one screening job for both applications
