@@ -27,7 +27,19 @@ public final class A11y {
           .append(", ")
           .append(r.getNodes() == null ? 0 : r.getNodes().size())
           .append(" node(s)): ")
-          .append(r.getHelp());
+          .append(r.getHelp())
+          .append(" -> ")
+          .append(firstTargets(r));
     throw new AssertionError(b.toString());
+  }
+
+  /** The selectors of the first three offending nodes (18.12.1). */
+  private static String firstTargets(Rule r) {
+    if (r.getNodes() == null) return "[]";
+    return r.getNodes().stream()
+        .limit(3)
+        .map(n -> String.valueOf(n.getTarget()))
+        .toList()
+        .toString();
   }
 }
