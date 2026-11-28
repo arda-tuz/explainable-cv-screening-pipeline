@@ -108,6 +108,21 @@ public final class StandaloneApp implements AutoCloseable {
    */
   public void kill() {
     if (!context.isActive()) return;
+    // close the pool first: the old worker must not commit its interrupt handling, so the database
+    // keeps the crash state of E2E-67 (the in-memory H2 lives on through DB_CLOSE_DELAY=-1)
+    context
+        .getBeansOfType(javax.sql.DataSource.class)
+        .values()
+        .forEach(
+            ds -> {
+              if (ds instanceof AutoCloseable c) {
+                try {
+                  c.close();
+                } catch (Exception e) {
+                  throw new IllegalStateException("connection pool not closable", e);
+                }
+              }
+            });
     boolean assembly = false;
     for (Object bean : context.getBeansOfType(AutoCloseable.class).values())
       if (bean.getClass().getSimpleName().equals("EcspAssembly")) {
