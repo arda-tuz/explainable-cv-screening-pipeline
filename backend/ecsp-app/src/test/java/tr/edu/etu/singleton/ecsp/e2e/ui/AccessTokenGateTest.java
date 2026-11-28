@@ -21,7 +21,6 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
-import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpHeaders;
@@ -37,7 +36,6 @@ import tr.edu.etu.singleton.ecsp.e2e.support.UiPages;
  * (SEC-AC-01), the public paths and the closed actuator endpoints (SEC-AC-02), {@code X-Request-Id} on every response
  * (LOG-AC-03) and the SPA's way through {@code /login?next=} (FE-AC-13).
  */
-@Disabled("#61: pending S4 integration")
 class AccessTokenGateTest extends E2ETestBase {
 
   private static final String WRONG_TOKEN = "wrong-token-0123456789abcdef0123456789abcdef";

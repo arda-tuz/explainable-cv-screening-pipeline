@@ -11,8 +11,8 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.regex.Pattern;
-import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.Timeout;
 import org.junit.jupiter.api.io.TempDir;
 import org.springframework.beans.factory.annotation.Autowired;
 import tools.jackson.databind.JsonNode;
@@ -35,7 +35,6 @@ import tr.edu.etu.singleton.ecsp.e2e.support.Samples;
  * import, review and screening flow over the 20 sample CVs and ADV01 runs again in this class at DEBUG, then every
  * event captured by {@link LogCapture} (message, arguments, MDC, throwable) is swept.
  */
-@Disabled("#61: pending S4 integration")
 class LogLeakTest extends E2ETestBase {
 
   private static final String ADV01 = "ADV01";
@@ -67,6 +66,7 @@ class LogLeakTest extends E2ETestBase {
   // ---- E2E-68 -------------------------------------------------------------------------------
 
   @Test
+  @Timeout(600) // the E2E-03 flow, like SC02_NoPiiReachesLlmTest (EB-4, change request #185)
   void noPiiInRawLogEvents() {
     CanaryRegistry registry = CanaryRegistry.load();
     positiveControl(registry);
@@ -187,15 +187,19 @@ class LogLeakTest extends E2ETestBase {
       fragments.add(collapsed.substring(i, i + FRAGMENT));
   }
 
-  /** E2E-03 step 2: one multipart request per posting, then the FILENAME re-upload into P02; ids per posting. */
+  /** E2E-03 step 2: every CV of its primary posting (one request per file), then the FILENAME re-upload into P02; ids per posting. */
   private Map<Long, List<Long>> importPerPosting(String fileName) {
     Map<Long, List<Long>> applications = new LinkedHashMap<>();
     long p02 = 0;
     for (Map.Entry<String, List<String>> posting : PRIMARY_POSTINGS.entrySet()) {
       long postingId = newPosting(posting.getKey());
       if (posting.getKey().equals("P02")) p02 = postingId;
-      Path[] files = posting.getValue().stream().map(LogLeakTest::fixture).toArray(Path[]::new);
-      applications.put(postingId, created(api.upload(postingId, files), files.length));
+      List<Long> ids = new ArrayList<>();
+      for (String cv :
+          posting.getValue()) { // one request per file: a whole batch outlasts the 30 s
+        ids.addAll(created(api.upload(postingId, fixture(cv)), 1)); // request timeout of the client
+      }
+      applications.put(postingId, ids);
     }
     ImportResponse again =
         api.uploadWithFileName(p02, Samples.byteVariant(Samples.cv("CV03"), tmp), fileName);
