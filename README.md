@@ -13,6 +13,30 @@ Everything is built, tested and run inside one dev container (`.devcontainer/`);
 
 From a host terminal, `scripts/dev <command>` runs one command inside the container, for example `scripts/dev ./mvnw -B -Pbackend-only verify`.
 
+## Running ECSP
+
+ECSP is never deployed: the executable JAR runs inside the dev container, with the repository root as working directory (spec 17.6). Every command below runs in the container terminal at the repository root.
+
+| Task | Command |
+|---|---|
+| Build the JAR | `(cd backend && ./mvnw -B package -DskipTests)` |
+| Offline run (profile `dev`, fake LLM, synthetic data) | `java -Djava.awt.headless=true -jar backend/ecsp-app/target/ecsp.jar` |
+| Live demo (profile `demo`, real Claude) | once: `.apikey` in the repository root and `cp .env.example .env` with `ECSP_ACCESS_TOKEN` and `ECSP_PII_HMAC_KEY` filled in (`openssl rand -hex 32` each); then `java -Djava.awt.headless=true -jar backend/ecsp-app/target/ecsp.jar --spring.profiles.active=demo` |
+| Separate data for a rehearsal | append `--ecsp.data-dir=./ecsp-rehearsal-data` |
+| Readiness check | `curl -s http://localhost:8080/actuator/health/readiness` answers `{"status":"UP"}` (HTTP 503 while `db` or `ocr` is down) |
+| Open | `http://localhost:8080` on the host; log in with the access token (dev constant in `dev`, `ECSP_ACCESS_TOKEN` in `demo`) |
+| Stop | Ctrl+C once, then wait for the shell prompt; never `kill -9` |
+| Upgrade | `git pull`, rebuild the JAR, start again (Flyway migrates forward) |
+
+Data lives in `./ecsp-data` (git-ignored). Back it up, restore it or purge it only while ECSP is stopped (spec 17.6.2):
+
+| Task | Command |
+|---|---|
+| Backup | `tar czf ecsp-data-$(date +%F).tgz ecsp-data` (personal data once real CVs were imported: keep it local, delete it at closure) |
+| Restore | `rm -rf ecsp-data && tar xzf ecsp-data-<date>.tgz` |
+| Purge everything | `rm -rf ecsp-data` |
+| Purge one posting | copy [`docs/ops/purge-posting.sql`](docs/ops/purge-posting.sql), set `@POSTING_ID`, run it with H2 `RunScript` as described in spec 17.10.4 P2 |
+
 ## Dev container: one-time setup per OS
 
 The dev container is the only supported toolchain (spec 17.5.7); these steps follow spec 17.5.5. Every command after the setup runs in the container terminal, or from a host terminal through `scripts/dev`.
