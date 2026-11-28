@@ -4,6 +4,7 @@ import java.time.Clock;
 import java.time.Instant;
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -23,6 +24,8 @@ import tr.edu.etu.singleton.ecsp.anonymization.PrivacyScope;
 import tr.edu.etu.singleton.ecsp.anonymization.RedactionSpan;
 import tr.edu.etu.singleton.ecsp.anonymization.ReviewTerms;
 import tr.edu.etu.singleton.ecsp.application.export.MarkdownExporter;
+import tr.edu.etu.singleton.ecsp.application.export.RankingDocument;
+import tr.edu.etu.singleton.ecsp.application.job.ErrorCodes;
 import tr.edu.etu.singleton.ecsp.application.job.JobItemRow;
 import tr.edu.etu.singleton.ecsp.application.job.MatchCoverage;
 import tr.edu.etu.singleton.ecsp.application.job.ScreeningJobRunner;
@@ -38,6 +41,7 @@ import tr.edu.etu.singleton.ecsp.kernel.ApplicationStatus;
 import tr.edu.etu.singleton.ecsp.kernel.JobId;
 import tr.edu.etu.singleton.ecsp.kernel.JobType;
 import tr.edu.etu.singleton.ecsp.kernel.PostingId;
+import tr.edu.etu.singleton.ecsp.kernel.RunId;
 import tr.edu.etu.singleton.ecsp.kernel.Stage;
 import tr.edu.etu.singleton.ecsp.kernel.StageStatus;
 import tr.edu.etu.singleton.ecsp.lifecycle.ApplicationAction;
@@ -52,6 +56,7 @@ import tr.edu.etu.singleton.ecsp.port.ModelSelection;
 import tr.edu.etu.singleton.ecsp.port.NotFoundException;
 import tr.edu.etu.singleton.ecsp.port.PostingRepository;
 import tr.edu.etu.singleton.ecsp.port.ProfileRepository;
+import tr.edu.etu.singleton.ecsp.port.RankingEntry;
 import tr.edu.etu.singleton.ecsp.port.SpendLedger;
 import tr.edu.etu.singleton.ecsp.port.TransactionRunner;
 import tr.edu.etu.singleton.ecsp.posting.JobPosting;
@@ -456,6 +461,59 @@ public final class ScreeningService {
   // ================================================================ exports (F17, F18) and system
   // info (F19)
 
+  public String exportRankingMarkdown(PostingId postingId) {
+    Objects.requireNonNull(postingId);
+    Instant now = clock.instant();
+    return tx.readOnly(
+        () -> {
+          JobPosting posting = requirePosting(postingId);
+          List<RankingEntry> entries = profiles.rankingEntries(postingId);
+          RankingView view =
+              rankings.assemble(
+                  posting, entries, labels(), null, histories.postingCostUsd(postingId));
+          Map<ApplicationId, RunId> officialRuns = new HashMap<>();
+          entries.forEach(
+              e -> {
+                if (e.score() != null) officialRuns.put(e.application().id(), e.score().runId());
+              });
+          List<RankingDocument.Row> ranked = new ArrayList<>(), unscored = new ArrayList<>();
+          for (RankingRow r : view.rows()) { // ranked rows first, then unscored (14.10.1)
+            CandidateProfile profile =
+                r.rank() == null ? null : readableProfile(officialRuns.get(r.applicationId()));
+            if (profile != null) {
+              ranked.add(
+                  new RankingDocument.Row(
+                      r.rank(),
+                      r.applicationId(),
+                      r.status(),
+                      profile,
+                      r.scoredWithStrategyLabel(),
+                      r.strategyOutdated()));
+            } else { // unscored, or profile unreadable (14.10.1)
+              unscored.add(
+                  new RankingDocument.Row(
+                      null,
+                      r.applicationId(),
+                      r.status(),
+                      null,
+                      r.scoredWithStrategyLabel(),
+                      r.strategyOutdated()));
+            }
+          }
+          List<RankingDocument.Row> rows = new ArrayList<>(ranked);
+          rows.addAll(unscored);
+          String name = posting.strategyConfig().strategyName();
+          return markdown.ranking(
+              new RankingDocument(
+                  posting.id(),
+                  posting.title(),
+                  name,
+                  labels().getOrDefault(name, name),
+                  now,
+                  rows));
+        });
+  }
+
   public String exportExplanationMarkdown(ApplicationId id) {
     Objects.requireNonNull(id);
     Instant now = clock.instant();
@@ -610,6 +668,18 @@ public final class ScreeningService {
       lifecycle.reviewConfirmed(); // T6: ANONYMIZED, hadScreeningAttempt kept
       applications.saveLifecycle(lifecycle, null);
     } // Quarantined: stays NEEDS_REVIEW (DEC-APP-08)
+  }
+
+  /** The official profile for the ranking export; an unreadable one is exported unscored (14.10.1) and logged by code. */
+  private CandidateProfile readableProfile(RunId runId) {
+    try {
+      return profiles.profileOf(runId).orElse(null);
+    } catch (IllegalStateException e) { // ERR-PROFILE-CORRUPT (DEC-DB-12)
+      LOG.log(
+          System.Logger.Level.WARNING,
+          "event=export.profile_unreadable runId=" + runId.value() + " code=" + ErrorCodes.of(e));
+      return null;
+    }
   }
 
   private static Set<String> findingKeys(Inspection inspection) {

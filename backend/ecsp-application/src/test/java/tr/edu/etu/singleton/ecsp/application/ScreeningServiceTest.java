@@ -12,7 +12,6 @@ import java.net.URL;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
-import java.util.Set;
 import java.util.stream.Stream;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -61,14 +60,9 @@ class ScreeningServiceTest {
           new Row("F18", "String", "exportExplanationMarkdown", List.of("ApplicationId")),
           new Row("F19", "SystemInfoView", "systemInfo", List.of()));
 
-  /** F-methods merged so far (responsibilities 6.1); the WP that adds the last one turns this into the full table. */
-  private static final Set<String> DELIVERED =
-      Set.of(
-          "F1", "F2", "F3", "F4", "F5", "F6", "F7", "F8", "F9", "F10", "F11", "F12", "F13", "F14",
-          "F19");
-
-  static Stream<Row> deliveredFacadeMethods() {
-    return FACADE_METHODS.stream().filter(r -> DELIVERED.contains(r.f()));
+  /** All of F1..F19 are merged (responsibilities 6.1): every row of the table is checked. */
+  static Stream<Row> facadeMethods() {
+    return FACADE_METHODS.stream();
   }
 
   private static List<Method> publicMethods() {
@@ -101,7 +95,7 @@ class ScreeningServiceTest {
   }
 
   @ParameterizedTest
-  @MethodSource("deliveredFacadeMethods")
+  @MethodSource("facadeMethods")
   void deliveredFacadeMethodHasItsSignature(Row row) {
     assertThat(publicMethods().stream().filter(row::matches)).as(row.f()).hasSize(1);
   }

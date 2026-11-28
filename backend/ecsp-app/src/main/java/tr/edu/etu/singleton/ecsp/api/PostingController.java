@@ -20,6 +20,7 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 import tr.edu.etu.singleton.ecsp.application.ScreeningService;
+import tr.edu.etu.singleton.ecsp.kernel.PostingId;
 
 /** /api/postings: list, create, detail, update, strategy, ranking, export (15.5). Calls only ScreeningService (PAT-05). */
 @RestController
@@ -65,6 +66,17 @@ public final class PostingController {
   @ApiErrors({404})
   public RankingViewDto getRanking(@PathVariable String postingId) {
     return RankingViewDto.from(service.ranking(ApiIds.posting(postingId)));
+  }
+
+  @GetMapping(path = "/{postingId}/export", produces = "text/markdown")
+  @Operation(
+      operationId = "exportRankingMarkdown",
+      summary = "Ranking and justifications as Markdown")
+  @ApiErrors({404})
+  public ResponseEntity<String> exportRankingMarkdown(@PathVariable String postingId) {
+    PostingId id = ApiIds.posting(postingId);
+    return markdown(
+        service.exportRankingMarkdown(id), "ecsp-ranking-posting-" + id.value() + ".md");
   }
 
   @PutMapping(path = "/{postingId}", consumes = MediaType.APPLICATION_JSON_VALUE)
