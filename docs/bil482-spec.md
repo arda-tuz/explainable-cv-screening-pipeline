@@ -6,7 +6,7 @@
 |---|---|
 | Document | **ECSP - Explainable CV Screening Pipeline - Implementation Specification** |
 | File | `bil482-spec.md` (committed as `docs/bil482-spec.md` in the `ecsp/` repository) |
-| Version | 2.34 |
+| Version | 2.35 |
 | Date | 2026-11-28 |
 | Status | Implementation baseline. Normative for the code base from its first commit. The work split and the schedule are kept in `responsibilities.md`, next to this file (19.1). |
 | Team | Singleton |
@@ -54,6 +54,7 @@
 | 2.32 | 2026-11-25 | Change request #171: the example output of the explanation export (14.10.4) drops the row `CV language`, which the template does not have and DEC-ENGLISH-ONLY removed with `CvLanguage`; no behaviour change. |
 | 2.33 | 2026-11-25 | Change request #180: E2E-48 and AC-15-11 compare the exports with a second call, the UI download and the Facade output apart from the `Generated` line (DB-AC-15: the line carries the generation time), E2E-42 and its 4.16 evidence row expect the What-if tab of an unscored application disabled as 16.12.6 renders it, E2E-48 asks for the six stage rows only of the explanation export (the ranking template has no stage section), E2E-10 leaves duration-only text nodes out of the DOM scan (the unit `ms` equals the title canary `Ms`), E2E-44 names the domain value `0.0` and the API's `null` of a failed variant, and E2E-99 expects the SCORING sentence of the API with the strategy label (DEC-API-13); no behaviour change. |
 | 2.34 | 2026-11-28 | Dev image and front-end build fixes found by the first C2 run with `SupportedBrowsersSmokeTest` (E2E-94) on amd64: Playwright 1.63 runs its Ubuntu 24.04 WebKit build on Ubuntu 26.04, which lacks ICU 74 and `libxml2.so.2`, so WebKit did not start; the Dockerfile (17.5.1) unpacks those two Ubuntu 24.04 packages, pinned by SHA-256, into `/usr/local/lib/webkit-noble`, and D3 (17.5.8) names them. The not-found route of the router (16.7) is no longer lazy, because `RouteError` and `PostingLayout` import the view statically (the bundler warned `INEFFECTIVE_DYNAMIC_IMPORT`); `frontend/package.json` (16.1) gets `allowScripts` for esbuild, written by `npm approve-scripts`, so `npm ci` no longer warns about an unreviewed install script. |
+| 2.35 | 2026-11-28 | Change requests #178, #184, #185 and #189, whose code is already on `main` (#177, #188, #190): the `nerModels` bean of `EcspConfiguration` (3.5.4) declares `destroyMethod = ""`, so Spring no longer closes the NER sessions before `EcspAssembly.close()` has waited the job grace, with a line on inferred destroy methods in the Spring-side facts; E2E-101 step (3) expects the card of a strategy the server reports unavailable to stay selectable with the served reason, as 16.12.5 rule 2 says; EB-4 (18.2.3) adds `LogLeakTest.noPiiInRawLogEvents` (600 s) and `ConfigurationFailFastTest` (300 s on the class) to the raised timeouts and E2E-68 notes its timeout and the one-request-per-file import; the `OpenApiConfiguration` listing of 15.9 is the merged code (`ModelResolver.enumsAsRef`, the `ContractShapes` customizer, the O-10 `ParameterCustomizer`, the `@NotBlank` `ModelConverter`) with the measured springdoc defaults it corrects, O-10 names the customizer instead of `@Parameter` annotations and 16.5 names the enum of `ReviewDecision.kind` `Kind`. No behaviour change. |
 
 ## Table of Contents
 
@@ -4823,7 +4824,9 @@ public class EcspConfiguration {
         return assembly.ocrEngine();
     }
 
-    @Bean
+    // destroyMethod "": EcspAssembly.close() closes the sessions after the job grace period; the
+    // inferred close() would shut them down first, under the running job item (change request #178).
+    @Bean(destroyMethod = "")
     NerModels nerModels(EcspAssembly assembly) {                       // NER status, for NerHealthIndicator (DEC-ARC-12)
         return assembly.nerModels();
     }
@@ -4837,6 +4840,7 @@ Spring-side facts the code relies on (verify at scaffold):
 - The `JobRepository` bean injected into `ecspAssembly` is the raw `JpaJobRepository`; `EcspAssembly` wraps it in the plain-Java `TransactionalJobRepository` (step 9, DEC-APP-07), which is not a Spring bean.
 - `BuildProperties` (Boot `org.springframework.boot.info`) exists when the `build-info` goal ran (the `build-info` execution of the `spring-boot-maven-plugin` in 2.5.4); without it the version is `dev`.
 - Bean creation happens during context refresh, before the embedded server starts accepting connections, so no request can observe pre-recovery state.
+- Spring infers a public `close()` (or `shutdown()`) method as the destroy method of a `@Bean` whose type has one. `NerModels` has a public `close()`, so the `nerModels` bean declares `destroyMethod = ""`: otherwise Spring would close the ONNX sessions during context shutdown, before `EcspAssembly.close()` has waited the 30 s job grace (DEC-OPS-15, NFR-05), and a job item still running in that grace would anonymize with closed NER sessions. `EcspAssembly.close()` stays the single owner of the shutdown order (3.5.2); `screeningService` and `ocrEngine` have no public `close()` and need nothing (change request #178).
 - Test configurations register `@Bean EcspAssembly.Overrides` (for example `new Overrides(null, recordingSleeper, slowFakeOcrEngine)`); each distinct override set yields its own cached Spring test context (section 18).
 
 #### 3.5.5 Startup and shutdown sequence
@@ -38736,7 +38740,7 @@ Rules: (1) the file names contain only the numeric posting id or the display id,
 | O-7 | Security: one scheme `bearerAuth` (`type: http`, `scheme: bearer`) applied globally; the token itself is never in the document. |
 | O-8 | Errors: every operation documents `400`, `401` and `500` with `application/problem+json` and schema `ProblemDetail`; operations annotated `@ApiErrors({..})` additionally document the listed statuses (404, 409, 413, 422, 503) through an `OperationCustomizer`. |
 | O-9 | The `servers` member is removed by `OpenApiContractTest` before comparison (16.4.1) so Orval emits relative `/api/...` URLs. |
-| O-10 | Path parameters `postingId`, `applicationId` are documented as `integer` / `int64` with `minimum: 1` (`@Parameter(schema = @Schema(type = "integer", format = "int64", minimum = "1"))`) although the Java parameter is a `String` (DEC-API-07); `jobId` as `string` / `uuid`. The multipart operation documents `files` as `array` of `string` / `binary`. |
+| O-10 | Path parameters `postingId`, `applicationId` are documented as `integer` / `int64` with minimum 1 although the Java parameter is a `String` (DEC-API-07); `jobId` as `string` / `uuid`; the `status` query filter of `listApplications` as an `array` of `ApplicationStatus`. The `ParameterCustomizer` `identifierPathParameters` of `OpenApiConfiguration` sets these schemas, so no controller parameter carries `@Parameter` (change request #189). The multipart operation documents `files` as `array` of `string` / `binary`. |
 
 ```java
 package tr.edu.etu.singleton.ecsp.api;
@@ -38750,58 +38754,273 @@ public @interface ApiErrors { int[] value(); }
 @Configuration(proxyBeanMethods = false)
 public class OpenApiConfiguration {
 
-    private static final String PROBLEM_REF = "#/components/schemas/ProblemDetail";
+  private static final String PROBLEM_REF = "#/components/schemas/ProblemDetail";
 
-    @Bean
-    OpenAPI ecspOpenApi(@Value("${info.app.name:ECSP}") String name) {
-        return new OpenAPI()
-                .info(new Info().title(name + " REST API").version("1").description("Contract between the ECSP SPA and backend (section 15)."))
-                .components(new Components().addSecuritySchemes("bearerAuth",
-                        new SecurityScheme().type(SecurityScheme.Type.HTTP).scheme("bearer")))
-                .addSecurityItem(new SecurityRequirement().addList("bearerAuth"));
+  private static final String SCHEMA_REF_PREFIX = "#/components/schemas/";
+
+  static {
+    // O-6, 16.4.1 item 5, 16.5: enums are named string-enum components referenced by $ref, so
+    // Orval emits the 16.5 enum types (ApplicationStatus, Stage, ...), not one union per property.
+    ModelResolver.enumsAsRef = true;
+  }
+
+  @Bean
+  OpenAPI ecspOpenApi(@Value("${info.app.name:ECSP}") String name) {
+    return new OpenAPI()
+        .info(
+            new Info()
+                .title(name + " REST API")
+                .version("1")
+                .description("Contract between the ECSP SPA and backend (section 15)."))
+        .components(
+            new Components()
+                .addSecuritySchemes(
+                    "bearerAuth",
+                    new SecurityScheme().type(SecurityScheme.Type.HTTP).scheme("bearer")))
+        .addSecurityItem(new SecurityRequirement().addList("bearerAuth"));
+  }
+
+  /** Request-only schemas whose nullable properties stay optional (O-5). */
+  static final Set<String> REQUEST_SCHEMAS =
+      Set.of(
+          "CreatePostingCommand",
+          "UpdatePostingCommand",
+          "RequirementDraft",
+          "ReviewDecision",
+          "ScreeningRequest",
+          "WhatIfRequest");
+
+  /** O-5: every property is required (nulls are written, J-API-6), except nullable properties of request-only schemas. */
+  @Bean
+  OpenApiCustomizer allPropertiesRequired() {
+    return api ->
+        api.getComponents()
+            .getSchemas()
+            .forEach(
+                (name, raw) -> {
+                  Schema<?> schema = raw; // getSchemas() returns a raw map
+                  if (schema.getProperties() == null) return;
+                  TreeSet<String> required = new TreeSet<>();
+                  schema
+                      .getProperties()
+                      .forEach(
+                          (property, propertySchema) -> {
+                            boolean optional =
+                                REQUEST_SCHEMAS.contains(name)
+                                    && isNullable((Schema<?>) propertySchema);
+                            if (!optional) required.add(property);
+                          });
+                  schema.setRequired(new ArrayList<>(required));
+                });
+  }
+
+  private static boolean isNullable(Schema<?> s) {
+    return Boolean.TRUE.equals(s.getNullable())
+        || "null".equals(s.getType())
+        || (s.getTypes() != null && s.getTypes().contains("null"))
+        || (s.getOneOf() != null && s.getOneOf().stream().anyMatch(o -> isNullable(o)));
+  }
+
+  /**
+   * Shapes springdoc does not emit on its own (O-5, O-6, O-8; 16.4.1 item 5). It runs before {@link
+   * #allPropertiesRequired()} (springdoc orders customizer instances, not bean methods), so the
+   * flattened subtypes get their required list.
+   *
+   * <ul>
+   *   <li>{@code ProblemDetail} and {@code FieldError} are components: the O-8 responses reference
+   *       them, but no controller method returns them.
+   *   <li>Union subtypes ({@code WeightedParameters}, {@code ParsingChange}, ...) are plain object
+   *       schemas, not {@code allOf} of their {@code oneOf} parent; the parent carries only {@code
+   *       oneOf} and the discriminator.
+   *   <li>A nullable reference is {@code oneOf: [$ref, {type: null}]}; a {@code $ref} with the
+   *       sibling {@code type: null} would admit only null.
+   *   <li>A nullable {@code implementation = Object.class} value is {@code type: [object, null]},
+   *       not only null.
+   *   <li>A boolean enum lists booleans ({@code persisted: false}), not strings.
+   * </ul>
+   */
+  @Bean
+  OpenApiCustomizer contractShapes() {
+    return new ContractShapes();
+  }
+
+  private static final class ContractShapes implements OpenApiCustomizer, Ordered {
+
+    @Override
+    public int getOrder() {
+      return Ordered.HIGHEST_PRECEDENCE;
     }
 
-    /** Request-only schemas whose nullable properties stay optional (O-5). */
-    static final Set<String> REQUEST_SCHEMAS = Set.of("CreatePostingCommand", "UpdatePostingCommand", "RequirementDraft",
-            "ReviewDecision", "ScreeningRequest", "WhatIfRequest");
-
-    /** O-5: every property is required (nulls are written, J-API-6), except nullable properties of request-only schemas. */
-    @Bean
-    OpenApiCustomizer allPropertiesRequired() {
-        return api -> api.getComponents().getSchemas().forEach((name, schema) -> {
-            if (schema.getProperties() == null) return;
-            TreeSet<String> required = new TreeSet<>();
-            schema.getProperties().forEach((property, propertySchema) -> {
-                boolean optional = REQUEST_SCHEMAS.contains(name) && isNullable((Schema<?>) propertySchema);
-                if (!optional) required.add(property);
-            });
-            schema.setRequired(new ArrayList<>(required));
-        });
-    }
-
-    private static boolean isNullable(Schema<?> s) {
-        return Boolean.TRUE.equals(s.getNullable()) || (s.getTypes() != null && s.getTypes().contains("null"));
-    }
-
-    /** O-8: problem responses per operation. */
-    @Bean
-    OperationCustomizer problemResponses() {
-        return (operation, handlerMethod) -> {
-            Set<Integer> statuses = new TreeSet<>(List.of(400, 401, 500));
-            ApiErrors extra = handlerMethod.getMethodAnnotation(ApiErrors.class);
-            if (extra != null) Arrays.stream(extra.value()).forEach(statuses::add);
-            for (int s : statuses) {
-                operation.getResponses().addApiResponse(Integer.toString(s), new ApiResponse()
-                        .description(HttpStatus.valueOf(s).getReasonPhrase())
-                        .content(new Content().addMediaType("application/problem+json",
-                                new MediaType().schema(new Schema<>().$ref(PROBLEM_REF)))));
+    @Override
+    public void customise(OpenAPI api) {
+      @SuppressWarnings("rawtypes")
+      Map<String, Schema> schemas = api.getComponents().getSchemas();
+      ModelConverters.getInstance(true)
+          .readAll(new AnnotatedType(ProblemDetailDto.class))
+          .forEach(schemas::putIfAbsent);
+      schemas.forEach(
+          (name, raw) -> {
+            Schema<?> schema = raw; // getSchemas() returns a raw map
+            flattenUnionSubtype(schema, schemas);
+            if (schema.getOneOf() != null && schema.getDiscriminator() != null) {
+              schema.setProperties(null);
+              schema.setRequired(null);
             }
-            return operation;
-        };
+            if (schema.getProperties() != null)
+              schema.getProperties().replaceAll((property, s) -> normalize(s));
+          });
     }
+  }
+
+  @SuppressWarnings("rawtypes")
+  private static void flattenUnionSubtype(Schema<?> schema, Map<String, Schema> schemas) {
+    if (schema.getAllOf() == null) return;
+    List<Schema> parts = new ArrayList<>(schema.getAllOf());
+    boolean unionParent =
+        parts.removeIf(
+            part -> {
+              String ref = part.get$ref();
+              if (ref == null || !ref.startsWith(SCHEMA_REF_PREFIX)) return false;
+              Schema<?> parent = schemas.get(ref.substring(SCHEMA_REF_PREFIX.length()));
+              return parent != null && parent.getOneOf() != null;
+            });
+    if (!unionParent || parts.stream().anyMatch(part -> part.get$ref() != null)) return;
+    Map<String, Schema> properties = new LinkedHashMap<>();
+    TreeSet<String> required = new TreeSet<>();
+    if (schema.getRequired() != null) required.addAll(schema.getRequired());
+    for (Schema<?> part : parts) {
+      if (part.getProperties() != null) properties.putAll(part.getProperties());
+      if (part.getRequired() != null) required.addAll(part.getRequired());
+    }
+    schema.setAllOf(null);
+    schema.setType("object");
+    schema.setTypes(types("object"));
+    schema.setProperties(properties);
+    schema.setRequired(required.isEmpty() ? null : new ArrayList<>(required));
+  }
+
+  @SuppressWarnings({"rawtypes", "unchecked"})
+  private static Schema normalize(Schema s) {
+    if (s.getItems() != null) s.setItems(normalize(s.getItems()));
+    if (s.get$ref() != null && isNullable(s)) {
+      return new Schema<>()
+          .oneOf(
+              new ArrayList<>(
+                  List.of(new Schema<>().$ref(s.get$ref()), new Schema<>().types(types("null")))))
+          .description(s.getDescription());
+    }
+    if (s.getTypes() != null && s.getTypes().equals(Set.of("null"))) {
+      s.setType(null);
+      s.setTypes(types("object", "null"));
+    }
+    boolean bool =
+        "boolean".equals(s.getType()) || (s.getTypes() != null && s.getTypes().contains("boolean"));
+    if (bool && s.getEnum() != null) {
+      List<Object> values = new ArrayList<>();
+      for (Object v : s.getEnum()) values.add(v instanceof String text ? Boolean.valueOf(text) : v);
+      s.setEnum(values);
+    }
+    return s;
+  }
+
+  /** A mutable type set: springdoc and swagger-core add to {@code types} after the customizers. */
+  private static Set<String> types(String... names) {
+    return new LinkedHashSet<>(List.of(names));
+  }
+
+  /**
+   * O-10: identifier path parameters (a String in Java, DEC-API-07) are documented with their wire
+   * type; the {@code status} filter of {@code listApplications} lists {@code ApplicationStatus}
+   * values (15.5.6).
+   */
+  @Bean
+  ParameterCustomizer identifierPathParameters() {
+    return (parameter, methodParameter) -> {
+      if (parameter == null) return parameter;
+      switch (parameter.getIn() + ":" + parameter.getName()) {
+        case "path:postingId", "path:applicationId" ->
+            parameter.setSchema(
+                new Schema<Long>().types(types("integer")).format("int64").minimum(BigDecimal.ONE));
+        case "path:jobId" ->
+            parameter.setSchema(new Schema<String>().types(types("string")).format("uuid"));
+        case "query:status" -> {
+          Schema<List<String>> statuses = new Schema<>();
+          statuses.setTypes(types("array"));
+          statuses.setItems(new Schema<String>().$ref(SCHEMA_REF_PREFIX + "ApplicationStatus"));
+          parameter.setSchema(statuses);
+        }
+        default -> {
+          // any other parameter keeps the springdoc schema
+        }
+      }
+      return parameter;
+    };
+  }
+
+  /**
+   * 15.4.1: a {@code @NotBlank} record component documents {@code minLength: 1}; swagger-core lets
+   * the minimum 0 of the {@code @Size(max = n)} next to it win. Applied to the resolved model of
+   * the record, after its bean validation annotations.
+   */
+  @Bean
+  ModelConverter notBlankMinLength() {
+    return new ModelConverter() {
+      @Override
+      @SuppressWarnings("rawtypes")
+      public Schema resolve(
+          AnnotatedType type, ModelConverterContext context, Iterator<ModelConverter> chain) {
+        Schema resolved = chain.hasNext() ? chain.next().resolve(type, context, chain) : null;
+        Class<?> raw = Json.mapper().constructType(type.getType()).getRawClass();
+        if (!raw.isRecord()) return resolved;
+        io.swagger.v3.oas.annotations.media.Schema named =
+            raw.getAnnotation(io.swagger.v3.oas.annotations.media.Schema.class);
+        String name = named != null && !named.name().isEmpty() ? named.name() : raw.getSimpleName();
+        Schema<?> model = context.getDefinedModels().get(name);
+        if (model == null || model.getProperties() == null) return resolved;
+        for (RecordComponent component : raw.getRecordComponents()) {
+          Schema<?> property = model.getProperties().get(component.getName());
+          boolean notBlank = component.getAccessor().isAnnotationPresent(NotBlank.class);
+          if (notBlank
+              && property != null
+              && (property.getMinLength() == null || property.getMinLength() < 1))
+            property.setMinLength(1);
+        }
+        return resolved;
+      }
+
+      @Override
+      public boolean isOpenapi31() {
+        return true;
+      }
+    };
+  }
+
+  /** O-8: problem responses per operation. */
+  @Bean
+  OperationCustomizer problemResponses() {
+    return (operation, handlerMethod) -> {
+      Set<Integer> statuses = new TreeSet<>(List.of(400, 401, 500));
+      ApiErrors extra = handlerMethod.getMethodAnnotation(ApiErrors.class);
+      if (extra != null) Arrays.stream(extra.value()).forEach(statuses::add);
+      for (int s : statuses) {
+        operation
+            .getResponses()
+            .addApiResponse(
+                Integer.toString(s),
+                new ApiResponse()
+                    .description(HttpStatus.valueOf(s).getReasonPhrase())
+                    .content(
+                        new Content()
+                            .addMediaType(
+                                "application/problem+json",
+                                new MediaType().schema(new Schema<>().$ref(PROBLEM_REF)))));
+      }
+      return operation;
+    };
+  }
 }
 ```
-`ProblemDetailDto` is registered as a component because the handler's return type references it; [verify at scaffold] that springdoc picks it up from the `@RestControllerAdvice`; otherwise `allPropertiesRequired` also adds it with `ModelConverters.getInstance().readAll(ProblemDetailDto.class)`. Required springdoc keys (set in `application.yml`, section 17): `springdoc.paths-to-match: /api/**`, `springdoc.writer-with-order-by-keys: true`, `springdoc.default-produces-media-type: application/json`.
+Measured at the contract regeneration of MU4-FEWIRE (change request #189): with the springdoc defaults the served document lost what the contract-first file and 15.4.4 / 16.5 rely on (22 enums inlined without their names; the `oneOf` subtypes emitted as `allOf` with a circular `$ref` to their parent and without `required`; nullable `$ref`s as `{$ref, type: "null"}`, which admits only null; `SnapshotView.state` as type `null`; the `persisted` enum as the string `"false"`; `ProblemDetail` and `FieldError` not registered, so every problem `$ref` dangled; path parameters as plain `string`; `minLength: 0` for `@NotBlank` next to `@Size(max)`). `OpenApiConfiguration` fixes this in one place, without any `@Schema` or `@Parameter` on DTOs or controllers: `ModelResolver.enumsAsRef`, the `ContractShapes` customizer (ordered `HIGHEST_PRECEDENCE`, so it runs before `allPropertiesRequired` and the flattened subtypes get their required list) registers `ProblemDetail` and `FieldError` with `ModelConverters.readAll(ProblemDetailDto.class)`, flattens the union subtypes and rewrites nullable references as `oneOf: [$ref, {type: null}]`; the `ParameterCustomizer` gives the O-10 path and query parameters their wire types; the `ModelConverter` writes `minLength: 1` for every `@NotBlank` record component. `OpenApiContractTest` checks the result against the committed file. Side effects without behaviour change: `info.title` comes from `info.app.name`, the document has no top-level `tags`, `minItems` / `minLength: 0` are written explicitly, `minimum: 1` of O-10 is written as `exclusiveMinimum: 0` by OAS 3.1, and the enum of `ReviewDecision.kind` is the component `Kind` (TS type `Kind`, 16.5; no page imports it). Required springdoc keys (set in `application.yml`, section 17): `springdoc.paths-to-match: /api/**`, `springdoc.writer-with-order-by-keys: true`, `springdoc.default-produces-media-type: application/json`.
 
 ### 15.10 Controllers (normative code)
 
@@ -39906,8 +40125,9 @@ export interface ApplicationView {
   failure: FailureView | null; createdAt: string; updatedAt: string;
 }
 export interface ReviewDecision {        // application.ReviewDecision (13.3); the UI always sends both lists
-  kind: 'CONFIRM' | 'REJECT'; extraTermsToRedact: string[]; acknowledgedFindingKeys: string[];
+  kind: Kind; extraTermsToRedact: string[]; acknowledgedFindingKeys: string[];
 }
+export type Kind = 'CONFIRM' | 'REJECT';   // the enum component of ReviewDecision.kind is named Kind (springdoc, change request #189)
 
 // ---- screening jobs (UC-02/03, PAT-10/PAT-11) ----
 export interface ScreeningRequest { applicationIds: number[] | null }   // null = all pending (server decides which)
@@ -43765,7 +43985,7 @@ public abstract class E2ETestBase {
 }
 ```
 
-Base-class rules: EB-1 apart from EB-6, `consoleProblems` excludes nothing; a known benign message is fixed in the product, not filtered here (owner rule on pixel and console hygiene). EB-2 `ClaudeStubs.installDefaultFake` is the only priority-10 stub; scenario stubs use priority 1. EB-3 tests that need no browser still get a `page` (cheap); they must not navigate. EB-4 `@Timeout` is raised only on `SC02_NoPiiReachesLlmTest` (600 s), `AnonymizationLeakTest` (600 s), `SC03_OcrSkillRecallTest` (300 s), `PersistenceRoundTripTest.jsonColumnsRoundTripByteIdentically` (600 s, 20 CVs incl. five image-only PDFs) and `RestartRecoveryTest` (180 s). EB-5 `E2eSupportConfiguration` (a `@TestConfiguration` imported by the base class through `@Import`, therefore part of the default context key) registers exactly three beans, `TestDb`, `LogCapture` and a `PriceTable` rebuilt from the bound configuration (production exposes no `PriceTable` bean: `EcspConfiguration` publishes only `ScreeningService` and `OcrEngine`, 3.5.4, and `EcspAssembly.priceTable(..)` is private); own-context classes inherit it. Production beans outside `EcspConfiguration` (the persistence adapters of 14.7 such as `ApplicationRepository`, `SpringTransactionRunner` as `TransactionRunner`, and `DomainJson` / `MementoStateJson`, all Spring beans of `ecsp-infrastructure`) are `@Autowired` by the persistence tests of 18.5.9 directly; EB-5 adds nothing for them and no production change is needed for DEC-TEST-11 (the rebuilt `PriceTable` below). EB-6 Chromium writes every failed resource load as a console message of type `error` (`Failed to load resource: the server responded with a status of 422 (...)`); the product cannot suppress it. The listener records it like any other message; `globalAssertions` ignores exactly the messages that match `FAILED_LOAD`, whose location starts with `<baseUrl>/api/` and whose status the test declared with `expectHttpErrors(int...)` (cleared in `openContext`). 5xx answers and undeclared 4xx stay failures. Declaring tests: E2E-35 and the 18.12.1 state `settings-error` (`expectHttpErrors(422)`), E2E-64 (`422`), E2E-69 `AccessTokenGateTest` and FE-AC-13 (`401`) and the 18.12.1 states `login` (`401`) and `not-found` (`404`).
+Base-class rules: EB-1 apart from EB-6, `consoleProblems` excludes nothing; a known benign message is fixed in the product, not filtered here (owner rule on pixel and console hygiene). EB-2 `ClaudeStubs.installDefaultFake` is the only priority-10 stub; scenario stubs use priority 1. EB-3 tests that need no browser still get a `page` (cheap); they must not navigate. EB-4 `@Timeout` is raised only on `SC02_NoPiiReachesLlmTest` (600 s), `AnonymizationLeakTest` (600 s), `SC03_OcrSkillRecallTest` (300 s), `PersistenceRoundTripTest.jsonColumnsRoundTripByteIdentically` (600 s, 20 CVs incl. five image-only PDFs) `RestartRecoveryTest` (180 s), `LogLeakTest.noPiiInRawLogEvents` (600 s, E2E-68 re-runs the whole E2E-03 flow) and `ConfigurationFailFastTest` (300 s on the class, one application start per case; change request #185). EB-5 `E2eSupportConfiguration` (a `@TestConfiguration` imported by the base class through `@Import`, therefore part of the default context key) registers exactly three beans, `TestDb`, `LogCapture` and a `PriceTable` rebuilt from the bound configuration (production exposes no `PriceTable` bean: `EcspConfiguration` publishes only `ScreeningService` and `OcrEngine`, 3.5.4, and `EcspAssembly.priceTable(..)` is private); own-context classes inherit it. Production beans outside `EcspConfiguration` (the persistence adapters of 14.7 such as `ApplicationRepository`, `SpringTransactionRunner` as `TransactionRunner`, and `DomainJson` / `MementoStateJson`, all Spring beans of `ecsp-infrastructure`) are `@Autowired` by the persistence tests of 18.5.9 directly; EB-5 adds nothing for them and no production change is needed for DEC-TEST-11 (the rebuilt `PriceTable` below). EB-6 Chromium writes every failed resource load as a console message of type `error` (`Failed to load resource: the server responded with a status of 422 (...)`); the product cannot suppress it. The listener records it like any other message; `globalAssertions` ignores exactly the messages that match `FAILED_LOAD`, whose location starts with `<baseUrl>/api/` and whose status the test declared with `expectHttpErrors(int...)` (cleared in `openContext`). 5xx answers and undeclared 4xx stay failures. Declaring tests: E2E-35 and the 18.12.1 state `settings-error` (`expectHttpErrors(422)`), E2E-64 (`422`), E2E-69 `AccessTokenGateTest` and FE-AC-13 (`401`) and the 18.12.1 states `login` (`401`) and `not-found` (`404`).
 
 ```java
 package tr.edu.etu.singleton.ecsp.e2e.support;
@@ -44210,7 +44430,7 @@ E2E-111 belongs to the class `ClaudeRequestShapeTest` (default context; one meth
 | E2E-57 | `UploadIntakeTest.rejectionCodes` (`@ParameterizedTest`) | UC-01 2a, 8.2.3 | one case per intake code of 8.2.3 (unsupported type by content, `negative/cv.png`; empty file; too large, `Samples.oversized`; too many pages, `Samples.elevenPages`; encrypted PDF built with PDFBox `StandardProtectionPolicy` in `@TempDir`; corrupt, `Samples.truncated`; AC-8-13); the format-specific cases are E2E-105 | each part `created = false` with its `ERR-UPLOAD-*` code and the 8.2.5 message (the unsupported-type message lists PDF, DOCX and ODT); no `application` row for any rejected part (`TestDb.count` before and after); a valid part in the same request is imported |
 | E2E-102 | `TextExtractionFidelityTest.totalLetterBoundary` | UC-01 5b, DEC-OCR-GATE (minimum 40 letters), AC-8-15, AC-6-10 | `P01`; two text DOCX files in `@TempDir` without media: exactly 39 letters and exactly 40 letters (letters counted as in 6.9.1; digits, spaces and punctuation added freely); default | 39 letters -> item `REJECTED_UNPARSEABLE` with `ERR-NO-TEXT`; 40 letters -> created with a `COMPLETED` PARSING record (`ANONYMIZED`, or `NEEDS_REVIEW` with `NAME_NOT_FOUND` because the text names nobody), never `REJECTED_UNPARSEABLE` (former `OcrGateTest` letter boundary, DEC-TEST-16) |
 | E2E-73 | `SC03_OcrSkillRecallTest.ocrFidelityWithLexiconExtractor` (`@Timeout(300)`) | SC-3 (merge-gate regression signal and hard gate, OQ-10 (a)), AC-8-04/07, AC-ANON-15 | `P01`; the image-only CVs `CV07..CV11`; text-layer control `CV01..CV06`; default (the fake's stage-3 answer is the lexicon of `fake-llm/skills.tsv` applied to the anonymized text, so the measure isolates OCR + anonymization) | import all eleven; every image-only CV ends `NEEDS_REVIEW` with detail `OCR_ORIGIN` and is confirmed (acknowledging every finding); screen all; per CV: truth = the manifest's `mustExtract` skills (canonical names and aliases), extracted = the skill names of the stored `SkillSet`; recall per the 18.11.3 normalization; pass: micro recall over CV07..CV11 >= 0.85 and no CV < 0.70 **[verify at scaffold]** against the dev image's Tesseract 5.3.4 tessdata; the control CV01..CV06 is computed the same way and reported (not gated); the per-CV numbers are written to `target/e2e-artifacts/sc3-ci.json` and quoted in the test report next to the live SC-3 figure |
-| E2E-68 | `LogLeakTest.noPiiInRawLogEvents` | NFR-06, LOG-AC-01, AC-13-20 | the E2E-03 flow at DEBUG (re-run in this class with `LogCapture.clear()` first) | zero FAIL-class canary hits and zero CV text fragments of >= 30 consecutive characters of any text-layer CV's text (`Samples.text`) or of any manifest `readingOrderProbes` line in raw log events (message, arguments, MDC, throwable); every line matches the 17.3 L5 shape |
+| E2E-68 | `LogLeakTest.noPiiInRawLogEvents` | NFR-06, LOG-AC-01, AC-13-20 | the E2E-03 flow at DEBUG (re-run in this class with `LogCapture.clear()` first; `@Timeout(600)` like E2E-03, EB-4; one upload request per file, because a whole posting batch outlasts the 30 s request timeout of the Playwright client, change request #185) | zero FAIL-class canary hits and zero CV text fragments of >= 30 consecutive characters of any text-layer CV's text (`Samples.text`) or of any manifest `readingOrderProbes` line in raw log events (message, arguments, MDC, throwable); every line matches the 17.3 L5 shape |
 | E2E-84 | `SC02_NoPiiReachesLlmTest.oneBatchWithAccentedFileNamesImportsAll` | SEC-AC-06, FR-01.6 (file names never persisted) | own posting from `P01`; `CV01..CV20` as `@TempDir` copies named `Resume_José_Álvarez_<nn>.<ext>` with `.pdf`, `.docx` or `.odt` (18.10.6); default | one `uploadKeepingFileNames` request with 20 parts -> 200, 20 items, every `created = true`; none of the 20 file names in the response body, `LogCapture.rawLines()` or `TestDb.allTextColumnValues()`; no screening, journal empty |
 | E2E-105 | `InputFormatMatrixTest.rejectedTypesAndDetectionBoundaries` (`@ParameterizedTest`, one row per fixture) | DEC-INPUT-FORMATS, FR-01.1, UC-01 2a and 5b, 8.2.3 (`FileTypeDetector`) | `P01`; `negative/legacy.doc`, `negative/password-protected.docx` (OLE2), `negative/macro.docm`, `negative/template.dotx`, `negative/cv.png`, `negative/cv.txt`, `negative/cv.rtf` -> `ERR-UPLOAD-UNSUPPORTED-TYPE`; `negative/encrypted.odt` -> `ERR-UPLOAD-ENCRYPTED`; `Samples.withDoctype(CV12.docx)` -> `ERR-UPLOAD-CORRUPT`; `Samples.junkPrefix(CV01.pdf, 1100)` -> `ERR-UPLOAD-UNSUPPORTED-TYPE`; `negative/image-only.docx` -> created, `REJECTED_UNPARSEABLE` / `ERR-NO-TEXT`; `negative/docx-renamed.pdf` -> created as DOCX; `negative/junk-before-header.pdf` -> created as PDF; default | API (`EcspApi.upload`, each fixture together with `CV05.pdf` in one request): A1 each rejected part has `created = false` and the expected code; the unsupported-type message lists PDF, DOCX and ODT (the client part name and the client `Content-Type` only shape the message, never the decision); A2 no `application` row and no PARSING record for an intake rejection; `CV05` of the same request is imported every time; A3 `image-only.docx`: PARSING record `FAILED` with `ERR-NO-TEXT`, the per-file message says the file contains no extractable text and suggests exporting it as PDF; A4 `docx-renamed.pdf`: `extractionMethod = OFFICE_TEXT` (content wins over the extension); `junk-before-header.pdf`: `extractionMethod = PDF_TEXT_LAYER`; A5 no error message, log line or column contains a file name or file content; A6 UI: `setInputFiles` with `cv.png`, `cv.txt` and `legacy.doc` -> the Dropzone shows "Not a PDF, DOCX or ODT file." for each and sends nothing (the browser `accept` list is `.pdf,.docx,.odt` and the three MIME types) |
 | E2E-106 | `InputFormatMatrixTest.zipBombIsRefusedBeforeParsing` | DEC-INPUT-FORMATS (zip safety pre-guard), FR-01.6, NFR-05 | `P01`; `Samples.zipBomb` (`bomb.docx`: one XML entry inflating to 400 MB), `Samples.manyEntries` (1,001 entries), each together with `CV01.pdf`; default | A1 each bomb part is `created = false` with `ERR-UPLOAD-CORRUPT` and the request returns within 10 s; A2 the inflated byte count was bounded by the pre-guard (the 50 MB per-entry cap and the 1,000-entry cap are reached by actually inflating through a counting stream, declared sizes are ignored): the JVM heap used after a full GC is within 64 MB of the value before the request (`ManagementFactory.getMemoryMXBean()` in the test JVM, which also runs the application); A3 no extractor ran for the bomb (no PARSING record, no `event=extraction` log line for its part index); A4 `CV01` in the same request is `ANONYMIZED`; A5 the temporary copy of the bomb no longer exists after the request (temp directory listing before and after is equal) |
@@ -44252,7 +44472,7 @@ E2E-111 belongs to the class `ClaudeRequestShapeTest` (default context; one meth
 | E2E-71 | `AccessibilityAndVisualTest` | NFR-01, FE-AC-14 | default | 18.12 |
 | E2E-94 | `SupportedBrowsersSmokeTest.smokeNavigationPerEngine` (`@ParameterizedTest` over `chromium`, `firefox`, `webkit`) | FE-AC-15, NFR-03 | default; needs the browsers of the 02 `playwright-install` execution (Chromium headless shell, Firefox and WebKit, 2.7.3), which the merge gate C2 enables | the method launches its own `Browser` per engine (`playwright.chromium()` / `firefox()` / `webkit()`, headless), opens a context with the same options and token init script as `openContext`, registers its own console and page-error listener, and closes the browser in `finally`; the base `page` is not used (EB-3). Flow: `/login` with the token -> Postings -> upload `CV01` into a new `P01` posting -> Ranking -> Screen -> Candidate explanation with each of the five tabs "Timeline", "Evidence", "LLM calls", "Score", "What-if" selected once; every step's locator (16.17.2) is visible; zero console errors or page errors in that engine. The rest of the suite stays on Chromium |
 | E2E-100 | `AccessibilityAndVisualTest.statusBadgeVocabulary` | FE-AC-14, 16.11 status badge, NFR-01 | default | `P01`, `CV01` scored; `page.route` on the posting's `GET .../ranking` answers the real response with its row repeated once per `ApplicationStatus` value (10 rows; only `displayId`, `status` and `allowedActions` changed). For each row: `getByTestId("status-badge")` has `data-status` = the value, the en.json label text and exactly one `svg` with `aria-hidden="true"`; the 10 labels are pairwise distinct; the `SCREENING` icon has the class `ecsp-spin`; axe reports no violation on the page (former front-end unit check, DEC-TEST-16) |
-| E2E-101 | `ClientServerBoundaryTest.uiRendersOnlyServerDecisions` | Client-server (AD-1, 3.1), R-FE-1, R-FE-3, PAT-12 (allowed actions), AC-DM-6, FE-AC-03 | default | `P01`, `CV01` scored, `CV05` imported. (1) UI ranking: every row button corresponds to an `allowedActions` entry of the `GET .../ranking` response and the shown score equals the served `score.value` (one decimal); (2) `page.route` serves the real ranking with the scored row's `allowedActions = []` and `score.value = 12.3`: after reload the row shows no action button and the score text `12.3` (no client recomputation); (3) `page.route` serves `GET /api/strategies` with `LLM_RUBRIC` marked unavailable: the Settings radio for it is disabled with the served reason; (4) every request the page issued went to the same origin under `/api/`, `/assets/` or `/` (the browser talks only to the server) |
+| E2E-101 | `ClientServerBoundaryTest.uiRendersOnlyServerDecisions` | Client-server (AD-1, 3.1), R-FE-1, R-FE-3, PAT-12 (allowed actions), AC-DM-6, FE-AC-03 | default | `P01`, `CV01` scored, `CV05` imported. (1) UI ranking: every row button corresponds to an `allowedActions` entry of the `GET .../ranking` response and the shown score equals the served `score.value` (one decimal); (2) `page.route` serves the real ranking with the scored row's `allowedActions = []` and `score.value = 12.3`: after reload the row shows no action button and the score text `12.3` (no client recomputation); (3) `page.route` serves `GET /api/strategies` with `LLM_RUBRIC` marked unavailable: its Settings card stays selectable (`isEnabled()`, 16.12.5 rule 2: the setting only affects future screenings, and saving still goes through the server's checks) and shows the served `unavailableReason`; the other cards stay enabled (change request #184); (4) every request the page issued went to the same origin under `/api/`, `/assets/` or `/` (the browser talks only to the server) |
 
 #### 18.5.9 Persistence (section 14.12; classes in `e2e.api`)
 
