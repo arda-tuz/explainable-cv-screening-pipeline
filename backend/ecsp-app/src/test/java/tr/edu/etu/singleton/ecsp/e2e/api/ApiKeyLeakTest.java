@@ -205,7 +205,7 @@ class ApiKeyLeakTest extends E2ETestBase {
       ui.navigate("/postings/" + postingId + "/settings");
       UiPages.SettingsPage settings = new UiPages.SettingsPage(ui);
       settings.strategy("Weighted Skill Match").check();
-      // located by label: this flow needs a 422, the spinbutton contract is E2E-35's
+      // located by label: this flow needs a 422, the weight-field contract is E2E-35's
       ui.getByLabel("Required requirements", new Page.GetByLabelOptions().setExact(true))
           .fill("70");
       com.microsoft.playwright.Response rejected =
