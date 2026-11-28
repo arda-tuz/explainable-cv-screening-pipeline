@@ -330,7 +330,7 @@ class InputFormatMatrixTest extends E2ETestBase {
               l ->
                   l.contains("event=import.file index=0 ")
                       && l.contains("outcome=REJECTED")
-                      && l.contains("code=" + CORRUPT));
+                      && l.contains("code=" + b.getValue().get(0)));
       assertThat(lines)
           .as("no extraction log line for the bomb (the only office part) (%s)", label)
           .noneMatch(l -> l.contains("event=extract") && l.contains("kind=OFFICE"))

@@ -269,12 +269,8 @@ class ScoringStrategyMatrixTest extends E2ETestBase {
     assertThat(api.application(app47).path("status").asString()).isEqualTo("LLM_UNAVAILABLE");
 
     assertScore(example + " APP-000042", score(app42), MUST_HAVE_FIRST, 72.6, EX1_PARTS, null, 0);
-    // 12.9 gives only the totals of APP-000045 ("the same totals as APP-000042"), not its breakdown
-    JsonNode s45 = score(app45);
-    assertThat(s45.path("strategyName").asString()).isEqualTo(MUST_HAVE_FIRST);
-    assertThat(s45.path("value").asDouble()).as("%s APP-000045 value", example).isEqualTo(72.6);
-    assertThat(s45.path("reason").isString()).as("%s APP-000045 reason null", example).isFalse();
-    assertThat(s45.path("llmCalls")).as("%s APP-000045 llmCalls", example).isEmpty();
+    // 12.9: APP-000045 has "the same totals as APP-000042"
+    assertScore(example + " APP-000045", score(app45), MUST_HAVE_FIRST, 72.6, EX1_PARTS, null, 0);
     assertScore(
         example + " APP-000044",
         score(app44),
