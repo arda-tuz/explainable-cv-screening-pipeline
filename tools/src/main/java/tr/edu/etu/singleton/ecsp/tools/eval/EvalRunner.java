@@ -11,8 +11,8 @@ import java.util.Map;
  * the must-pass criteria of the subcommand hold. Every path is resolved against the system property {@code
  * ecsp.tools.repo-root} (set by the exec-maven-plugin execution {@code eval}), never against the working directory.
  *
- * <p>Subcommands: {@code user-study} (SC-8, 18.11.8) here; {@code metrics} (SC-3, SC-7) and {@code leaks} (SC-2) register
- * themselves in {@link #SUBCOMMANDS} in their own work packages.
+ * <p>Subcommands: {@code metrics} (SC-3, SC-6 spread, SC-7, NFR-02/06/08; {@link LiveMetrics}) and {@code user-study}
+ * (SC-8, 18.11.8); {@code leaks} (SC-2) registers itself in {@link #SUBCOMMANDS} in its own work package.
  */
 public final class EvalRunner {
 
@@ -20,6 +20,7 @@ public final class EvalRunner {
   static final Map<String, Subcommand> SUBCOMMANDS = new LinkedHashMap<>();
 
   static {
+    SUBCOMMANDS.put("metrics", new LiveMetrics());
     SUBCOMMANDS.put("user-study", new UserStudy());
     SUBCOMMANDS.put("leaks", new Leaks());
   }
