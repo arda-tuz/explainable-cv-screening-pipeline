@@ -16,7 +16,6 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.regex.Pattern;
-import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.Test;
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.json.JsonMapper;
@@ -49,10 +48,6 @@ class ClientServerBoundaryTest extends E2ETestBase {
 
   private static final String UNAVAILABLE_REASON = "The AI service is currently unavailable.";
 
-  @Disabled(
-      "#73: step (3) expects the Settings radio of an unavailable strategy to be disabled, but"
-          + " StrategyPicker keeps it selectable (16.12.5 rule 2); spec conflict, owner"
-          + " MU3-FEPAGES; steps (1), (2), (4) pass")
   @Test
   void uiRendersOnlyServerDecisions() {
     List<String> requested = new CopyOnWriteArrayList<>();
@@ -110,13 +105,13 @@ class ClientServerBoundaryTest extends E2ETestBase {
     ui(scoredRow.locator("a[aria-label]")).hasCount(0);
     page.unroute("**/api/postings/" + postingId + "/ranking");
 
-    // (3) GET /api/strategies with LLM_RUBRIC unavailable: the radio is disabled with the served
-    // reason
+    // (3) GET /api/strategies with LLM_RUBRIC unavailable: the card stays selectable and shows the
+    // served reason (16.12.5 rule 2, change request #184)
     page.route("**/api/strategies", route -> route.fulfill(strategiesWithUnavailableRubric(route)));
     page.navigate("/postings/" + postingId + "/settings");
     UiPages.SettingsPage settings = new UiPages.SettingsPage(page);
     ui(settings.strategyGroup()).isVisible();
-    ui(settings.strategy("LLM Rubric Scoring")).isDisabled();
+    ui(settings.strategy("LLM Rubric Scoring")).isEnabled();
     ui(page.getByText(UNAVAILABLE_REASON)).isVisible();
     ui(settings.strategy("Weighted Skill Match")).isEnabled();
 

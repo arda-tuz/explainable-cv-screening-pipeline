@@ -7,7 +7,6 @@ import java.util.Set;
 import java.util.TreeSet;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
-import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.Test;
 import org.springframework.http.HttpHeaders;
 import org.springframework.test.web.servlet.client.EntityExchangeResult;
@@ -18,7 +17,6 @@ import tr.edu.etu.singleton.ecsp.e2e.E2ETestBase;
  * The expected values are the acceptance values of the table, written out here so that a change of the security
  * configuration is caught.
  */
-@Disabled("#61: pending S4 integration")
 class SecurityHeadersTest extends E2ETestBase {
 
   /** {@code SecurityConfiguration.CONTENT_SECURITY_POLICY} as listed in 17.2.3. */

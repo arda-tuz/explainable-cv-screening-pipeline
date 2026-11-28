@@ -187,15 +187,19 @@ class LogLeakTest extends E2ETestBase {
       fragments.add(collapsed.substring(i, i + FRAGMENT));
   }
 
-  /** E2E-03 step 2: one multipart request per posting, then the FILENAME re-upload into P02; ids per posting. */
+  /** E2E-03 step 2: every CV of its primary posting (one request per file), then the FILENAME re-upload into P02; ids per posting. */
   private Map<Long, List<Long>> importPerPosting(String fileName) {
     Map<Long, List<Long>> applications = new LinkedHashMap<>();
     long p02 = 0;
     for (Map.Entry<String, List<String>> posting : PRIMARY_POSTINGS.entrySet()) {
       long postingId = newPosting(posting.getKey());
       if (posting.getKey().equals("P02")) p02 = postingId;
-      Path[] files = posting.getValue().stream().map(LogLeakTest::fixture).toArray(Path[]::new);
-      applications.put(postingId, created(api.upload(postingId, files), files.length));
+      List<Long> ids = new ArrayList<>();
+      for (String cv :
+          posting.getValue()) { // one request per file: a whole batch outlasts the 30 s
+        ids.addAll(created(api.upload(postingId, fixture(cv)), 1)); // request timeout of the client
+      }
+      applications.put(postingId, ids);
     }
     ImportResponse again =
         api.uploadWithFileName(p02, Samples.byteVariant(Samples.cv("CV03"), tmp), fileName);
