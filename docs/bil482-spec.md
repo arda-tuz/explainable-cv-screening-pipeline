@@ -6,8 +6,8 @@
 |---|---|
 | Document | **ECSP - Explainable CV Screening Pipeline - Implementation Specification** |
 | File | `bil482-spec.md` (committed as `docs/bil482-spec.md` in the `ecsp/` repository) |
-| Version | 2.33 |
-| Date | 2026-11-25 |
+| Version | 2.34 |
+| Date | 2026-11-28 |
 | Status | Implementation baseline. Normative for the code base from its first commit. The work split and the schedule are kept in `responsibilities.md`, next to this file (19.1). |
 | Team | Singleton |
 | Course | BIL482 Design Patterns, Fall 2026, TOBB ETU (TOBB University of Economics and Technology); instructor Dr. Çiğdem Avcı |
@@ -53,6 +53,7 @@
 | 2.31 | 2026-11-23 | The `tr-locale` execution runs no `e2e` class (DEC-BUILD-06, DEC-BUILD-07, the POM listing of 2.4, 2.9, 18.1.2 with the new rule TG-3, 18.1.3, the SC-1 procedure): Playwright for Java 1.63.0 lower-cases its protocol enums and header names with the JVM default locale, so under tr-TR `E2ETestBase` cannot even create a browser context (`lıght`). The seven E2E classes lose the `locale-sensitive` tag; the dotless-i guard stays on `RuleGroupTest` and `PiiDetectorEnsembleTest`, and the execution selects `locale-sensitive & !e2e`. |
 | 2.32 | 2026-11-25 | Change request #171: the example output of the explanation export (14.10.4) drops the row `CV language`, which the template does not have and DEC-ENGLISH-ONLY removed with `CvLanguage`; no behaviour change. |
 | 2.33 | 2026-11-25 | Change request #180: E2E-48 and AC-15-11 compare the exports with a second call, the UI download and the Facade output apart from the `Generated` line (DB-AC-15: the line carries the generation time), E2E-42 and its 4.16 evidence row expect the What-if tab of an unscored application disabled as 16.12.6 renders it, E2E-48 asks for the six stage rows only of the explanation export (the ranking template has no stage section), E2E-10 leaves duration-only text nodes out of the DOM scan (the unit `ms` equals the title canary `Ms`), E2E-44 names the domain value `0.0` and the API's `null` of a failed variant, and E2E-99 expects the SCORING sentence of the API with the strategy label (DEC-API-13); no behaviour change. |
+| 2.34 | 2026-11-28 | Dev image and front-end build fixes found by the first C2 run with `SupportedBrowsersSmokeTest` (E2E-94) on amd64: Playwright 1.63 runs its Ubuntu 24.04 WebKit build on Ubuntu 26.04, which lacks ICU 74 and `libxml2.so.2`, so WebKit did not start; the Dockerfile (17.5.1) unpacks those two Ubuntu 24.04 packages, pinned by SHA-256, into `/usr/local/lib/webkit-noble`, and D3 (17.5.8) names them. The not-found route of the router (16.7) is no longer lazy, because `RouteError` and `PostingLayout` import the view statically (the bundler warned `INEFFECTIVE_DYNAMIC_IMPORT`); `frontend/package.json` (16.1) gets `allowScripts` for esbuild, written by `npm approve-scripts`, so `npm ci` no longer warns about an unreviewed install script. |
 
 ## Table of Contents
 
@@ -39332,9 +39333,14 @@ Not used (decided): MSW and Faker mocks (the backend `dev` profile with `FakeLlm
     "postcss-simple-vars": "7.0.1",
     "typescript": "7.0.2",
     "vite": "8.3.1"
+  },
+  "allowScripts": {
+    "esbuild@0.28.2": true
   }
 }
 ```
+
+`allowScripts` is written by `npm approve-scripts esbuild` (npm 11): esbuild's `postinstall` checks its platform binary, every other dependency runs no install script, and npm no longer warns about an unreviewed script on every `npm ci`. The entry is pinned to the version, so a later esbuild version is reviewed again.
 
 Other root files of `frontend/`:
 
@@ -40133,12 +40139,13 @@ export function handleUnauthorized(): void {
 
 ### 16.7 Routing (React Router 8.4.0, data mode)
 
-Data mode (`createBrowserRouter`, `RouterProvider` from `react-router/dom`). Loaders and actions are **not** used; TanStack Query owns all fetching. Every page module exports a named `Component` and is lazy-loaded.
+Data mode (`createBrowserRouter`, `RouterProvider` from `react-router/dom`). Loaders and actions are **not** used; TanStack Query owns all fetching. Every page module exports a named `Component` and is lazy-loaded, except the not-found view: `RouteError` and `PostingLayout` import `NotFoundView` statically, so it is in the main chunk anyway and a lazy route for it would only make the bundler warn (`INEFFECTIVE_DYNAMIC_IMPORT`).
 
 ```tsx
 // src/app/router.tsx
 import { createBrowserRouter, Navigate } from 'react-router';
 import { AppLayout } from './AppLayout';
+import { Component as NotFoundPage } from './NotFoundPage';
 import { PostingLayout } from './PostingLayout';
 import { RouteError } from './RouteError';
 
@@ -40162,7 +40169,7 @@ export const router = createBrowserRouter([
         ],
       },
       { path: 'applications/:applicationId', lazy: () => import('@/pages/explanation/ExplanationPage') },
-      { path: '*', lazy: () => import('./NotFoundPage') },
+      { path: '*', Component: NotFoundPage }, // in the main chunk already (RouteError, PostingLayout)
     ],
   },
 ]);
@@ -42830,6 +42837,31 @@ RUN set -eux; \
 # Playwright: only the OS libraries are baked in (for all three engines: Chromium for the E2E suite, Firefox and WebKit
 # for SupportedBrowsersSmokeTest, E2E-94); the browsers themselves are downloaded on first use into a named volume.
 RUN npx -y playwright@${PLAYWRIGHT_VERSION} install-deps chromium firefox webkit
+# Playwright 1.63 has no WebKit build for Ubuntu 26.04 and runs its Ubuntu 24.04 build, which also needs ICU 74 and
+# libxml2.so.2; 26.04 ships ICU 78 and libxml2.so.16. The two Ubuntu 24.04 packages are unpacked into their own library
+# directory (other sonames, so nothing of 26.04 is replaced) and checked against their SHA-256.
+RUN set -eux; \
+    arch="$(dpkg --print-architecture)"; \
+    case "$arch" in \
+      amd64) triplet=x86_64-linux-gnu; \
+             icu=c9a70989678660eed9a1e904c74fa043da8bec8e2036856fc16e31ced79b04f8; \
+             xml=c5a065f85c1e6f605741e365e40cad71c3ceb0e85e2791400bd35b8896e12ad1;; \
+      arm64) triplet=aarch64-linux-gnu; \
+             icu=48f93acf50dcf237a8d58ce366730a28438ce52d3f06d7a2a88b51261dd791f7; \
+             xml=a80d5bb7f41abae8cf3bd822672f732bd91eef8f2fabdadec3beab02acd1ca01;; \
+      *) exit 1;; \
+    esac; \
+    tmp="$(mktemp -d)"; cd "$tmp"; \
+    base=https://launchpad.net/ubuntu/+archive/primary/+files; \
+    curl -fsSL -o icu.deb "$base/libicu74_74.2-1ubuntu3.1_${arch}.deb"; \
+    curl -fsSL -o xml.deb "$base/libxml2_2.9.14%2Bdfsg-1.3ubuntu3.10_${arch}.deb"; \
+    printf '%s  icu.deb\n%s  xml.deb\n' "$icu" "$xml" | sha256sum -c -; \
+    dpkg-deb -x icu.deb root; dpkg-deb -x xml.deb root; \
+    mkdir -p /usr/local/lib/webkit-noble; \
+    cp -a root/usr/lib/"$triplet"/libicu*.so.74* root/usr/lib/"$triplet"/libxml2.so.2* /usr/local/lib/webkit-noble/; \
+    echo /usr/local/lib/webkit-noble > /etc/ld.so.conf.d/webkit-noble.conf; \
+    ldconfig; \
+    cd /; rm -rf "$tmp"
 
 RUN if [ "$INSTALL_CODEX" = "true" ]; then npm install -g @openai/codex; fi
 
@@ -43066,7 +43098,7 @@ Run once per team member in the first days of development and recorded in `docs/
 |---|---|---|---|
 | D1 | Tess4J 5.20.0 against libtesseract 5.3.4 in the dev image (spike S-BLD-17, 2) | `./mvnw -pl ecsp-app -am verify -Dtest=UC01_SubmitAndAnonymizeApplicationTest -Dsurefire.failIfNoSpecifiedTests=false` passes the image-only PDF scenarios; `ocr` health `UP` | switch `TEMURIN_TAG` to `21-jdk-resolute` (Ubuntu 26.04, Tesseract 5.5.0) for the dev image; recorded in DEC-DEVENV |
 | D2 | Windows clone inside WSL 2 with LF | `git ls-files --eol backend/mvnw scripts/dev` shows `i/lf w/lf`; `./mvnw -v` runs in the container | re-clone inside WSL with `core.autocrlf input` |
-| D3 | Playwright browsers into the volume | the first E2E run downloads Chromium (and `SupportedBrowsersSmokeTest`, E2E-94, Firefox and WebKit) into `/home/ubuntu/.cache/ms-playwright`; the second run downloads nothing; the three engines start (their OS libraries come from `install-deps chromium firefox webkit` in the image) | run `npx playwright@1.63.0 install chromium firefox webkit` in the container |
+| D3 | Playwright browsers into the volume | the first E2E run downloads Chromium (and `SupportedBrowsersSmokeTest`, E2E-94, Firefox and WebKit) into `/home/ubuntu/.cache/ms-playwright`; the second run downloads nothing; the three engines start (their OS libraries come from `install-deps chromium firefox webkit` in the image, plus ICU 74 and `libxml2.so.2` of Ubuntu 24.04 for WebKit, which Playwright 1.63 runs as its Ubuntu 24.04 build on 26.04) | run `npx playwright@1.63.0 install chromium firefox webkit` in the container |
 | D4 | UID mapping on Linux | files created in the container (`touch x`) are owned by the host user on the host | set the container user's UID/GID through build arguments in `compose.yaml` |
 | D5 | NER models (spike S-BLD-18, 2) | `scripts/fetch-models` prints `models ok`; `/actuator/health` shows `ner` detail `model` = `AVAILABLE` | rerun; on a checksum mismatch stop and report (never edit the lock file to make it pass) |
 | D6 | `.apikey` hygiene | `git ls-files --error-unmatch .apikey` fails; `git check-ignore .apikey` prints `.apikey`; `cmp AGENTS.md CLAUDE.md` succeeds | fix `.gitignore` before any commit |

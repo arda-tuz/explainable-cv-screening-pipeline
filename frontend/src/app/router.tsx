@@ -1,5 +1,6 @@
 import { createBrowserRouter, Navigate } from 'react-router';
 import { AppLayout } from './AppLayout';
+import { Component as NotFoundPage } from './NotFoundPage';
 import { PostingLayout } from './PostingLayout';
 import { RouteError } from './RouteError';
 
@@ -37,7 +38,7 @@ export const router = createBrowserRouter([
         path: 'applications/:applicationId',
         lazy: () => import('@/pages/explanation/ExplanationPage'),
       },
-      { path: '*', lazy: () => import('./NotFoundPage') },
+      { path: '*', Component: NotFoundPage }, // in the main chunk already (RouteError, PostingLayout)
     ],
   },
 ]);
