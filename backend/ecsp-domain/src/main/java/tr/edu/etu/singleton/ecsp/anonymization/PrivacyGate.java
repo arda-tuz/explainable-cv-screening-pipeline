@@ -196,10 +196,11 @@ public final class PrivacyGate {
   }
 
   /**
-   * G-4 context: the bigram is a skill phrase or part of an organisation or place name, not a person. A US city of the
-   * closed list before its state code ("San Antonio, TX", "New York, NY") always counts as a place; otherwise never
-   * when either word is a given name, and then only (1) the pair is an allowlisted phrase or its second word forms one
-   * with the next word ("English Language", "Power BI"); (2) a school word follows directly, the first word is no list
+   * G-4 context: the bigram is a skill phrase or part of an organisation or place name, not a person. A US city of
+   * the closed list before its state code ("San Antonio, TX", "New York, NY") always counts as a place and an
+   * allowlisted pair ("Morgan Stanley", "English Language") always counts as a phrase; otherwise never when either
+   * word is a given name, and then only (1) its second word forms an allowlisted phrase with the next word ("Power
+   * BI"); (2) a school word follows directly, the first word is no list
    * surname and no "of" follows ("Placeholder Hill College"; "Hill Smith College" and "Chidi Whitlock University of
    * Leeds" stay findings); (3) the list name is on the first word only and an org word follows, directly or after one
    * more capitalized word that is not a list name ("Sample Logistics Inc.", "Sample Health Tech Ltd"; "Chidi Whitlock
@@ -210,8 +211,9 @@ public final class PrivacyGate {
     String a = TextFold.fold(text.substring(aStart, aEnd));
     String b = TextFold.fold(text.substring(bStart, bEnd));
     if (Lexicon.isUsCity(a + " " + b) && Lexicon.stateCodeAt(text, bEnd)) return true;
+    if (lexicon.isAllowlisted(a + " " + b))
+      return true; // also "Morgan Stanley", "Johnson Controls"
     if (lexicon.isFirstName(a) || lexicon.isFirstName(b)) return false;
-    if (lexicon.isAllowlisted(a + " " + b)) return true;
     int nextEnd = wordEnd(text, bEnd);
     String next = nextEnd < 0 ? null : TextFold.fold(text.substring(bEnd + 1, nextEnd));
     if (next != null && lexicon.isAllowlisted(b + " " + next)) return true;

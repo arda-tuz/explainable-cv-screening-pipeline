@@ -75,3 +75,38 @@ goldman sachs
 morgan stanley
 johnson controls
 ernst young
+python
+java
+javascript
+typescript
+sql
+react
+hibernate
+mysql
+aws
+azure
+gcp
+git
+github
+gitlab
+html
+css
+graphql
+pandas
+numpy
+pytorch
+tensorflow
+rabbitmq
+dbt
+snowflake
+bigquery
+postman
+jest
+storybook
+webpack
+vite
+nginx
+xctest
+android
+ios
+ford motor

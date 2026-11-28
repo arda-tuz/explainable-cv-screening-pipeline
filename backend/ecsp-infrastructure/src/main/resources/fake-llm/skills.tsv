@@ -43,3 +43,16 @@ English	LANGUAGE_SKILL	english
 German	LANGUAGE_SKILL	german
 Teamwork	SOFT_SKILL	teamwork|team player
 Communication	SOFT_SKILL	communication|communication skills
+Jetpack Compose	FRAMEWORK_OR_LIBRARY	jetpack compose
+Android	TOOL_OR_PLATFORM	android
+Swift	PROGRAMMING_LANGUAGE	swift
+SwiftUI	FRAMEWORK_OR_LIBRARY	swiftui
+iOS	TOOL_OR_PLATFORM	ios
+XCTest	FRAMEWORK_OR_LIBRARY	xctest
+C	PROGRAMMING_LANGUAGE	embedded c
+RTOS	DOMAIN_KNOWLEDGE	rtos|freertos
+CAN bus	DOMAIN_KNOWLEDGE	can bus
+SIEM	TOOL_OR_PLATFORM	siem|splunk
+Penetration testing	METHOD_OR_PRACTICE	penetration testing|pentest
+Incident response	METHOD_OR_PRACTICE	incident response
+Query tuning	METHOD_OR_PRACTICE	query tuning|sql tuning|performance tuning

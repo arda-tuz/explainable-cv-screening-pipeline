@@ -116,7 +116,24 @@ public final class OnnxNerDetector implements PiiDetector {
     return letter ? new int[] {s, e} : null;
   }
 
-  /** Spans that overlap or touch (only blanks between) become one span with the highest score. */
+  /**
+   * The snapped words of [s, e) per line: NameFinderDL reads the lines of a sentence joined by blanks, so a span can run
+   * from the last word of one line into the next ("Rose Grant" over "rose garden"), and no name spans two lines.
+   */
+  static List<int[]> perLine(String text, int s, int e) {
+    List<int[]> out = new ArrayList<>();
+    int from = s;
+    while (from < e) {
+      int nl = text.indexOf('\n', from);
+      int to = nl < 0 || nl >= e ? e : nl;
+      int[] w = to > from ? snap(text, from, to) : null;
+      if (w != null && (out.isEmpty() || w[0] >= out.get(out.size() - 1)[1])) out.add(w);
+      from = to + 1;
+    }
+    return out;
+  }
+
+  /** Spans that overlap or touch (only blanks, no line break, between) become one span with the highest score. */
   static List<int[]> join(String text, List<int[]> words) {
     words.sort((a, b) -> a[0] != b[0] ? Integer.compare(a[0], b[0]) : Integer.compare(b[1], a[1]));
     List<int[]> out = new ArrayList<>();
@@ -124,7 +141,8 @@ public final class OnnxNerDetector implements PiiDetector {
       int[] last = out.isEmpty() ? null : out.get(out.size() - 1);
       if (last != null
           && w[0] <= last[1] + 1
-          && text.substring(Math.min(last[1], w[0]), w[0]).isBlank()) {
+          && text.substring(Math.min(last[1], w[0]), w[0]).isBlank()
+          && text.substring(Math.min(last[1], w[0]), w[0]).indexOf('\n') < 0) {
         last[1] = Math.max(last[1], w[1]);
         last[2] = Math.max(last[2], w[2]);
       } else out.add(w.clone());
@@ -172,9 +190,9 @@ public final class OnnxNerDetector implements PiiDetector {
             if (name.getStart() < 0
                 || name.getEnd() > s.length()
                 || name.getEnd() <= name.getStart()) continue;
-            int[] w = snap(text, base + name.getStart(), base + name.getEnd());
-            if (w != null)
-              words.add(new int[] {w[0], w[1], (int) Math.round(score(name.getProb()) * 1e6)});
+            int score = (int) Math.round(score(name.getProb()) * 1e6);
+            for (int[] w : perLine(text, base + name.getStart(), base + name.getEnd()))
+              words.add(new int[] {w[0], w[1], score});
           }
           for (int[] w : join(text, words))
             out.add(DetectedSpan.of(w[0], w[1], TokenType.PERSON, PRIORITY, "per", id, w[2] / 1e6));

@@ -34,7 +34,10 @@ public final class NameTokenGate {
             || (!next.isEmpty() && nameTokens.contains(next) && !next.equals(token));
     if (nextToName) return true; // "Julia Carter": always the name
     if (lexicon.isOrgWord(prev) || lexicon.isOrgWord(next))
-      return false; // "Stanford University", "Morgan Stanley Bank"
+      return false; // "Stanford University", "Ford Motor Company"
+    if ((!prev.isEmpty() && lexicon.isAllowlisted(prev + " " + token))
+        || (!next.isEmpty() && lexicon.isAllowlisted(token + " " + next)))
+      return false; // "Morgan Stanley's", "Morgan Stanley Bank": an allowlisted employer phrase
     return !(lexicon.isTech(token) && inList(text, s, e)); // "Skills: Python, Julia, Rust"
   }
 

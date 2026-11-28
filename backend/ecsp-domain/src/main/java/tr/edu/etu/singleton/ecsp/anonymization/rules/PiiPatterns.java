@@ -77,10 +77,14 @@ final class PiiPatterns {
               + "00)[ \\t]?[1-9]\\d{0,2}(?:[ \\t.-]?\\(?\\d{1,4}\\)?)"
               + "{2,5}(?!\\p{N})");
 
-  /** UK national format: 0 + 2..4 digit code (optionally in parentheses) + two groups of 3..4 digits. */
+  /**
+   * UK national format: 0 + 2..4 digit code (optionally in parentheses) + two groups of 3..4 digits; a bare run of nine
+   * digits without separators (078051120) is no phone number. Written with separators the pattern also catches the
+   * numbers of other countries with a trunk 0 (0176 1234 5678, 061 202 700), so the length is not checked.
+   */
   static final Pattern PHONE_UK =
       Pattern.compile(
-          "(?<![\\p{N}+.])(?:\\(0\\d{2,4}\\)|"
+          "(?<![\\p{N}+.])(?!\\d{9}(?![\\p{N}.]))(?:\\(0\\d{2,4}\\)|"
               + "0\\d{2,4})[ \\t-]?\\d{3,4}[ \\t-]?\\d{3,4}(?![\\p{N}.])");
 
   static final Pattern PHONE_NANP =
