@@ -39,7 +39,18 @@ public final class LogCapture {
     appender.stop();
   }
 
+  /**
+   * Empties the list and re-attaches the appender if Logback was reset in the meantime: every other SpringApplication
+   * started in this JVM (StandaloneApp, ConfigurationFailFastTest) re-initialises Logback, which stops and drops the
+   * appender of the cached context.
+   */
   public void clear() {
+    Logger root = (Logger) LoggerFactory.getLogger(org.slf4j.Logger.ROOT_LOGGER_NAME);
+    if (root.getAppender(NAME) != appender) {
+      appender.setContext(root.getLoggerContext());
+      appender.start();
+      root.addAppender(appender);
+    }
     synchronized (appender) {
       appender.list.clear();
     }
