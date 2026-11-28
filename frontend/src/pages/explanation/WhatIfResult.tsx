@@ -20,6 +20,7 @@ import { formatNumber, formatScore, formatUsd } from '@/app/format';
 import { keyed } from '@/components/keyed';
 import { ScoreRing } from '@/components/ScoreRing';
 import { StatusBadge } from '@/components/StatusBadge';
+import { scrollRegionProps } from '@/components/scrollRegion';
 import { LlmCallCard } from './LlmCallCard';
 import { JustificationView, ScoreBreakdown } from './ScoreTab';
 
@@ -141,7 +142,7 @@ export function WhatIfResult({ result }: { result: WhatIfComparison }) {
               ]}
             />
           </Box>
-          <Table.ScrollContainer minWidth={560}>
+          <Table.ScrollContainer minWidth={560} {...scrollRegionProps(t('whatIf.comparison'))}>
             <Table>
               <Table.Caption className="ecsp-visually-hidden">
                 {t('whatIf.comparison')}

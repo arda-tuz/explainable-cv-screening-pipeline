@@ -529,7 +529,7 @@
     }
   },
   "timeline": {
-    "inherited": "Kept from run #{{run}}",
+    "inherited": "Inherited from run #{{run}}",
     "missing": "Missing:",
     "seeBreakdown": "See the score breakdown",
     "readJustification": "Read the justification",

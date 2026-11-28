@@ -9,6 +9,21 @@ export interface JsonPanelProps {
   defaultExpandDepth?: number;
 }
 
+// Token colours instead of the stock rainbow palette, which misses 4.5:1 on the viewer background (tokens.css).
+const jsonClassNames = {
+  root: 'ecsp-json',
+  key: 'ecsp-json-key',
+  value: 'ecsp-json-value',
+  bracket: 'ecsp-json-bracket',
+  type: 'ecsp-json-type',
+  size: 'ecsp-json-muted',
+  ellipsis: 'ecsp-json-muted',
+  toggle: 'ecsp-json-muted',
+  copyButton: 'ecsp-json-muted',
+  lineNumbers: 'ecsp-json-muted',
+  control: 'ecsp-json-control',
+};
+
 function parse(value: unknown): { ok: true; data: unknown } | { ok: false; raw: string } {
   if (typeof value !== 'string') return { ok: true, data: value };
   try {
@@ -40,6 +55,7 @@ export function JsonPanel({ title, value, defaultExpandDepth = 2 }: JsonPanelPro
       collapseStringsAfterLength={160}
       withCopyButton
       fontSize="sm"
+      classNames={jsonClassNames}
     />
   );
 }

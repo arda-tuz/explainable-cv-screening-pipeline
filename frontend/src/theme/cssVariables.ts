@@ -25,6 +25,7 @@ export const cssVariablesResolver: CSSVariablesResolver = () => ({
     '--ecsp-text-secondary': '#3F4B47',
     '--ecsp-danger-text': '#A12A2A',
     '--ecsp-focus-ring': '#1E5C55',
+    '--ecsp-on-primary': '#FFFFFF', // 7.73 on pine 7
     '--ecsp-shine': 'rgba(255, 255, 255, 0.65)',
     '--ecsp-chart-1': '#1E5C55',
     '--ecsp-chart-2': '#B0632B',
@@ -51,6 +52,7 @@ export const cssVariablesResolver: CSSVariablesResolver = () => ({
     '--ecsp-text-secondary': '#C2CCC8',
     '--ecsp-danger-text': '#F2A3A0',
     '--ecsp-focus-ring': '#7CCFC2',
+    '--ecsp-on-primary': '#161D1B', // 9.43 on pine 3 (16.13.1)
     '--ecsp-shine': 'rgba(255, 255, 255, 0.07)',
     '--ecsp-chart-1': '#7CCFC2',
     '--ecsp-chart-2': '#E0A06E',

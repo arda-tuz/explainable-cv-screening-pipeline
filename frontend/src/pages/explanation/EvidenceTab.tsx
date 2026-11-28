@@ -5,6 +5,7 @@ import type { ExplanationReport } from '@/api/generated/client/model';
 import { formatNumber } from '@/app/format';
 import { EvidenceQuote } from '@/components/EvidenceQuote';
 import { RequirementKindBadge } from '@/components/RequirementKindBadge';
+import { scrollRegionProps } from '@/components/scrollRegion';
 import { VerdictBadge } from '@/components/VerdictBadge';
 
 /** Requirements with verdicts (Harvey balls), skills, experience and projects in server order (16.12.6 Tab 2). */
@@ -28,7 +29,10 @@ export function EvidenceTab({ report }: { report: ExplanationReport }) {
             {t('evidence.postingEdited')}
           </Alert>
         )}
-        <Table.ScrollContainer minWidth={900}>
+        <Table.ScrollContainer
+          minWidth={900}
+          {...scrollRegionProps(t('evidence.requirementsCaption'))}
+        >
           <Table verticalSpacing="sm">
             <Table.Caption className="ecsp-visually-hidden">
               {t('evidence.requirementsCaption')}
@@ -88,7 +92,7 @@ export function EvidenceTab({ report }: { report: ExplanationReport }) {
         {evidence.skills.length === 0 ? (
           <Text>{t('evidence.noSkills')}</Text>
         ) : (
-          <Table.ScrollContainer minWidth={640}>
+          <Table.ScrollContainer minWidth={640} {...scrollRegionProps(t('evidence.skillsCaption'))}>
             <Table verticalSpacing="sm">
               <Table.Caption className="ecsp-visually-hidden">
                 {t('evidence.skillsCaption')}
@@ -128,7 +132,10 @@ export function EvidenceTab({ report }: { report: ExplanationReport }) {
           {t('evidence.relevantYears', { years: formatNumber(evidence.relevantYears, 1) })}{' '}
           {evidence.experienceSummary}
         </Text>
-        <Table.ScrollContainer minWidth={640}>
+        <Table.ScrollContainer
+          minWidth={640}
+          {...scrollRegionProps(t('evidence.experienceCaption'))}
+        >
           <Table verticalSpacing="sm">
             <Table.Caption className="ecsp-visually-hidden">
               {t('evidence.experienceCaption')}

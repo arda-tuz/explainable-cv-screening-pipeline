@@ -1,3 +1,4 @@
+import './app/zodConfig'; // before any Zod schema is created (CSP: no eval)
 import '@fontsource-variable/instrument-sans';
 import '@fontsource-variable/jetbrains-mono';
 import '@fontsource-variable/source-serif-4';

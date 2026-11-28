@@ -51,7 +51,14 @@ export function StageChangeView({ change }: { change: StageChange }) {
         <Group gap={6} wrap="wrap">
           <Text size="sm">{t('timeline.missing')}</Text>
           {change.missingIds.map((id) => (
-            <Anchor key={id} component={Link} to={`?tab=evidence#req-${id}`} size="sm" fw={600}>
+            <Anchor
+              key={id}
+              component={Link}
+              to={`?tab=evidence#req-${id}`}
+              size="sm"
+              fw={600}
+              underline="always"
+            >
               {id}
             </Anchor>
           ))}
@@ -59,13 +66,13 @@ export function StageChangeView({ change }: { change: StageChange }) {
       );
     case 'SCORING':
       return (
-        <Anchor component={Link} to="?tab=score" size="sm">
+        <Anchor component={Link} to="?tab=score" size="sm" underline="always">
           {t('timeline.seeBreakdown')}
         </Anchor>
       );
     case 'JUSTIFICATION':
       return (
-        <Anchor component={Link} to="?tab=score" size="sm">
+        <Anchor component={Link} to="?tab=score" size="sm" underline="always">
           {t('timeline.readJustification')}
         </Anchor>
       );
