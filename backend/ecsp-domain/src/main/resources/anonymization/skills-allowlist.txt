@@ -68,3 +68,10 @@ gitlab ci
 cucumber
 english language
 beng
+example merchant
+sample design
+sample industrial
+goldman sachs
+morgan stanley
+johnson controls
+ernst young

@@ -142,3 +142,20 @@ Update 23 Nov, anonymization fix for the over-review left above (spec 2.30). AR3
 - Corpus (real extractors, NER and gate): 10 of the 15 CVs the manifest expects to pass now pass (was 7): CV05, CV16 and CV18 are new, and "San Antonio, TX" now stays in CV05 and CV17. Still in review: CV02 ("Example Merchant Services Ltd", Merchant is a list surname), CV19 ("Sample Design Collective", no org word), the CVs without a printed name and the OCR-origin ones. The leak sweep over every planted value finds 0, the synthetic 693-row check is unchanged.
 - An adversarial review of the first version found real leaks, now closed: "two list surnames before a state code" let "Reported to Hui Liu, TX office" through (Hui, Liu, Jun, Li, Wei are only on the surname list), a "San"/"Santa" prefix let "San Lee, CA" through, and two gap words let "Wang Xiaoming Acme Health Ltd" through. The city check is now a closed list and only one gap word is allowed.
 - Kept as findings on purpose, each checked: "Chidi Whitlock Ltd", "Chidi Whitlock Acme Ltd", "Chidi Whitlock, NY", "Hui Liu, TX", "Hill Smith, NY", "Hill Smith College", "Hill Smith, MD", "San Lee, CA", "Wang Xiaoming Acme Health Ltd", "Grace Hopper, TX" (redacted as a person), "Jordan Valley University". Caught by NER only, the bigram check lets them pass: "Chidi Whitlock College", "Deepak Sharma College Principal", "Dr Raj Kumar Acme Health Ltd". A name made of a given name that is not on the list and a surname right before a school word, or two words before an org word, depends on NER.
+
+## AR4-NERCAL: NER calibration on the corpus - Arda - 28 Nov
+
+Run on `main` with the composition root of MU4-INTEG, the pinned English model and the regenerated corpus (#182). Each stage-2 detector was wrapped to record its spans and the raw NER scores (the thresholds are applied by the callers, so one run covers every threshold). Throw-away harness, not committed.
+
+Name recall on the corpus, 130 occurrences of a candidate's name part in the extracted texts:
+
+| RULES | SEED | NER (>= 0.5) | GAZETTEER | union | + propagation |
+|---|---|---|---|---|---|
+| 130 | 40 | 32 | 35 | 130 | 130 |
+
+- Leaks 0. All 20 CVs now end with the status the manifest expects (was 18 of 20: CV02 "Example Merchant" and CV19 "Sample Design" were taken for names by the bigram check). Stage 2 with the gate: 0.54 s per CV (median), 1.2 s at most.
+- 23 of the 45 raw NER person spans are skills or titles, some with very high scores (`Docker` 0.98, `GitLab CI` 0.99). No threshold separates them from names; the allowlist does.
+- Threshold sweep (anonymizer / gate): 0.5/0.3, 0.5/0.2, 0.5/0.1, 0.4/0.2, 0.3/0.15. The 65 names of the English CV check that stayed without a warning are the same 65 in every setting; lower thresholds only add reviews. So 0.5 and 0.3 stay, now measured.
+- What helped instead: the gate now flags a list first name followed by a list surname written all in lower case or all in capitals (`emily clarke`, `SIOBHAN O'NEILL`, rule `name-pair`, G-5 in spec 9.22.8). Silent cases 65 -> 35, over-reviewed clean CVs 3 -> 1, corpus unchanged (leaks 0, 20 of 20). Plus 7 employer phrases in `skills-allowlist.txt`.
+- Still silent: lone first names (14) and surnames (11) such as `Received the Team Award from Bennett`, initials (2), and 8 lower-case or capital names with a word that is not in the name lists (`nigel fairweather`, `wei chen`). Flagging every lone list name would send almost every CV to review. They are the residual risk of spec 9.20; review and the SC-2 sweep cover them.
+- Not done here: the gate still reads only the spans of its NER run, not its status, so a NER timeout at the gate alone counts as "nothing found" (the anonymizer step still reports a failed model). Noted in the 6 Nov section; rare, left for later.

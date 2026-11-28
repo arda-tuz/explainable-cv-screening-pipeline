@@ -32,6 +32,7 @@ public final class PrivacyGate {
 
   static final String NER_RULE = "ner-residual";
   static final String BIGRAM_RULE = "capitalized-bigram";
+  static final String PAIR_RULE = "name-pair";
 
   /** School words of the org-word list: a school is often named after a place or a person, and is neither (G-4). */
   private static final Set<String> SCHOOL_WORDS =
@@ -41,6 +42,11 @@ public final class PrivacyGate {
       Pattern.compile(
           "(?<![\\p{L}\\p{N}])(\\p{Lu}\\p{Ll}{1,30})[ \\t]"
               + "(\\p{Lu}\\p{Ll}{1,30})(?![\\p{L}\\p{N}])");
+
+  /** A word of two or more letters, with inner hyphens and apostrophes (G-5). */
+  private static final Pattern NAME_WORD =
+      Pattern.compile(
+          "(?<![\\p{L}\\p{N}'\u2019-])\\p{L}[\\p{L}'\u2019-]{0,40}\\p{L}(?![\\p{L}\\p{N}])");
 
   private static final List<DetectorProvenance> GAZETTEER =
       List.of(new DetectorProvenance(GazetteerDetector.ID, null));
@@ -84,7 +90,8 @@ public final class PrivacyGate {
   /**
    * Rule 2: the one inspection at the source (UC-01 stage 2; the review view; again after a CONFIRM): the independent
    * re-scan of the stored text (9.22.8): guard tree + receipt (a receipt hit = a known value survived: BLOCK), both
-   * NER models at the gate threshold, and the capitalized-bigram heuristic. Acknowledged keys are filtered.
+   * NER models at the gate threshold, the capitalized-bigram heuristic and the lower-case or capitals name pair.
+   * Acknowledged keys are filtered.
    */
   public Inspection inspect(PrivacyScope scope, AnonymizedCv cv) {
     Map<String, PiiFinding> all = new LinkedHashMap<>();
@@ -147,6 +154,45 @@ public final class PrivacyGate {
           && !skillOrOrganisation(text, m.start(1), m.end(1), m.start(2), m.end(2)))
         add(out, BIGRAM_RULE, text, m.start(), m.end(), GAZETTEER);
     }
+    Matcher w = NAME_WORD.matcher(text);
+    int prevStart = -1;
+    int prevEnd = -1;
+    while (w.find()) {
+      boolean adjacent =
+          prevEnd >= 0
+              && w.start() == prevEnd + 1
+              && (text.charAt(prevEnd) == ' ' || text.charAt(prevEnd) == '\t');
+      if (adjacent && namePair(text.substring(prevStart, prevEnd), w.group()))
+        add(out, PAIR_RULE, text, prevStart, w.end(), GAZETTEER);
+      prevStart = w.start();
+      prevEnd = w.end();
+    }
+  }
+
+  /**
+   * G-5: a list given name followed by a list surname, both written in lower case or both in capitals ({@code emily
+   * clarke}, {@code SIOBHAN O'NEILL}). The NER model hardly ever marks such a name and G-4 sees only capitalized
+   * words, so without this check it stays in the text without a warning (measured on the English CV check, 9.22.13).
+   */
+  private boolean namePair(String a, String b) {
+    boolean lower = noLetterOfCase(a, true) && noLetterOfCase(b, true);
+    boolean upper = noLetterOfCase(a, false) && noLetterOfCase(b, false);
+    if (!lower && !upper) return false;
+    String fa = TextFold.fold(a).replace('\u2019', '\'');
+    String fb = TextFold.fold(b).replace('\u2019', '\'');
+    if (lexicon.isAllowlisted(fb) || lexicon.isAllowlisted(fa + " " + fb)) return false;
+    boolean given = lexicon.isFirstName(fa) || lexicon.isFirstName(fa.split("-", 2)[0]);
+    boolean surname =
+        lexicon.isSurname(fb)
+            || lexicon.isSurname(fb.replace("'", ""))
+            || lexicon.isSurname(fb.substring(fb.lastIndexOf('-') + 1));
+    return given && surname;
+  }
+
+  /** True when {@code word} has no upper-case letter ({@code upper = true}) or no lower-case letter. */
+  private static boolean noLetterOfCase(String word, boolean upper) {
+    return word.codePoints()
+        .noneMatch(c -> upper ? Character.isUpperCase(c) : Character.isLowerCase(c));
   }
 
   /**
