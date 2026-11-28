@@ -59,7 +59,14 @@ class LiveLlmSmokeTest {
   private static final Path API_KEY_FILE = REPO_ROOT.resolve(".apikey");
 
   private static final Path POSTING = REPO_ROOT.resolve("data/postings/P01.json");
-  private static final Path CV = REPO_ROOT.resolve("data/samples/CV01.pdf");
+
+  /**
+   * Two CVs of P01 screened in one job (change request #198): the first application writes each stage's cached system
+   * prefix, the second reads it (11.0.1 rule 3).
+   */
+  private static final List<Path> CVS =
+      List.of(
+          REPO_ROOT.resolve("data/samples/CV01.pdf"), REPO_ROOT.resolve("data/samples/CV12.docx"));
 
   private static final Duration POLL = Duration.ofSeconds(2);
   private static final Duration LIMIT = Duration.ofSeconds(180);
@@ -82,7 +89,7 @@ class LiveLlmSmokeTest {
   @Autowired JdbcClient jdbc;
 
   @Test
-  void realApiScreensOneCvWithinContractAndBudget() throws IOException {
+  void realApiScreensTwoCvsWithinContractAndBudget() throws IOException {
     // (1) the developer's own key file exists and is not empty; its value is never read
     if (!Files.isRegularFile(API_KEY_FILE) || Files.size(API_KEY_FILE) == 0)
       fail("the API key file .apikey is missing or empty");
@@ -98,12 +105,21 @@ class LiveLlmSmokeTest {
             .returnResult(String.class);
     long postingId = ok("POST /api/postings", created).path("id").asLong();
 
-    // (3) CV01, anonymized; the part is named file-1.pdf, never the original name (SUP-2)
+    // (3) CV01 and CV12 in one request, both anonymized; parts are named file-<n>, never the
+    // original name (SUP-2)
     MultipartBodyBuilder parts = new MultipartBodyBuilder();
-    parts
-        .part("files", new ByteArrayResource(Files.readAllBytes(CV)))
-        .filename("file-1.pdf")
-        .contentType(MediaType.APPLICATION_PDF);
+    for (int i = 0; i < CVS.size(); i++) {
+      Path cv = CVS.get(i);
+      boolean pdf = cv.toString().endsWith(".pdf");
+      parts
+          .part("files", new ByteArrayResource(Files.readAllBytes(cv)))
+          .filename("file-" + (i + 1) + (pdf ? ".pdf" : ".docx"))
+          .contentType(
+              pdf
+                  ? MediaType.APPLICATION_PDF
+                  : MediaType.parseMediaType(
+                      "application/vnd.openxmlformats-officedocument.wordprocessingml.document"));
+    }
     EntityExchangeResult<String> imported =
         http.post()
             .uri("/api/postings/{id}/applications", postingId)
@@ -113,17 +129,19 @@ class LiveLlmSmokeTest {
             .exchange()
             .returnResult(String.class);
     JsonNode items = ok("POST /api/postings/{id}/applications", imported).path("items");
-    assertThat(items).hasSize(1);
-    JsonNode item = items.get(0);
-    assertThat(item.path("created").asBoolean())
-        .as("import created, errorCode %s", item.path("errorCode").asString(""))
-        .isTrue();
-    assertThat(item.path("status").asString()).isEqualTo("ANONYMIZED");
-    long applicationId = item.path("applicationId").asLong();
+    assertThat(items).hasSize(CVS.size());
+    List<Long> applicationIds = new ArrayList<>();
+    for (JsonNode item : items) {
+      assertThat(item.path("created").asBoolean())
+          .as("import created, errorCode %s", item.path("errorCode").asString(""))
+          .isTrue();
+      assertThat(item.path("status").asString()).isEqualTo("ANONYMIZED");
+      applicationIds.add(item.path("applicationId").asLong());
+    }
 
-    // (4) screening of that application
+    // (4) one screening job for both applications
     ObjectNode screening = JSON.createObjectNode();
-    screening.putArray("applicationIds").add(applicationId);
+    applicationIds.forEach(screening.putArray("applicationIds")::add);
     EntityExchangeResult<String> started =
         http.post()
             .uri("/api/postings/{id}/screenings", postingId)
@@ -142,29 +160,39 @@ class LiveLlmSmokeTest {
         .as("job %s: %s failed item(s)", jobId, job.path("failedItems").asInt())
         .isEqualTo("COMPLETED");
 
-    // (6) application SCORED
-    JsonNode application = get("/api/applications/" + applicationId);
-    assertThat(application.path("status").asString()).isEqualTo("SCORED");
+    // (6) both applications SCORED, each with six records from the real provider and model, each
+    // below 0.05 USD (NFR-08)
+    for (long applicationId : applicationIds) {
+      JsonNode application = get("/api/applications/" + applicationId);
+      assertThat(application.path("status").asString()).isEqualTo("SCORED");
 
-    // six stage records; the four LLM records were answered by the real provider and model
-    JsonNode explanation = get("/api/applications/" + applicationId + "/explanation");
-    JsonNode stages = explanation.path("stages");
-    assertThat(stages).hasSize(6);
-    for (JsonNode s : stages) {
-      String stage = s.path("stage").asString();
-      JsonNode record = s.path("record");
-      assertThat(record.isObject()).as("record of " + stage).isTrue();
-      assertThat(record.path("status").asString()).as("status of " + stage).isEqualTo("COMPLETED");
-      if (!LLM_STAGES.contains(stage)) continue;
-      JsonNode calls = record.path("llmCalls");
-      assertThat(calls).as("LLM calls of " + stage).isNotEmpty();
-      for (JsonNode call : calls) {
-        assertThat(call.path("provider").asString()).as("provider of " + stage).isEqualTo(PROVIDER);
-        assertThat(call.path("model").asString()).as("model of " + stage).isEqualTo(MODEL);
-        assertThat(call.path("providerRequestId").asString(""))
-            .as("providerRequestId of " + stage)
-            .isNotBlank();
+      // six stage records; the four LLM records were answered by the real provider and model
+      JsonNode explanation = get("/api/applications/" + applicationId + "/explanation");
+      JsonNode stages = explanation.path("stages");
+      assertThat(stages).hasSize(6);
+      for (JsonNode s : stages) {
+        String stage = s.path("stage").asString();
+        JsonNode record = s.path("record");
+        assertThat(record.isObject()).as("record of " + stage).isTrue();
+        assertThat(record.path("status").asString())
+            .as("status of " + stage)
+            .isEqualTo("COMPLETED");
+        if (!LLM_STAGES.contains(stage)) continue;
+        JsonNode calls = record.path("llmCalls");
+        assertThat(calls).as("LLM calls of " + stage).isNotEmpty();
+        for (JsonNode call : calls) {
+          assertThat(call.path("provider").asString())
+              .as("provider of " + stage)
+              .isEqualTo(PROVIDER);
+          assertThat(call.path("model").asString()).as("model of " + stage).isEqualTo(MODEL);
+          assertThat(call.path("providerRequestId").asString(""))
+              .as("providerRequestId of " + stage)
+              .isNotBlank();
+        }
       }
+
+      BigDecimal cost = explanation.path("totals").path("costUsd").decimalValue();
+      assertThat(cost).as("cost of application %d (USD)", applicationId).isLessThan(MAX_COST_USD);
     }
 
     // prompt-cache evidence in llm_request_log (DEC-LLM-EFFICIENCY rule 2, 11.0.1 rule 3)
@@ -185,12 +213,13 @@ class LiveLlmSmokeTest {
           continue;
         }
         if (i == 0)
-          // the first call of the stage in this posting writes the prefix, or reads it while an
-          // earlier run's prefix is still within its five-minute lifetime
+          // the first application writes the stage's prefix, or reads it while an earlier run's
+          // prefix is still within its five-minute lifetime
           assertThat(cacheRead + cacheWrite)
               .as("cache read or write tokens of " + what)
               .isPositive();
-        else assertThat(cacheRead).as("cache_read_tokens of " + what).isPositive();
+        else // the second application reads it (11.0.1 rule 3)
+        assertThat(cacheRead).as("cache_read_tokens of " + what).isPositive();
       }
     }
     if (!notCacheable.isEmpty())
@@ -199,10 +228,6 @@ class LiveLlmSmokeTest {
               + MIN_CACHEABLE_TOKENS
               + " tokens, not cacheable: "
               + notCacheable);
-
-    // application cost below 0.05 USD (NFR-08)
-    BigDecimal cost = explanation.path("totals").path("costUsd").decimalValue();
-    assertThat(cost).as("application cost (USD)").isLessThan(MAX_COST_USD);
   }
 
   // ---- helpers ------------------------------------------------------------------------------
