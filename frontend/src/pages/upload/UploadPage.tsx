@@ -246,31 +246,36 @@ export function Component() {
         </Alert>
       )}
 
-      {queue.length > 0 && (
-        <Stack gap="sm">
-          <Group justify="space-between" wrap="wrap">
-            <Title order={3}>{t('pages.upload.files', { count: queue.length })}</Title>
-            <Group gap="sm">
-              <Button variant="default" onClick={() => setQueue([])} disabled={importing}>
-                {t('pages.upload.clear')}
-              </Button>
-              <Button
-                onClick={() => void runImport()}
-                loading={importing}
-                disabled={sendable.length === 0 || overLimit}
-              >
-                {t('pages.upload.import', { count: sendable.length })}
-              </Button>
-            </Group>
+      {/* always rendered, so "Import 0 files" stays visible and disabled after "Clear list" (16.12.3.2, E2E-97) */}
+      <Stack gap="sm">
+        <Group justify="space-between" wrap="wrap">
+          <Title order={3}>{t('pages.upload.files', { count: queue.length })}</Title>
+          <Group gap="sm">
+            <Button
+              variant="default"
+              onClick={() => setQueue([])}
+              disabled={importing || queue.length === 0}
+            >
+              {t('pages.upload.clear')}
+            </Button>
+            <Button
+              onClick={() => void runImport()}
+              loading={importing}
+              disabled={sendable.length === 0 || overLimit}
+            >
+              {t('pages.upload.import', { count: sendable.length })}
+            </Button>
           </Group>
-          {overLimit && (
-            <Text size="sm" c="var(--ecsp-danger-text)">
-              {t('pages.upload.overLimit', { files: maxFiles })}
-            </Text>
-          )}
+        </Group>
+        {overLimit && (
+          <Text size="sm" c="var(--ecsp-danger-text)">
+            {t('pages.upload.overLimit', { files: maxFiles })}
+          </Text>
+        )}
+        {queue.length > 0 && (
           <UploadQueueTable rows={queue} importing={importing} onReview={openReview} />
-        </Stack>
-      )}
+        )}
+      </Stack>
       <Text size="sm" role="status" aria-live="polite">
         {liveLine}
       </Text>

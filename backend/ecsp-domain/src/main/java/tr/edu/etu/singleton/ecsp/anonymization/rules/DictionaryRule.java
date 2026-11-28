@@ -39,6 +39,7 @@ final class DictionaryRule implements AnonymizationRule {
           || !TextWords.isNameShaped(b.core())) continue;
       String f1 = a.foldedCore(), f2 = b.foldedCore();
       if (!lexicon.isFirstName(f1) || !acceptableSecond(f2)) continue;
+      if (lexicon.isAllowlisted(f1 + " " + f2)) continue; // "Morgan Stanley", "Goldman Sachs"
       boolean weakFirst = lexicon.isAmbiguous(f1) || lexicon.isTech(f1) || f1.length() <= 2;
       int end = b.coreEnd();
       TextWords.Word after =

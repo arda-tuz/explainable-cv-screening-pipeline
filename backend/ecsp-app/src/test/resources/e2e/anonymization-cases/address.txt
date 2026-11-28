@@ -1,12 +1,12 @@
 # Copied from spec 9.7.4 (change request #167 grammar). MATCH<TAB>input[<TAB>expected], KEEP<TAB>text.
-# address-en-street
+# address-en-street (the UK types Close, Mews, Crescent, Gardens only before a comma and a town, 9.7.1)
 MATCH	221B Baker Street
 MATCH	42 Wallaby Way, Apt 3
 MATCH	10 Downing St
-MATCH	7 Dummy Close
-MATCH	3 Example Mews
-MATCH	22 Example Crescent
-MATCH	33 Fixture Gardens
+MATCH	7 Dummy Close, Leeds	[ADDRESS], Leeds
+MATCH	3 Example Mews, York	[ADDRESS], York
+MATCH	22 Example Crescent, Bath	[ADDRESS], Bath
+MATCH	33 Fixture Gardens, Leeds	[ADDRESS], Leeds
 KEEP	3 projects the same way
 KEEP	Ran the 4 PM Market Close process
 KEEP	Won 2 Hackathons In A Row

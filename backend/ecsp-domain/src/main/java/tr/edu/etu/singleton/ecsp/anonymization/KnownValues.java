@@ -197,11 +197,13 @@ public final class KnownValues {
     List<String> quoted = new ArrayList<>();
     for (String x : t) quoted.add(Pattern.quote(x));
     p.add(String.join(SEP, quoted)); // mary anne carter
+    // carter, mary anne; across a line break only with the comma ("Grant\nrose garden" is no name)
     p.add(
         last
-            + "[ \\t]{0,3},?"
+            + "(?:[ \\t]{0,3},"
             + SEP
-            + String.join(SEP, quoted.subList(0, quoted.size() - 1))); // carter, mary anne
+            + "|[ \\t]{1,3})"
+            + String.join(SEP, quoted.subList(0, quoted.size() - 1)));
     if (t.length >= 3) p.add(first + SEP + last); // mary carter
     p.add(Pattern.quote(t[0].substring(0, 1)) + "\\.?[ \\t]{0,3}" + last); // m. carter
     p.add(first + SEP + Pattern.quote(t[t.length - 1].substring(0, 1)) + "\\."); // mary c.
