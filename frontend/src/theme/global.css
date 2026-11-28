@@ -11,6 +11,19 @@ html {
   outline-offset: 2px;
 }
 
+/* Mantine inputs only recolour their border on focus (outline: none); the ring comes back for every text field,
+   select, number input and the typing field of a tags input (AX-2, WCAG 2.4.7). */
+.mantine-Input-input:focus-visible,
+.mantine-PillsInputField-field:focus-visible {
+  outline: 2px solid var(--ecsp-focus-ring);
+  outline-offset: 2px;
+}
+
+/* Scrollable table regions (scrollRegionProps): the ring is drawn inside, the scroll root clips anything outside. */
+.ecsp-scroll-region:focus-visible {
+  outline-offset: -2px;
+}
+
 table {
   font-variant-numeric: tabular-nums;
 }

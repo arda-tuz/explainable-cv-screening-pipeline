@@ -105,7 +105,12 @@ export function StageCard({ stage, last }: { stage: StageExplanation; last: bool
               cost: formatUsd(call.costUsd),
             })}
             {call.servedFromCache && ` ${t('timeline.fromCache')}`}{' '}
-            <Anchor component={Link} to={`?tab=llm#llm-${stage.stage}-${position}`} size="sm">
+            <Anchor
+              component={Link}
+              to={`?tab=llm#llm-${stage.stage}-${position}`}
+              size="sm"
+              underline="always"
+            >
               {t('timeline.seeCall')}
             </Anchor>
           </Text>

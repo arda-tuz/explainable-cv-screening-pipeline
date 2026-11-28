@@ -2,6 +2,7 @@ import { Table, Text } from '@mantine/core';
 import { useTranslation } from 'react-i18next';
 import type { CriterionContribution } from '@/api/generated/client/model';
 import { formatNumber, formatPercent, formatScore } from '@/app/format';
+import { scrollRegionProps } from './scrollRegion';
 
 export interface ContributionTableProps {
   contributions: CriterionContribution[];
@@ -14,7 +15,7 @@ export interface ContributionTableProps {
 export function ContributionTable({ contributions, total, caption }: ContributionTableProps) {
   const { t } = useTranslation();
   return (
-    <Table.ScrollContainer minWidth={420}>
+    <Table.ScrollContainer minWidth={420} {...scrollRegionProps(caption)}>
       <Table>
         <Table.Caption className="ecsp-visually-hidden">{caption}</Table.Caption>
         <Table.Thead>

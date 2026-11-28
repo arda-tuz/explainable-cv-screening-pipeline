@@ -70,11 +70,22 @@ export function JobProgressPanel({ postingId, jobId, onDismiss }: JobProgressPan
           </Title>
           <JobStatusBadge status={job.status} />
         </Group>
-        <Progress
-          value={job.progressPercent}
-          aria-label={t('jobs.progressLabel')}
-          aria-valuetext={t('jobs.done', { completed: job.completedItems, total: job.totalItems })}
-        />
+        {/* The ARIA of the bar sits on the section (role progressbar); the root has no role to carry it. */}
+        <Progress.Root>
+          <Progress.Section
+            value={job.progressPercent}
+            withAria={false}
+            role="progressbar"
+            aria-label={t('jobs.progressLabel')}
+            aria-valuemin={0}
+            aria-valuemax={100}
+            aria-valuenow={job.progressPercent}
+            aria-valuetext={t('jobs.done', {
+              completed: job.completedItems,
+              total: job.totalItems,
+            })}
+          />
+        </Progress.Root>
         <Text size="sm" className="ecsp-tabular">
           {t('jobs.done', { completed: job.completedItems, total: job.totalItems })}
         </Text>
@@ -99,7 +110,11 @@ export function JobProgressPanel({ postingId, jobId, onDismiss }: JobProgressPan
           <List size="sm" spacing={4}>
             {job.failures.map((failure) => (
               <List.Item key={failure.applicationId}>
-                <Anchor component={Link} to={`/applications/${failure.applicationId}`}>
+                <Anchor
+                  component={Link}
+                  to={`/applications/${failure.applicationId}`}
+                  underline="always"
+                >
                   {failure.displayId}
                 </Anchor>{' '}
                 {failure.message}
