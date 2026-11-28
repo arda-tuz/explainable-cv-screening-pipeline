@@ -16,7 +16,9 @@ import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 import java.util.TreeSet;
 import java.util.function.Function;
@@ -279,8 +281,13 @@ class InputFormatMatrixTest extends E2ETestBase {
   @Test
   void zipBombIsRefusedBeforeParsing() {
     MemoryMXBean memory = ManagementFactory.getMemoryMXBean();
-    List<Path> bombs = List.of(Samples.zipBomb(tmp), Samples.manyEntries(tmp));
-    for (Path bomb : bombs) {
+    // CR #193: more than 1,000 central-directory entries are refused by the type detection (8.2.3)
+    // before the pre-guard runs; the inflating bomb reaches the pre-guard and is corrupt
+    Map<Path, List<String>> bombs = new LinkedHashMap<>();
+    bombs.put(Samples.zipBomb(tmp), List.of(CORRUPT, CORRUPT_MESSAGE));
+    bombs.put(Samples.manyEntries(tmp), List.of(UNSUPPORTED, UNSUPPORTED_MESSAGE));
+    for (Map.Entry<Path, List<String>> b : bombs.entrySet()) {
+      Path bomb = b.getKey();
       String label = bomb.getFileName().toString();
       long postingId = newPosting("P01");
       long parsingBefore = parsingRecords();
@@ -293,14 +300,14 @@ class InputFormatMatrixTest extends E2ETestBase {
       ImportResponse response = api.upload(postingId, bomb, Samples.cv("CV01"));
       long millis = (System.nanoTime() - start) / 1_000_000;
 
-      // A1: refused as corrupt, quickly
+      // A1: refused before parsing, quickly
       assertThat(response.status()).as(response.body().toString()).isEqualTo(200);
       JsonNode items = response.body().path("items");
       assertThat(items).as(label).hasSize(2);
       JsonNode refused = items.get(0);
       assertThat(refused.path("created").asBoolean()).as(refused.toString()).isFalse();
-      assertThat(refused.path("errorCode").asString()).as(label).isEqualTo(CORRUPT);
-      assertThat(refused.path("message").asString()).isEqualTo(CORRUPT_MESSAGE);
+      assertThat(refused.path("errorCode").asString()).as(label).isEqualTo(b.getValue().get(0));
+      assertThat(refused.path("message").asString()).isEqualTo(b.getValue().get(1));
       assertThat(millis)
           .as("response time of the %s request (ms)", label)
           .isLessThan(BOMB_RESPONSE_MILLIS);
