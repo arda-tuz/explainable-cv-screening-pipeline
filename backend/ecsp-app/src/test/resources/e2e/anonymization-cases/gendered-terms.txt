@@ -1,0 +1,11 @@
+# Copied from spec 9.7.4 (change request #167 grammar). MATCH<TAB>input[<TAB>expected], KEEP<TAB>text.
+# life-event, gendered-nouns-en
+MATCH	maternity leave	extended leave
+MATCH	He was the Chairman of the club and a salesman	They were the Chair of the club and a salesperson
+KEEP	actor model
+KEEP	data steward
+# gendered-org
+MATCH	Women Who Code
+MATCH	Society of Women Engineers
+MATCH	Girls' High School
+KEEP	Women's health app

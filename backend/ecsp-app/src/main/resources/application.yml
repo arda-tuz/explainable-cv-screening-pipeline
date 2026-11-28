@@ -9,7 +9,7 @@ spring:
     virtual:
       enabled: false                   # sequential batch (NFR-02); virtual threads are a stretch goal
   datasource:
-    url: jdbc:h2:file:${ecsp.data-dir}/ecsp;DB_CLOSE_ON_EXIT=FALSE;WRITE_DELAY=0
+    url: jdbc:h2:file:${ecsp.data-dir}/ecsp;DB_CLOSE_ON_EXIT=FALSE;WRITE_DELAY=100
     username: sa
     password: ""
     hikari:
@@ -72,8 +72,7 @@ management:
       show-components: always
       group:
         readiness:
-          include: readinessState,db        # not "ner": degraded anonymization is allowed (DEC-OPS-09)
-          # AR3-UC01 appends ",ocr" together with OcrHealthIndicator: a group member that does not exist stops the startup
+          include: readinessState,db,ocr    # not "ner": degraded anonymization is allowed (DEC-OPS-09)
         liveness:
           include: livenessState
   health:
@@ -113,8 +112,8 @@ logging:
     org.hibernate.SQL: OFF
     org.hibernate.orm.jdbc.bind: OFF
     org.hibernate.orm.jdbc.extract: OFF
-    org.apache.pdfbox: ERROR
-    org.apache.fontbox: ERROR
+    org.apache.pdfbox: OFF           # its operator errors print content-stream strings, i.e. CV text (9.19)
+    org.apache.fontbox: OFF
     net.sourceforge.tess4j: WARN
     net.sourceforge.lept4j: WARN
     org.apache.tika: WARN

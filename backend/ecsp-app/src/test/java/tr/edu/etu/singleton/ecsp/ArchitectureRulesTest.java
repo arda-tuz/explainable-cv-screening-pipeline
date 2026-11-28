@@ -1,7 +1,11 @@
 package tr.edu.etu.singleton.ecsp;
 
 import static com.tngtech.archunit.base.DescribedPredicate.not;
+import static com.tngtech.archunit.core.domain.JavaClass.Predicates.assignableTo;
+import static com.tngtech.archunit.core.domain.JavaClass.Predicates.equivalentTo;
 import static com.tngtech.archunit.core.domain.JavaClass.Predicates.resideInAPackage;
+import static com.tngtech.archunit.core.domain.JavaClass.Predicates.resideInAnyPackage;
+import static com.tngtech.archunit.core.domain.properties.CanBeAnnotated.Predicates.annotatedWith;
 import static com.tngtech.archunit.lang.syntax.ArchRuleDefinition.classes;
 import static com.tngtech.archunit.lang.syntax.ArchRuleDefinition.fields;
 import static com.tngtech.archunit.lang.syntax.ArchRuleDefinition.methods;
@@ -15,6 +19,7 @@ import com.tngtech.archunit.base.DescribedPredicate;
 import com.tngtech.archunit.core.domain.JavaClass;
 import com.tngtech.archunit.core.domain.JavaCodeUnit;
 import com.tngtech.archunit.core.domain.JavaConstructorCall;
+import com.tngtech.archunit.core.domain.JavaMethod;
 import com.tngtech.archunit.core.domain.JavaMethodCall;
 import com.tngtech.archunit.core.domain.JavaModifier;
 import com.tngtech.archunit.core.domain.TryCatchBlock;
@@ -28,28 +33,50 @@ import com.tngtech.archunit.lang.SimpleConditionEvent;
 import com.tngtech.archunit.library.GeneralCodingRules;
 import com.tngtech.archunit.library.dependencies.SliceAssignment;
 import com.tngtech.archunit.library.dependencies.SliceIdentifier;
+import io.swagger.v3.oas.annotations.Operation;
 import java.util.Arrays;
+import java.util.Collection;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 import java.util.stream.Collectors;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RestController;
 import tr.edu.etu.singleton.ecsp.anonymization.Clearance;
 import tr.edu.etu.singleton.ecsp.anonymization.PrivacyGate;
 import tr.edu.etu.singleton.ecsp.anonymization.SanitizedText;
+import tr.edu.etu.singleton.ecsp.application.ScreeningService;
 import tr.edu.etu.singleton.ecsp.gateway.LlmClientDecorator;
+import tr.edu.etu.singleton.ecsp.gateway.LlmProviderFactory;
 import tr.edu.etu.singleton.ecsp.history.AuditTrail;
 import tr.edu.etu.singleton.ecsp.history.ReadableTrail;
 import tr.edu.etu.singleton.ecsp.history.SandboxTrail;
 import tr.edu.etu.singleton.ecsp.history.ScreeningHistory;
+import tr.edu.etu.singleton.ecsp.history.StageChange;
+import tr.edu.etu.singleton.ecsp.infrastructure.llm.ApiKey;
+import tr.edu.etu.singleton.ecsp.infrastructure.llm.ApiKeyFile;
+import tr.edu.etu.singleton.ecsp.infrastructure.llm.ClaudeBatchLlmAdapter;
+import tr.edu.etu.singleton.ecsp.infrastructure.llm.ClaudeLlmAdapter;
+import tr.edu.etu.singleton.ecsp.infrastructure.llm.FakeLlmClient;
+import tr.edu.etu.singleton.ecsp.lifecycle.ApplicationLifecycle;
 import tr.edu.etu.singleton.ecsp.pipeline.AbstractLlmStageFilter;
 import tr.edu.etu.singleton.ecsp.pipeline.AbstractPipelineFilter;
 import tr.edu.etu.singleton.ecsp.pipeline.PipelineListener;
 import tr.edu.etu.singleton.ecsp.pipeline.ScreeningPipeline;
+import tr.edu.etu.singleton.ecsp.port.LlmCacheStore;
 import tr.edu.etu.singleton.ecsp.port.LlmClient;
+import tr.edu.etu.singleton.ecsp.port.LlmRequestLog;
 import tr.edu.etu.singleton.ecsp.port.PromptVariable;
+import tr.edu.etu.singleton.ecsp.port.SpendLedger;
+import tr.edu.etu.singleton.ecsp.port.TransactionRunner;
+import tr.edu.etu.singleton.ecsp.posting.StrategyParameters;
+import tr.edu.etu.singleton.ecsp.profile.CandidateFact;
 import tr.edu.etu.singleton.ecsp.profile.CandidateProfile;
 import tr.edu.etu.singleton.ecsp.profile.CandidateProfileBuilder;
 import tr.edu.etu.singleton.ecsp.profile.MementoState;
 import tr.edu.etu.singleton.ecsp.scoring.ScoringStrategy;
+import tr.edu.etu.singleton.ecsp.scoring.StrategyRegistry;
 import tr.edu.etu.singleton.ecsp.spec.Violation;
 
 /**
@@ -97,6 +124,13 @@ class ArchitectureRulesTest {
   static final String HISTORY_REPOSITORY = ROOT + ".port.HistoryRepository";
   // by name: built in S3 (A28)
   static final String GATEWAY_ASSEMBLER = "tr.edu.etu.singleton.ecsp.gateway.LlmGatewayAssembler";
+  // by name: the application.job types of A11 come with MU3-JOBS (S3)
+  static final String[] JOB_PORT_TYPES = {
+    ROOT + ".application.job.JobRepository",
+    ROOT + ".application.job.JobItemRow",
+    ROOT + ".application.job.ItemOutcome",
+    ROOT + ".application.JobView" // MU3-JOBS: JobView lives in application (3.4.2, DEC-BUILD-16)
+  };
 
   // Declared before the rules: a static initializer may not forward-reference a later static field
   // (javac "illegal forward reference"), and no_cycles below uses ECSP_SLICES.
@@ -150,12 +184,8 @@ class ArchitectureRulesTest {
       };
 
   // ---------------------------------------------------------------- A. layers, modules, libraries
-  // A1 layers - Layered architecture (BE1-ARCH)
-  // Temporary deviation from 3.6.2 (change request #95):
-  // Application and Infrastructure are optional layers because in S1 neither holds a class and
-  // ArchUnit fails an empty layer ("Layer 'Application' is empty"). This relaxes only the
-  // "layer is not empty" check; the access rules of both layers apply unchanged once they hold
-  // classes. Switch both back to .layer(..) when S2 adds their first classes.
+  // A1 layers - Layered architecture (BE1-ARCH). Application and Infrastructure hold classes, so
+  // both are full layers again (3.6.2 scaffold check 4, change request #95, part 7.4).
   @ArchTest
   static final ArchRule layers =
       layeredArchitecture()
@@ -164,11 +194,11 @@ class ArchitectureRulesTest {
           .definedBy(resideInAPackage(COMPOSITION).or(resideInAPackage(ROOT)))
           .layer("Api")
           .definedBy(API)
-          .optionalLayer("Application")
+          .layer("Application")
           .definedBy(APPLICATION)
           .layer("Domain")
           .definedBy(DOMAIN)
-          .optionalLayer("Infrastructure")
+          .layer("Infrastructure")
           .definedBy(resideInAPackage(INFRA).and(not(resideInAPackage(COMPOSITION))))
           .whereLayer("Composition")
           .mayNotBeAccessedByAnyLayer()
@@ -202,6 +232,74 @@ class ArchitectureRulesTest {
           .resideInAnyPackage(
               "java.net.http..", "java.sql..", "java.util.logging..", "java.beans..", "java.rmi..");
 
+  // A4 awt_only_in_port_and_extraction - Ports and adapters (AR3-UC01)
+  @ArchTest
+  static final ArchRule awt_only_in_port_and_extraction =
+      noClasses()
+          .that()
+          .resideInAnyPackage(PURE)
+          .and()
+          .resideOutsideOfPackages(ROOT + ".port..", ROOT + ".extraction..")
+          .should()
+          .dependOnClassesThat()
+          .resideInAPackage("java.awt..")
+          .orShould()
+          .dependOnClassesThat()
+          .resideInAPackage("javax.imageio..");
+
+  // A4 only_awt_image_in_port_and_extraction - Ports and adapters (AR3-UC01)
+  @ArchTest
+  static final ArchRule only_awt_image_in_port_and_extraction =
+      noClasses()
+          .that()
+          .resideInAnyPackage(ROOT + ".port..", ROOT + ".extraction..")
+          .should()
+          .dependOnClassesThat(
+              resideInAPackage("java.awt..").and(not(resideInAPackage("java.awt.image.."))));
+
+  // A5 pdf_and_ocr_libraries_only_in_text_adapters - PAT-07; Ports and adapters (AR3-UC01)
+  @ArchTest
+  static final ArchRule pdf_and_ocr_libraries_only_in_text_adapters =
+      noClasses()
+          .that()
+          .resideOutsideOfPackage(ROOT + ".infrastructure.text..")
+          .should()
+          .dependOnClassesThat()
+          .resideInAnyPackage(
+              "org.apache.pdfbox..",
+              "org.apache.tika..",
+              "net.sourceforge.tess4j..",
+              "net.sourceforge.lept4j..",
+              "com.sun.jna..");
+
+  // A8 jackson_only_at_the_json_edges - PAT-07 (MU2-JSON)
+  @ArchTest
+  static final ArchRule jackson_only_at_the_json_edges =
+      noClasses()
+          .that()
+          .resideOutsideOfPackages(
+              ROOT + ".infrastructure.json..",
+              ROOT + ".infrastructure.llm..",
+              ROOT + ".infrastructure.persistence..",
+              API,
+              COMPOSITION)
+          .should()
+          .dependOnClassesThat()
+          .resideInAnyPackage("tools.jackson..", "com.fasterxml.jackson..");
+
+  // A7 jpa_only_in_persistence_adapters - PAT-07; Repository (MU2-PERSIST)
+  @ArchTest
+  static final ArchRule jpa_only_in_persistence_adapters =
+      noClasses()
+          .that()
+          .resideOutsideOfPackage(ROOT + ".infrastructure.persistence..")
+          .should()
+          .dependOnClassesThat(
+              resideInAnyPackage("jakarta.persistence..", "org.springframework.data..")
+                  .or(
+                      resideInAPackage("org.hibernate..")
+                          .and(not(resideInAPackage("org.hibernate.validator..")))));
+
   // A51 ner_libraries_only_in_ner_adapter - PAT-07; Ports and adapters (AR2-NER)
   @ArchTest
   static final ArchRule ner_libraries_only_in_ner_adapter =
@@ -211,6 +309,16 @@ class ArchitectureRulesTest {
           .should()
           .dependOnClassesThat()
           .resideInAnyPackage("opennlp..", "ai.onnxruntime..");
+
+  // A9 web_stack_only_in_api_and_config - Layered architecture; Client-server (MU2-FACADE)
+  @ArchTest
+  static final ArchRule web_stack_only_in_api_and_config =
+      noClasses()
+          .that()
+          .resideOutsideOfPackages(API, COMPOSITION)
+          .should()
+          .dependOnClassesThat()
+          .resideInAnyPackage("org.springframework.web..", "jakarta.servlet..");
 
   // A10 ports_do_not_know_application - Ports and adapters (BE1-ARCH)
   @ArchTest
@@ -222,6 +330,32 @@ class ArchitectureRulesTest {
           .dependOnClassesThat()
           .resideInAPackage(APPLICATION);
 
+  // A6 http_and_schema_libraries_only_in_llm_adapters - PAT-07 (BE2-ILLM)
+  @ArchTest
+  static final ArchRule http_and_schema_libraries_only_in_llm_adapters =
+      noClasses()
+          .that()
+          .resideOutsideOfPackages(
+              ROOT + ".infrastructure.llm..", COMPOSITION) // EcspAssembly owns the HttpClient
+          .should()
+          .dependOnClassesThat()
+          .resideInAnyPackage("java.net.http..", "com.networknt..", "com.anthropic..", "okhttp3..");
+
+  // A11 infrastructure_sees_only_application_ports - Ports and adapters; Layered architecture
+  // (MU2-PERSIST). The allowed types are named by their full names like A28: they come with
+  // MU3-JOBS, a class literal would not compile yet. belongToAnyOfNamed matches nested classes like
+  // belongToAnyOf (JobView.JobCurrentItem, JobView.JobItemFailure).
+  @ArchTest
+  static final ArchRule infrastructure_sees_only_application_ports =
+      noClasses()
+          .that()
+          .resideInAPackage(INFRA)
+          .and()
+          .resideOutsideOfPackage(COMPOSITION)
+          .should()
+          .dependOnClassesThat(
+              resideInAPackage(APPLICATION).and(not(belongToAnyOfNamed(JOB_PORT_TYPES))));
+
   // A12 pipeline_does_not_know_application - Layered architecture; PAT-10 (AL2-PIPELINE)
   @ArchTest
   static final ArchRule pipeline_does_not_know_application =
@@ -231,6 +365,18 @@ class ArchitectureRulesTest {
           .should()
           .dependOnClassesThat()
           .resideInAnyPackage(APPLICATION, API, INFRA);
+
+  // A13 facade_is_the_only_entry - PAT-05; H-5; Value Object (MU2-FACADE)
+  @ArchTest
+  static final ArchRule facade_is_the_only_entry =
+      noClasses()
+          .that()
+          .resideInAPackage(API)
+          .should()
+          .dependOnClassesThat(
+              resideInAnyPackage(PURE)
+                  .and(not(valueType()))
+                  .and(not(equivalentTo(ScreeningService.class))));
 
   // ---------------------------------------------------------------- B. Template Method, Audited
   // Step, Memento, Builder (rules of part 7.4 added by their work packages)
@@ -354,6 +500,22 @@ class ArchitectureRulesTest {
           .dependOnClassesThat()
           .haveFullyQualifiedName(STRATEGY_REGISTRY);
 
+  // A24 only_assembly_uses_registry_instance - PAT-06; H-4; Composition Root (AR3-SCORING)
+  @ArchTest
+  static final ArchRule only_assembly_uses_registry_instance =
+      noClasses()
+          .that()
+          .doNotHaveFullyQualifiedName(ASSEMBLY)
+          .and()
+          .doNotBelongToAnyOf(StrategyRegistry.class)
+          .should()
+          .accessField(StrategyRegistry.class, "INSTANCE");
+
+  // A25 strategy_registry_is_an_enum_singleton - PAT-06 (AR3-SCORING)
+  @ArchTest
+  static final ArchRule strategy_registry_is_an_enum_singleton =
+      classes().that().haveSimpleName("StrategyRegistry").should().beEnums();
+
   // ---------------------------------------------------------------- D. Decorator, Abstract
   // Factory, Verified Oracle, Sanitized Channel (rules of part 7.4 added by their work packages)
 
@@ -385,6 +547,16 @@ class ArchitectureRulesTest {
           .doNotHaveFullyQualifiedName(GATEWAY_ASSEMBLER)
           .should()
           .callConstructorWhere(constructsStrictSubtypeOf(LlmClientDecorator.class));
+
+  // A29 transports_built_only_by_provider_factories - PAT-14; H-3; Composition Root (BE2-ILLM)
+  @ArchTest
+  static final ArchRule transports_built_only_by_provider_factories =
+      noClasses()
+          .that()
+          .doNotImplement(LlmProviderFactory.class)
+          .should()
+          .callConstructorWhere(
+              constructs(ClaudeLlmAdapter.class, ClaudeBatchLlmAdapter.class, FakeLlmClient.class));
 
   // A30 no_unverified_llm_calls - PAT-20 (AL2-ORACLE)
   @ArchTest
@@ -472,6 +644,25 @@ class ArchitectureRulesTest {
           .dependOnClassesThat()
           .belongToAnyOf(System.Logger.class); // also matches System.Logger.Level
 
+  // A50 api_key_only_from_key_file (part 1) - PAT-07; DEC-GW-15 (BE2-ILLM)
+  @ArchTest
+  static final ArchRule api_key_only_from_key_file =
+      noClasses()
+          .that()
+          .doNotBelongToAnyOf(ApiKeyFile.class)
+          .should()
+          .callConstructorWhere(constructs(ApiKey.class));
+
+  // A50 api_key_types_stay_in_llm_adapters (part 2) - PAT-07; DEC-GW-15 (BE2-ILLM)
+  @ArchTest
+  static final ArchRule api_key_types_stay_in_llm_adapters =
+      noClasses()
+          .that()
+          .resideOutsideOfPackages(ROOT + ".infrastructure.llm..", COMPOSITION)
+          .should()
+          .dependOnClassesThat()
+          .belongToAnyOf(ApiKeyFile.class, ApiKey.class);
+
   // ---------------------------------------------------------------- E. Observer, Sandboxed
   // variant, general
 
@@ -495,6 +686,20 @@ class ArchitectureRulesTest {
           .dependOnClassesThat()
           .haveFullyQualifiedName(HISTORY_REPOSITORY)
           .allowEmptyShould(true);
+
+  // A38 sandbox_has_no_repository - PAT-09 Sandboxed variant; Repository (BE3-UC04)
+  @ArchTest
+  static final ArchRule sandbox_has_no_repository =
+      noClasses()
+          .that()
+          .resideInAPackage(ROOT + ".sandbox..")
+          .should()
+          .dependOnClassesThat()
+          .haveSimpleNameEndingWith("Repository")
+          .orShould()
+          .dependOnClassesThat()
+          .belongToAnyOf(
+              TransactionRunner.class, LlmCacheStore.class, LlmRequestLog.class, SpendLedger.class);
 
   // A39 no_static_mutable_fields - PAT-06 (the enum instance is the only static state, J-5)
   // (BE1-ARCH)
@@ -541,13 +746,108 @@ class ArchitectureRulesTest {
           .should()
           .beFinal();
 
+  // A47 lifecycle_state_read_only_by_persistence - PAT-12 (MU2-FACADE)
+  @ArchTest
+  static final ArchRule lifecycle_state_read_only_by_persistence =
+      noClasses()
+          .that()
+          .resideOutsideOfPackages(ROOT + ".lifecycle", ROOT + ".infrastructure.persistence..")
+          .should()
+          .callMethodWhere(invokes(ApplicationLifecycle.class, "state"));
+
+  // A48 api_has_no_transactions - PAT-05; Unit of Work (MU2-FACADE)
+  @ArchTest
+  static final ArchRule api_has_no_transactions =
+      noClasses()
+          .that()
+          .resideInAPackage(API)
+          .should()
+          .beAnnotatedWith("org.springframework.transaction.annotation.Transactional")
+          .orShould()
+          .beAnnotatedWith("jakarta.transaction.Transactional")
+          .orShould()
+          .dependOnClassesThat()
+          .resideInAnyPackage("org.springframework.transaction..", "jakarta.transaction..");
+
+  // A49 api_operation_ids_unique - Client-server (generated client contract, 16.4) (MU2-FACADE)
+  @ArchTest
+  static final ArchRule api_operation_ids_unique =
+      methods()
+          .that()
+          .areDeclaredInClassesThat(resideInAPackage(API).and(annotatedWith(RestController.class)))
+          .and()
+          .arePublic()
+          .and()
+          .areMetaAnnotatedWith(RequestMapping.class) // @GetMapping, @PostMapping, ...
+          .should(haveUniqueNonBlankOperationId());
+
   // ---------------------------------------------------------------- helpers
+  // valueType: used by A13 (MU2-FACADE)
+  /** Records, enums, exceptions and the three sealed value interfaces the Facade returns (DEC-ARC-08). */
+  static DescribedPredicate<JavaClass> valueType() {
+    return assignableTo(Record.class)
+        .or(assignableTo(Enum.class))
+        .or(assignableTo(RuntimeException.class))
+        .or(assignableTo(StrategyParameters.class))
+        .or(assignableTo(StageChange.class))
+        .or(assignableTo(CandidateFact.class))
+        .as("a value type");
+  }
+
+  // haveUniqueNonBlankOperationId: used by A49 (MU2-FACADE)
+  /** A49: one @Operation per handler, non-blank operationId, no duplicates across all checked methods. */
+  static ArchCondition<JavaMethod> haveUniqueNonBlankOperationId() {
+    return new ArchCondition<>("have an @Operation with a non-blank, unique operationId") {
+      private final Map<String, String> seen = new HashMap<>();
+
+      @Override
+      public void init(Collection<JavaMethod> allMethods) {
+        seen.clear();
+      }
+
+      @Override
+      public void check(JavaMethod method, ConditionEvents events) {
+        String id =
+            method.tryGetAnnotationOfType(Operation.class).map(Operation::operationId).orElse("");
+        if (id.isBlank()) {
+          events.add(
+              SimpleConditionEvent.violated(method, method.getFullName() + " has no operationId"));
+          return;
+        }
+        String previous = seen.putIfAbsent(id, method.getFullName());
+        if (previous != null) {
+          events.add(
+              SimpleConditionEvent.violated(
+                  method,
+                  "operationId "
+                      + id
+                      + " is used by "
+                      + previous
+                      + " and "
+                      + method.getFullName()));
+        }
+      }
+    };
+  }
+
   // invokes: used by A33-A35 (AR2-GATE) and later rules
   static DescribedPredicate<JavaMethodCall> invokes(Class<?> owner, String... methods) {
     Set<String> names = Set.of(methods);
     return DescribedPredicate.describe(
         "calls " + owner.getSimpleName() + "." + names,
         call -> call.getTargetOwner().isEquivalentTo(owner) && names.contains(call.getName()));
+  }
+
+  // belongToAnyOfNamed: used by A11 (MU2-PERSIST); belongToAnyOf by fully qualified name
+  static DescribedPredicate<JavaClass> belongToAnyOfNamed(String... names) {
+    Set<String> tops = Set.of(names);
+    return DescribedPredicate.describe(
+        "belong to any of " + tops,
+        c -> {
+          String n = c.getName();
+          int nested = n.indexOf('$');
+          return tops.contains(nested < 0 ? n : n.substring(0, nested));
+        });
   }
 
   // constructs: used by A21 (BE1-BUILDER) and later rules

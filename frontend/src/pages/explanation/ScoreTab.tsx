@@ -8,6 +8,7 @@ import { ContributionTable } from '@/components/ContributionTable';
 import { InfoList } from '@/components/InfoList';
 import { keyed } from '@/components/keyed';
 import { ScoreRing } from '@/components/ScoreRing';
+import { scrollRegionProps } from '@/components/scrollRegion';
 
 export function ParametersView({ parameters }: { parameters: StrategyParameters }) {
   const { t } = useTranslation();
@@ -24,7 +25,7 @@ export function ParametersView({ parameters }: { parameters: StrategyParameters 
       );
     case 'RUBRIC':
       return (
-        <Table.ScrollContainer minWidth={420}>
+        <Table.ScrollContainer minWidth={420} {...scrollRegionProps(t('rubric.caption'))}>
           <Table>
             <Table.Caption className="ecsp-visually-hidden">{t('rubric.caption')}</Table.Caption>
             <Table.Thead>

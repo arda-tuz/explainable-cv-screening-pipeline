@@ -63,9 +63,10 @@ final class Validators {
     if (w.equals("flat")) return MarkerKind.FLAT;
     if (w.startsWith("apartment") || w.equals("apt")) return MarkerKind.APARTMENT;
     if (w.equals("suite") || w.equals("ste")) return MarkerKind.SUITE;
-    if (w.equals("unit")) return MarkerKind.UNIT;
+    if (w.equals("unit") || w.equals("room")) return MarkerKind.UNIT;
     if (w.equals("floor") || w.equals("fl")) return MarkerKind.FLOOR;
-    if (w.equals("building") || w.equals("bldg")) return MarkerKind.BUILDING;
+    if (w.equals("building") || w.equals("bldg") || w.equals("halls"))
+      return MarkerKind.BUILDING; // halls of residence
     if (w.endsWith("box")) return MarkerKind.PO_BOX; // po box, p.o. box
     return MarkerKind.POSTCODE; // postcode, post code, zip, zip code
   }

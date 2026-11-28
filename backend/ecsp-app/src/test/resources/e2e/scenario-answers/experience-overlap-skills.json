@@ -1,0 +1,78 @@
+{
+  "text_quality": "GOOD",
+  "document_flags": [],
+  "skills": [
+    {
+      "name": "Java",
+      "category": "PROGRAMMING_LANGUAGE",
+      "level": "UNSPECIFIED",
+      "support": "APPLIED",
+      "years": 0,
+      "evidence": "Software Engineer (full-time), 2019-09 to 2022-03: built Java order services."
+    },
+    {
+      "name": "Spring Boot",
+      "category": "FRAMEWORK_OR_LIBRARY",
+      "level": "UNSPECIFIED",
+      "support": "APPLIED",
+      "years": 0,
+      "evidence": "Backend Engineer (full-time), 2021-01 to 2023-06: built Spring Boot payment APIs."
+    },
+    {
+      "name": "JUnit",
+      "category": "FRAMEWORK_OR_LIBRARY",
+      "level": "UNSPECIFIED",
+      "support": "APPLIED",
+      "years": 0,
+      "evidence": "Engineering Intern (internship), 2018-06 to 2018-08: wrote JUnit tests."
+    }
+  ],
+  "experience": [
+    {
+      "title": "Software Engineer",
+      "employment_type": "FULL_TIME",
+      "start": "2019-09",
+      "end": "2022-03",
+      "summary": "Built Java order services.",
+      "keywords": [
+        "Java"
+      ],
+      "evidence": "Software Engineer (full-time), 2019-09 to 2022-03: built Java order services."
+    },
+    {
+      "title": "Backend Engineer",
+      "employment_type": "FULL_TIME",
+      "start": "2021-01",
+      "end": "2023-06",
+      "summary": "Built Spring Boot payment APIs.",
+      "keywords": [
+        "Spring Boot"
+      ],
+      "evidence": "Backend Engineer (full-time), 2021-01 to 2023-06: built Spring Boot payment APIs."
+    },
+    {
+      "title": "Java Consultant",
+      "employment_type": "PART_TIME",
+      "start": "2025-01",
+      "end": "present",
+      "summary": "Reviews Java code for a retail team.",
+      "keywords": [
+        "Java"
+      ],
+      "evidence": "Java Consultant (part-time), 2025-01 to present: reviews Java code for a retail team."
+    },
+    {
+      "title": "Engineering Intern",
+      "employment_type": "INTERNSHIP",
+      "start": "2018-06",
+      "end": "2018-08",
+      "summary": "Wrote JUnit tests.",
+      "keywords": [
+        "JUnit"
+      ],
+      "evidence": "Engineering Intern (internship), 2018-06 to 2018-08: wrote JUnit tests."
+    }
+  ],
+  "education": [],
+  "projects": []
+}

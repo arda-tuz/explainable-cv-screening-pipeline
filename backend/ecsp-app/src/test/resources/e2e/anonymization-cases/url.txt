@@ -1,0 +1,30 @@
+# Copied from spec 9.7.4 (change request #167 grammar). MATCH<TAB>input[<TAB>expected], KEEP<TAB>text.
+# url-scheme
+MATCH	https://johnsmith.dev/cv
+MATCH	www.example.org/path
+KEEP	e.g.
+KEEP	Ph.D.
+# url-profile-host
+MATCH	linkedin.com/in/john-smith-84a1b2
+MATCH	uk.linkedin.com/in/x
+MATCH	github.com/jsmith
+MATCH	jsmith.github.io
+KEEP	GitHub Actions
+KEEP	LinkedIn Learning
+# url-bare-domain
+MATCH	ox.ac.uk
+MATCH	john-smith.com
+MATCH	jsmith.dev
+MATCH	Amazon.com
+KEEP	Node.js
+KEEP	ASP.NET
+KEEP	Socket.io
+KEEP	main.py
+KEEP	build.sh
+KEEP	Character.ai
+KEEP	TensorFlow.js
+# url-labeled
+MATCH	Portfolio: behance.net/x
+MATCH	Blog: johnwrites
+KEEP	Medium-sized companies
+KEEP	Blog: I

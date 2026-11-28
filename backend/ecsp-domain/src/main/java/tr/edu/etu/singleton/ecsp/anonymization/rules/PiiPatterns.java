@@ -52,12 +52,15 @@ final class PiiPatterns {
           "(?<![\\p{L}\\p{N}-])(?!000|666|"
               + "9\\d\\d)\\d{3}-(?!00)\\d{2}-(?!0000)\\d{4}(?![\\p{N}-])");
 
-  /** UK National Insurance number: excluded prefixes BG GB NK KN TN NT ZZ; first letter not D F I Q U V, second not D F I O Q U V. */
+  /**
+   * UK National Insurance number: excluded prefixes BG GB NK KN TN NT ZZ; first letter not D F I Q U V, second not D F I O Q
+   * U V. One exception: the HMRC specimen prefix QQ (QQ 12 34 56 C), which forms and test CVs use.
+   */
   static final Pattern NINO_UK =
       Pattern.compile(
           "(?<![\\p{L}\\p{N}])(?!BG|GB|NK|KN|TN|NT|"
               + "ZZ)"
-              + "[A-CEGHJ-PR-TW-Z][A-CEGHJ-NPR-TW-Z][ \\t]?\\d{2}[ \\t]?"
+              + "(?:[A-CEGHJ-PR-TW-Z][A-CEGHJ-NPR-TW-Z]|QQ)[ \\t]?\\d{2}[ \\t]?"
               + "\\d{2}[ \\t]?\\d{2}"
               + "[ \\t]?[A-D](?![\\p{L}\\p{N}])");
 
@@ -104,11 +107,19 @@ final class PiiPatterns {
   static final String YEAR = "(?:19|20)\\d{2}";
   static final String DAY = "(?:0?[1-9]|[12]\\d|3[01])";
   static final String MONTH_NUM = "(?:0?[1-9]|1[0-2])";
+
+  /** Day-first (UK) and month-first (US: 11/15/1992) numeric dates; a date such as 04/12/1988 matches either way. */
   static final String FULL_DATE =
       "(?:"
           + DAY
           + "[./-]"
           + MONTH_NUM
+          + "[./-]"
+          + YEAR
+          + "|"
+          + MONTH_NUM
+          + "[./-]"
+          + DAY
           + "[./-]"
           + YEAR
           + "|"
@@ -130,6 +141,7 @@ final class PiiPatterns {
           + "(?:st|nd|rd|th)?,?[ \\t]+"
           + YEAR
           + ")";
+
   static final Pattern DOB_LABELED =
       Pattern.compile(
           NB
@@ -246,14 +258,19 @@ final class PiiPatterns {
               + "[ \\t]*:[^\\n]*(?:\\n(?![ \\t]*\\p{L}{2,25}[ \\t]*:)"
               + "(?=[^\\n]{0,200}?[\\d/,])[^\\n]{1,200}){0,2}");
 
-  /** Capitalization is the signal (no CASE_INSENSITIVE): "Unit 4" and "Flat 3" are markers, "unit tests" is not. */
+  /**
+   * Capitalization is the signal (no CASE_INSENSITIVE): "Unit 4" and "Flat 3" are markers, "unit tests" is not. Student
+   * halls: Room only before a number and Halls only after a capitalized word ("Room 12, Placeholder Halls"), so the
+   * Android library Room and "Room booking app" are no markers; one marker alone never triggers (Validators).
+   */
   static final Pattern ADDRESS_MARKER =
       Pattern.compile(
           NB
               + "(?:Street|St\\.|Road|Rd\\.|Avenue|Ave\\.|Lane|Ln\\.|"
               + "Drive|Dr\\.(?=[ \\t]*,)|Flat|Apartment|Apt\\.?|Suite|"
               + "Ste\\."
-              + "|Unit|Floor|Fl\\.|Building|Bldg\\.|"
+              + "|Unit|Room(?=[ \\t]{1,2}\\d)|Floor|Fl\\.|Building|Bldg\\.|"
+              + "(?<=\\p{Lu}\\p{Ll}{1,30}[ \\t])Halls|"
               + "P\\.?[ \\t]?O\\.?[ \\t]Box|Postcode|Post[ \\t]Code|"
               + "Zip(?:[ \\t]Code)?|ZIP)"
               + "(?!\\p{L})");
@@ -263,16 +280,23 @@ final class PiiPatterns {
       Pattern.compile(
           "[^|\\u2022\\u00B7;\\t\\n ]{1,200}(?: [^|" + "\\u2022\\u00B7;\\t\\n ]{1,200}){0,40}");
 
+  /**
+   * House number, 1..4 capitalized words and a street type. The UK types that are also ordinary words ("Market Close",
+   * "In A Row") count only in the address shape "7 Dummy Close, Bristol": a comma and a town or postcode after the type.
+   */
   static final Pattern ADDRESS_EN_STREET =
       Pattern.compile(
           NB
               + "\\d{1,5}[A-Za-z]?[ \\t]+(?:\\p{Lu}[\\p{L}'.-]{0,30}[ \\"
               + "t]+){1,4}"
-              + "(?:Street|St|Avenue|Ave|Road|Rd|Boulevard|Blvd|Lane|Ln|"
+              + "(?:(?:Street|St|Avenue|Ave|Road|Rd|Boulevard|Blvd|Lane|Ln|"
               + "Drive|Dr|Court|Ct|Way|Place|Pl|Square|Sq|Terrace|"
               + "Highway|Hwy)"
               + "\\.?(?!\\p{L})(?:,?[ \\t]*(?:Apt|Apartment|Suite|Ste|"
-              + "Unit|Floor|Fl|#)\\.?[ \\t]*[\\p{L}\\p{N}-]{1,10})?");
+              + "Unit|Floor|Fl|#)\\.?[ \\t]*[\\p{L}\\p{N}-]{1,10})?"
+              + "|(?:Close|Crescent|Cres|Mews|Gardens|Gdns|Grove|Row|Walk|Rise|"
+              + "Parade|Circle|Cir|Parkway|Pkwy)\\.?(?=[ \\t]*,[ \\t]*\\p{Lu}))");
+
   static final Pattern ADDRESS_UK_POSTCODE =
       Pattern.compile(NB + "[A-Z]{1,2}\\d[A-Z\\d]?[ \\t]?\\d[A-Z]{2}" + NA);
   static final Pattern ADDRESS_US_ZIP =
@@ -310,7 +334,7 @@ final class PiiPatterns {
           + "national[ \\t]*id(?:[ \\t]*(?:no|number))?|"
           + "id[ \\t]*(?:no|number)|iban|ssn"
           + "|social[ \\t]+security[ \\t]+(?:no|number)|"
-          + "national[ \\t]+insurance[ \\t]+(?:no|number)|"
+          + "national[ \\t]+insurance(?:[ \\t]+(?:no|number))?|"
           + "ni[ \\t]+number|nino"
           + "|tax[ \\t]*id|driv(?:ing|er"
           + APOS

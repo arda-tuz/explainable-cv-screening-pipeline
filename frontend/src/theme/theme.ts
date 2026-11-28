@@ -1,4 +1,10 @@
-import { createTheme, type MantineColorsTuple } from '@mantine/core';
+import {
+  createTheme,
+  defaultVariantColorsResolver,
+  type MantineColorsTuple,
+  parseThemeColor,
+  type VariantColorsResolver,
+} from '@mantine/core';
 
 // Pine: shade 7 (#1E5C55) is the light-scheme primary, shade 3 (#7CCFC2) the dark-scheme primary (16.13.1).
 const pine: MantineColorsTuple = [
@@ -14,11 +20,27 @@ const pine: MantineColorsTuple = [
   '#103733',
 ];
 
+// Mantine picks the label colour of a filled control once, from the light-scheme shade (white on pine 7). On the
+// dark-scheme fill (pine 3) white text falls far below 4.5:1, so filled pine controls take --ecsp-on-primary, a
+// token that follows the colour scheme (cssVariables.ts).
+const variantColorResolver: VariantColorsResolver = (input) => {
+  const colors = defaultVariantColorsResolver(input);
+  if (input.variant !== 'filled') return colors;
+  const parsed = parseThemeColor({
+    color: input.color || input.theme.primaryColor,
+    theme: input.theme,
+  });
+  return parsed.isThemeColor && parsed.color === 'pine' && parsed.shade === undefined
+    ? { ...colors, color: 'var(--ecsp-on-primary)' }
+    : colors;
+};
+
 export const theme = createTheme({
   primaryColor: 'pine',
   primaryShade: { light: 7, dark: 3 },
   colors: { pine },
   autoContrast: true,
+  variantColorResolver,
   respectReducedMotion: true,
   fontFamily: "'Instrument Sans Variable', 'Segoe UI', system-ui, sans-serif",
   fontFamilyMonospace:
@@ -53,7 +75,11 @@ export const theme = createTheme({
     NumberInput: { defaultProps: { size: 'sm' } },
     Badge: { defaultProps: { size: 'md', radius: 'xs', tt: 'none' } },
     Paper: { defaultProps: { withBorder: false, shadow: undefined, radius: 0 } },
-    Notification: { defaultProps: { withBorder: true } },
+    Notification: {
+      defaultProps: { withBorder: true },
+      // Mantine's grey description under a title misses 4.5:1 (tokens.css)
+      classNames: { description: 'ecsp-notification-description' },
+    },
     Skeleton: { defaultProps: { animate: false, className: 'ecsp-skeleton' } },
   },
 });

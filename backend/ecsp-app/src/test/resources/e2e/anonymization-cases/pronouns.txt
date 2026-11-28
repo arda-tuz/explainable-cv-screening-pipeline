@@ -1,0 +1,16 @@
+# Change request #167 grammar: CANDIDATE<TAB>header line starts a document; MATCH<TAB>input[<TAB>expected]; KEEP<TAB>text; CONTEXT<TAB>text.
+# spec 9.9 NeutralWording (pronouns-en); expected outputs constructed from the replacement column and the casing rule
+MATCH	She is a data engineer.	They are a data engineer.
+MATCH	He was the lead.	They were the lead.
+MATCH	She has led the team.	They have led the team.
+MATCH	He does code reviews.	They do code reviews.
+MATCH	She isn't on call.	They aren't on call.
+MATCH	The award went to him.	The award went to them.
+MATCH	She taught herself Rust.	They taught themselves Rust.
+MATCH	The idea was hers.	The idea was theirs.
+MATCH	His team shipped it.	Their team shipped it.
+MATCH	The design was his.	The design was theirs.
+MATCH	Her onboarding improved.	Their onboarding improved.
+MATCH	We thanked her.	We thanked them.
+MATCH	HER TEAM	THEIR TEAM
+KEEP	They led the team.

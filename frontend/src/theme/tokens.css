@@ -105,3 +105,30 @@
     animation: none;
   }
 }
+
+/* JSON viewer (16.11.3): one ink for the tree, the brand tone for string values. The stock rainbow palette of
+   @mantine/code-highlight misses 4.5:1 on its background in both schemes (axe color-contrast). */
+.ecsp-json {
+  background-color: var(--ecsp-bg-panel);
+}
+.ecsp-json-key,
+.ecsp-json-bracket,
+.ecsp-json-value[data-value-type] {
+  color: var(--mantine-color-text);
+}
+.ecsp-json-value[data-value-type='string'] {
+  color: var(--mantine-color-anchor);
+}
+.ecsp-json-muted {
+  color: var(--ecsp-text-secondary);
+}
+.ecsp-json-type[data-value-type],
+.ecsp-json-control {
+  color: var(--ecsp-text-secondary);
+  background-color: var(--ecsp-bg-subtle);
+}
+
+/* Notification text under a title: Mantine's grey misses 4.5:1 on the notification surface in both schemes. */
+.ecsp-notification-description {
+  color: var(--ecsp-text-secondary);
+}

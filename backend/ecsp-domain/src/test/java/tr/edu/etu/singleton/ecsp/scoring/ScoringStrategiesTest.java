@@ -14,29 +14,39 @@ import tr.edu.etu.singleton.ecsp.kernel.ApplicationId;
 import tr.edu.etu.singleton.ecsp.kernel.PostingId;
 import tr.edu.etu.singleton.ecsp.kernel.RequirementKind;
 import tr.edu.etu.singleton.ecsp.kernel.Verdict;
+import tr.edu.etu.singleton.ecsp.port.LlmClient;
+import tr.edu.etu.singleton.ecsp.port.LlmRequest;
+import tr.edu.etu.singleton.ecsp.port.LlmResponse;
 import tr.edu.etu.singleton.ecsp.posting.JobPosting;
 import tr.edu.etu.singleton.ecsp.posting.Requirement;
 import tr.edu.etu.singleton.ecsp.posting.StrategyConfig;
+import tr.edu.etu.singleton.ecsp.posting.StrategyParameters;
 import tr.edu.etu.singleton.ecsp.posting.WeightedParameters;
 import tr.edu.etu.singleton.ecsp.profile.MatchResult;
 import tr.edu.etu.singleton.ecsp.profile.RequirementVerdict;
 import tr.edu.etu.singleton.ecsp.profile.Score;
+import tr.edu.etu.singleton.ecsp.testkit.RubricScoringFakes;
+import tr.edu.etu.singleton.ecsp.testkit.ScriptedLlmClient;
 
-/**
- * Demonstrates PAT-03 Strategy and H-7 Self-describing Strategy. LlmRubricScoringStrategy joins the
- * list below with AR3-SCORING, it needs the Verified Oracle of AL2-ORACLE.
- */
+/** Demonstrates PAT-03 Strategy; H-7 Self-describing Strategy. */
 class ScoringStrategiesTest {
 
   private static final Instant T0 = Instant.parse("2026-01-01T00:00:00Z");
   private static final WeightedSkillMatchStrategy WEIGHTED = new WeightedSkillMatchStrategy();
+  private static final String RUBRIC_ANSWER =
+      "required_skills=8;preferred_skills=6;experience_depth=7;relevant_projects=5";
+  // the rubric strategy asks a gateway fake that answers every request with the same full rubric
+  private static final LlmRubricScoringStrategy RUBRIC =
+      new LlmRubricScoringStrategy(RubricScoringFakes.services(new AlwaysAnswers(RUBRIC_ANSWER)));
   private static final List<ScoringStrategy> STRATEGIES =
+      List.of(RUBRIC, WEIGHTED, new MustHaveFirstStrategy(WEIGHTED));
+  private static final List<ScoringStrategy> DETERMINISTIC =
       List.of(WEIGHTED, new MustHaveFirstStrategy(WEIGHTED));
 
   @Test
   void strategiesAreInterchangeableOnTheSameMatch() {
     for (ScoringStrategy strategy : STRATEGIES) {
-      Score score = strategy.score(input(strategy.name(), Verdict.MET));
+      Score score = strategy.score(input(strategy, Verdict.MET));
 
       assertThat(score.strategyName()).isEqualTo(strategy.name());
       assertThat(score.value()).isBetween(0.0, 100.0);
@@ -45,21 +55,28 @@ class ScoringStrategiesTest {
 
   @Test
   void deterministicStrategiesMakeNoLlmCalls() {
-    for (ScoringStrategy strategy : STRATEGIES) {
+    for (ScoringStrategy strategy : DETERMINISTIC) {
       assertThat(strategy.requiresLlm()).isFalse();
-      assertThat(strategy.score(input(strategy.name(), Verdict.MET)).llmCalls()).isEmpty();
+      assertThat(strategy.score(input(strategy, Verdict.MET)).llmCalls()).isEmpty();
     }
+  }
+
+  @Test
+  void onlyTheRubricStrategyRequiresTheLlm() {
+    assertThat(STRATEGIES)
+        .filteredOn(ScoringStrategy::requiresLlm)
+        .extracting(ScoringStrategy::name)
+        .containsExactly(LlmRubricScoringStrategy.NAME);
   }
 
   @Test
   void mustHaveFirstKnocksOutAMissingRequirementAndOtherwiseMatchesWeighted() {
     ScoringStrategy mustHave = new MustHaveFirstStrategy(WEIGHTED);
 
-    Score met = mustHave.score(input(MustHaveFirstStrategy.NAME, Verdict.MET));
-    Score missing = mustHave.score(input(MustHaveFirstStrategy.NAME, Verdict.NOT_MET));
+    Score met = mustHave.score(input(mustHave, Verdict.MET));
+    Score missing = mustHave.score(input(mustHave, Verdict.NOT_MET));
 
-    assertThat(met.value())
-        .isEqualTo(WEIGHTED.score(input(WeightedSkillMatchStrategy.NAME, Verdict.MET)).value());
+    assertThat(met.value()).isEqualTo(WEIGHTED.score(input(WEIGHTED, Verdict.MET)).value());
     assertThat(missing.value()).isZero();
     assertThat(missing.reason()).contains("R1");
   }
@@ -91,7 +108,7 @@ class ScoringStrategiesTest {
     }
   }
 
-  private static ScoringInput input(String strategyName, Verdict verdict) {
+  private static ScoringInput input(ScoringStrategy strategy, Verdict verdict) {
     JobPosting posting =
         new JobPosting(
             new PostingId(1),
@@ -99,7 +116,7 @@ class ScoringStrategiesTest {
             "",
             List.of(new Requirement("R1", "Java", RequirementKind.REQUIRED)),
             0,
-            new StrategyConfig(strategyName, new WeightedParameters(70, 20, 10)),
+            new StrategyConfig(strategy.name(), parametersOf(strategy)),
             T0,
             T0,
             1);
@@ -109,9 +126,29 @@ class ScoringStrategiesTest {
         new PrivacyScope(new ApplicationId(1), PiiFingerprints.empty(), Clearance.none()));
   }
 
+  private static StrategyParameters parametersOf(ScoringStrategy strategy) {
+    return strategy.requiresLlm()
+        ? strategy.defaultParameters() // the rubric 40 / 25 / 20 / 15
+        : new WeightedParameters(70, 20, 10);
+  }
+
   private static RequirementVerdict verdict(Verdict verdict) {
     return verdict == Verdict.NOT_MET
         ? new RequirementVerdict("R1", verdict, 0.0, "not in the CV", null, List.of(), false)
         : new RequirementVerdict("R1", verdict, 1.0, "in the CV", "Java", List.of("S1"), false);
+  }
+
+  /** Gateway fake: every request gets the same answer, so the shared strategy can score many times. */
+  private static final class AlwaysAnswers implements LlmClient {
+    private final String answer;
+
+    AlwaysAnswers(String answer) {
+      this.answer = answer;
+    }
+
+    @Override
+    public LlmResponse complete(LlmRequest request) {
+      return new LlmResponse(answer, ScriptedLlmClient.paid(request, answer));
+    }
   }
 }

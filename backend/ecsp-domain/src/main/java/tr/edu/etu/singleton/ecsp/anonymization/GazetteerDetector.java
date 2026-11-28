@@ -44,14 +44,22 @@ public final class GazetteerDetector implements PiiDetector {
     while (m.find())
       if (boundary(text, m.start(), m.end())) words.add(new int[] {m.start(), m.end()});
     List<DetectedSpan> out = new ArrayList<>();
-    headerRuns(text, words, in.headerEnd(), out);
+    headerRuns(text, words, in.headerEnd(), in.prior(), out);
     adjacentToNames(text, words, in.prior(), out);
     corroborate(text, in.prior(), out);
     return DetectorReport.ran(ID, out);
   }
 
-  /** (a) runs of 2..4 capitalized words on one header-zone line, at least one a list name, none allowlisted. */
-  private void headerRuns(String text, List<int[]> words, int headerEnd, List<DetectedSpan> out) {
+  /**
+   * (a) runs of 2..4 capitalized words on one header-zone line, at least one a list name, none allowlisted, and not
+   * inside a span a rule already typed as something else ("27 Sample Lane" is an [ADDRESS], not a person).
+   */
+  private void headerRuns(
+      String text,
+      List<int[]> words,
+      int headerEnd,
+      List<DetectedSpan> prior,
+      List<DetectedSpan> out) {
     int i = 0;
     while (i < words.size() && words.get(i)[0] < headerEnd) {
       int j = i;
@@ -66,7 +74,10 @@ public final class GazetteerDetector implements PiiDetector {
         anyName |= isName(w);
         anyAllowlisted |= lexicon.isAllowlisted(w);
       }
-      if (count >= 2 && anyName && !anyAllowlisted)
+      if (count >= 2
+          && anyName
+          && !anyAllowlisted
+          && !otherType(prior, words.get(i)[0], words.get(j)[1]))
         out.add(
             DetectedSpan.of(
                 words.get(i)[0],
@@ -122,6 +133,17 @@ public final class GazetteerDetector implements PiiDetector {
             DetectedSpan.of(
                 p.start(), p.end(), TokenType.PERSON, PRIORITY, "corroborate", ID, null));
     }
+  }
+
+  /** True if a prior span of a non-name type (ADDRESS, EMAIL, URL, ...) overlaps [s, e). */
+  private static boolean otherType(List<DetectedSpan> prior, int s, int e) {
+    for (DetectedSpan p : prior)
+      if (p.start() < e
+          && s < p.end()
+          && p.type() != TokenType.PERSON
+          && p.type() != TokenType.CANDIDATE
+          && p.type() != TokenType.GENDERED_TERM) return true;
+    return false;
   }
 
   private boolean isName(String folded) {

@@ -1,0 +1,37 @@
+{
+  "criteria": [
+    {
+      "criterion_id": "required_skills",
+      "score": 10,
+      "reason": "Derived offline from the recorded match results.",
+      "evidence_refs": [
+        "R1",
+        "R2",
+        "R3",
+        "R4",
+        "R5"
+      ]
+    },
+    {
+      "criterion_id": "experience_depth",
+      "score": 10,
+      "reason": "Derived offline from the recorded match results.",
+      "evidence_refs": [
+        "R1",
+        "R2",
+        "R3",
+        "R4",
+        "R5"
+      ]
+    },
+    {
+      "criterion_id": "preferred_skills",
+      "score": 5,
+      "reason": "Derived offline from the recorded match results.",
+      "evidence_refs": [
+        "R6",
+        "R7"
+      ]
+    }
+  ]
+}

@@ -27,3 +27,5 @@ backend/ecsp-app/src/main/resources/static/
 # Python caches of the repository skills
 __pycache__/
 *.pyc
+# corpus generator scratch output (tools/cv-corpus, spec 18.10.7)
+build/cv-corpus/

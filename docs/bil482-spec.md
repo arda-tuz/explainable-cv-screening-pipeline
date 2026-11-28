@@ -6,8 +6,8 @@
 |---|---|
 | Document | **ECSP - Explainable CV Screening Pipeline - Implementation Specification** |
 | File | `bil482-spec.md` (committed as `docs/bil482-spec.md` in the `ecsp/` repository) |
-| Version | 2.15 |
-| Date | 2026-11-06 |
+| Version | 2.33 |
+| Date | 2026-11-25 |
 | Status | Implementation baseline. Normative for the code base from its first commit. The work split and the schedule are kept in `responsibilities.md`, next to this file (19.1). |
 | Team | Singleton |
 | Course | BIL482 Design Patterns, Fall 2026, TOBB ETU (TOBB University of Economics and Technology); instructor Dr. Çiğdem Avcı |
@@ -20,7 +20,7 @@
 |---|---|---|
 | 1.6 | 2026-10-11 | Initial design deliverables D-1..D-5 (Assignment 1, week 4). Not a single document; their requirements are carried forward in 0.12 and refined by this specification. |
 | 2.0 | 2026-10-13 | First implementation specification: every class, signature, algorithm, table, endpoint, configuration key, error code and test of ECSP; extended Pattern Catalog (PAT-01..PAT-21, H-1..H-7); decision log (section 1). |
-| 2.1 | 2026-10-13 | Owner decisions of the same day applied: owner directives OD-7 (one model `claude-haiku-5-5`, effort `high`, efficient API use) and OD-8 (API key only in `.apikey`); uploads PDF, DOCX and ODT only (DEC-INPUT-FORMATS); 20 agent-generated fictional test CVs without scans or scan simulation (DEC-DATA); local anonymization ensemble (DEC-ANON-ENSEMBLE); one dev container for every OS and CI (DEC-DEVENV); `AGENTS.md` / `CLAUDE.md` (DEC-AGENT-FILES); every earlier open decision closed except OQ-75 and OQ-76 (19.7). |
+| 2.1 | 2026-10-13 | Owner decisions of the same day applied: owner directives OD-7 (one model `claude-haiku-5-5`, effort `high`, efficient API use) and OD-8 (API key only in `.apikey`); uploads PDF, DOCX and ODT only (DEC-INPUT-FORMATS); 20 generated fictional test CVs without scans or scan simulation (DEC-DATA); local anonymization ensemble (DEC-ANON-ENSEMBLE); one dev container for every OS and CI (DEC-DEVENV); `AGENTS.md` / `CLAUDE.md` (DEC-AGENT-FILES); every earlier open decision closed except OQ-75 and OQ-76 (19.7). |
 | 2.2 | 2026-10-14 | Owner decisions of 2026-10-14 applied: everything is English only (owner directive OD-9, DEC-ENGLISH-ONLY: CVs, UI, LLM messages, OCR language `eng`, one English NER model; no language detection, no `CvLanguage`, no Turkish rules, dictionaries, sample data or UI); OQ-75 decided (hybrid anonymization with one local English NER model) and OQ-76 decided (one Docker-based dev container; no native or pixi fallback, 17.5.7); sample corpus, postings and fixtures rewritten in English with US/UK conventions (18.10); no open decision remains. |
 | 2.3 | 2026-10-15 | Owner decision of 2026-10-15 applied (owner directive OD-10): no CI service, no application image and no deployment or release; Docker only for the one dev container. The application runs inside the dev container (17.6); a git pre-commit hook and the local merge gate replace GitHub Actions (17.7); section 17 is renamed "Configuration, Security, Logging, Operations and Quality Gates". |
 | 2.4 | 2026-10-16 | Owner decision of 2026-10-16 (owner directive OD-11): the work split leaves the specification. Removed: the task list T-01..T-75 with owners and weeks, the phases and the week schedule, the Definition of Done, the review rota, the use-case labels of pull requests, the member roles and the risk owners (0.1, 0.12.6, 17.8.1, 19.1-19.3, 19.5); DEC-PLAN-01..DEC-PLAN-12 retired. The work packages, their owners and the sprint calendar (17 Oct - 10 Nov 2026) are in `responsibilities.md`, kept next to this file; section 19 is renamed "Traceability, Risks and Open Decisions". No requirement, type, signature or test changes. |
@@ -35,6 +35,24 @@
 | 2.13 | 2026-11-06 | Change request #113: A22 allows an empty rule until the `pipeline` package exists and A23 names `StrategyRegistry` by constant (3.6.2), both only because AR3-PATTESTS lands before AL2-PIPELINE and AR3-SCORING. |
 | 2.14 | 2026-11-06 | Change request #122: every CV created or used for the project is English, always, also in tests, fixtures, demos and manual tries (OD-9, DEC-ENGLISH-ONLY, 1.6, 8.12, 18.10, GR-13 in `responsibilities.md`). Application behaviour does not change. |
 | 2.15 | 2026-11-06 | Change request #122: `OnnxNerDetector` (9.22.4) runs a sentence with a straight apostrophe a second time with the curly one, because the finder loses O'Neill and O'Brien, and retries a sentence when the finder throws `PatternSyntaxException` on a tagged `[`. No other behaviour change. |
+| 2.16 | 2026-11-21 | Change requests #151 and #152, no behaviour change: the specification now describes what the code does. #151: `orval.config.ts` (16.4.2) no longer forces `useQuery`/`useMutation` (Orval 8.38 inverted the hook kinds), the hook kind follows the HTTP method; the design system (16.13, 16.1, 16.3.1, 16.10, 16.11) is the agreed one: full-width layout, flat panels and square corners instead of rounded cards, pine as the one brand colour, Instrument Sans for the UI and Source Serif 4 for CV and model text, skeleton loading, Harvey balls (shape and label, no hue) in `VerdictBadge`, a number with a 0-100 tick scale in `ScoreRing`, a text-only `EmptyState` with a top rule; the accessibility rules (status carries text, AX-3) are unchanged. #152: `ApplicationRecord` calls `listCopy(redactions, Integer.MAX_VALUE, ...)` (14.4.1); interim `ecspClock` bean until MU4-INTEG (3.5.4); A11 names the job port types by fully qualified name (`JOB_PORT_TYPES`, `belongToAnyOfNamed`) and lists `application.JobView` (3.6.2, 3.6.1); `ScreeningServiceTest` holds the full F1-F19 table and becomes an exact match with the last F-method (4.9, 13, 18); `ScreeningService.Collaborators` grows with the F-methods (3.5.3); doclint-safe javadoc of `Sequences` (14.6) and `ApiExceptionHandler.leadingCode` (15.3.4). |
+| 2.17 | 2026-11-22 | AR4-SC5 drill finding, carried in its pull request: `StrategyRegistryTest` (4.10 evidence table, 18.7) checks that the valid names and the descriptors **start with** `LLM_RUBRIC`, `WEIGHTED_SKILL_MATCH`, `MUST_HAVE_FIRST` in catalog order instead of being exactly these three. With the exact check the SC-5 drill of 12.10.2 (one new class plus one registry line) failed the build, against FR-03.3, SC-5 and the registry order of 15.5.12 ("then any added strategy"). No behaviour change. |
+| 2.18 | 2026-11-22 | Day-1 check D1 / spike S-BLD-17 failed on the noble image and its documented fallback is applied: Tess4J 5.20.0 bundles Lept4J 1.24.0, built for Leptonica 1.87, and 27 of the 2,743 native functions of `Leptonica1` are missing from Ubuntu 24.04's Leptonica 1.82, so `TesseractOcrAdapter.isAvailable()` was false and with `ecsp.ocr.enabled=true` G7 stops the start. `TEMURIN_TAG` is now `21.0.12.1_1-jdk-resolute` (Ubuntu 26.04, Tesseract 5.5.0, Leptonica 1.86; the same Temurin 21.0.12.1+1, amd64 and arm64): DEC-DEVENV (0.9, 2.x, 17.0), 2.9 tool table, 17.5.1 Dockerfile. Re-running the SC-3 noise floor stays with its measurement run. |
+| 2.19 | 2026-11-22 | Wording only: the test corpus (DEC-DATA, 18.10 and the places that cite it) is described as generated by the team with the recipe of `tools/cv-corpus/`, without naming the tools used to write it. No behaviour change. |
+| 2.20 | 2026-11-22 | AR3-UC01 findings, carried in its pull request: `FileTypeDetector.isOdt` (8.2.3) reads the stored size of the first zip entry as an unsigned `long`; the `int` cast turned a size field of `0x80000000` or more negative, so `new String(..)` threw and one crafted upload failed the whole batch, against 8.2.5 rule 1 ("never throws for any byte content"). The complete `application.yml` (17.1.4) lists `readinessState,db,ocr` now that `OcrHealthIndicator` exists, and sets `org.apache.pdfbox` / `org.apache.fontbox` to `OFF`, because PDFBox operator errors print content-stream strings, i.e. CV text (9.19). `UploadChecks.seedName` (8.2.3) drops a file name that `DocumentHints` cannot hold (blank, over 255 characters, a control character) instead of failing a valid CV at stage 1. Text adapters: Tika ODT headings end with a line break and adjacent alt-text spans get a separator (8.4.1; frame paragraphs of an ODT still come out as one line, a Tika limit); `ImageIO.setUseCache(false)` also in `PdfBoxTextExtractor` and `ImagePreprocessor`, PDFBox runtime failures are translated, blank or over-long link targets are skipped (8.5.2, 8.9.2); `TessdataLocator` follows the normative order of 17.5.3 (8.7.3); the heading `about` maps to SUMMARY (8.13.2, 90 keys). Found in an end-to-end run: `SystemFacts` keeps `budgetLimitUsd` at the money scale 6 (13.14, J-API-5), and E14 of 15.3.2 answers 400 `ERR-UPLOAD-TOO-MANY-FILES` when the cause chain holds `FileCountLimitExceededException`, because Spring 7 reports the Tomcat part limit as `MaxUploadSizeExceededException` too. Front-end: `vite.config.ts` (16.2.1) never inlines font files, because an inlined `data:` font is blocked by the CSP `font-src 'self'`, and `biome.json` uses `preset` instead of the deprecated `recommended` field. |
+| 2.21 | 2026-11-22 | H2 file URL (14.x, 17.1.4): `WRITE_DELAY=100` instead of `0`. In H2 2.x `0` switches the MVStore background writer off, and `MVStore.commit()` skips its store when another store moved the version on while it waited for the lock; nothing writes the skipped commit until the next write, so a killed process could lose a commit that other requests had already read (seen once: an imported application came back as RECEIVED after `docker rm -f`, and restart recovery marked it `ERR-IMPORT-INTERRUPTED`). With 100 ms the background writer bounds that window. |
+| 2.22 | 2026-11-22 | Anonymization fixes found on the corpus: `NINO_UK` (9.7.2) and the log scrubber (17.3) accept the prefix `QQ` (and no other `Q` prefix), because the HMRC specimen `QQ 12 34 56 C` is what forms and the test CVs use and it stayed in five CVs; the ID label list (`L_ID`, 9.8) also takes a bare "National Insurance:" label. |
+| 2.23 | 2026-11-22 | Anonymization over-review found on the corpus (14 of the 15 CVs the manifest expects to pass went to review): G-4 of the gate (9.22.8, `PrivacyGate` in 9.15.5) skips a bigram without a given name only when the pair or its second word with the next word is an allowlisted phrase (`English Language`, `Power BI`), when its list name is on the first word only and an org word follows directly (`Sample Logistics Inc.`), or when an org word and `of` come directly before (`University of East Anglia`); the gazetteer's header runs (9.22.5) skip text a rule already typed as an address or contact value; `ADDRESS_EN_STREET` takes the UK street types `Close`, `Crescent`, `Mews`, `Gardens`, ... only before a comma and a town or postcode, `ADDRESS_MARKER` takes `Room` before a number and `Halls` after a capitalized word, and `FULL_DATE` takes month-first numeric dates (9.7.2, 9.7.3, 9.7.4), because four street addresses and one US date of birth stayed in the text; the NER false positives `php`, `siem`, `gitlab ci`, `cucumber`, `beng` and the subject `english language` are allowlisted (9.14.3). |
+| 2.24 | 2026-11-23 | Change request #109: the offline fake keeps its own copy of the no-evidence sentence (10.9.3 F-JU-3), as F-JU-5 does for the J-7 / J-8 lists, so it does not depend on `JustificationInput`; 10.12 counts four `MessagesJson` batch helpers. No behaviour change. |
+| 2.25 | 2026-11-23 | Change request #163: `ClaudeBatchLlmAdapter` (10.12, code and the Key row) accepts a batch `results_url` only with the configured base URL's scheme, host and effective port and without user-info (an unparsable URL is refused the same way, `ERR-LLM-UNAVAILABLE`), so the API key rule of `ApiKey` ("a batch `results_url` on another host is refused") holds for every URL; a prefix check also accepted other hosts. Same behaviour for the Anthropic API and the WireMock batch stubs. |
+| 2.26 | 2026-11-23 | Change request #166: the batch stubs of the fake Claude (18.3.5 `batchFake`, 19 index) use the one transformer `fake-claude` that `E2ETestBase` registers (18.2.3), with the transformer parameter `batch` = `submit` / `poll` / `results`, instead of a second transformer `fake-claude-batch` that is never registered; 18.3.2 names the kept batch state. The variants are static (`batchResult(server, "expired")`, `foreignResultsUrl(server, foreign)`); a submitted item that breaks the contract of 18.3.3 gets an `errored` result. `CapturedCall` (18.3.7) gets the request `headers` that 18.2.4 already lists and a `cvTag` that attributes stage-4..6 calls by arrival order, as 18.3.4 requires of `belongsTo`. Same behaviour otherwise. |
+| 2.27 | 2026-11-23 | Change request #167: `E2eSupportConfiguration` (18.2.3) gets the constructor that hands the stage expectations and the context's API key to `ClaudeContract`, as 18.2.4 and 18.3.3 require; the fixture pack `anonymization-cases` (18.10.5) gets a grammar for the cases that one line cannot carry (`CANDIDATE` header line starting a document, `CONTEXT` lines, an optional expected output after `MATCH`, `#` comments); `names.txt` takes the gate examples of 9.10.3 and `pronouns.txt` the rows of 9.9; the worked examples are `D1` and `D2` (9.21 has no D3); G7 of 7.5.3 cannot be produced from stored rows (`StoredTrail` reports a foreign or mislabelled snapshot as G3), so `TestDb.pointSnapshotToOtherApplication` is dropped (18.2.4) and E2E-98 runs without G7; `EcspAssembly` (3.5.2) gets `closeNow()`, the no-grace close of AC-13-16 that `StandaloneApp.kill()` calls. |
+| 2.28 | 2026-11-23 | Change request #169: the Javadoc role line of the normative `LlmGatewayAssembler` listing (4.12) names both roles of the 3.4 role column (`Decorator (assembler / Client) - PAT-08; Sanitized Channel (BoundaryAssembler) - PAT-21`), as DoD-2 requires; no behaviour change. |
+| 2.29 | 2026-11-23 | AR3-E2E findings, carried in its pull request: the OCR gate numbers (6.9.1 worked examples, 6.9 calibration, DEC-OCR-GATE, 18.10.1 gate rows, 18.10.2 manifest example, E2E-02) are measured again with Tesseract 5.5.0 of the dev image: `gate-lowdpi-7pt` now reads all 72 words at a mean confidence of about 70, so it is flagged by confidence only (`OCR_CONFIDENCE_BELOW_THRESHOLD`, no `OCR_PAGE_TOO_FEW_WORDS`), and `gate-borderline-72dpi-10pt` is about 90; E2E-02 A3 treats capital I and lower-case l as one letter (Tesseract reads `SwiftUI` as `SwiftUl` in the sans-serif raster) and A5 does not assert `OCR_LOW_CONFIDENCE` for `gate-mixed`, whose OCR page sits at the 50-word floor; `Samples.truncated` keeps the first 256 bytes of CV01 (18.10.6, E2E-04), because PDFBox 3 repairs a 2,048-byte prefix into a page without text; E2E-01 A1 reads the multipart parts from a page-side `FormData` record, because Chromium gives Playwright no body for a request with files; the upload queue keeps the order in which the files were picked (16.12.3.2). |
+| 2.30 | 2026-11-23 | Anonymization over-review found while writing AR3-E2E (CV05 must be ANONYMIZED in E2E-04, but went to review): G-4 of the gate (9.22.8, `PrivacyGate` in 9.15.5) also skips a bigram before a school word when the first word is no list surname and no "of" follows (`Placeholder Hill College`), a bigram whose org word comes after one more capitalized non-name word (`Sample Health Tech Ltd`) and a US city of a closed list before its state code (`San Antonio, TX`, `New York, NY`); `person-dictionary-pair` (9.11.2) no longer redacts such a city, so the city-level location survives (AC-ANON-02); `Lexicon` (9.14) holds the state codes (MA, MD, ME, MS, PA and DC left out: after a name they are degrees or titles) and the closed city list; 9.7.4 rows added. |
+| 2.31 | 2026-11-23 | The `tr-locale` execution runs no `e2e` class (DEC-BUILD-06, DEC-BUILD-07, the POM listing of 2.4, 2.9, 18.1.2 with the new rule TG-3, 18.1.3, the SC-1 procedure): Playwright for Java 1.63.0 lower-cases its protocol enums and header names with the JVM default locale, so under tr-TR `E2ETestBase` cannot even create a browser context (`lıght`). The seven E2E classes lose the `locale-sensitive` tag; the dotless-i guard stays on `RuleGroupTest` and `PiiDetectorEnsembleTest`, and the execution selects `locale-sensitive & !e2e`. |
+| 2.32 | 2026-11-25 | Change request #171: the example output of the explanation export (14.10.4) drops the row `CV language`, which the template does not have and DEC-ENGLISH-ONLY removed with `CvLanguage`; no behaviour change. |
+| 2.33 | 2026-11-25 | Change request #180: E2E-48 and AC-15-11 compare the exports with a second call, the UI download and the Facade output apart from the `Generated` line (DB-AC-15: the line carries the generation time), E2E-42 and its 4.16 evidence row expect the What-if tab of an unscored application disabled as 16.12.6 renders it, E2E-48 asks for the six stage rows only of the explanation export (the ranking template has no stage section), E2E-10 leaves duration-only text nodes out of the DOM scan (the unit `ms` equals the title canary `Ms`), E2E-44 names the domain value `0.0` and the API's `null` of a failed variant, and E2E-99 expects the SCORING sentence of the API with the strategy label (DEC-API-13); no behaviour change. |
 
 ## Table of Contents
 
@@ -406,7 +424,7 @@ The specification has twenty sections (0-19). Sections 4 to 15 follow one global
 | 15 | REST API | Conventions, problem+json errors and the ERR- code to HTTP status mapping, every endpoint with request/response schemas and examples, DTO records, controllers, upload and job-polling contracts, OpenAPI generation. |
 | 16 | Front-end (React + TypeScript, presentation only) | Toolchain, generated API client, routing, server state, pages, design tokens, accessibility, build integration, front-end acceptance criteria. No business logic in TypeScript. |
 | 17 | Configuration, Security, Logging, Operations and Quality Gates | Configuration files and validation, the `.apikey` file, the shared-token security chain, logging without PII, health, the dev container, running the application inside it, the local quality gates (pre-commit hook, merge gate; no CI), Git workflow, LLM cost operations, data retention and purge. |
-| 18 | Testing and Quality Assurance | Test strategy (E2E first), E2E acceptance suite for AT-01..AT-10 and alternative flows, WireMock fake Claude, pattern-demonstration tests, ArchUnit suite, coverage gate, the 20 agent-generated test CVs and their recipe, SC-1..SC-9 measurement, test report template. |
+| 18 | Testing and Quality Assurance | Test strategy (E2E first), E2E acceptance suite for AT-01..AT-10 and alternative flows, WireMock fake Claude, pattern-demonstration tests, ArchUnit suite, coverage gate, the 20 generated test CVs and their recipe, SC-1..SC-9 measurement, test report template. |
 | 19 | Traceability, Risks and Open Decisions | Pointer to `responsibilities.md` (work split, schedule, Definition of Done), stretch backlog, full traceability matrix UC -> FR -> ARC -> PAT -> classes -> tests, risk register update, consolidated open decisions. |
 
 #### 0.4.2 Reading paths
@@ -528,7 +546,7 @@ A reference always names an ID or a section of this specification ("UC-01 5a", "
 | Strategy name (registry key) | `UPPER_SNAKE`: `LLM_RUBRIC` (default), `WEIGHTED_SKILL_MATCH`, `MUST_HAVE_FIRST` | 12 |
 | Prompt id and version | kebab-case id + integer version, written `skill-extraction.v1`; ids `skill-extraction`, `requirement-matching`, `rubric-scoring`, `justification` | 11 |
 | LLM request id | `LlmRequest.requestId` (`String`): issued once per original request by `oracle.LlmRequestFactory` (format in 11); never part of the cache key and never contains CV-derived text. Derived requests append suffixes that compose: `-c1` (the one correction, `withCorrection`), `-t1` (doubled `max_tokens`, `withMaxTokens`), so the worst case of DEC-PAT-38 is `<id>`, `<id>-t1`, `<id>-c1`, `<id>-c1-t1`. The provider's own id is stored separately as `LlmCallMetadata.providerRequestId`. | 10, 11 |
-| Sample data | Repository file identifiers: postings `P01`..`P05` (`data/postings/`); the 20 test CVs `CV01`..`CV20` of 20 different fictional people, generated by the team's AI coding agents (DEC-DATA), stored as `data/samples/CVnn.<ext>` with the extension of their format: `CV01`..`CV06` PDF with a text layer, `CV07`..`CV11` image-only PDF, `CV12`..`CV16` DOCX, `CV17`..`CV20` ODT; the ground-truth manifest `data/samples/manifest.json`; the extra fixture folders `data/samples/gate/` (OCR-gate fixtures), `negative/` (rejected types), `adversarial/` (the prompt-injection CV and a Word-authored text-box DOCX) and the optional `realworld/`. The alias form `cv-nn` (= `CVnn`) and `posting-0n` (= `P0n`) appear only as `alias` values in the manifest (18.10), never as file names or in prose. | 2, 18 |
+| Sample data | Repository file identifiers: postings `P01`..`P05` (`data/postings/`); the 20 test CVs `CV01`..`CV20` of 20 different fictional people, generated by the team (DEC-DATA), stored as `data/samples/CVnn.<ext>` with the extension of their format: `CV01`..`CV06` PDF with a text layer, `CV07`..`CV11` image-only PDF, `CV12`..`CV16` DOCX, `CV17`..`CV20` ODT; the ground-truth manifest `data/samples/manifest.json`; the extra fixture folders `data/samples/gate/` (OCR-gate fixtures), `negative/` (rejected types), `adversarial/` (the prompt-injection CV and a Word-authored text-box DOCX) and the optional `realworld/`. The alias form `cv-nn` (= `CVnn`) and `posting-0n` (= `P0n`) appear only as `alias` values in the manifest (18.10), never as file names or in prose. | 2, 18 |
 
 #### 0.7.4 Identifier rules
 
@@ -646,7 +664,7 @@ Terms marked **(baseline)** are terms of the requirements baseline (0.12); the e
 | Decorator chain | The LLM gateway's fixed decorator order, outermost first: `PiiGuardLlmClient -> CachingLlmClient -> BudgetGuardLlmClient -> SchemaValidatingLlmClient -> CircuitBreakerLlmClient -> RetryingLlmClient -> RequestLoggingLlmClient -> transport` (DEC-PAT-16). Built only by `LlmGatewayAssembler`; the concrete decorators are package-private (DEC-PAT-40). | 4, 10 |
 | Deterministic strategy | A scoring strategy with `requiresLlm() == false`: `WEIGHTED_SKILL_MATCH` and `MUST_HAVE_FIRST`. The only strategies offered for what-if while the LLM is unavailable (UC-04 7a). | 12 |
 | Detector provenance | `anonymization.DetectorProvenance(detector, score)`: which detector of the anonymization ensemble proposed a span (detector id; score 0..1 for the NER detectors only). Kept on every `RedactionSpan` (persisted in `application.redactions_json`) and every `PiiFinding`, shown as chips in the review UI; an empty list marks a reviewer redaction (DEC-ANON-25). | 9, 16 |
-| Dev container | The one Compose-based development container defined in `.devcontainer/` (DEC-DEVENV): Temurin 21, Maven wrapper, Node 24, Tesseract 5.3.4 with `eng` and `osd` from the Ubuntu 24.04 packages, Playwright system libraries and the AI coding agents. Every build, test and run command runs inside it on every OS, and so does the application (17.6); there is no CI and no runtime image; from the host, commands are prefixed with `scripts/dev` (2.9.3, 17.5). | 2, 17 |
+| Dev container | The one Compose-based development container defined in `.devcontainer/` (DEC-DEVENV): Temurin 21, Maven wrapper, Node 24, Tesseract 5.5.0 with `eng` and `osd` from the Ubuntu 26.04 packages, Playwright system libraries and the AI coding agents. Every build, test and run command runs inside it on every OS, and so does the application (17.6); there is no CI and no runtime image; from the host, commands are prefixed with `scripts/dev` (2.9.3, 17.5). | 2, 17 |
 | Document hints | `profile.DocumentHints`: the upload file name, the document metadata values (author, creator, title) and the hyperlink targets that the extractors read alongside the text; carried by `ExtractedText` into stage 2 only as anonymization seeds; never forwarded to an LLM, persisted, logged or returned (DEC-EXT-05, DEC-ANON-ENSEMBLE). | 5, 8, 9 |
 | Duplicate upload | A file whose SHA-256 equals that of a document already imported for the same posting (`application.source_sha256`). It is answered `created = false` with `ERR-UPLOAD-DUPLICATE` and the existing application; nothing is imported, screened or sent to the LLM (DEC-APP-15, rule E-3 of DEC-LLM-EFFICIENCY). | 13, 14 |
 | Effort | The Anthropic request field `output_config.effort` that sets how much thinking the model spends. ECSP sends `high` on every request unless a stage's configuration says otherwise (`ecsp.llm.effort`, per-stage overrides; OD-7, DEC-LLM-EFFORT); the field is always sent because the API default of `claude-haiku-5-5` is `medium`. Thinking is adaptive; thinking tokens are billed as output and count toward `max_tokens`. | 10, 11 |
@@ -835,7 +853,7 @@ This subsection is the requirements baseline of ECSP (DEC-DOC-STANDALONE, 0.5): 
 | ID | Criterion | Refinement (1.8) |
 |---|---|---|
 | SC-1 | All four use cases (UC-01..UC-04) are implemented and pass their acceptance tests (AT-01..AT-10). | - |
-| SC-2 | In a test set of 20 sample CVs (15 text-based, 5 scanned), no name, birth date/age, gendered title or photo appears in any anonymized text or in any request sent to the LLM API (verified from the request log). | row 49 (20 agent-generated CVs: 6 text-layer PDF, 5 image-only PDF, 5 DOCX, 4 ODT) |
+| SC-2 | In a test set of 20 sample CVs (15 text-based, 5 scanned), no name, birth date/age, gendered title or photo appears in any anonymized text or in any request sent to the LLM API (verified from the request log). | row 49 (20 generated CVs: 6 text-layer PDF, 5 image-only PDF, 5 DOCX, 4 ODT) |
 | SC-3 | For the 5 scanned CVs, OCR + extraction finds at least 85 % of the skills found from the text-based version of the same CV. | row 49 (redefined, see the note below) |
 | SC-4 | Every scored candidate has a justification and a complete history: a snapshot before each of the six stages plus a final one, and one stage record per stage (with prompt version, model and response for LLM stages). | - |
 | SC-5 | A new scoring strategy, pipeline filter or LLM provider can be added by writing one new class (plus registration), without modifying existing pipeline classes. | rows 42, 44 |
@@ -913,7 +931,7 @@ The product functions `F1`..`F10` (no hyphen) are unrelated to the Facade method
 | LLM usage | Only through provider HTTP APIs; no model training. Temperature 0 and structured JSON output for every pipeline call. API keys are supplied via environment variables, never committed. | row 5 (no temperature), row 50 (one model, effort `high`), row 51 (API key only in `.apikey`) |
 | Privacy | Protected attributes must not reach the LLM or any stage after Anonymization, including stored snapshots and logs. | - |
 | Input | Text-based PDF, scanned PDF, PNG/JPG, TXT; English and Turkish; max. 10 MB and 10 pages per file. | rows 48, 54 (PDF with or without a text layer, DOCX, ODT; English only; 10 MB; 10 pages per PDF) |
-| Data | Only synthetic sample CVs are used; no real personal data is stored in the repository. | row 49 (20 fictional CVs generated by the team's AI coding agents; no scans) |
+| Data | Only synthetic sample CVs are used; no real personal data is stored in the repository. | row 49 (20 fictional CVs generated by the team; no scans) |
 | Budget | LLM spending capped by the project budget (1.9; spend controls DEC-OPS-13). | row 33 |
 | Schedule | Fixed by the course weeks: final submission in week 11 (30 Nov 2026), presentation and demo in week 12. Team: four members, equal workload. | - |
 | Size | The core scope is kept small enough that every member can explain every part; extra features are stretch goals (1.5). | - |
@@ -1046,7 +1064,7 @@ Step numbers and alternative-flow letters are the ones used throughout this spec
 |---|---|---|---|---|
 | AT-01 | UC-01 | Upload a text-based PDF CV through the web UI | Application is parsed into sections and receives an ID; status ANONYMIZED; text extracted without OCR. | - |
 | AT-02 | UC-01 | Upload an image-only PDF CV (wording refined from "a scanned PDF and a JPG CV") | OCR is applied automatically to the pages without a usable text layer; sections are produced; OCR confidence is recorded; low-confidence files are flagged NEEDS_REVIEW. | row 48 |
-| AT-03 | UC-01 | Anonymize the 20 sample CVs and inspect the LLM request log after screening | No name, birth date/age, gendered title/pronoun, e-mail, phone or image appears in anonymized text or in any LLM request (SC-2). | row 49 (the 20 agent-generated CVs plus the adversarial set; PII values from `data/samples/manifest.json`) |
+| AT-03 | UC-01 | Anonymize the 20 sample CVs and inspect the LLM request log after screening | No name, birth date/age, gendered title/pronoun, e-mail, phone or image appears in anonymized text or in any LLM request (SC-2). | row 49 (the 20 generated CVs plus the adversarial set; PII values from `data/samples/manifest.json`) |
 | AT-04 | UC-01 | Upload a corrupted file in a batch | Rejected with a clear error; the other files continue. | - |
 | AT-05 | UC-02 | Screen an application with LLM Rubric Scoring | All six stages complete; skills carry evidence quotes found in the CV; score (0-100), per-criterion scores and justification are stored; ranking includes the candidate. | - |
 | AT-06 | UC-02 | Re-run the same screening | Identical score and justification (served from cache; same model and prompt version) (SC-6). | row 41 |
@@ -1175,7 +1193,7 @@ Each paragraph gives the goal, the key flow in canonical names, the resulting st
 | Unit, integration and acceptance tests | AT-01..AT-10, SC-9 | core | E2E-first acceptance suite (Playwright for Java + WireMock fake Claude) plus pattern-demonstration tests for every pattern (L3 classes, negative compile cases, ArchUnit; DEC-TEST-16); JaCoCo 70 % gate (section 18). |
 | Local anonymization ensemble (rules, seeds, one English NER model, gazetteer, propagation, gate re-scan) | KF-2, FR-01.4, NFR-06 | core | Specified (section 9, DEC-ANON-ENSEMBLE, DEC-ANON-26); decided by the owner 2026-10-14 (OQ-75). |
 | One dev container for development and running the application; `AGENTS.md` / `CLAUDE.md`; local quality gates instead of CI | PO-5, NFR-03 (portability of development) | core | Specified (sections 2.9, 2.10, 17.5-17.7, DEC-DEVENV, DEC-AGENT-FILES, DEC-OPS-10, DEC-OPS-11); decided by the owner 2026-10-14 (OQ-76) and 2026-10-15 (OD-10). |
-| 20 test CVs of 20 fictional people (6 PDF with text layer, 5 image-only PDF, 5 DOCX, 4 ODT), generated by the team's AI coding agents, 5 postings | SC-2, SC-3, constraint 'Data' (0.12.8) | core | Specified (section 18, DEC-DATA): CV01..CV20 with `data/samples/manifest.json` (PII values, skills), the `gate/`, `negative/` and `adversarial/` fixtures, P01..P05, SC-7 labels. No scans and no scan simulation. |
+| 20 test CVs of 20 fictional people (6 PDF with text layer, 5 image-only PDF, 5 DOCX, 4 ODT), generated by the team, 5 postings | SC-2, SC-3, constraint 'Data' (0.12.8) | core | Specified (section 18, DEC-DATA): CV01..CV20 with `data/samples/manifest.json` (PII values, skills), the `gate/`, `negative/` and `adversarial/` fixtures, P01..P05, SC-7 labels. No scans and no scan simulation. |
 | Sequential batch processing | NFR-02 | core | `ScreeningJobRunner` on a single-thread executor; `ecsp.jobs.executor-threads`=1. |
 | English UI | NFR-01 | core | Specified (section 16). |
 | Second LLM provider | KF-8, NFR-03 | removed | Removed by the owner on 2026-10-13 (OD-7): every LLM call uses `claude-haiku-5-5`; no second hosted provider is designed or built (stretch item SB-1 withdrawn, OQ-33 decided). Provider independence stays a property of the port and is demonstrated by the Anthropic and the offline fake family (PAT-14). |
@@ -1238,7 +1256,7 @@ Added by this spec (consequences of FR-01.5, FR-04.5 and the owner directives):
 | DEC-LLM-EFFORT (owner 2026-10-13) | Every request sends `output_config: {"effort": "high"}` (next to `format`, the structured-output schema) unless a stage's configuration says otherwise: key `ecsp.llm.effort` (default `high`) and per-stage override keys `ecsp.llm.stages.<stage>.effort`, all defaulting to `high`. The field is always sent, because the API default of `claude-haiku-5-5` is `medium`. Effort is part of `ModelSelection` and of the response-cache key (DEC-LLM-CACHE-KEY). | OD-7; higher effort spends more (adaptive) thinking tokens, billed as output and counted toward `max_tokens`, for better judgements; the cost stays far inside NFR-08 (1.9). | - (1.8 row 50) | 10 (body 10.0), 17 |
 | DEC-LLM-EFFICIENCY (owner 2026-10-13) | Normative LLM efficiency rules (body 11.0; the seven rules E-1..E-7 with mechanism and evidence in 10.0.1): (1) a coding agent or developer first reads the architecture (sections 3, 6, 10, 11), then writes request code that follows these rules; no ad-hoc client call outside the gateway; (2) prompt caching: system prompt, schema and static instructions come first and the static system block carries the one `cache_control` breakpoint (DEC-GW-12; stable, append-only prefix, no per-request value such as a timestamp in it), verified through `usage.cache_read_input_tokens` in the request log; prefixes below the 512-token minimum are not cached, and the qualifying stages are documented; (3) the LLM is never called twice for the same input: the response cache serves identical requests, and an upload whose SHA-256 equals an already imported document of the same posting is not re-imported (`ERR-UPLOAD-DUPLICATE`, persistence column in 14); (4) minimal context: only the sections a stage needs, no raw document, no duplicate text, compact JSON (DEC-LLM-STAGE-SCOPE); (5) `max_tokens` per stage sized to the schema plus thinking headroom, effort `high` (DEC-LLM-MODEL, DEC-LLM-EFFORT); (6) the Message Batches API (50 % price, asynchronous, usually minutes, at most 24 h) is used by the offline `EvalRunner` (SC-3 and SC-7 live runs, re-runs of the labelled set) through the transport `ClaudeBatchLlmAdapter`, an `LlmClient` Adapter selected by `ecsp.llm.anthropic.transport=batch` behind the unchanged gateway chain (DEC-GW-16); the interactive pipeline stays synchronous per stage, because each stage needs the previous stage's result and the recruiter waits for the screen; (7) the budget guard and the request log stay, recording the cost of every call with its cache read and cache write tokens. | OD-7: "efficient API use is mandatory"; each rule removes one kind of waste without changing a result. | DEC-LLM-PROMPT-CACHE ("not a design driver"), 1.6 item 11 (Batch API excluded) (1.8 row 50) | 11 (body 11.0), 10, 13, 14, 18 |
 | DEC-LLM-SDK | Transport: hand-rolled `java.net.http.HttpClient` + Jackson 3 inside `ClaudeLlmAdapter` (POST `{base-url}/v1/messages`, `anthropic-version: 2023-06-01`, connect timeout 10 s, request timeout `ecsp.llm.timeout` (300 s, DEC-GW-09), no hidden retries); the same hand-rolled transport serves the Message Batches endpoint in `ClaudeBatchLlmAdapter` (DEC-GW-16). Official Anthropic Java SDK rejected. | SDK hides retries, pulls Kotlin/OkHttp/Jackson 2; the earlier technology plan already named HttpClient + Jackson. | earlier technology plan and its Claude adapter task (kept) | 10 |
-| DEC-OCR-GATE | OCR gate: `NEEDS_REVIEW` (`OCR_LOW_CONFIDENCE`) if the character-weighted mean OCR confidence < 80 or any OCR page has < 50 words; `REJECTED_UNPARSEABLE` if the document yields < 40 letters in total. Keys `ecsp.ocr.confidence-threshold`, `ecsp.ocr.min-words-per-page`, `ecsp.ocr.min-total-letters`. | Calibrated on clean low-resolution exports (no scan simulation, DEC-DATA): a 72 DPI page with 7 pt text gives a mean confidence of about 43 with about half of its words recognized and must be flagged; a 72 DPI page with 10 pt text gives about 86 and passes; a threshold of 60 would pass pages whose word recall is already poor. The fixtures are in `data/samples/gate/`. | UC-01 5a ("e.g. 60 %"; 1.8 row 6) | 8 |
+| DEC-OCR-GATE | OCR gate: `NEEDS_REVIEW` (`OCR_LOW_CONFIDENCE`) if the character-weighted mean OCR confidence < 80 or any OCR page has < 50 words; `REJECTED_UNPARSEABLE` if the document yields < 40 letters in total. Keys `ecsp.ocr.confidence-threshold`, `ecsp.ocr.min-words-per-page`, `ecsp.ocr.min-total-letters`. | Calibrated on clean low-resolution exports (no scan simulation, DEC-DATA): a 72 DPI page with 7 pt text gives a mean confidence of about 70 with Tesseract 5.5.0 of the dev image (about 43 with half of its words recognized on Tesseract 5.3) and must be flagged; a 72 DPI page with 10 pt text gives about 90 and passes; a threshold of 60 would pass pages whose word recall is already poor. The fixtures are in `data/samples/gate/`. | UC-01 5a ("e.g. 60 %"; 1.8 row 6) | 8 |
 | DEC-LLM-CACHE-KEY (new) | Response cache key = SHA-256 hex of `LlmRequest.canonicalText` (10.3.3): the version line `ecsp-llm-request-v2` plus the nine length-prefixed fields provider, model, effort, max_tokens, prompt_id, prompt_version, schema_id, system, user (DEC-GW-01, DEC-GW-02; the former `thinking` field is gone because thinking is not configurable, DEC-LLM-EFFORT); schema bytes are pinned by `prompts/prompts.lock`, not hashed into the key. Only verified responses are cached (cache sits above schema validation, DEC-PAT-16); cached responses cost 0 and are flagged `servedFromCache=true`. | Every input that can change the answer changes the key. | earlier PAT-08 sketch ("provider + model + prompt version + input hash"; 1.8 row 15), R-1 | 10 |
 | DEC-LLM-STRUCTURED (new) | Provider-native structured outputs (`output_config.format` = `json_schema`) on every call; the schema sent to the provider is produced by `SchemaTransformer` (strips keywords Claude rejects, forces `additionalProperties:false` and all properties required); the full schema file (with ranges) is validated in Java by `NetworkntSchemaValidator` behind `port.ResponseSchemaValidator`. Port types carry no JSON library types (`schemaId` only). | Syntactic failures disappear; ranges and semantics remain Java's job (PAT-20). | earlier ARC-08 design ("every request carries a JSON schema; JsonSchemaValidator checks the response") | 10, 11 |
 | DEC-LLM-ERRORS (new) | Adapter error classification: IO, timeout, 408, 409, 429 (non-spend), 500, 502, 503, 504, 529 -> `LlmTransientException` (retried, max 3 attempts in total, back-off 1 s then 2 s, +/-20 % jitter, `retry-after` honoured up to 30 s (`RetrySettings.maxRetryAfter`; bound to `ecsp.llm.retry.max-backoff` by DEC-ARC-06, an approved deviation from DEC-PAT-27/DEC-PAT-41, OQ-14 decided (b))); spend-limit shapes (429 `enforced_spend_limit_reached`, 400 "specified API usage limits", 402) -> `LlmBudgetExhaustedException` (never retried; job aborts its remaining items); 401/403 and other 400 -> `LlmUnavailableException` (configuration); `stop_reason: refusal` -> `LlmInvalidOutputException` `ERR-LLM-REFUSED`; `stop_reason: max_tokens` -> `LlmTruncatedException` (handled by the oracle, DEC-PAT-38). No new `ApplicationStatus` values: error codes distinguish the cases. | Retrying a spend limit or an auth error only burns time; the canonical status enum stays stable for UI and persistence. | UC-02 2b ("timeout, 429, 5xx"; 1.8 row 16), NFR-05 | 10 |
@@ -1251,14 +1269,14 @@ Added by this spec (consequences of FR-01.5, FR-04.5 and the owner directives):
 | DEC-PII-FP (new) | `PiiFingerprints`: HMAC-SHA-256 (JDK `javax.crypto`, `kernel.Fingerprinter`) of folded removed name tokens with key `ecsp.privacy.hmac-key` (env `ECSP_PII_HMAC_KEY`); digests only are persisted on the application row; the redacted memento's raw-text fingerprint uses the same keyed HMAC, never a plain hash. | Lets the egress guard recognize the candidate's name later (UC-02 2c) without storing it (FR-01.5); a plain hash of a name is guessable. | earlier privacy rule ("a hash of the raw text") | 9 |
 | DEC-PII-GUARD-SCOPE (new) | The PII guard scans only candidate-derived prompt variables (CV text, skills, match data, LLM-produced strings), never the template or posting text. Hard-block patterns: strict e-mail, US SSN, UK National Insurance number, IBAN, phone with prefix/separators/label, URLs with scheme or profile hosts, labelled DOB, age phrases, labelled addresses, candidate-name fingerprint hits. English pronouns are not scanned at egress (the anonymizer neutralizes them). Made a type property by DEC-PAT-14 and DEC-PAT-46. | Avoids false blocks on posting text while keeping "every outgoing request is checked" (NFR-06). | earlier PAT-08 sketch (`containsPersonalData(req.renderedText())`; 1.8 row 13) | 9, 10 |
 | DEC-REVIEW-TRIGGERS (new) | `ReviewReason.ANONYMIZATION_UNCERTAIN` (8a) is raised for these detail codes: `NAME_NOT_FOUND`, `NAME_LOW_CONFIDENCE` (< 0.6), `RESIDUAL_PII_AFTER_PASS`, `ANONYMIZER_ERROR`, and, since the detector ensemble (DEC-ANON-ENSEMBLE), `DETECTOR_UNAVAILABLE`, `DETECTOR_DISAGREEMENT`, `OCR_ORIGIN`. They are details of the flag, not new enum values; the `ReviewReason` enum keeps its three values (`OCR_LOW_CONFIDENCE`, `ANONYMIZATION_UNCERTAIN`, `PII_BLOCKED_BY_GUARD`, 5.2.2). | Reviewer sees why; enum stays stable. | UC-01 8a | 9 |
-| DEC-OCR-ENGINE (new) | OCR (only for PDF pages without a usable text layer, DEC-INPUT-FORMATS): Tess4J 5.20.0 + native Tesseract 5.3.4 from the Ubuntu 24.04 packages of the dev container, tessdata `eng` and `osd` from the same packages; language string `eng` (English only, DEC-ENGLISH-ONLY); `osd` is used only for orientation detection; new `Tesseract` instance per call behind a `Semaphore(1)` (`ecsp.ocr.max-concurrency`=1) with a per-page timeout (`ecsp.ocr.page-timeout`=60s, exceeded -> `REJECTED_UNPARSEABLE` with `ERR-OCR-TIMEOUT`), both in `GuardedOcrEngine` (PAT-17); page segmentation `PSM_AUTO_OSD` (fallback `PSM_AUTO`, never the Tess4J default PSM 6); OEM LSTM; `user_defined_dpi=300`; text and confidence in one pass via `getWords(RIL_TEXTLINE)`; preprocessing: render the PDF page GRAY at 300 DPI, deskew, no Java binarization. Per-page "no usable text layer" heuristic: letters >= 25, bad-character ratio <= 5 %, letter ratio >= 50 %, vowel ratio 0.15-0.65; or an image covering >= 80 % of the page with < 150 letters. | Tesseract's own thresholding beats naive Java binarization; the native engine is not thread-safe; one Tesseract version everywhere (DEC-DEVENV). | earlier OCR design (images: "grayscale, binarization"; 1.8 row 7) | 8 |
+| DEC-OCR-ENGINE (new) | OCR (only for PDF pages without a usable text layer, DEC-INPUT-FORMATS): Tess4J 5.20.0 + native Tesseract 5.5.0 from the Ubuntu 26.04 packages of the dev container, tessdata `eng` and `osd` from the same packages; language string `eng` (English only, DEC-ENGLISH-ONLY); `osd` is used only for orientation detection; new `Tesseract` instance per call behind a `Semaphore(1)` (`ecsp.ocr.max-concurrency`=1) with a per-page timeout (`ecsp.ocr.page-timeout`=60s, exceeded -> `REJECTED_UNPARSEABLE` with `ERR-OCR-TIMEOUT`), both in `GuardedOcrEngine` (PAT-17); page segmentation `PSM_AUTO_OSD` (fallback `PSM_AUTO`, never the Tess4J default PSM 6); OEM LSTM; `user_defined_dpi=300`; text and confidence in one pass via `getWords(RIL_TEXTLINE)`; preprocessing: render the PDF page GRAY at 300 DPI, deskew, no Java binarization. Per-page "no usable text layer" heuristic: letters >= 25, bad-character ratio <= 5 %, letter ratio >= 50 %, vowel ratio 0.15-0.65; or an image covering >= 80 % of the page with < 150 letters. | Tesseract's own thresholding beats naive Java binarization; the native engine is not thread-safe; one Tesseract version everywhere (DEC-DEVENV). | earlier OCR design (images: "grayscale, binarization"; 1.8 row 7) | 8 |
 | DEC-OCR-LOCAL (new) | Image-only PDF pages are OCRed **locally** by Tesseract 5 through Tess4J (DEC-OCR-ENGINE). **Confirmed by the owner on 2026-10-13 (OQ-74 decided (a))**, together with the owner's acceptance of local pre-trained NER models for anonymization (DEC-ANON-ENSEMBLE): the earlier owner wording "all AI components use hosted APIs; no local models" is superseded for these privacy-motivated local components; the LLM stages stay hosted (OD-7). No uploaded file, page image, document metadata or raw extracted text is ever sent to a hosted OCR, vision or LLM API; the only external calls are the anonymized-text LLM requests of stages 3-6. Tesseract is a classical OCR engine named by architecture component ARC-09 (3.7), not an LLM; neither it nor the NER models is trained or fine-tuned by the team (1.6 item 1). | An image-only PDF carries protected attributes (name, photo, birth date) **before** anonymization, and anonymization needs text (AD-3, FR-01.4): the text must exist before any external call. Sending the raw page to a cloud OCR or vision API would leak exactly that PII and break AD-3, FR-01.4 and SC-2; redacting the image before OCR is not possible because the protected values are only found in the recognized text. | ARC-09 (local Tesseract OCR, kept unchanged); the owner's earlier wording on hosted APIs (superseded, 1.8 "Owner directive on local models") | 8, 9, 17 |
 | DEC-SECTIONS (new) | Section splitting uses an English heading dictionary with exactly eleven internal heading kinds mapped onto the five `SectionType` buckets: `CONTACT` (header block before the first heading plus contact headings) and `PERSONAL_DETAILS` -> `CONTACT`; `EXPERIENCE` -> `EXPERIENCE`; `EDUCATION` -> `EDUCATION`; `SKILLS` -> `SKILLS`; `SUMMARY`, `PROJECTS`, `CERTIFICATIONS`, `LANGUAGES`, `AWARDS_ACTIVITIES`, `REFERENCES` -> `OTHER`. `PERSONAL_DETAILS` and `REFERENCES` are passed to the anonymizer as hints (whole-section protected fields, referees -> `[PERSON]`). The internal kind type and the full heading lists are owned by section 8. | FR-01.3 needs exactly five buckets, the anonymizer benefits from finer ones. | FR-01.3 | 8 |
 | DEC-PRIV-NO-RAW (new) | Uploaded files, raw extracted text, document metadata and upload file names are never persisted or returned; uploads live in memory (or, for the DOCX/ODT zip pre-guard, a temporary file) only during UC-01 and are deleted in a `finally` block; file name and metadata are used only in memory as anonymization seeds (DEC-ANON-ENSEMBLE); candidates are identified only by `APP-xxxxxx`. A failure in stage 1-2 therefore requires a re-upload (`ERR-REUPLOAD-REQUIRED`, HTTP 409). | FR-01.5, NFR-06; file names and metadata often contain the candidate's name. | UC-02 1a ("UC-01 is performed first"; 1.8 row 28) | 9, 13, 14, 16.0 (R-FE-6) |
 | DEC-IDS (new) | IDs: `PostingId(long)`, `ApplicationId(long)` (DB sequence; display form `"APP-"` + 6 digits, e.g. `APP-000042`, produced by the backend only), `RunId(long)`, `JobId(UUID)`. Ranking ties are broken by ascending `ApplicationId.value`. | Neutral identifiers (no names); deterministic ranking (UC-03 step 1). | UC-03 step 1 ("ranked by application ID") | 5, 15 |
 | DEC-API-ERRORS (new) | Errors are RFC 9457 `application/problem+json` with `type`, `title`, `status`, `detail`, `errorCode` (`ERR-...`) and `fieldErrors`; pattern code produces error codes only and the API edge renders the user-facing text "cause and next step" (DEC-PAT-36, NFR-01). | One error vocabulary from domain to UI; no CV text in messages (J-9). | NFR-01 ("error messages state the cause and the next step") | 15 |
 | DEC-UI-SCREENS (new) | Five recruiter screens (Postings, Upload, Ranking, Posting settings, Candidate explanation) plus the token screen `/login`; posting settings is a sub-route of a posting. UI language English. | The page list of 0.12.13 has five pages; the earlier scope wording "four pages" counted settings as part of the posting. | earlier scope wording ("four pages"; 1.8 row 30) | 16 |
-| DEC-DATA (new; rewritten, owner 2026-10-13) | Test data: 20 fictional CVs of 20 different fictional people, generated in the repository by the team's AI coding agents (Claude Code, Codex) with the agent-runnable recipe of `tools/cv-corpus/` (18.10): `data/samples/CV01`..`CV20` with the extension of their format (6 PDF with a text layer, 5 image-only PDF, 5 DOCX, 4 ODT; all 20 in English (DEC-ENGLISH-ONLY); 7 single-column and 13 two-column variants; 11 with a synthetic flat-colour avatar, never a realistic face; 6 with personal data in the page header); fictional names, RFC 2606 example domains, obviously synthetic phone numbers, checksum-invalid national ID numbers except the published test value `10000000146` on at most two CVs; ground-truth manifest `data/samples/manifest.json` generated from the content files (PII values and variants for SC-2, canonical skills and aliases for SC-3, expected sections, OCR expectations); extra fixtures `gate/` (clean low-resolution or small-font exports for the OCR gate), `negative/` (rejected types; the zip bomb is generated at test time, never committed), `adversarial/` (the prompt-injection CV and a Word-authored text-box DOCX with its licence note), optional `realworld/`; 5 postings P01..P05 (all in English); SC-7 labels on 2 postings x 5 CVs. No physical scans and no scan simulation of any kind; generated files are committed, regeneration need not be byte-identical. The former Java `SampleDataGenerator` is removed. | Owner decision 2026-10-13; synthetic only (constraint 'Data', 0.12.8: "no real personal data"); every format and the hard layouts are covered reproducibly; image-only PDFs cover the OCR path without scans; measurable SC-2, SC-3, SC-7. | earlier sample-data plan ("printed and scanned"), SC-2, SC-3, the baseline sample-data tasks (1.8 row 49) | 18 (body 18.10), 2 |
+| DEC-DATA (new; rewritten, owner 2026-10-13) | Test data: 20 fictional CVs of 20 different fictional people, generated in the repository by the team with the recipe of `tools/cv-corpus/` (18.10): `data/samples/CV01`..`CV20` with the extension of their format (6 PDF with a text layer, 5 image-only PDF, 5 DOCX, 4 ODT; all 20 in English (DEC-ENGLISH-ONLY); 7 single-column and 13 two-column variants; 11 with a synthetic flat-colour avatar, never a realistic face; 6 with personal data in the page header); fictional names, RFC 2606 example domains, obviously synthetic phone numbers, checksum-invalid national ID numbers except the published test value `10000000146` on at most two CVs; ground-truth manifest `data/samples/manifest.json` generated from the content files (PII values and variants for SC-2, canonical skills and aliases for SC-3, expected sections, OCR expectations); extra fixtures `gate/` (clean low-resolution or small-font exports for the OCR gate), `negative/` (rejected types; the zip bomb is generated at test time, never committed), `adversarial/` (the prompt-injection CV and a Word-authored text-box DOCX with its licence note), optional `realworld/`; 5 postings P01..P05 (all in English); SC-7 labels on 2 postings x 5 CVs. No physical scans and no scan simulation of any kind; generated files are committed, regeneration need not be byte-identical. The former Java `SampleDataGenerator` is removed. | Owner decision 2026-10-13; synthetic only (constraint 'Data', 0.12.8: "no real personal data"); every format and the hard layouts are covered reproducibly; image-only PDFs cover the OCR path without scans; measurable SC-2, SC-3, SC-7. | earlier sample-data plan ("printed and scanned"), SC-2, SC-3, the baseline sample-data tasks (1.8 row 49) | 18 (body 18.10), 2 |
 | DEC-TEST-STRATEGY (new) | Acceptance evidence is end-to-end: `@SpringBootTest` (RANDOM_PORT, profile `test`) + Playwright for Java UI tests + WireMock fake Claude behind the real `ClaudeLlmAdapter` for AT-01..AT-10 and the alternative flows. Besides E2E, only pattern-demonstration tests exist (DEC-TEST-16): the L3 classes of 18.7 (JUnit Jupiter 6 + AssertJ in `ecsp-domain`, `ecsp-application` and `ecsp-infrastructure`), `NegativeCompileTest` and the ArchUnit suite, each naming the pattern it demonstrates; no front-end unit tests; hand-written fakes only (Mockito is not declared, DEC-BUILD-09); JaCoCo LINE coverage >= 70 % over the SC-9 core packages `pipeline`, `scoring`, `history` as one bundle and >= 50 % per package, measured on the merged execution data of all modules in `ecsp-coverage` (DEC-BUILD-01, DEC-BUILD-08). Tests never call a real LLM. | Owner decision OQ-05 (E2E for behaviour, demonstration tests for every pattern and nothing else); SC-9 coverage requirement; PO-5. | earlier scope and test tooling ("unit, integration and acceptance tests, JUnit 5, LLM stubbed"; 1.8 row 32) | 18 |
 | DEC-TX (new) | Transactions are opened by the application layer through `port.TransactionRunner` (`<T> T inTransaction(Supplier<T>)`, `readOnly(..)`), implemented by `infrastructure.tx.SpringTransactionRunner`; one transaction per application item in a job, so a crash never leaves a partial score. No `@Transactional` in pattern or application code. | NFR-05 with the raw-Java rule (directive 4). | ARC-02 ("manages transactions"), NFR-05 | 13, 14 |
 | DEC-LLM-PROVIDER2 (new; superseded) | **Superseded on 2026-10-13 by DEC-LLM-MODEL (OD-7): no second LLM provider is designed or built, and the Jev decision model is not used.** The former stretch design (an OpenAI adapter and factory as a third provider family, stretch item SB-1, OQ-33) and the Jev extension point (SB-7, OQ-36) are withdrawn; the IDs stay retired. | One model only (OD-7). | stretch scope (1.5), earlier PAT-07 sketch ("Stretch goal: OpenAiLlmAdapter") (1.8 row 42) | - |
@@ -1266,7 +1284,7 @@ Added by this spec (consequences of FR-01.5, FR-04.5 and the owner directives):
 | DEC-INPUT-FORMATS (owner 2026-10-13) | Supported uploads are exactly **PDF** (with or without a usable text layer), **DOCX** and **ODT**. Everything else is rejected with `ERR-UPLOAD-UNSUPPORTED-TYPE`, whose message names PDF, DOCX and ODT: TXT, PNG/JPEG and every other image, RTF, HTML, legacy `.doc` and any OLE2/CFB file (magic `D0 CF 11 E0 A1 B1 1A E1`, which also covers every password-protected DOCX), macro-enabled `.docm` (macro content type or a `word/vbaProject.bin` part), templates `.dotx`/`.ott`, encrypted ODT (`manifest:encryption-data`) and any package whose XML parts contain `<!DOCTYPE` or `<!ENTITY`. Detection by content in raw Java (`application.intake.FileTypeDetector`): PDF = `%PDF-` within the first 1,024 bytes; ZIP magic `50 4B 03 04`, then ODT = first entry `mimetype`, STORED, content exactly `application/vnd.oasis.opendocument.text`, DOCX = `[Content_Types].xml` with the main-part override `application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml`; extension and client content type only shape the error message. Zip pre-guard before any parser sees a DOCX/ODT (temporary copy, `java.util.zip.ZipFile`): at most 1,000 entries, 50 MB inflated per XML entry and 200 MB in total, counted while actually inflating (declared sizes are attacker-controlled), wall-clock bound = the extraction timeout. DOCX/ODT text by Apache Tika 4.1.0, right-sized (`tika-core`, `tika-parser-microsoft-module`, `tika-parser-miscoffice-module`; `OOXMLParser` / `OpenDocumentParser` instantiated directly, never `AutoDetectParser`, no standard parser package, no Tika OCR module) behind the Adapter `infrastructure.text.TikaOfficeTextExtractor` of the existing `TextExtractor` port; body text in document order incl. headers, footers and text boxes once; embedded images are never decoded; document metadata is never forwarded to the LLM but is harvested as an anonymization seed. An image-only DOCX/ODT (fewer than 40 letters, media present) is rejected with `ERR-NO-TEXT` ("contains no extractable text; export it as PDF"). `DocumentKind` = `{PDF, DOCX, ODT}`. PDFBox keeps content-stream order (`setSortByPosition(false)`). | Owner decision 2026-10-13. Tika returns text boxes (which hold the skills of sidebar layouts) and headers (which hold contact data) once; Apache POI's `XWPFWordExtractor` alone was rejected because it drops DrawingML text boxes. OCR stays scoped to PDF. | FR-01.1, KF-1, F2, constraint 'Input', UC-01 preconditions and step 5, FR-01.2, AT-02 (1.8 row 48) | 8 (body 8.0), 2, 3, 15, 16 |
 | DEC-ANON-ENSEMBLE (owner 2026-10-13; decided by the owner 2026-10-14, OQ-75, with one English NER model) | Stage 2 keeps the rule Composite (PAT-15), `PrivacyGate`, the NEEDS_REVIEW flow and typed redaction and adds a local detector ensemble behind the raw-Java Strategy interface `anonymization.PiiDetector`: (0) normalization with an offset map and a case- and accent-folded view for matching only; (1) rule detectors (`RuleTreeDetector` over the existing tree: e-mail, phone, URL and social handles incl. hyperlink targets, birth dates with context, US Social Security and UK National Insurance numbers, IBAN, UK postcodes and US ZIP codes, gendered titles and pronouns, marital-status and nationality keywords, contact-block removal); (2) seed harvesting (`SeedHarvester`: e-mail local parts, URL slugs, the upload file name, document metadata, the header zone before the first section heading; metadata is harvested, never forwarded); (3) local NER on the whole text with one English model, `dslim/distilbert-NER` (Apache-2.0, about 261 MB), fp32 ONNX, run by Apache OpenNLP `NameFinderDL` 2.5.12 on ONNX Runtime 1.29.0 (Adapter `OnnxNerDetector`), `PER` spans only, sentence chunks with overlap, no int8 quantization; the model files are not committed: `scripts/fetch-models` downloads pinned files with SHA-256 into the git-ignored `models/` directory and startup verifies the checksums; (4) gazetteer detector (`GazetteerDetector`, committed CC0 / public-domain English name lists; marks only in the header zone or next to a seed or NER name); (5) merge = union with the widest extent, provenance (detector, score) kept per span for the review UI and audit; (6) known-value propagation to a fixed point (Decorator `PropagatingPiiDetector`); (7) independent gate re-scan in `PrivacyGate`: strict rules again, every known-value variant, NER again at a lower person threshold (0.3 instead of 0.5), a capitalized-bigram heuristic outside a skills and organization allowlist; outcomes PASS, NEEDS_REVIEW (low-confidence hits, NER-only names no deterministic detector supports, no name found in the header zone, any detector unavailable, OCR-origin pages), BLOCK (a known value survives); (8) optional, default off: a local small-model second opinion (Ollama, stretch SB-8) may only add review flags. A missing model, a checksum mismatch or an unloadable native runtime makes the NER detector the Null Object `UnavailableDetector`; the pipeline continues and every document is forced to NEEDS_REVIEW with a visible banner (never a silent PASS). The type-level rule that only the gate can build sanitized text stays. Measurement spike of 9.22.13. | Person names are the weakest category of a rules-only anonymizer; independent local detectors united and propagated remove a name everywhere once any detector finds it, nothing leaves the process (privacy), and every uncertainty goes to a human. | DEC-ANON-ENGINE ("no ML model"), 1.6 item 1, KF-2, FR-01.4 (1.8 row 53) | 9 (body 9.0), 2, 3, 17, 18 |
 | DEC-SECRETS-APIKEY (owner 2026-10-13, OD-8) | The Anthropic API key lives only in the file `.apikey` in the repository root: exactly one line, the key. The application reads it only from this file through `infrastructure.llm.ApiKeyFile` (key `ecsp.llm.api-key-file`, default `.apikey`, resolved against the working directory, which is the repository root in the dev container): first line, UTF-8 BOM stripped, whitespace incl. a trailing `\r` trimmed, held in the opaque value `ApiKey` (`char[]`, `toString()` = `***`). A missing or empty file is reported as `ERR-LLM-KEY-MISSING` ("the API key file .apikey is missing or empty") only when a real Claude call is attempted; the `dev` and `test` profiles never need a real key. No environment variable (the former `ANTHROPIC_API_KEY` path is removed), YAML value, Docker build argument, `containerEnv` or image layer carries the key. `.apikey` is listed in `.gitignore` and excluded from the dev image (`Dockerfile.dockerignore` = `*`); the git pre-commit hook refuses a commit when `git ls-files --error-unmatch .apikey` succeeds or a staged file matches `sk-ant-[A-Za-z0-9_-]{20,}` (17.7.2). The key leaves the process only in the `x-api-key` header of requests to the Anthropic host and never appears in logs, errors, problem details, test output, Playwright traces, screenshots or HAR files, the request log, exports or images. No real key exists in GitHub (OQ-65 decided (b)): real-LLM runs (L7 smoke, `EvalRunner`) happen only on developer machines. | OD-8; one git-ignored file works identically on every OS and in the dev container; environment variables leak into child processes, agent sessions and container inspection. | constraint 'LLM usage' and NFR-06 ("API keys are read from environment variables") (1.8 row 51) | 17 (body 17.0), 10, 2.10 |
-| DEC-DEVENV (owner 2026-10-13; decided by the owner 2026-10-14, OQ-76) | One Compose-based dev container (`.devcontainer/`) for every developer on Ubuntu, macOS and Windows (WSL 2): everything builds, runs and tests inside it, and the application runs there too (17.6). Base `eclipse-temurin:21.0.12.1_1-jdk-noble` (Ubuntu 24.04, Temurin of DEC-STACK), apt Tesseract 5.3.4 with `eng` and `osd` from the Ubuntu packages, Node 24.21.0 (SHA-256 checked), the Playwright 1.63.0 system libraries, Claude Code (dev container feature) and optionally Codex CLI, non-root user `ubuntu`, named volumes for caches, ports bound to `127.0.0.1`; the build context is `.devcontainer/` only and `Dockerfile.dockerignore` is `*`, so no repository file (in particular `.apikey`) can enter an image layer. From the host, commands are prefixed with `scripts/dev`; `scripts/fetch-models` runs once after the container is created. There is no CI and no runtime image (OD-10, DEC-OPS-10, DEC-OPS-11). There is no supported toolchain outside the container (17.5.7). Build view 2.9.3; files, per-OS setup and day-1 checks 17.5. | One identical toolchain everywhere (Tesseract version, locale, line endings, case-sensitive file system, Playwright libraries); the AI agents run where the build runs; Docker serves only this purpose. | earlier technology plan (per-machine installation), NFR-03 (portability of the product is unchanged) (1.8 row 52) | 2 and 17 (bodies 2.0, 17.0), 19 |
+| DEC-DEVENV (owner 2026-10-13; decided by the owner 2026-10-14, OQ-76) | One Compose-based dev container (`.devcontainer/`) for every developer on Ubuntu, macOS and Windows (WSL 2): everything builds, runs and tests inside it, and the application runs there too (17.6). Base `eclipse-temurin:21.0.12.1_1-jdk-resolute` (Ubuntu 26.04, Temurin of DEC-STACK; the noble base was left on 2026-11-22 after D1/S-BLD-17 failed, see 17.5.8), apt Tesseract 5.5.0 (Leptonica 1.86) with `eng` and `osd` from the Ubuntu packages, Node 24.21.0 (SHA-256 checked), the Playwright 1.63.0 system libraries, Claude Code (dev container feature) and optionally Codex CLI, non-root user `ubuntu`, named volumes for caches, ports bound to `127.0.0.1`; the build context is `.devcontainer/` only and `Dockerfile.dockerignore` is `*`, so no repository file (in particular `.apikey`) can enter an image layer. From the host, commands are prefixed with `scripts/dev`; `scripts/fetch-models` runs once after the container is created. There is no CI and no runtime image (OD-10, DEC-OPS-10, DEC-OPS-11). There is no supported toolchain outside the container (17.5.7). Build view 2.9.3; files, per-OS setup and day-1 checks 17.5. | One identical toolchain everywhere (Tesseract version, locale, line endings, case-sensitive file system, Playwright libraries); the AI agents run where the build runs; Docker serves only this purpose. | earlier technology plan (per-machine installation), NFR-03 (portability of the product is unchanged) (1.8 row 52) | 2 and 17 (bodies 2.0, 17.0), 19 |
 | DEC-AGENT-FILES (owner 2026-10-13) | `AGENTS.md` and `CLAUDE.md` exist in the repository root with byte-identical content (exact text in 2.10.3): the owner's two rules (never modify the two files unless the user explicitly asks; `.apikey` is never tracked and never leaked, checked before every commit) plus the specification's "Development environment" block (commands run inside the dev container or through `scripts/dev`; never read, print, copy or log `.apikey`; read `docs/bil482-spec.md` before writing code and follow its LLM efficiency rules). The git pre-commit hook refuses a commit when the two staged files differ (17.7.2). | Both AI coding agents of the team (Claude Code reads `CLAUDE.md`, Codex reads `AGENTS.md`) receive the same rules; identical files cannot drift. | - | 2 (body 2.0), 17 |
 | DEC-ENGLISH-ONLY (owner 2026-10-14) | Everything is English (OD-9): CVs, the UI (one `en.json` resource; the Turkish UI stretch goal SB-2 is removed), every LLM message (prompts, outputs, `OUTPUT_LANGUAGE`), the OCR language (`eng`; no `tur` traineddata) and the anonymization (one English NER model `NER`; English rules, titles, pronouns, labels, US/UK phone, address and ID formats; English gazetteers and heading dictionary). Removed: language detection, `CvLanguage`, the `cv_language` column and every `cvLanguage` field, the per-line language vote and language-gated rule groups, the Turkish NER model and sentence model, Turkish rules (`tckn`, `id-11-digits`, Turkish phones, addresses, titles, birth-year phrases), Turkish dictionaries and the Turkish sample data. The JVM test execution under the `tr-TR` default locale (DEC-BUILD-06) stays: it checks that code never depends on the default locale. Owner, 2026-11-06: every CV created or used for the project is English, always, including tests, fixtures, demos, evaluations and manual tries. | One language everywhere removes a whole class of rules, models and test data; the course demo needs no second language. | earlier design "CVs in Turkish and English", "Turkish UI stretch" (1.8 row 54) | 8, 9, 11, 16, 18 (bodies 8.12, 9.1 DEC-ANON-26) |
 
@@ -1370,7 +1388,7 @@ Source: section 2.0 (authoritative). One line each:
 | DEC-BUILD-03 | Global bans in every module: Lombok, MapStruct, Anthropic Java SDK, OkHttp, JUnit 4 / Vintage, second SLF4J providers, `slf4j-jdk-platform-logging`, `spring-boot-jackson2`. | - | 2 |
 | DEC-BUILD-04 | `--release 21`, `-Xlint:all,-serial`, `-Xdoclint:all,-missing`, warnings fail the build everywhere (`failOnWarning`); infrastructure and app also disable lint `processing`, `path` and `classfile`; local escape `-Decsp.failOnWarning=false`, never in the merge gate. | - | 2 |
 | DEC-BUILD-05 | No `module-info.java`; everything on the class path (unnamed module). | - | 2 |
-| DEC-BUILD-06 | Surefire only (no Failsafe), one forked JVM per module; executions `default-test` (en-US) and `tr-locale` (tr-TR, tag `locale-sensitive`); test JVMs headless, UTF-8, UTC. | earlier test tooling | 2, 18 |
+| DEC-BUILD-06 | Surefire only (no Failsafe), one forked JVM per module; executions `default-test` (en-US) and `tr-locale` (tr-TR, tag `locale-sensitive`, never an `e2e` class); test JVMs headless, UTF-8, UTC. | earlier test tooling | 2, 18 |
 | DEC-BUILD-07 | JUnit tags `e2e`, `locale-sensitive`, `live-llm`; untagged tests always run. | - | 2, 18 |
 | DEC-BUILD-08 | JaCoCo instruments only `tr.edu.etu.singleton.ecsp.*`; gate LINE >= 0.70 over `pipeline`, `scoring`, `history` (bundle) and >= 0.50 per package on merged data; fail-closed when data is missing. | SC-9, NFR-07 | 2, 18 |
 | DEC-BUILD-09 | Mockito is not declared and no Mockito agent is configured (present only transitively through `spring-boot-starter-test`, unused). | earlier test tooling (Mockito for LLM stubbing; 1.8 row 32) | 2, 18 |
@@ -1650,7 +1668,7 @@ Every place where this specification knowingly refines an earlier design stateme
 | 3 | "React 18 + TypeScript + Vite" (earlier technology plan) | React 19.3.0, TypeScript 7.0.2 (fallback 6.0.3), Vite 8.3.1 | Required by Mantine 9 and React Router 8; still presentation only | DEC-STACK |
 | 4 | "Jackson" for API, LLM payloads, schema validation, exports (earlier technology plan) | Jackson 3.1.5 (`tools.jackson`) only in `infrastructure` and `api`; never in domain or application; exports are plain string building in `application.export` | Boot 4 default; raw-Java rule (directive 4) | DEC-STACK, DEC-PAT-07 |
 | 5 | "Temperature 0" and "same inputs always yield the same score and justification" (constraint 'LLM usage', 0.12.8; FR-02.3, NFR-04, AD-5, R-1, SC-6) | No sampling parameter is sent; reproducibility is best-effort and comes from the response cache; AT-06 / SC-6 are verified on cache hits; FR-02.3 is satisfied with "versioned prompt template + JSON output schema + gateway" | Claude 5.5 models answer HTTP 400 to `temperature`; owner directive 6 | DEC-LLM-TEMP |
-| 6 | OCR confidence threshold "e.g. 60 %" (UC-01 5a) | 80, plus at least 50 words per OCR page; fewer than 40 letters overall -> `REJECTED_UNPARSEABLE` | Calibrated on the clean low-resolution gate fixtures of `data/samples/gate/` (a 72 DPI page with 7 pt text: mean confidence about 43, flagged; with 10 pt text: about 86, passes) | DEC-OCR-GATE |
+| 6 | OCR confidence threshold "e.g. 60 %" (UC-01 5a) | 80, plus at least 50 words per OCR page; fewer than 40 letters overall -> `REJECTED_UNPARSEABLE` | Calibrated on the clean low-resolution gate fixtures of `data/samples/gate/` (a 72 DPI page with 7 pt text: mean confidence about 70, flagged; with 10 pt text: about 90, passes; Tesseract 5.5.0) | DEC-OCR-GATE |
 | 7 | Image preprocessing "grayscale, binarization" (earlier OCR design) | Render the PDF page GRAY at 300 DPI, deskew; no Java binarization | Tesseract's internal thresholding is better than a naive Java one | DEC-OCR-ENGINE |
 | 8 | `TesseractOcrAdapter implements TextExtractor`; images go directly to Tesseract (earlier PAT-07 sketch and OCR design) | `TesseractOcrAdapter implements port.OcrEngine` (page level); `PdfBoxTextExtractor` runs the page Chain of Responsibility, whose OCR handler calls the `GuardedOcrEngine` Proxy; there are no image uploads (row 48) | OCR is a page-level service of the PDF extractor | DEC-PAT-23, DEC-PAT-04, DEC-PAT-29 |
 | 9 | `ProfileMemento` as a class constructed with `new ProfileMemento(before, id, anonymizedCv, ...)` and `ProfileMemento.redacted(..)`, "opaque to everyone except the builder" (earlier PAT-04 sketch) | `ProfileMemento` is the **narrow interface** (`before()`, `applicationId()`, `isRedacted()`, `createdAt()`, `redactedSummary()`); the **wide** state lives in private nested records of `CandidateProfileBuilder` (`Snapshot`, `RedactedSnapshot`); the one guarded opening for persistence is `CandidateProfileBuilder.MementoCodec` exchanging `MementoState`; the Originator computes each `StageChange` | A public Java record cannot be opaque; the narrow/wide interface is GoF's own Memento implementation advice; persistence needs one explicit opening | DEC-PAT-17, DEC-PAT-18 |
@@ -1693,7 +1711,7 @@ Every place where this specification knowingly refines an earlier design stateme
 | 46 | "the application is flagged for re-screening" (UC-04 3a) | Computed `ExplanationReport.rescreeningRecommended()` plus one `WARNING` log event per gap; nothing is persisted; the remedy is the re-upload the gap alert names (7.5.3, 7 open question 2, default (a)) | No extra write inside a read-only explanation | DEC-MEM-09 |
 | 47 | "Team-defined pattern Audited Step (PAT-09)" as the team's one own pattern, refined in week 9 (D-8, constraint 'Course constraints' of 0.12.8) | Three team-defined patterns of equal standing: PAT-09 Audited Step v2, PAT-20 Verified Oracle and PAT-21 Sanitized Channel; all three are refined with implementation evidence and the final report presents them equally | Owner decision OQ-03 (c); each passes the admission rule for team-defined patterns of 4.24 on its own | DEC-PAT-48 |
 | 48 | "PDF, PNG/JPG and TXT" uploads (FR-01.1, KF-1, constraint 'Input', UC-01 preconditions), "directly from the PDF text layer or TXT file; if the file is an image ... OCR" (UC-01 step 5, FR-01.2, F2), "Upload a scanned PDF and a JPG CV" (AT-02), "scanned PDF" wording | Supported uploads are exactly PDF (with or without a usable text layer), DOCX and ODT; TXT and image uploads (and legacy, protected, macro-enabled, template or encrypted Office files) are rejected with `ERR-UPLOAD-UNSUPPORTED-TYPE`; detection by content; DOCX/ODT bodies are read by Apache Tika behind `TikaOfficeTextExtractor` after a zip pre-guard; OCR (`eng`) only for PDF pages without a usable text layer; an image-only DOCX/ODT is rejected with `ERR-NO-TEXT`; "scanned PDF" is now "image-only PDF"; AT-02 reads "upload an image-only PDF CV; OCR is applied, low confidence is flagged" | Owner decision 2026-10-13: the formats recruiters actually receive; OCR stays scoped to PDF | DEC-INPUT-FORMATS |
-| 49 | "20 sample CVs (15 text-based, 5 scanned)" (SC-2), "for the 5 scanned CVs ... the text-based version of the same CV" (SC-3), "printed and scanned" sample CVs (earlier sample-data plan) | 20 fictional CVs of 20 different fictional people generated by the team's AI coding agents (6 PDF with a text layer, 5 image-only PDF, 5 DOCX, 4 ODT); no scans and no scan simulation; SC-3 = skill recall of the image-only PDFs CV07..CV11 against the manifest's ground-truth skills (micro recall >= 0.85, no CV below 0.70; CV01..CV06 reported as the noise floor); SC-2 checks every manifest PII value and variant in every captured LLM request of the 20 CVs and the adversarial set | Owner decision 2026-10-13: reproducible, synthetic, every format and layout covered; image-only PDFs replace scanned twins | DEC-DATA |
+| 49 | "20 sample CVs (15 text-based, 5 scanned)" (SC-2), "for the 5 scanned CVs ... the text-based version of the same CV" (SC-3), "printed and scanned" sample CVs (earlier sample-data plan) | 20 fictional CVs of 20 different fictional people generated by the team (6 PDF with a text layer, 5 image-only PDF, 5 DOCX, 4 ODT); no scans and no scan simulation; SC-3 = skill recall of the image-only PDFs CV07..CV11 against the manifest's ground-truth skills (micro recall >= 0.85, no CV below 0.70; CV01..CV06 reported as the noise floor); SC-2 checks every manifest PII value and variant in every captured LLM request of the 20 CVs and the adversarial set | Owner decision 2026-10-13: reproducible, synthetic, every format and layout covered; image-only PDFs replace scanned twins | DEC-DATA |
 | 50 | "Switch LLM provider/model by configuration" (KF-8), "choose the LLM model by configuration" (F10), "The LLM model can be changed by configuration" (NFR-03), the earlier stretch provider and quality overlay; prompt caching "not a design driver" and "no Batch API" (earlier versions of DEC-LLM-PROMPT-CACHE and 1.6 item 11) | Every LLM call uses `claude-haiku-5-5` with effort `high` (no second provider, no overlay, no model selection in configuration, UI or what-if); configuration selects only the provider family (`anthropic` or the offline `fake`); efficient API use is normative (prompt caching of a stable prefix, no second call for the same input incl. duplicate-upload detection, minimal context, sized `max_tokens`, Message Batches for the offline `EvalRunner`) | Owner directive OD-7; each developer's key can call only this model | DEC-LLM-MODEL, DEC-LLM-EFFORT, DEC-LLM-EFFICIENCY |
 | 51 | "API keys are supplied via environment variables, never committed" (constraint 'LLM usage'), "API keys are read from environment variables" (NFR-06) | The Anthropic API key is read only from the git-ignored file `.apikey` (one line) by `ApiKeyFile`; never an environment variable, configuration value, build argument or image layer; the git pre-commit hook checks that it is never tracked; the other two secrets keep environment variables | Owner directive OD-8; environment variables leak into child processes and agent sessions | DEC-SECRETS-APIKEY, DEC-OPS-04 |
 | 52 | Development setup per machine: JDK, Maven, Node and Tesseract installed natively per OS (three different Tesseract versions on Ubuntu, macOS and Windows) | One Compose-based dev container on every OS (Tesseract 5.3.4 from the Ubuntu 24.04 packages); host commands go through `scripts/dev`; AI agents run in the container; `AGENTS.md` / `CLAUDE.md` carry the agent rules; the built JAR stays portable (NFR-03), see row 55 | Identical toolchain and OCR engine everywhere | DEC-DEVENV, DEC-AGENT-FILES |
@@ -1749,7 +1767,7 @@ Project budget (owner budget 200 USD; spend controls DEC-OPS-13). Each developer
 | Development and testing against the real API (developer machines; the `dev` profile is offline by default) | about 1,000 screenings, high output, no cache reads assumed | about 6.6 |
 | Real-LLM smoke runs (L7), user test (SC-8) and demo | about 300 screenings, same assumptions | about 2.0 |
 | `EvalRunner` live runs through the Message Batches API: SC-3 (CV07..CV11 plus the control CV01..CV06) and SC-7 (2 postings x 5 CVs), 3 runs each | 63 evaluated applications at the batch price | about 0.2 |
-| Test CV generation (DEC-DATA) | done by the AI coding agents under each developer's own agent login, never with `.apikey` | 0 on the ECSP keys |
+| Test CV generation (DEC-DATA) | done with the recipe of `tools/cv-corpus/`, never with `.apikey` | 0 on the ECSP keys |
 | Automated tests (merge gate) | never call a real LLM (WireMock); no LLM secret in GitHub and no CI (DEC-OPS-11, OQ-65 decided (b)) | 0 |
 | **Planning total (upper bound)** | | **about 9 (< 10)**, far inside the 50 USD monthly Console limit and the 200 USD owner budget |
 
@@ -1789,8 +1807,8 @@ Not repeated here (cross-references): configuration files, profiles, secrets (in
 | DEC-BUILD-03 | Global bans in every module: Lombok, MapStruct, the Anthropic Java SDK, OkHttp, JUnit 4 and JUnit Vintage, second SLF4J providers (`slf4j-simple`, `log4j-slf4j*-impl`), `slf4j-jdk-platform-logging`, `spring-boot-jackson2`. | Owner directive 4 and DEC-LLM-SDK (no SDK, no hidden retries); DEC-OPS-08 (System.Logger routing); a second SLF4J provider breaks Logback startup. |
 | DEC-BUILD-04 | Compiler: `--release 21`; lint `-Xlint:all,-serial` (house rule J-14, 4.2) plus `-Xdoclint:all,-missing`; **warnings fail the build on every machine** (`failOnWarning`). `ecsp-infrastructure` and `ecsp-app` additionally disable the lint categories `processing`, `path` and `classfile`, which report properties of third-party jars (annotation processors, manifest `Class-Path` entries, annotations referencing classes absent from the class path), not of ECSP code. Local escape hatch `-Decsp.failOnWarning=false` (never used in the merge gate, 17.7.3). | Owner rule "lint failures are fixed, not tolerated"; doclint keeps the Javadoc role lines `/** Pattern: X (Role) - PAT-nn */` well-formed. One rule everywhere avoids "green on one machine, red on another". |
 | DEC-BUILD-05 | **No `module-info.java`** in any module; everything runs on the class path (unnamed module). | Spring Boot fat JAR plus reflection-heavy libraries; DEC-PAT-11 already relies on the unnamed-module rule that permitted subclasses of a sealed class share its package. |
-| DEC-BUILD-06 | Surefire only (Boot-managed 3.5.6), no Failsafe. One forked JVM per module. Two executions in every module: `default-test` (locale en-US) and `tr-locale` (locale tr-TR, tag `locale-sensitive` only, separate report directory). All test JVMs run headless, UTF-8, UTC. | One JaCoCo agent per module and no repackage trap; the tr-TR execution catches Turkish dotless-i defects; DEC-PAT-35 headless JVM. |
-| DEC-BUILD-07 | JUnit tag taxonomy used for selection: `e2e` (every test class that starts the Spring application, with or without a browser), `locale-sensitive` (also runs under tr-TR), `live-llm` (real Anthropic API; developer machines only, with the developer's own `.apikey`; OQ-65 decided (b)). Untagged tests (the pattern-demonstration tests of `ecsp-domain`, `ecsp-application` and `ecsp-infrastructure`, `NegativeCompileTest`, ArchUnit) always run. Section 18 assigns the tags to concrete classes. | One vocabulary for the build switches of 2.9 and the merge gate of 17.7.3. |
+| DEC-BUILD-06 | Surefire only (Boot-managed 3.5.6), no Failsafe. One forked JVM per module. Two executions in every module: `default-test` (locale en-US) and `tr-locale` (locale tr-TR, tag expression `locale-sensitive & !e2e`, separate report directory). All test JVMs run headless, UTF-8, UTC. | One JaCoCo agent per module and no repackage trap; the tr-TR execution catches Turkish dotless-i defects in our own text code (the anonymization rules and their case folding); DEC-PAT-35 headless JVM. It runs no `e2e` class, because Playwright for Java (1.63.0) lower-cases its protocol enums and header names with the JVM default locale: under tr-TR `ColorScheme.LIGHT` is sent as `lıght` and the browser context cannot even be created, so no browser or `APIRequestContext` test could pass whatever the application does. The CVs and the UI are English either way (DEC-ENGLISH-ONLY); the run is about the machine's locale, not the text's language. |
+| DEC-BUILD-07 | JUnit tag taxonomy used for selection: `e2e` (every test class that starts the Spring application, with or without a browser), `locale-sensitive` (also runs under tr-TR; pattern-demonstration classes only, never on an `e2e` class, DEC-BUILD-06), `live-llm` (real Anthropic API; developer machines only, with the developer's own `.apikey`; OQ-65 decided (b)). Untagged tests (the pattern-demonstration tests of `ecsp-domain`, `ecsp-application` and `ecsp-infrastructure`, `NegativeCompileTest`, ArchUnit) always run. Section 18 assigns the tags to concrete classes. | One vocabulary for the build switches of 2.9 and the merge gate of 17.7.3. |
 | DEC-BUILD-08 | Coverage: the JaCoCo agent is attached in every module but instruments only `tr.edu.etu.singleton.ecsp.*`; `ecsp-coverage` merges `jacoco.exec` of all four code modules (pattern-demonstration tests of `ecsp-domain`, `ecsp-application`, `ecsp-infrastructure` + E2E of `ecsp-app`), and gates LINE coverage >= 0.70 over the SC-9 core packages `pipeline`, `scoring`, `history` (bundle) and >= 0.50 per package. The gate is fail-closed: a missing merged data file fails the build. | SC-9 names exactly "pipeline, scoring, history"; the core classes live in `ecsp-domain` while the tests that execute them run in several modules, so only the merged data measures them. |
 | DEC-BUILD-09 | Mockito is **not declared** and no Mockito agent is configured. It is present transitively in `ecsp-app` through `spring-boot-starter-test`, but no test uses it (hand-written fakes, DEC-TEST-STRATEGY). | Simplest configuration that stays correct; a test that later needs Mockito adds the agent snippet of 2.7.5 in the same pull request. |
 | DEC-BUILD-10 | The negative compile checks of section 3.6.1 and sections 4.x are **neither a separate Maven module nor a separate build step**: fixtures live in `ecsp-domain/src/test/compile-fail/` (cases NC-00..NC-08, 2.7.4) and are compiled in-process by the JUnit test `NegativeCompileTest` through `javax.tools.JavaCompiler` against `ecsp-domain/target/classes`. This supersedes the wording "a module `backend/compile-fail-fixtures` compiled by a separate step" of sections 3.6.1 and 4 (2.14). | Every fixture targets `ecsp-domain` types only; a fixture directory run by `./mvnw verify` gives the same evidence on every machine without a sixth reactor entry or an extra step. Requires a JDK (not a JRE) for `mvn test`, which the dev container has. |
@@ -1802,7 +1820,7 @@ Not repeated here (cross-references): configuration files, profiles, secrets (in
 | DEC-BUILD-16 | `ecsp-infrastructure` depends on `ecsp-domain` **and** `ecsp-application` (3.2: infrastructure implements domain and application ports). The dependency exists for exactly one application-owned port and the types it mentions (DEC-ARC-03, section 3.3.1): `application.job.JobRepository`, `application.job.JobItemRow`, `application.job.ItemOutcome` and `application.JobView` (with its nested records). `infrastructure.persistence` implements `JobRepository`; no infrastructure class calls an application service. ArchUnit A10 `ports_do_not_know_application` and A11 `infrastructure_sees_only_application_ports` (section 3.6.1) enforce this. | Keeps the build graph identical to the allowed-dependency table of section 3.3.1. |
 | DEC-BUILD-17 | Coordinates: groupId `tr.edu.etu.singleton`, version `0.1.0-SNAPSHOT` (ECSP is never released or deployed, 17.8.2). Executable artifact `backend/ecsp-app/target/ecsp.jar`. | One stable name for the docs and every run command. |
 | DEC-BUILD-18 | The libraries of the owner decisions of 2026-10-13 are declared **only in `ecsp-infrastructure`** and pinned in the parent `dependencyManagement`: Apache Tika 4.1.0, right-sized to `tika-core`, `tika-parser-microsoft-module` and `tika-parser-miscoffice-module` (never `tika-parsers-standard-package`, no Tika OCR module), each with `org.apache.pdfbox:*` excluded so the project's PDFBox 3.0.8 is the only PDF stack (DEC-INPUT-FORMATS); Apache OpenNLP `opennlp-tools` and `opennlp-dl` 2.5.12 with ONNX Runtime `com.microsoft.onnxruntime:onnxruntime` pinned to 1.29.0, the version `opennlp-dl` 2.5.12 is built against, plus the OpenNLP sentence-model jar `opennlp-models-sentdetect-en` 1.3.0 (classpath resource of the NER sentence chunking, 9.22.4) (DEC-ANON-ENSEMBLE). The whitelist rules of `ecsp-domain` and `ecsp-application` (DEC-BUILD-02) are unchanged: the `PiiDetector` Strategy and the file-type detection are raw Java there. NER model files are not Maven artifacts and are never committed (2.9.3). | Libraries stay at the Adapter edge (OD-4, PAT-07); one PDFBox and one ONNX Runtime version on the class path; the transitive Jackson 2 of Tika is managed by the Boot BOM (2.21.5) and never imported by ECSP code (2.1.5 rule 4). |
-| DEC-DEVENV (build view; body also in 17.0) | Every build, test and run command of this section runs **inside the one Compose-based dev container** (`.devcontainer/`, exact files in 17.5): Temurin 21.0.12.1+1 (`eclipse-temurin:21.0.12.1_1-jdk-noble`, Ubuntu 24.04), the Maven wrapper of 2.8, Node 24.21.0 for the Vite dev server, Tesseract 5.3.4 with `eng`, `osd` from the Ubuntu packages, the Playwright 1.63.0 system libraries, the AI coding agents; repository bind-mounted at `/workspaces/ecsp`, caches in named volumes, ports published on `127.0.0.1` only. The application also runs inside it (17.6), so the build, the OCR engine and the browsers are identical on Ubuntu, macOS and Windows (WSL 2); there is no CI and no runtime image (DEC-OPS-10, DEC-OPS-11). From the host every command is prefixed with `scripts/dev` (2.9.3); `backend/.mvn/jvm.config` fixes encoding, time zone and locale of the Maven JVM (2.8). Decided by the owner 2026-10-14 (OQ-76, option (a)); no toolchain outside the container is supported. | A native toolchain per OS gives three Tesseract versions and differing locale, line-ending and file-system behaviour; one image removes them. Docker serves only this purpose. |
+| DEC-DEVENV (build view; body also in 17.0) | Every build, test and run command of this section runs **inside the one Compose-based dev container** (`.devcontainer/`, exact files in 17.5): Temurin 21.0.12.1+1 (`eclipse-temurin:21.0.12.1_1-jdk-resolute`, Ubuntu 26.04), the Maven wrapper of 2.8, Node 24.21.0 for the Vite dev server, Tesseract 5.5.0 with `eng`, `osd` from the Ubuntu packages, the Playwright 1.63.0 system libraries, the AI coding agents; repository bind-mounted at `/workspaces/ecsp`, caches in named volumes, ports published on `127.0.0.1` only. The application also runs inside it (17.6), so the build, the OCR engine and the browsers are identical on Ubuntu, macOS and Windows (WSL 2); there is no CI and no runtime image (DEC-OPS-10, DEC-OPS-11). From the host every command is prefixed with `scripts/dev` (2.9.3); `backend/.mvn/jvm.config` fixes encoding, time zone and locale of the Maven JVM (2.8). Decided by the owner 2026-10-14 (OQ-76, option (a)); no toolchain outside the container is supported. | A native toolchain per OS gives three Tesseract versions and differing locale, line-ending and file-system behaviour; one image removes them. Docker serves only this purpose. |
 | DEC-AGENT-FILES | The repository root contains `AGENTS.md` and `CLAUDE.md` with **byte-identical** content, fixed exactly in 2.10.3: the owner's two rules (1. never modify the two files unless the user explicitly asks; 2. `.apikey` is never tracked and never leaked, checked before every commit) followed by the specification's "Development environment" block (commands run in the dev container or through `scripts/dev`; never read, print, copy or log `.apikey`; read `docs/bil482-spec.md` first and follow its LLM efficiency rules). The git pre-commit hook refuses a commit whose staged `AGENTS.md` and `CLAUDE.md` differ (17.7.2). A change to either file is a change request (0.12.6) that edits both in one commit. | Claude Code reads `CLAUDE.md`, Codex reads `AGENTS.md`; identical files give both agents the same rules and cannot drift. |
 
 ### 2.1 Technology stack and exact versions (DEC-STACK)
@@ -1834,7 +1852,7 @@ All versions were verified on 2026-10-12 (the libraries of DEC-BUILD-18 on 2026-
 | PDFBox JBIG2 ImageIO plugin | `org.apache.pdfbox:jbig2-imageio` 3.0.5 | pinned (also transitive via Tess4J; declared so a bump is deliberate) | `ecsp-infrastructure` | JBIG2 is common in scanner output; JPEG 2000 codec deliberately absent |
 | Apache Tika (right-sized) | `org.apache.tika:tika-core`, `tika-parser-microsoft-module`, `tika-parser-miscoffice-module` 4.1.0 (released 2026-09-29) | pinned `tika.version`, `org.apache.pdfbox:*` excluded (DEC-BUILD-18) | `ecsp-infrastructure` (`TikaOfficeTextExtractor`, DOCX and ODT) | Java 17+; `OOXMLParser` and `OpenDocumentParser` are instantiated directly; never `AutoDetectParser`, never `tika-parsers-standard-package` (it adds a second PDF stack and an OCR parser); Apache-2.0 with permissive transitive licences |
 | Tess4J | 5.20.0 | pinned | `ecsp-infrastructure` (`TesseractOcrAdapter`) | brings Lept4J 1.24.0, JNA 5.19.1, jai-imageio-core 1.4.0, pdfbox-tools 3.0.8, commons-io 2.22.0, jboss-vfs 3.3.2.Final, slf4j-api 2.0.18 |
-| Native Tesseract + tessdata | Tesseract 5.3.4 from the Ubuntu 24.04 packages, tessdata `eng`, `osd` from the same packages (`tesseract-ocr-eng`, `-osd`) | baked into the dev container image (DEC-DEVENV) | runtime | not a Maven artifact; language string `eng` (DEC-OCR-ENGINE); one Tesseract version on every machine |
+| Native Tesseract + tessdata | Tesseract 5.5.0 from the Ubuntu 26.04 packages, tessdata `eng`, `osd` from the same packages (`tesseract-ocr-eng`, `-osd`) | baked into the dev container image (DEC-DEVENV) | runtime | not a Maven artifact; language string `eng` (DEC-OCR-ENGINE); one Tesseract version on every machine |
 | Apache OpenNLP | `org.apache.opennlp:opennlp-tools` and `opennlp-dl` 2.5.12 (2026-09-08) | pinned `opennlp.version` | `ecsp-infrastructure` (`infrastructure.ner.OnnxNerDetector`: `NameFinderDL`, sentence detector) | runs the WordPiece BERT models of the NER detector (DEC-ANON-ENSEMBLE); Apache-2.0 |
 | ONNX Runtime (CPU) | `com.microsoft.onnxruntime:onnxruntime` 1.29.0 (2026-08-12) | pinned `onnxruntime.version` (transitive through `opennlp-dl`; pinned so a bump is deliberate) | `ecsp-infrastructure` runtime | natives inside the jar for linux-x64, linux-aarch64, osx-aarch64 and win-x64; the dev container uses the Linux natives on every machine |
 | OpenNLP sentence model | `org.apache.opennlp:opennlp-models-sentdetect-en` 1.3.0 (Apache-2.0 jar of about 20 KB; resource `opennlp-en-ud-ewt-sentence-1.3-2.5.4.bin`) | pinned `opennlp-models.version` | `ecsp-infrastructure` (`infrastructure.ner.NerModels`: sentence chunking before `NameFinderDL`, 9.22.4) | Maven artifacts, unlike the NER model files; read from the classpath |
@@ -1880,8 +1898,8 @@ Not adopted (decided): Failsafe, Checkstyle, Error Prone / NullAway, Lombok, Map
 
 | Area | Pins (summary) | Complete specification |
 |---|---|---|
-| Front-end | React 19.3.0, Vite 8.3.1, TypeScript 7.0.2 (`tsc` only; fallback 6.0.3), react-router 8.4.0, @tanstack/react-query 5.104.0, Mantine 9.7.0, recharts 3.10.1, zod 4.6.5, orval 8.38.0, react-markdown 10.1.0 + remark-gfm 4.0.1, react-diff-viewer-continued 4.4.0, i18next 26.4.2 + react-i18next 17.0.15, Biome 2.5.14, @tabler/icons-react 3.48.0, Inter + JetBrains Mono variable fonts | 16.1 and `frontend/package.json` (16.1.1) |
-| Dev container | `eclipse-temurin:21.0.12.1_1-jdk-noble` + apt `tesseract-ocr tesseract-ocr-eng tesseract-ocr-osd libtesseract-dev libleptonica-dev` (Tesseract 5.3.4), Node 24.21.0 (SHA-256 checked), Playwright 1.63.0 system libraries, Claude Code dev container feature `ghcr.io/anthropics/devcontainer-features/claude-code:1.0`, optional Codex CLI | 2.9.3, 17.5 |
+| Front-end | React 19.3.0, Vite 8.3.1, TypeScript 7.0.2 (`tsc` only; fallback 6.0.3), react-router 8.4.0, @tanstack/react-query 5.104.0, Mantine 9.7.0, recharts 3.10.1, zod 4.6.5, orval 8.38.0, react-markdown 10.1.0 + remark-gfm 4.0.1, react-diff-viewer-continued 4.4.0, i18next 26.4.2 + react-i18next 17.0.15, Biome 2.5.14, @tabler/icons-react 3.48.0, Instrument Sans + Source Serif 4 + JetBrains Mono variable fonts | 16.1 and `frontend/package.json` (16.1.1) |
+| Dev container | `eclipse-temurin:21.0.12.1_1-jdk-resolute` + apt `tesseract-ocr tesseract-ocr-eng tesseract-ocr-osd libtesseract-dev libleptonica-dev` (Tesseract 5.5.0), Node 24.21.0 (SHA-256 checked), Playwright 1.63.0 system libraries, Claude Code dev container feature `ghcr.io/anthropics/devcontainer-features/claude-code:1.0`, optional Codex CLI | 2.9.3, 17.5 |
 | Test CV recipe (`tools/cv-corpus/`) and `EvalRunner` (`tools/`, not in the reactor) | recipe: LibreOffice `soffice` headless, Chrome/Playwright print-to-PDF, `python-docx`, `pdftoppm` / `img2pdf`, `pdffonts` / `pdftotext` (tooling, not product code); `EvalRunner`: the backend module jars + Jackson 3.1.5 | 2.11 and 18.10 |
 
 #### 2.1.5 Version policy
@@ -2000,7 +2018,7 @@ ecsp/                                         Git repository root
 ├── docs/                                     deliverables (`assignment-N/`, PO-1), bil482-spec.md, qa-notes.md, meetings/, test-report.md, ops/purge-posting.sql, patterns/generic/ (4.25-4.27)
 ├── tools/                                    evaluation runner and corpus recipe, NOT part of the reactor (2.11)
 │   ├── pom.xml, src/                         Maven project ecsp-tools: EvalRunner (2.11)
-│   ├── cv-corpus/                            agent-runnable recipe of the 20 test CVs (Python / shell tooling, 18.10)
+│   ├── cv-corpus/                            recipe of the 20 test CVs (Python / shell tooling, 18.10)
 │   └── dictionaries/BuildDictionaries.java   single-file program (java tools/dictionaries/BuildDictionaries.java --out backend/ecsp-domain/src/main/resources/anonymization),
 │                                             with queries/*.sparql and supplement/*.txt, section 9.14.2; outside tools/pom.xml (2.11)
 ├── scripts/
@@ -2435,7 +2453,7 @@ There is no `module-info.java` in any module (DEC-BUILD-05).
             <goals><goal>test</goal></goals>
             <configuration>
               <skipTests>${ecsp.trlocale.skip}</skipTests>
-              <groups>locale-sensitive</groups>
+              <groups>locale-sensitive &amp; !e2e</groups>                     <!-- never an e2e class: Playwright for Java breaks under tr-TR -->
               <excludedGroups>${ecsp.test.excludedGroups}</excludedGroups>
               <argLine>@{argLine} ${ecsp.test.jvm} -Duser.language=tr -Duser.country=TR</argLine>
               <reportsDirectory>${project.build.directory}/surefire-reports-tr</reportsDirectory>
@@ -3139,7 +3157,7 @@ Modules are built one after another in reactor order (2.3.1); inside a module th
 | `test-compile` | all jar modules | `compiler:testCompile` | same flags for test code | `-Dmaven.test.skip=true` |
 | `process-test-classes` | `ecsp-app` | `exec:exec` (`playwright-install`) | Chromium headless shell, Firefox and WebKit browser builds (OS libraries are in the dev image) | default (`playwright.install.skip=true`); the merge gate C2 enables |
 | `test` | all | `surefire:test` (`default-test`) | all tests except `${ecsp.test.excludedGroups}` (default `live-llm`), locale en-US | `-DskipTests`, `-Dmaven.test.skip=true` |
-| `test` | all | `surefire:test` (`tr-locale`) | `@Tag("locale-sensitive")` again with locale tr-TR, reports in `target/surefire-reports-tr` | `ecsp.trlocale.skip` (skip chain), `live-llm-smoke` |
+| `test` | all | `surefire:test` (`tr-locale`) | `@Tag("locale-sensitive")` classes that are not `e2e` again with locale tr-TR, reports in `target/surefire-reports-tr` | `ecsp.trlocale.skip` (skip chain), `live-llm-smoke` |
 | `package` | jar modules | `jar:jar` | module jars | - |
 | `package` | `ecsp-app` | `spring-boot:repackage` (`repackage`) | `target/ecsp.jar` (original kept as `ecsp.jar.original`) | - |
 | `prepare-package` | `ecsp-coverage` | `dependency:unpack-dependencies` (`unpack-core-classes`), `jacoco:merge` (`merge-exec`) | core classes into `target/classes`; merged `target/jacoco.exec` | `ecsp.coverage.skip` |
@@ -3162,7 +3180,7 @@ Section 18 owns *what* every test asserts. This subsection owns *where* tests li
 | `ecsp-infrastructure/src/test/java/..` | pattern-demonstration test `ProviderFactoriesTest` (`infrastructure.llm`, PAT-14, 18.7.3); JUnit 6 + AssertJ, hand-written fakes, no Spring context | none | every build |
 | `ecsp-app/src/test/java/tr/edu/etu/singleton/ecsp/ArchitectureRulesTest.java` (package `tr.edu.etu.singleton.ecsp`, section 3.6.2) | ArchUnit (rules A1..A51 of section 3.6.1) | none | every build |
 | `ecsp-app/src/test/java/tr/edu/etu/singleton/ecsp/api/OpenApiContractTest.java` | API contract drift check (16.4.1) | `e2e` (starts the application) | full build, `-DskipE2e` excludes it |
-| `ecsp-app/src/test/java/tr/edu/etu/singleton/ecsp/e2e/{ui,api}/..` | Playwright for Java and `RestTestClient` E2E (AT-01..AT-10, E2E-xx) | `e2e` (+ `locale-sensitive` for the PII sweep) | full build |
+| `ecsp-app/src/test/java/tr/edu/etu/singleton/ecsp/e2e/{ui,api}/..` | Playwright for Java and `RestTestClient` E2E (AT-01..AT-10, E2E-xx) | `e2e` (never `locale-sensitive`, DEC-BUILD-06) | full build |
 | `ecsp-app/src/test/java/tr/edu/etu/singleton/ecsp/e2e/live/LiveLlmSmokeTest.java` | real Anthropic API smoke (L7, section 18); reads the developer's own `.apikey` | `live-llm` | only `-Plive-llm-smoke`, on a developer machine inside the dev container (OQ-65 decided (b)) |
 
 #### 2.7.2 Selection switches
@@ -3345,10 +3363,10 @@ The exact content of `.devcontainer/devcontainer.json`, `.devcontainer/compose.y
 
 | The build relies on | Provided by the dev container |
 |---|---|
-| JDK for `./mvnw` and `NegativeCompileTest` | Temurin 21.0.12.1+1 of the base image `eclipse-temurin:21.0.12.1_1-jdk-noble` (Ubuntu 24.04, amd64 and arm64) |
+| JDK for `./mvnw` and `NegativeCompileTest` | Temurin 21.0.12.1+1 of the base image `eclipse-temurin:21.0.12.1_1-jdk-resolute` (Ubuntu 26.04, amd64 and arm64) |
 | Maven | the wrapper of 2.8 (Maven 3.9.16 is downloaded into the `~/.m2` volume on first use) |
 | Node for the Vite dev server and the agents | Node 24.21.0 from the official tarball, SHA-256 checked (the SPA build itself still uses the Node that frontend-maven-plugin installs, DEC-BUILD-11) |
-| OCR for the E2E suite and `spring-boot:run` | Tesseract 5.3.4 with `eng`, `osd` from the Ubuntu packages, `libtesseract-dev` and `libleptonica-dev` for the unversioned library names JNA loads; tessdata at `/usr/share/tesseract-ocr/5/tessdata` (found by `TessdataLocator`, 17.5) |
+| OCR for the E2E suite and `spring-boot:run` | Tesseract 5.5.0 with `eng`, `osd` from the Ubuntu packages, `libtesseract-dev` and `libleptonica-dev` for the unversioned library names JNA loads; tessdata at `/usr/share/tesseract-ocr/5/tessdata` (found by `TessdataLocator`, 17.5) |
 | Playwright for Java | the OS libraries of Chromium, Firefox and WebKit baked into the image; browser builds in the `PLAYWRIGHT_BROWSERS_PATH` volume |
 | NER model files | `models/` in the bind-mounted repository, filled once by `scripts/fetch-models` (`postCreateCommand`) |
 | Encoding, time zone, locale, line endings | `LANG=C.UTF-8`, `TZ=UTC` in the container, `backend/.mvn/jvm.config` (2.8), `.gitattributes` (17.1.11), a case-sensitive Linux file system |
@@ -3505,9 +3523,9 @@ The two numbered rules are the owner's; the "Development environment" block is a
 
 ### 2.11 `tools/` (test CV recipe and evaluation runner, outside the reactor)
 
-`tools/` holds two things that are **not** part of the reactor of `backend/pom.xml`, are never built by `./mvnw verify`, and on which nothing in `ecsp.jar` depends: the agent-runnable recipe of the test CVs (`tools/cv-corpus/`) and the standalone Maven project `ecsp-tools` with the evaluation runner `EvalRunner`. The earlier Java sample-data generator is removed (DEC-DATA).
+`tools/` holds two things that are **not** part of the reactor of `backend/pom.xml`, are never built by `./mvnw verify`, and on which nothing in `ecsp.jar` depends: the recipe of the test CVs (`tools/cv-corpus/`) and the standalone Maven project `ecsp-tools` with the evaluation runner `EvalRunner`. The earlier Java sample-data generator is removed (DEC-DATA).
 
-**Test CV recipe (`tools/cv-corpus/`, DEC-DATA).** The 20 test CVs `CV01`..`CV20`, the manifest and the `gate/`, `negative/` and `adversarial/` fixtures are generated in the repository by the team's AI coding agents (Claude Code, Codex) following the recipe and its commands in 18.10: one content JSON per fictional person, Flat ODT or HTML+CSS sources, LibreOffice `soffice --headless -env:UserInstallation=file:///tmp/lo-profile --convert-to pdf|docx|odt` (a private profile, so no host user name leaks into document metadata), Chrome/Playwright print-to-PDF for CSS layouts, `python-docx` for CV16, image-only PDFs by rasterizing clean pages at 300 DPI and wrapping the images into a PDF (no degradation of any kind), validation with `pdffonts`, `pdftotext` and `FileTypeDetector`. The recipe scripts may be Python or shell, because they are tooling, not product code; they run inside the dev container (LibreOffice, `poppler-utils` and the Python packages are installed by the recipe's own setup step, 18.10), and their outputs are committed under `data/`; regeneration is not expected to be byte-identical. No recipe step calls the ECSP API key.
+**Test CV recipe (`tools/cv-corpus/`, DEC-DATA).** The 20 test CVs `CV01`..`CV20`, the manifest and the `gate/`, `negative/` and `adversarial/` fixtures are generated in the repository by the team following the recipe and its commands in 18.10: one content JSON per fictional person, Flat ODT or HTML+CSS sources, LibreOffice `soffice --headless -env:UserInstallation=file:///tmp/lo-profile --convert-to pdf|docx|odt` (a private profile, so no host user name leaks into document metadata), Chrome/Playwright print-to-PDF for CSS layouts, `python-docx` for CV16, image-only PDFs by rasterizing clean pages at 300 DPI and wrapping the images into a PDF (no degradation of any kind), validation with `pdffonts`, `pdftotext` and `FileTypeDetector`. The recipe scripts may be Python or shell, because they are tooling, not product code; they run inside the dev container (LibreOffice, `poppler-utils` and the Python packages are installed by the recipe's own setup step, 18.10), and their outputs are committed under `data/`; regeneration is not expected to be byte-identical. No recipe step calls the ECSP API key.
 
 **`ecsp-tools` (`tools/pom.xml`).** The evaluation runner for the live measurements SC-3 and SC-7 and the SC-2 leak sweep (18.11). It has no tests (DEC-TEST-16). Essentials of `tools/pom.xml`:
 
@@ -4606,6 +4624,12 @@ public final class EcspAssembly implements AutoCloseable {
         }
     }
 
+    /** No grace (AC-13-16 test helper, StandaloneApp.kill, change request #167): the running job item is interrupted, then close() stops the rest. */
+    public void closeNow() {
+        jobWorker.shutdownNow();                                 // close() then finds the worker terminated and does not wait
+        close();
+    }
+
     private static Map<Stage, ModelSelection> stageModels(String providerId, String model, String effort,
                                                           EcspProperties.Stages s) {
         Map<Stage, ModelSelection> m = new EnumMap<>(Stage.class);
@@ -4715,7 +4739,7 @@ These signatures are normative for the sections that implement the classes. The 
 | `ExplanationAssembler` | `ExplanationAssembler(PostingRepository, ApplicationRepository, HistoryRepository, ProfileRepository)` (DEC-MEM-06) | 7 |
 | `MarkdownExporter` | `MarkdownExporter()`; `String ranking(RankingDocument)`, `String explanation(ExplanationReport, Instant generatedAt)` (the Facade passes `clock.instant()`, 13.13) | 14 |
 | `SystemFacts` (`application`) | record `(String providerId, String llmTransport, ModelCatalog models, PriceTable prices, BigDecimal budgetLimitUsd, long uploadMaxFileBytes, int uploadMaxPages, boolean ocrEnabled, GuardedOcrEngine ocr, List<String> unavailableDetectors, String appVersion)` (`llmTransport` = `sync`, `batch` or `offline`; `unavailableDetectors` ascending from `NerModels.status()`) | 13 |
-| `ScreeningService.Collaborators` | record `(PostingRepository postings, ApplicationRepository applications, HistoryRepository histories, ProfileRepository profiles, TransactionRunner tx, ApplicationImporter importer, ScreeningJobRunner jobRunner, ScoringStrategyProvider strategies, String defaultStrategyName, ExplanationAssembler explanations, MarkdownExporter markdown, WhatIfSandbox sandbox, Anonymizer anonymizer, PrivacyGate privacyGate, LlmAvailability llmAvailability, SpendLedger spendLedger, SystemFacts systemFacts, Clock clock)`; every component non-null | 13 |
+| `ScreeningService.Collaborators` | record `(PostingRepository postings, ApplicationRepository applications, HistoryRepository histories, ProfileRepository profiles, TransactionRunner tx, ApplicationImporter importer, ScreeningJobRunner jobRunner, ScoringStrategyProvider strategies, String defaultStrategyName, ExplanationAssembler explanations, MarkdownExporter markdown, WhatIfSandbox sandbox, Anonymizer anonymizer, PrivacyGate privacyGate, LlmAvailability llmAvailability, SpendLedger spendLedger, SystemFacts systemFacts, Clock clock)`; every component non-null. The record grows with the work packages: each owner of an F-method (13.5.1) adds the components that method uses, at their position in this list (responsibilities 6.1), because several of the types (importer, explanations, sandbox, ...) arrive only with later work packages; after the last owner has merged, the record equals this list | 13 |
 | `ScreeningService` | `ScreeningService(ScreeningService.Collaborators)` | 13 |
 | `MdcPipelineListener` | `MdcPipelineListener()` | 17 |
 | `EcspStartupGuard` | `EcspStartupGuard(Environment, EcspProperties)` (validates G1-G6, G8, G9, G10 in the constructor; G1 only logs a warning); `IllegalStateException ocrUnavailable(String reason)` (G7 message, returned for `throw`); `void logSummary(Path tessdata /* nullable */)` | 17 |
@@ -4807,6 +4831,7 @@ public class EcspConfiguration {
 
 Spring-side facts the code relies on (verify at scaffold):
 - The persistence adapters (`Jpa*` in `infrastructure.persistence`) and `SpringTransactionRunner` are `@Component` beans (not `@Repository`, AD-DB-1) found by the component scan of `EcspApplication` (root package); their constructors take the shared `EntityManager` (not Spring Data repositories, DEC-DB-03) and, per adapter, `DomainJson`, `MementoStateJson`, `@Qualifier("ecspClock") Clock`, `@Qualifier("ecspJobIds") Supplier<UUID>` and `PlatformTransactionManager` (14.7, AD-DB-1), all declared above or by Boot. The shared `EntityManager` needs the `entityManagerFactory`, which Boot creates after the Flyway initializer, so the adapters exist only after Flyway has migrated the database. Hence `start()` sees the migrated schema.
+- **Interim `ecspClock` (before MU4-INTEG).** The persistence adapters inject `@Qualifier("ecspClock") Clock`, but the 3.5.4 body needs `EcspAssembly.Overrides`, which exists only after the integration morning. Until then `EcspConfiguration` declares `Clock ecspClock()` returning `Clock.tick(Clock.systemUTC(), Duration.ofMillis(1))` with a `TODO(MU4-INTEG)`, so the Spring context of MU2-PERSIST starts; MU4-INTEG replaces it with the body listed above.
 - `ecspClock` and EcspAssembly step 1 evaluate the identical expression over the same `Overrides` bean (DEC-DB-15 allows this instead of passing the bean), so both wrap one base clock; no other `Clock` or `Supplier<UUID>` bean exists in the context, and the qualifiers make the injection points explicit.
 - The `JobRepository` bean injected into `ecspAssembly` is the raw `JpaJobRepository`; `EcspAssembly` wraps it in the plain-Java `TransactionalJobRepository` (step 9, DEC-APP-07), which is not a Spring bean.
 - `BuildProperties` (Boot `org.springframework.boot.info`) exists when the `build-info` goal ran (the `build-info` execution of the `spring-boot-maven-plugin` in 2.5.4); without it the version is `dev`.
@@ -4857,7 +4882,7 @@ One test class `backend/ecsp-app/src/test/java/tr/edu/etu/singleton/ecsp/Archite
 | A8 | `jackson_only_at_the_json_edges` | Jackson 3 (`tools.jackson..`, `com.fasterxml.jackson..` annotations) only in `infrastructure.json`, `.llm`, `.persistence`, `api`, `infrastructure.config` | PAT-07 | PAT-07 |
 | A9 | `web_stack_only_in_api_and_config` | Spring Web and Jakarta Servlet only in `api..` and `infrastructure.config..` | AD-2 | Layered architecture; Client-server |
 | A10 | `ports_do_not_know_application` | `port..` never depends on `application..` | DEC-ARC-03, R4 | Ports and adapters |
-| A11 | `infrastructure_sees_only_application_ports` | `infrastructure..` (minus config) depends on `application..` only through `JobRepository`, `JobItemRow`, `ItemOutcome`, `JobView` and its nested `JobView.JobCurrentItem` and `JobView.JobItemFailure` (the JPA adapter builds `JobView` with `current = null`; `belongToAnyOf` matches nested classes) | DEC-ARC-03, R7 | Ports and adapters; Layered architecture |
+| A11 | `infrastructure_sees_only_application_ports` | `infrastructure..` (minus config) depends on `application..` only through `JobRepository`, `JobItemRow`, `ItemOutcome`, `JobView` and its nested `JobView.JobCurrentItem` and `JobView.JobItemFailure` (the JPA adapter builds `JobView` with `current = null`; the types are named by fully qualified name in `JOB_PORT_TYPES` and matched by `belongToAnyOfNamed`, like A28, because they arrive with MU3-JOBS after the rule is enabled; `JobView` is `application.JobView`, 3.4.2; nested classes match) | DEC-ARC-03, R7 | Ports and adapters; Layered architecture |
 | A12 | `pipeline_does_not_know_application` | no domain class depends on `application..`, `api..`, `infrastructure..` | PAT-10 (dependency inversion), AD-2 | Layered architecture; PAT-10 |
 | A13 | `facade_is_the_only_entry` | `api..` depends on pure-module classes only if they are value types (records, enums, exceptions, `StrategyParameters`, `StageChange`, `CandidateFact`) or `ScreeningService`; this admits every type section 15 maps (15.4.2, 15.4.4): `anonymization.PiiFinding`, the `explanation` records and `GapSubject`, `sandbox.WhatIfComparison` / `CriterionDelta` / `PolicySubstitution`, `history.StageChange` / `StageRecord` / `ScreeningRun` / `RedactedSummary`, `kernel.PipelineFailure` | PAT-05, DEC-ARC-08 | PAT-05; H-5; Value Object |
 | A14 | `filters_extend_the_template` | top-level `*Filter` classes in `pipeline.filters` are assignable to `AbstractPipelineFilter` | PAT-01, PAT-09 | PAT-01; PAT-09; Pipes and filters |
@@ -4929,6 +4954,10 @@ class ArchitectureRulesTest {
     static final String REQUEST_FACTORY = ROOT + ".oracle.LlmRequestFactory";                          // by name: A32 and A33 come first
     static final String STRATEGY_REGISTRY = ROOT + ".scoring.StrategyRegistry";
     static final String SCREENING_SERVICE = ROOT + ".application.ScreeningService";                    // by name: built in S2 by MU2-FACADE (A35)
+    // by name: the job port types of A11 are built by MU3-JOBS, one sprint after MU2-PERSIST enables the rule
+    static final String[] JOB_PORT_TYPES = {
+            ROOT + ".application.job.JobRepository", ROOT + ".application.job.JobItemRow",
+            ROOT + ".application.job.ItemOutcome", ROOT + ".application.JobView"};                   // JobView lives in application (3.4.2, DEC-BUILD-16)
 
     // Declared before the rules: a static initializer may not forward-reference a later static field (javac
     // "illegal forward reference"), and no_cycles below uses ECSP_SLICES.
@@ -5018,7 +5047,7 @@ class ArchitectureRulesTest {
     @ArchTest static final ArchRule infrastructure_sees_only_application_ports = noClasses()
             .that().resideInAPackage(INFRA).and().resideOutsideOfPackage(COMPOSITION)
             .should().dependOnClassesThat(resideInAPackage(APPLICATION)
-                    .and(not(belongToAnyOf(JobRepository.class, JobItemRow.class, ItemOutcome.class, JobView.class))));
+                    .and(not(belongToAnyOfNamed(JOB_PORT_TYPES))));
 
     @ArchTest static final ArchRule pipeline_does_not_know_application = noClasses().that().resideInAnyPackage(DOMAIN)
             .should().dependOnClassesThat().resideInAnyPackage(APPLICATION, API, INFRA);
@@ -5177,6 +5206,16 @@ class ArchitectureRulesTest {
                 .or(assignableTo(StrategyParameters.class)).or(assignableTo(StageChange.class))
                 .or(assignableTo(CandidateFact.class))
                 .as("a value type");
+    }
+
+    /** Like {@code belongToAnyOf} for fully qualified names (nested classes match through their top-level class); used by A11. */
+    static DescribedPredicate<JavaClass> belongToAnyOfNamed(String... names) {
+        Set<String> tops = Set.of(names);
+        return DescribedPredicate.describe("belong to any of " + tops, c -> {
+            String n = c.getName();
+            int nested = n.indexOf('$');
+            return tops.contains(nested < 0 ? n : n.substring(0, nested));
+        });
     }
 
     static DescribedPredicate<JavaConstructorCall> constructs(Class<?>... types) {
@@ -7049,7 +7088,7 @@ public final class ScreeningService {
 |---|---|---|
 | E2E | every class of the acceptance suite (`UC01_SubmitAndAnonymizeApplicationTest`, `UC02_ScreenApplicationTest`, `UC03_ConfigureScoringStrategyTest`, `UC04_ExplainCandidateScoreTest`) | all four use cases are served through the facade only |
 | ArchUnit | `facade_is_the_only_entry` (section 3 rule A13, DEC-ARC-08: `..api..` may depend on pure-module classes only if they are value types (records, enums, sealed value interfaces, exceptions) or `application.ScreeningService`) | controllers cannot bypass the facade |
-| Demonstration test | `ScreeningServiceTest` (ecsp-application, package `application`) | reflection: `ScreeningService` is `final`, has exactly one public constructor `(ScreeningService.Collaborators)` and exactly the public methods of the table above, carries no annotation from outside `java..`, and every component type of `Collaborators` comes from ecsp-domain or ecsp-application (no `infrastructure` type) |
+| Demonstration test | `ScreeningServiceTest` (ecsp-application, package `application`) | reflection: `ScreeningService` is `final`, has exactly one public constructor `(ScreeningService.Collaborators)` and exactly the public methods of the table above (until the owner of the last F-method has merged, the test holds the full F1-F19 table, checks that every public method is in it and that the delivered methods have their signatures), carries no annotation from outside `java..`, and every component type of `Collaborators` comes from ecsp-domain or ecsp-application (no `infrastructure` type) |
 
 ### 4.10 PAT-06 Singleton - strategy registry (enum, immutable catalog)
 
@@ -7203,7 +7242,7 @@ Adding a strategy (FR-03.3, SC-5; full checklist in section 12): (1) one new `fi
 | E2E | `UC03_ConfigureScoringStrategyTest.unknownStrategyIsRejected` | UC-03 2a: HTTP 422 `ERR-UNKNOWN-STRATEGY` with the list of valid names; the previous configuration is kept |
 | E2E | `LlmCircuitBreakerTest` (own `ecsp.llm.circuit.*` properties, hence its own Spring context in the same Surefire JVM, section 18) | no cross-context leakage: each context scores through its own gateway and WireMock journal |
 | ArchUnit | `strategy_registry_is_an_enum_singleton`, `only_assembly_uses_registry_instance`, `strategies_do_not_reference_registry` | the Singleton stays an enum, stays hidden, causes no init cycle |
-| Demonstration test | `StrategyRegistryTest` (ecsp-domain, package `scoring`) | `StrategyRegistry.class.isEnum()` and `values().length == 1`; the enum declares no non-final instance field; two `bind(..)` calls with different `ScoringServices` return independent providers whose `LLM_RUBRIC` instances are distinct objects (`isNotSameAs`); `get(..)` with an unknown name throws `UnknownStrategyException` whose `validNames()` are the three catalog keys |
+| Demonstration test | `StrategyRegistryTest` (ecsp-domain, package `scoring`) | `StrategyRegistry.class.isEnum()` and `values().length == 1`; the enum declares no non-final instance field; two `bind(..)` calls with different `ScoringServices` return independent providers whose `LLM_RUBRIC` instances are distinct objects (`isNotSameAs`); `get(..)` with an unknown name throws `UnknownStrategyException` whose `validNames()` start with the three catalog keys in catalog order (an added strategy comes after them, 12.10) |
 
 ### 4.11 PAT-07 Adapter - every library and vendor edge
 
@@ -7631,8 +7670,8 @@ The `RetryingLlmClient` listing is copied from 10.4.8 (DEC-GW-05), which is norm
 package tr.edu.etu.singleton.ecsp.gateway;
 
 /**
- * Pattern: Sanitized Channel (BoundaryAssembler) - PAT-21. Assembles the PAT-08 chain in plain Java; the only constructor
- * of decorators (they are package-private). Reading top to bottom = innermost to outermost. Not itself a counted pattern.
+ * Pattern: Decorator (assembler / Client) - PAT-08; Sanitized Channel (BoundaryAssembler) - PAT-21. Assembles the PAT-08
+ * chain in plain Java; the only constructor of decorators (they are package-private). Reading top to bottom = innermost to outermost. Not itself a counted pattern.
  */
 public final class LlmGatewayAssembler {
     private LlmGatewayAssembler() { }
@@ -8532,7 +8571,7 @@ The persistence adapter writes the four columns from the state's projection meth
 |---|---|---|
 | E2E (UI) | `UC01_SubmitAndAnonymizeApplicationTest.AT02_lowConfidenceOcrNeedsReview` | Low-confidence image-only PDF (`gate/gate-lowdpi-7pt.pdf`) -> NEEDS_REVIEW; the Upload page row offers "Review" and "View details" only; the Ranking page offers no Screen button for it |
 | E2E (UI) | `UC02_ScreenApplicationTest.AT07_batchContinuesAfterLlmFailure` (assertion A6, 18 E2E-07) | The LLM_UNAVAILABLE row shows Retry and Explain, no Screen and no What-if |
-| E2E (UI) | `UC04_ExplainCandidateScoreTest.whatIfOnlyForScored` | What-if button present for a SCORED application, absent for an ANONYMIZED one; `POST /api/applications/{id}/what-if` on the ANONYMIZED one -> 409 `ERR-INVALID-STATE` |
+| E2E (UI) | `UC04_ExplainCandidateScoreTest.whatIfOnlyForScored` | What-if tab enabled for a SCORED application, disabled for an ANONYMIZED one (16.12.6); `POST /api/applications/{id}/what-if` on the ANONYMIZED one -> 409 `ERR-INVALID-STATE` |
 | E2E (API) | `UC01_SubmitAndAnonymizeApplicationTest.reviewTwiceIsConflict` | CONFIRM on a NEEDS_REVIEW application -> 200 and ANONYMIZED; a second CONFIRM -> 409 `ERR-INVALID-STATE` |
 | E2E (API) | `UC02_ScreenApplicationTest.guardBlockReviewConfirmRetries` | The PII must enter a candidate variable *after* anonymization (a planted e-mail in the CV would already be caught by the stage-2 inspection, DEC-PAT-46): the WireMock SKILL_EXTRACTION answer carries a skill name containing `ali.veli@example.com` (with a valid evidence quote), so the MATCHING request is blocked by the egress guard -> NEEDS_REVIEW (`PII_BLOCKED_BY_GUARD`), failed stage MATCHING, no MATCHING request in the journal; CONFIRM -> ANONYMIZED with `screening_attempted = true`; with normal stubs, Screen -> run 2 of kind RETRY -> SCORED |
 | E2E (API) | `UC02_ScreenApplicationTest.unparseableNeedsReupload` | an application REJECTED_UNPARSEABLE (blank image-only PDF) -> `POST /api/postings/{postingId}/screenings` with its id -> 409 problem+json `ERR-REUPLOAD-REQUIRED` (section 5.8.7 refusal table), no job created; the application keeps `allowedActions = [EXPLAIN]` |
@@ -15441,8 +15480,8 @@ Worked examples (5.5.1 helpers; page and letter numbers are illustrative):
 | text PDF, 2 pages (CV01) | `PDF_TEXT_LAYER` x2 | 4 812 | null | `Pass([])` -> ANONYMIZED path |
 | image-only PDF (CV07), 1 page, 412 words | `OCR` conf 91.3 | 2 950 | 91.3 | `Pass([])` (stage 2 then raises `OCR_ORIGIN`, 6.9.2) |
 | mixed PDF (worked example 5.5.1; fixture `gate-mixed` has the same shape) page 3 OCR 31 words | `PDF_TEXT_LAYER`, `OCR` 92.0, `OCR` 61.0 | 5 400 | 88.9 | `Pass([OCR_PAGE_TOO_FEW_WORDS])` -> NEEDS_REVIEW |
-| image-only PDF exported at 72 DPI with a 7 pt font (`gate-lowdpi-7pt`), about 37 words read | `OCR` conf 43.5 | 210 | 43.5 | `Pass([OCR_CONFIDENCE_BELOW_THRESHOLD, OCR_PAGE_TOO_FEW_WORDS])` -> NEEDS_REVIEW |
-| image-only PDF at 72 DPI with a 10 pt font (`gate-borderline-72dpi-10pt`), 73 words | `OCR` conf 86.4 | 410 | 86.4 | `Pass([])` (readable boundary case) |
+| image-only PDF exported at 72 DPI with a 7 pt font (`gate-lowdpi-7pt`), all 72 words read (Tesseract 5.5.0) | `OCR` conf 70.5 | 401 | 70.5 | `Pass([OCR_CONFIDENCE_BELOW_THRESHOLD])` -> NEEDS_REVIEW |
+| image-only PDF at 72 DPI with a 10 pt font (`gate-borderline-72dpi-10pt`), 72 words | `OCR` conf 90.9 | 410 | 90.9 | `Pass([])` (readable boundary case) |
 | image-only PDF whose page holds only a photo (`gate-photo-only`) or a single "." (`gate-near-blank`) | `OCR` conf 0.0, 0 words | 0 | 0.0 | `Reject(ERR-NO-TEXT)` -> REJECTED_UNPARSEABLE |
 | image-only PDF (CV07) with `ecsp.ocr.enabled=false` | `PDF_TEXT_LAYER` empty (terminal reader of the no-OCR PDF chain) | 0 | null | `Reject(ERR-OCR-UNAVAILABLE)` (PAT-16 evidence, 4.20) |
 | DOCX (CV12) or ODT (CV17) | `OFFICE_TEXT` | 3 900 | null | `Pass([])` -> ANONYMIZED path |
@@ -17283,6 +17322,8 @@ A **gap** is an entry the trail should contain but that is absent, or an entry t
 | - | stage after a FAILED record (fail-stop) or after the end of the requested range (UC-01 stops at ANONYMIZATION) | none | `record = null` ("Not run", section 16) |
 | - | FAILED record without its before-snapshot (the stage failed in `validateInput`) | none | `snapshotBefore = null`; change of the previous stage null |
 
+G7 is reachable only in memory: `StoredTrail.snapshotBefore` (14.7) checks the stored state's application id and label against the row and reports any mismatch as `ERR-MEMENTO-CORRUPT` (G3), so a foreign or mislabelled snapshot in the database never reaches `changeBetween`. The rejection itself (`ERR-MEMENTO-FOREIGN`) is demonstrated by the pattern-demonstration test `ProfileMementoTest`; the G7 gap entry has no E2E evidence because stored rows cannot reach it (change request #167).
+
 `rescreeningRecommended()` is true iff `gaps` is non-empty (DEC-MEM-09). The remedy is not automatic: a SCORED application whose stages 1-4 or whose snapshot before SCORING are damaged cannot be rescored (unit A of RESCORE fails with the same code, 7.4.3), and SCREEN is not allowed for SCORED; see Open question 3. The next step for the user (NFR-01) is therefore a re-upload, which creates a new application with a fresh INITIAL run: the section 16 gap alert ends with the sentence "To repair it, upload the CV again for this posting." (shown once in the alert, not repeated in each gap message). Proposed user texts for the error-code catalogue of section 15 (no CV content, cause and next step, NFR-01):
 
 | Code | Proposed text (`<Stage>` = stage label of 16.11) |
@@ -17762,7 +17803,7 @@ What is **not** here (cross-references, not repeated):
 | Anonymization of the extracted text | 9 |
 | Native Tesseract/Leptonica installation, tessdata search order, Docker, health indicator | 17.5, 17.6, 17.4 |
 | Multipart container limits (`ERR-UPLOAD-REQUEST-TOO-LARGE`, `ERR-UPLOAD-MALFORMED`) and the per-file result DTO on the wire | 17.2.6, 15 |
-| Test classes, the agent-generated CV corpus (`data/samples/CV01..CV20`, `gate/`, `negative/`, `adversarial/`) and SC-3 measurement | 18 |
+| Test classes, the generated CV corpus (`data/samples/CV01..CV20`, `gate/`, `negative/`, `adversarial/`) and SC-3 measurement | 18 |
 | Duplicate upload check (same SHA-256 already imported for the posting, `ERR-UPLOAD-DUPLICATE`) | 13 |
 | Use of `DocumentHints` (file name, document metadata, link targets) as name seeds | 9.22.3 |
 
@@ -17951,6 +17992,7 @@ public final class UploadChecks {
     private final long maxFileBytes;                 // ecsp.upload.max-file-bytes (10485760)
     private final int maxPages;                      // ecsp.upload.max-pages (10)
     private final DocumentProbe probe;               // PdfBoxDocumentProbe (Adapter, 8.2.4): PDFs only
+    static final int MAX_FILE_NAME_CHARS = 255;                       // DocumentHints.fileName
     private final FileTypeDetector types = new FileTypeDetector();
     private final OfficeZipGuard zipGuard = new OfficeZipGuard();
 
@@ -17986,7 +18028,7 @@ public final class UploadChecks {
         if (bytes.length > maxFileBytes) return new Rejected("ERR-UPLOAD-TOO-LARGE");                         // 2
         Optional<DocumentKind> kind = types.detect(bytes);                                                    // 3
         if (kind.isEmpty()) return new Rejected("ERR-UPLOAD-UNSUPPORTED-TYPE");
-        SourceDocument document = new SourceDocument(kind.get(), bytes, filename);
+        SourceDocument document = new SourceDocument(kind.get(), bytes, seedName(filename));   // never fails on the name
         DocumentFacts facts = switch (kind.get()) {                                                          // 4
             case PDF -> probe.probe(document);                                                                // 4a library side
             case DOCX, ODT -> switch (zipGuard.check(bytes, kind.get())) {                                    // 4b zip pre-guard
@@ -18004,6 +18046,12 @@ public final class UploadChecks {
     private static Rejected reject(SourceDocument document, String code) {
         document.discard();
         return new Rejected(code);
+    }
+
+    /** Only an anonymization seed (9.22.3): a name DocumentHints cannot hold (blank, > 255 chars, a control char) is dropped. */
+    static String seedName(String filename) {
+        if (filename == null || filename.isBlank() || filename.length() > MAX_FILE_NAME_CHARS) return null;
+        return filename.chars().anyMatch(Character::isISOControl) ? null : filename;
     }
 }
 ```
@@ -18049,10 +18097,11 @@ final class FileTypeDetector {
     /** First local header: name "mimetype", method 0 (STORED), extra length 0, stored bytes = the ODT media type. */
     private static boolean isOdt(byte[] b) {
         if (b.length < 30) return false;
-        int method = u16(b, 8), size = (int) u32(b, 18), nameLength = u16(b, 26), extraLength = u16(b, 28);
+        int method = u16(b, 8), nameLength = u16(b, 26), extraLength = u16(b, 28);
+        long size = u32(b, 18);                              // unsigned 32 bits: a huge value must not wrap negative (8.2.5 rule 1)
         if (method != 0 || extraLength != 0 || nameLength != 8 || 30 + nameLength + size > b.length) return false;
         if (!"mimetype".equals(new String(b, 30, 8, StandardCharsets.US_ASCII))) return false;
-        return ODT_TYPE.equals(new String(b, 38, size, StandardCharsets.US_ASCII));
+        return ODT_TYPE.equals(new String(b, 38, (int) size, StandardCharsets.US_ASCII));
     }
 
     /** Central directory: [Content_Types].xml with the main part override, no word/vbaProject.bin. */
@@ -18569,18 +18618,39 @@ public final class TikaOfficeTextExtractor implements TextExtractor {
         return new UncheckedIOException(TEXT_TOO_LONG, new IOException(TEXT_TOO_LONG));
     }
 
-    /** Collects hyperlink targets (XHTML a/@href that Tika emits for w:hyperlink and text:a); text passes through unchanged. */
+    /**
+     * Collects hyperlink targets (XHTML a/@href that Tika emits for w:hyperlink and text:a). Text passes through unchanged,
+     * with two separators Tika leaves out: a line break after h1..h6 (ODT text:h would otherwise run into the next
+     * paragraph) and a space between two adjacent spans (ODT image title and description).
+     */
     private static final class LinkCollector extends ContentHandlerDecorator {
+        private static final Set<String> HEADINGS = Set.of("h1", "h2", "h3", "h4", "h5", "h6");
         private final Set<String> targets = new LinkedHashSet<>();          // a DOCX hyperlink can appear twice
+        private boolean afterSpan;                                          // the last event was the end of a span
 
         LinkCollector(ContentHandler next) { super(next); }
 
         @Override public void startElement(String uri, String localName, String qName, Attributes atts) throws SAXException {
+            if ("span".equals(localName) && afterSpan) super.characters(new char[] {' '}, 0, 1);
+            afterSpan = false;
             if ("a".equals(localName) && targets.size() < MAX_LINKS) {
                 String href = atts.getValue("href");
-                if (href != null && !href.isBlank() && !href.startsWith("#")) targets.add(href.strip());
+                // longer targets would break the DocumentHints invariant (MAX_VALUE_CHARS); such a link is no useful seed
+                if (href != null && !href.isBlank() && !href.startsWith("#") && href.strip().length() <= DocumentHints.MAX_VALUE_CHARS)
+                    targets.add(href.strip());
             }
             super.startElement(uri, localName, qName, atts);
+        }
+
+        @Override public void endElement(String uri, String localName, String qName) throws SAXException {
+            super.endElement(uri, localName, qName);
+            if (HEADINGS.contains(localName)) super.characters(new char[] {'\n'}, 0, 1);
+            afterSpan = "span".equals(localName);
+        }
+
+        @Override public void characters(char[] ch, int start, int length) throws SAXException {
+            afterSpan = false;
+            super.characters(ch, start, length);
         }
 
         List<String> targets() { return List.copyOf(targets); }
@@ -18650,12 +18720,13 @@ Behaviour (normative; verified on LibreOffice-generated files, DEC-EXT-16):
 | Content | DOCX | ODT |
 |---|---|---|
 | page header / footer | header first, footer last | header and footer first (ODT keeps them in `styles.xml`) |
-| DrawingML text box / ODF frame | text once (Tika skips the VML fallback copy) | text once |
+| DrawingML text box / ODF frame | text once (Tika skips the VML fallback copy) | text once; Tika 4.1.0 joins the frame's paragraphs into one line, so a heading inside a frame is not recognized (CV20) |
+| heading paragraph (`w:p` with a heading style / `text:h`) | own line | own line (`LinkCollector` adds the line break Tika leaves out after `text:h`) |
 | two-column section | document order (column 1, then column 2) | same |
 | layout table (sidebar) | cell by cell, sidebar cell first | same |
 | hyperlink | visible text in the body; target only in `hints.linkTargets` (deduplicated) | same |
 | metadata | creator, last modifier, title only in `hints.metadataValues` | initial creator, creator, title only in `hints.metadataValues` |
-| embedded picture | never decoded; Tika may emit its file name (`image1.png`) or alt text as text, which stage 2 anonymizes | same |
+| embedded picture | never decoded; Tika may emit its file name (`image1.png`) or alt text as text, which stage 2 anonymizes | same; title and description come as two adjacent spans, separated by one space (`LinkCollector`) |
 | footnotes, comments | included (Tika default) | included |
 | hidden text (`w:vanish`), white or tiny text | included (prompt-injection defence lives in the LLM stages, DEC-EXT-06) | included |
 
@@ -18796,7 +18867,7 @@ Error translation (every PDFBox failure leaves the adapter in port vocabulary, P
 
 | Failure | Where | Thrown |
 |---|---|---|
-| `IOException` or `RuntimeException` from `Loader`, `getPage`, `PDFTextStripper.getText`, `PDFStreamEngine.processPage` | steps 1, 4.1, 4.2 | `UncheckedIOException("ERR-DOCUMENT-UNREADABLE")` |
+| `IOException` or `RuntimeException` from `Loader`, `getPage`, `PDFTextStripper.getText`, `PDFStreamEngine.processPage`, the document information, the page annotations or `new PDFRenderer` | steps 1, 2, 3, 4.1, 4.2 | `UncheckedIOException("ERR-DOCUMENT-UNREADABLE")` |
 | `IOException` or `RuntimeException` from `PDFRenderer.renderImageWithDPI` (e.g. a JPEG 2000 image: no JPX codec on the classpath, 2.x) | step 4.3, inside the supplier, i.e. during `OcrPageReader.tryRead` | `UncheckedIOException("ERR-DOCUMENT-UNREADABLE")` propagates through the chain unchanged |
 | `OcrFailedException` from the OCR handler | step 4.4 | propagated unchanged (`ERR-OCR-*`, 6.9.1) |
 | `Error` (`OutOfMemoryError`, `UnsatisfiedLinkError`) | anywhere | not caught: stops the job (PAT-01 pitfall 2) |
@@ -18817,6 +18888,7 @@ import java.util.List;
 import java.util.Objects;
 import java.util.Set;
 import java.util.function.Supplier;
+import javax.imageio.ImageIO;
 import org.apache.pdfbox.Loader;
 import org.apache.pdfbox.io.IOUtils;
 import org.apache.pdfbox.pdmodel.PDDocument;
@@ -18864,6 +18936,7 @@ public final class PdfBoxTextExtractor implements TextExtractor {
         this.preprocessor = Objects.requireNonNull(preprocessor);
         this.sections = Objects.requireNonNull(sections);
         this.dpi = dpi;
+        ImageIO.setUseCache(false);                                         // DEC-EXT-15: before any image decoding
     }
 
     @Override public ExtractedText extract(SourceDocument document) {
@@ -18875,14 +18948,13 @@ public final class PdfBoxTextExtractor implements TextExtractor {
         long chars = 0;
         PDDocument pdf = open(document);
         try {
-            metadata = metadataValues(pdf);
-            PDFTextStripper stripper = newStripper();
-            PDFRenderer renderer = new PDFRenderer(pdf);
-            renderer.setSubsamplingAllowed(true);                           // PDFBox FAQ: bounded memory for huge embedded images
-            int count = pdf.getNumberOfPages();
+            metadata = pdfbox(() -> metadataValues(pdf));
+            PDFTextStripper stripper = pdfbox(PdfBoxTextExtractor::newStripper);
+            PDFRenderer renderer = pdfbox(() -> newRenderer(pdf));
+            int count = pdfbox(pdf::getNumberOfPages);
             for (int index = 0; index < count; index++) {
                 PDPage page = pageAt(pdf, index);
-                linkTargets(page, links);
+                pdfbox(() -> linkTargets(page, links));
                 PageImageScanner.Stats stats = PageImageScanner.scan(page);
                 images += stats.drawnImages();
                 PageInput input = new PageInput(index + 1, layerText(stripper, pdf, index + 1),
@@ -18900,6 +18972,26 @@ public final class PdfBoxTextExtractor implements TextExtractor {
         return sections.assemble(texts, images, new DocumentHints(document.fileName(), metadata, links));   // outside the translation
     }
 
+    /** A PDFBox call whose RuntimeException is translated like an IOException (PAT-07 pitfall 3). */
+    @FunctionalInterface
+    private interface PdfBoxCall<T> { T call() throws IOException; }
+
+    /**
+     * Runs one PDFBox call; its RuntimeException becomes an IOException and so ERR-DOCUMENT-UNREADABLE. Only library calls
+     * go through here: the chain's OcrFailedException and UncheckedIOException and invariant errors of ECSP records
+     * (bugs, STAGE_FAILED) are never translated.
+     */
+    private static <T> T pdfbox(PdfBoxCall<T> call) throws IOException {
+        try { return call.call(); }
+        catch (RuntimeException e) { throw new IOException(UNREADABLE, e); }
+    }
+
+    private static PDFRenderer newRenderer(PDDocument pdf) {
+        PDFRenderer renderer = new PDFRenderer(pdf);
+        renderer.setSubsamplingAllowed(true);                               // PDFBox FAQ: bounded memory for huge embedded images
+        return renderer;
+    }
+
     /** Information dictionary Author, Title, Subject: anonymization seeds only (DEC-EXT-05), never text. */
     private static List<String> metadataValues(PDDocument pdf) {
         PDDocumentInformation info = pdf.getDocumentInformation();
@@ -18910,10 +19002,14 @@ public final class PdfBoxTextExtractor implements TextExtractor {
     }
 
     /** URI targets of the page's link annotations (seeds only; the visible link text is extracted as usual). */
-    private static void linkTargets(PDPage page, List<String> out) throws IOException {
+    private static List<String> linkTargets(PDPage page, List<String> out) throws IOException {
         for (PDAnnotation a : page.getAnnotations())
-            if (out.size() < MAX_LINKS && a instanceof PDAnnotationLink link && link.getAction() instanceof PDActionURI uri && uri.getURI() != null)
-                out.add(uri.getURI().strip());
+            if (out.size() < MAX_LINKS && a instanceof PDAnnotationLink link && link.getAction() instanceof PDActionURI uri && uri.getURI() != null) {
+                String target = uri.getURI().strip();
+                // a blank or over-long URI would break the DocumentHints invariant outside the error translation
+                if (!target.isEmpty() && target.length() <= DocumentHints.MAX_VALUE_CHARS) out.add(target);
+            }
+        return out;
     }
 
     private static PDDocument open(SourceDocument document) {
@@ -19417,7 +19513,7 @@ Settings (normative, every call):
 | Setting | Value | Reason |
 |---|---|---|
 | instance | `new Tesseract()` per pass | not thread-safe; init cost negligible |
-| `setDatapath` | the tessdata directory itself (contains `eng.traineddata` and `osd.traineddata`, 17.5.3) | Tesseract 5 uses the path as is; `TESSDATA_PREFIX` is ignored by ECSP |
+| `setDatapath` | the tessdata directory itself (contains `eng.traineddata` and `osd.traineddata`, 17.5.3) | Tesseract 5 uses the path as is; ECSP reads `TESSDATA_PREFIX` only as the last search candidate of 17.5.3 |
 | `setLanguage` | `ecsp.ocr.languages` = `eng` | all CVs are English (DEC-EXT-19, DEC-ENGLISH-ONLY) |
 | `setOcrEngineMode` | `ITessAPI.TessOcrEngineMode.OEM_LSTM_ONLY` (1) | `tessdata_fast` contains LSTM models only |
 | `setPageSegMode` | `ITessAPI.TessPageSegMode.PSM_AUTO_OSD` (1) | layout analysis keeps columns apart; OSD recovers 90/180-degree rotated pages. `osd.traineddata` is mandatory (17.5.3, G7), so a `PSM_AUTO` fallback (layout analysis without OSD) is never needed and is not implemented. |
@@ -19554,7 +19650,7 @@ public final class TesseractOcrAdapter implements OcrEngine {
         return (inRun && hasLetter) ? words + 1 : words;
     }
 
-    /** <lang>.traineddata for every configured language plus osd.traineddata, each a non-empty regular file. */
+    /** {@code <lang>.traineddata} for every configured language plus osd.traineddata, each a non-empty regular file. */
     private boolean traineddataPresent() {
         for (String lang : (languages + "+osd").split("\\+")) {
             Path file = tessdata.resolve(lang + ".traineddata");
@@ -19608,6 +19704,7 @@ package tr.edu.etu.singleton.ecsp.infrastructure.text;
 
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.ArrayList;
 import java.util.List;
 
 /** tessdata auto-detection (17.5.3). Not a pattern participant. */
@@ -19617,18 +19714,22 @@ public final class TessdataLocator {
             "/usr/share/tesseract-ocr/5/tessdata",
             "/usr/share/tesseract-ocr/4.00/tessdata",
             "/opt/homebrew/share/tessdata",
-            "/usr/local/share/tessdata",
-            "data/tessdata");                                    // relative to the working directory (repository root)
+            "/usr/local/share/tessdata");
+    /** Last candidate of 17.5.3 (the executable JAR run outside the container); only read here, never passed on. */
+    static final String PREFIX_VARIABLE = "TESSDATA_PREFIX";
 
     private TessdataLocator() { }
 
     /**
      * configured not blank -> that path as given (validity is reported by OcrEngine.isAvailable(), startup guard G7);
-     * blank -> the first candidate holding <lang>.traineddata for every language and osd.traineddata; null if none.
+     * blank -> the first candidate holding {@code <lang>.traineddata} for every language and osd.traineddata; null if none.
      */
     public static Path locate(String configured /* blank = auto */, String languages) {
         if (configured != null && !configured.isBlank()) return Path.of(configured.trim()).toAbsolutePath().normalize();
-        for (String candidate : CANDIDATES) {
+        List<String> candidates = new ArrayList<>(CANDIDATES);
+        String prefix = System.getenv(PREFIX_VARIABLE);
+        if (prefix != null && !prefix.isBlank()) candidates.add(prefix.trim());
+        for (String candidate : candidates) {
             Path dir = Path.of(candidate).toAbsolutePath().normalize();
             if (qualifies(dir, languages)) return dir;
         }
@@ -19644,7 +19745,7 @@ public final class TessdataLocator {
 }
 ```
 
-`TESSDATA_PREFIX` is never read (the path is always passed explicitly to `setDatapath`).
+`TESSDATA_PREFIX` is read only as the last candidate of 17.5.3; the chosen path is always passed explicitly to `setDatapath`.
 
 ### 8.8 `GuardedOcrEngine` (PAT-17 Proxy, package `extraction`)
 
@@ -19764,6 +19865,7 @@ import java.awt.Graphics2D;
 import java.awt.image.BufferedImage;
 import java.io.IOException;
 import java.nio.FloatBuffer;
+import javax.imageio.ImageIO;
 import net.sourceforge.lept4j.Leptonica1;
 import net.sourceforge.lept4j.Pix;
 import net.sourceforge.lept4j.util.LeptUtils;
@@ -19776,6 +19878,10 @@ public final class ImagePreprocessor {
 
     static final float MIN_DESKEW_DEGREES = 0.3f;            // smaller corrections are skipped
     private static final System.Logger LOG = System.getLogger(ImagePreprocessor.class.getName());
+
+    public ImagePreprocessor() {
+        ImageIO.setUseCache(false);                          // DEC-EXT-15: before any image decoding
+    }
 
     /** A PDF page rendered GRAY at the render DPI (8.5.3): deskew only. */
     public BufferedImage forPdfPage(BufferedImage rendered) { return deskew(toGray(rendered)); }
@@ -19889,7 +19995,7 @@ The document-level decision is implemented by `pipeline.filters.OcrGate.assess(E
 | 2a | `ocrConfidence() < ecsp.ocr.confidence-threshold` (80) | review flag `OCR_LOW_CONFIDENCE`, detail `OCR_CONFIDENCE_BELOW_THRESHOLD` | 5a |
 | 2b | an OCR page with `wordCount() < ecsp.ocr.min-words-per-page` (50), empty OCR pages included | review flag `OCR_LOW_CONFIDENCE`, detail `OCR_PAGE_TOO_FEW_WORDS` | 5a |
 
-Calibration: the thresholds are configuration, not code, and are measured on the clean gate fixtures of 18 (no scan simulation of any kind, DEC-DATA): `gate/gate-lowdpi-7pt.pdf` (72 DPI, 7 pt; about 37 of 72 words recognized, mean confidence 43.5) must end NEEDS_REVIEW, `gate/gate-borderline-72dpi-10pt.pdf` (mean confidence about 86) must pass, `gate/gate-photo-only.pdf` and `gate/gate-near-blank.pdf` must not be anonymized, and the image-only rows CV07-CV11 (300 DPI, clean) must pass the gate. Mean confidence is blind to missing text, which the words-per-page floor covers. With DEC-ANON-ENSEMBLE every OCR-origin document additionally goes to review in stage 2 (`OCR_ORIGIN`).
+Calibration: the thresholds are configuration, not code, and are measured on the clean gate fixtures of 18 (no scan simulation of any kind, DEC-DATA): `gate/gate-lowdpi-7pt.pdf` (72 DPI, 7 pt; with Tesseract 5.5.0 of the dev image all 72 words are recognized, character-weighted mean confidence about 70) must end NEEDS_REVIEW, `gate/gate-borderline-72dpi-10pt.pdf` (mean confidence about 90) must pass, `gate/gate-photo-only.pdf` and `gate/gate-near-blank.pdf` must not be anonymized, and the image-only rows CV07-CV11 (300 DPI, clean) must pass the gate. Mean confidence is blind to missing text, which the words-per-page floor covers. With DEC-ANON-ENSEMBLE every OCR-origin document additionally goes to review in stage 2 (`OCR_ORIGIN`).
 
 What this section guarantees to the gate: (1) every page is present (rule C-5); (2) blank text means "no reader produced text" (C-5); (3) `ocrConfidence` of an OCR page is the unrounded character-weighted line mean of the selected pass (8.7.2); (4) `wordCount()` and `OcrResult.words` use the same definition; (5) text is normalized before the gate counts letters and words (the gate in 6.9.1 runs on the `ExtractedText`, after 8.4.2), so invisible characters never inflate counts.
 
@@ -19935,7 +20041,7 @@ Sources: common English (UK and US) CV conventions (DEC-ENGLISH-ONLY). Phrases a
 |---|---|
 | CONTACT (CONTACT) | contact, contact information, contact details, contact info, address |
 | PERSONAL_DETAILS (CONTACT) | personal details, personal information, personal data, date of birth, birth date, place of birth, marital status, nationality, gender, military service, driving licence, driving license, driver's license |
-| SUMMARY (OTHER) | summary, professional summary, career summary, profile, professional profile, about me, objective, career objective, personal statement |
+| SUMMARY (OTHER) | summary, professional summary, career summary, profile, professional profile, about me, about, objective, career objective, personal statement |
 | EXPERIENCE (EXPERIENCE) | work experience, professional experience, experience, employment history, work history, career history, employment, internship, internships, internship experience, relevant experience |
 | EDUCATION (EDUCATION) | education, education and training, educational background, academic background, academic qualifications |
 | SKILLS (SKILLS) | skills, technical skills, key skills, core competencies, competencies, technologies, tech stack, technical expertise, expertise, computer skills, tools |
@@ -19945,7 +20051,7 @@ Sources: common English (UK and US) CV conventions (DEC-ENGLISH-ONLY). Phrases a
 | AWARDS_ACTIVITIES (OTHER) | awards, honors, honours, achievements, awards and achievements, volunteer experience, volunteering, extracurricular activities, activities, memberships, interests, hobbies, publications |
 | REFERENCES (OTHER) | references, reference, referees |
 
-`HEADER` has no phrases (it is the implicit block before the first heading). The table yields 89 distinct keys; checked on 2026-10-14 with the `headingKey` of 8.13.3 and the Levenshtein limits of rule H-4: no key maps to two kinds, and no two keys of different kinds are within the fuzzy distance of rule H-4, so OCR tolerance cannot flip a heading into another kind.
+`HEADER` has no phrases (it is the implicit block before the first heading). The table yields 90 distinct keys (re-checked with `about`, which is shorter than `MIN_FUZZY_KEY` and so matches exactly only); checked on 2026-10-14 with the `headingKey` of 8.13.3 and the Levenshtein limits of rule H-4: no key maps to two kinds, and no two keys of different kinds are within the fuzzy distance of rule H-4, so OCR tolerance cannot flip a heading into another kind.
 
 #### 8.13.3 Folding (heading matching only)
 
@@ -19963,7 +20069,7 @@ The `fold` (case fold with `Locale.ROOT`, accents removed after NFD, ligatures e
         return t.replaceAll("[\\s\\u00A0]+", " ").trim();
     }
 
-    /** fold + punctuation to spaces: "Licenses & Certifications:" -> "licenses certifications", "driver's license" -> "driver s license". */
+    /** fold + punctuation to spaces: "Licenses &amp; Certifications:" -> "licenses certifications", "driver's license" -> "driver s license". */
     static String headingKey(String s) {
         return NON_ALNUM.matcher(fold(s)).replaceAll(" ").trim();
     }
@@ -20121,7 +20227,7 @@ Consequences: repeated headings of the same kind (two EXPERIENCE blocks of a two
                 "driving license", "driver's license");
         add(keys, SectionKind.SUMMARY,
                 "summary", "professional summary", "career summary", "profile", "professional profile", "about me",
-                "objective", "career objective", "personal statement");
+                "about", "objective", "career objective", "personal statement");
         add(keys, SectionKind.EXPERIENCE,
                 "work experience", "professional experience", "experience", "employment history", "work history",
                 "career history", "employment", "internship", "internships", "internship experience", "relevant experience");
@@ -20156,7 +20262,7 @@ Consequences: repeated headings of the same kind (two EXPERIENCE blocks of a two
     }
 ```
 
-(Imports of `SectionSplitter`: `java.text.Normalizer`, `java.util.*`, `java.util.regex.Pattern`, `tr.edu.etu.singleton.ecsp.kernel.SectionType`, `tr.edu.etu.singleton.ecsp.profile.ExtractedText`, `tr.edu.etu.singleton.ecsp.profile.PageText`.)
+(Imports of `SectionSplitter`: `java.text.Normalizer`, `java.util.*`, `java.util.regex.Pattern`, `tr.edu.etu.singleton.ecsp.kernel.SectionType`, `tr.edu.etu.singleton.ecsp.profile.DocumentHints`, `tr.edu.etu.singleton.ecsp.profile.ExtractedText`, `tr.edu.etu.singleton.ecsp.profile.PageText`.)
 
 Classification examples:
 
@@ -20298,7 +20404,7 @@ The codes `ERR-NO-TEXT` and `ERR-DOCUMENT-UNREADABLE` are minted by 6.0 (DEC-PIP
 
 ### 8.17 Acceptance criteria, E2E scenarios and fixtures
 
-Fixtures are the agent-generated corpus of 18.10 (DEC-DATA; no scans and no scan simulation of any kind): `data/samples/CV01.pdf`..`CV11.pdf` (CV01-CV06 with a text layer, CV07-CV11 image-only), `CV12.docx`..`CV16.docx`, `CV17.odt`..`CV20.odt`, the ground truth `manifest.json`, and the folders `gate/`, `negative/` and `adversarial/` (paths relative to `data/samples/`). The OCR counters are `SystemInfoView.ocrPagesTotal` / `ocrTimeouts` (13.3, 15.4.2; ruling N-10). Every row is checked end to end through the Upload page or `POST /api/postings/{postingId}/applications` (owner preference: E2E), with the `test` profile (WireMock fake Claude; stages 1-2 never call the LLM).
+Fixtures are the generated corpus of 18.10 (DEC-DATA; no scans and no scan simulation of any kind): `data/samples/CV01.pdf`..`CV11.pdf` (CV01-CV06 with a text layer, CV07-CV11 image-only), `CV12.docx`..`CV16.docx`, `CV17.odt`..`CV20.odt`, the ground truth `manifest.json`, and the folders `gate/`, `negative/` and `adversarial/` (paths relative to `data/samples/`). The OCR counters are `SystemInfoView.ocrPagesTotal` / `ocrTimeouts` (13.3, 15.4.2; ruling N-10). Every row is checked end to end through the Upload page or `POST /api/postings/{postingId}/applications` (owner preference: E2E), with the `test` profile (WireMock fake Claude; stages 1-2 never call the LLM).
 
 | AC | Fixture | Expected | Test (section 18) |
 |---|---|---|---|
@@ -21038,14 +21144,14 @@ Tier 1 is always on (FR-01.4 scope and contact data); tier 2 is on by default an
 | `url-bare-domain` | 1 | PatternRule | `[URL]` | 93 | no | scheme-less domain with TLD in `co.uk, org.uk, ac.uk, me.uk, com, org, edu, info, biz, dev` (not `io`: `Socket.io`) |
 | `url-labeled` | 1 | PatternRule | `[URL]` | 93 | no | `LinkedIn:`, `Website:`, `Portfolio:`, `Blog:` ... + handle (colon required) |
 | `address-label-block` | 1 | PatternRule | `[ADDRESS]` | 98 | yes | `Address:` / `Home Address:` / `Mailing Address:` / `Residence:` line + up to 2 continuation lines that contain a digit, `/` or `,` |
-| `address-marker-segment` | 1 | PatternRule + validator | `[ADDRESS]` | 97 | no | segment with >= 2 distinct English marker kinds (`Street`, `Road`, `Avenue`, `Flat`, `Apt.`, `Suite`, `Unit`, `Floor`, `Building`, `PO Box`, `Postcode`, `Zip Code`, ...) |
-| `address-en-street` | 1 | PatternRule | `[ADDRESS]` | 61 | no | number + 1..4 capitalized words + capitalized street suffix (+ apartment) |
+| `address-marker-segment` | 1 | PatternRule + validator | `[ADDRESS]` | 97 | no | segment with >= 2 distinct English marker kinds (`Street`, `Road`, `Avenue`, `Flat`, `Apt.`, `Suite`, `Unit`/`Room` + number, `Floor`, `Building`/`<Name> Halls`, `PO Box`, `Postcode`, `Zip Code`, ...) |
+| `address-en-street` | 1 | PatternRule | `[ADDRESS]` | 61 | no | number + 1..4 capitalized words + capitalized street suffix (+ apartment); the UK types `Close`, `Crescent`, `Mews`, `Gardens`, `Grove`, `Row`, `Walk`, ... only before a comma and a town or postcode |
 | `address-uk-postcode` | 1 | PatternRule | `[ADDRESS]` | 60 | no | UK postcode (case-sensitive) |
 | `address-us-zip` | 1 | PatternRule | `[ADDRESS]` | 60 | no | state + ZIP after a comma (`Boston, MA 02134` -> `Boston, [ADDRESS]`) |
 | `ssn-us` | 1 | PatternRule | `[ID_NUMBER]` | 95 | yes | US Social Security number `ddd-dd-dddd` (area not 000, 666 or 9xx; group not 00; serial not 0000) |
 | `nino-uk` | 1 | PatternRule | `[ID_NUMBER]` | 95 | yes | UK National Insurance number (two prefix letters, six digits in pairs, suffix A..D; invalid prefixes excluded) |
 | `iban` | 1 | PatternRule + validator | `[ID_NUMBER]` | 95 | yes | ISO 13616 IBAN, mod 97 == 1 |
-| `dob-labeled` | 1 | PatternRule | `[DATE_OF_BIRTH]` | 88 | yes | birth label (`Date of Birth`, `DOB`, `Birth date`, `Born on`, `b.`) + date, month-year or year |
+| `dob-labeled` | 1 | PatternRule | `[DATE_OF_BIRTH]` | 88 | yes | birth label (`Date of Birth`, `DOB`, `Birth date`, `Born on`, `b.`) + date (day-first or month-first), month-year or year |
 | `born-en` | 1 | PatternRule | `[DATE_OF_BIRTH]` | 88 | yes | `born in 1995`, `born on 12 March 1995`, `(b. 1995)` |
 | `age-phrase` | 1 | PatternRule | `[AGE]` | 88 | yes | ages 14..75 with `age`, `aged`, `years old`, `y/o`, `years of age` |
 | `gender-line` | 1 | ProtectedFieldLineRule | `[REDACTED]` | 100 | no | whole line `Gender:` / `Sex:` |
@@ -21116,9 +21222,9 @@ final class PiiPatterns {
     /** US SSN ddd-dd-dddd: area not 000, 666 or 9xx; group not 00; serial not 0000 (dashes required: fewer false positives). */
     static final Pattern SSN_US = Pattern.compile(
             "(?<![\\p{L}\\p{N}-])(?!000|666|9\\d\\d)\\d{3}-(?!00)\\d{2}-(?!0000)\\d{4}(?![\\p{N}-])");
-    /** UK National Insurance number: excluded prefixes BG GB NK KN TN NT ZZ; first letter not D F I Q U V, second not D F I O Q U V. */
+    /** UK National Insurance number: excluded prefixes BG GB NK KN TN NT ZZ; first letter not D F I Q U V, second not D F I O Q U V; plus the HMRC specimen prefix QQ. */
     static final Pattern NINO_UK = Pattern.compile(
-            "(?<![\\p{L}\\p{N}])(?!BG|GB|NK|KN|TN|NT|ZZ)[A-CEGHJ-PR-TW-Z][A-CEGHJ-NPR-TW-Z][ \\t]?\\d{2}[ \\t]?\\d{2}[ \\t]?\\d{2}"
+            "(?<![\\p{L}\\p{N}])(?!BG|GB|NK|KN|TN|NT|ZZ)(?:[A-CEGHJ-PR-TW-Z][A-CEGHJ-NPR-TW-Z]|QQ)[ \\t]?\\d{2}[ \\t]?\\d{2}[ \\t]?\\d{2}"
             + "[ \\t]?[A-D](?![\\p{L}\\p{N}])");
     static final Pattern IBAN = Pattern.compile(
             "(?<![\\p{L}\\p{N}])[A-Z]{2}\\d{2}(?:[ -]?[A-Z0-9]{4}){2,7}(?:[ -]?[A-Z0-9]{1,4})?(?![\\p{L}\\p{N}])", Pattern.CASE_INSENSITIVE);
@@ -21142,7 +21248,9 @@ final class PiiPatterns {
     static final String YEAR = "(?:19|20)\\d{2}";
     static final String DAY = "(?:0?[1-9]|[12]\\d|3[01])";
     static final String MONTH_NUM = "(?:0?[1-9]|1[0-2])";
+    /** Day-first (UK) and month-first (US: 11/15/1992) numeric dates; a date such as 04/12/1988 matches either way. */
     static final String FULL_DATE = "(?:" + DAY + "[./-]" + MONTH_NUM + "[./-]" + YEAR
+            + "|" + MONTH_NUM + "[./-]" + DAY + "[./-]" + YEAR
             + "|" + YEAR + "[./-]" + MONTH_NUM + "[./-]" + DAY
             + "|" + DAY + "(?:st|nd|rd|th)?\\.?[ \\t]+" + MONTH_EN + "\\.?,?[ \\t]+" + YEAR
             + "|" + MONTH_EN + "\\.?[ \\t]+" + DAY + "(?:st|nd|rd|th)?,?[ \\t]+" + YEAR + ")";
@@ -21185,17 +21293,26 @@ final class PiiPatterns {
     static final Pattern ADDRESS_LABEL_BLOCK = Pattern.compile("(?imu)^" + BULLET
             + "(?:address|home[ \\t]*address|mailing[ \\t]*address|postal[ \\t]*address|current[ \\t]*address|residence)"
             + "[ \\t]*:[^\\n]*(?:\\n(?![ \\t]*\\p{L}{2,25}[ \\t]*:)(?=[^\\n]{0,200}?[\\d/,])[^\\n]{1,200}){0,2}");
-    /** Capitalization is the signal (no CASE_INSENSITIVE): "Unit 4" and "Flat 3" are markers, "unit tests" is not. */
+    /**
+     * Capitalization is the signal (no CASE_INSENSITIVE): "Unit 4" and "Flat 3" are markers, "unit tests" is not. Student
+     * halls: Room only before a number and Halls only after a capitalized word ("Room 12, Placeholder Halls"), so the
+     * Android library Room and "Room booking app" are no markers; one marker alone never triggers (Validators).
+     */
     static final Pattern ADDRESS_MARKER = Pattern.compile(NB
             + "(?:Street|St\\.|Road|Rd\\.|Avenue|Ave\\.|Lane|Ln\\.|Drive|Dr\\.(?=[ \\t]*,)|Flat|Apartment|Apt\\.?|Suite|Ste\\."
-            + "|Unit|Floor|Fl\\.|Building|Bldg\\.|P\\.?[ \\t]?O\\.?[ \\t]Box|Postcode|Post[ \\t]Code|Zip(?:[ \\t]Code)?|ZIP)"
+            + "|Unit|Room(?=[ \\t]{1,2}\\d)|Floor|Fl\\.|Building|Bldg\\.|(?<=\\p{Lu}\\p{Ll}{1,30}[ \\t])Halls|P\\.?[ \\t]?O\\.?[ \\t]Box|Postcode|Post[ \\t]Code|Zip(?:[ \\t]Code)?|ZIP)"
             + "(?!\\p{L})");
     /** A run of words separated by single spaces, delimited by | bullet ; tab, two spaces or a line break. */
     static final Pattern ADDRESS_SEGMENT = Pattern.compile(
             "[^|\\u2022\\u00B7;\\t\\n ]{1,200}(?: [^|\\u2022\\u00B7;\\t\\n ]{1,200}){0,40}");
+    /**
+     * House number, 1..4 capitalized words and a street type. The UK types that are also ordinary words ("Market Close",
+     * "In A Row") count only in the address shape "7 Dummy Close, Bristol": a comma and a town or postcode after the type.
+     */
     static final Pattern ADDRESS_EN_STREET = Pattern.compile(NB + "\\d{1,5}[A-Za-z]?[ \\t]+(?:\\p{Lu}[\\p{L}'.-]{0,30}[ \\t]+){1,4}"
-            + "(?:Street|St|Avenue|Ave|Road|Rd|Boulevard|Blvd|Lane|Ln|Drive|Dr|Court|Ct|Way|Place|Pl|Square|Sq|Terrace|Highway|Hwy)"
-            + "\\.?(?!\\p{L})(?:,?[ \\t]*(?:Apt|Apartment|Suite|Ste|Unit|Floor|Fl|#)\\.?[ \\t]*[\\p{L}\\p{N}-]{1,10})?");
+            + "(?:(?:Street|St|Avenue|Ave|Road|Rd|Boulevard|Blvd|Lane|Ln|Drive|Dr|Court|Ct|Way|Place|Pl|Square|Sq|Terrace|Highway|Hwy)"
+            + "\\.?(?!\\p{L})(?:,?[ \\t]*(?:Apt|Apartment|Suite|Ste|Unit|Floor|Fl|#)\\.?[ \\t]*[\\p{L}\\p{N}-]{1,10})?"
+            + "|(?:Close|Crescent|Cres|Mews|Gardens|Gdns|Grove|Row|Walk|Rise|Parade|Circle|Cir|Parkway|Pkwy)\\.?(?=[ \\t]*,[ \\t]*\\p{Lu}))");
     static final Pattern ADDRESS_UK_POSTCODE = Pattern.compile(NB + "[A-Z]{1,2}\\d[A-Z\\d]?[ \\t]?\\d[A-Z]{2}" + NA);
     static final Pattern ADDRESS_US_ZIP = Pattern.compile("(?<=,[ \\t]{0,2})[A-Z]{2}[ \\t]+\\d{5}(?:-\\d{4})?" + NA);
 
@@ -21215,7 +21332,7 @@ final class PiiPatterns {
     static final String L_CRIMINAL = "criminal[ \\t]+(?:record|convictions?)";
     static final String L_MAIDEN = "maiden[ \\t]+name|n[ée]e";
     static final String L_ID = "passport[ \\t]*(?:no|number)?|national[ \\t]*id(?:[ \\t]*(?:no|number))?|id[ \\t]*(?:no|number)|iban|ssn"
-            + "|social[ \\t]+security[ \\t]+(?:no|number)|national[ \\t]+insurance[ \\t]+(?:no|number)|ni[ \\t]+number|nino"
+            + "|social[ \\t]+security[ \\t]+(?:no|number)|national[ \\t]+insurance(?:[ \\t]+(?:no|number))?|ni[ \\t]+number|nino"
             + "|tax[ \\t]*id|driv(?:ing|er" + APOS + "?s)[ \\t]+licen[cs]e[ \\t]+(?:no|number)";
     static final String L_TABLE = "date[ \\t]*of[ \\t]*birth|gender|marital[ \\t]+status|military[ \\t]+service|place[ \\t]+of[ \\t]+birth"
             + "|nationality|blood[ \\t]+type";
@@ -21313,9 +21430,9 @@ final class Validators {
         if (w.equals("flat")) return MarkerKind.FLAT;
         if (w.startsWith("apartment") || w.equals("apt")) return MarkerKind.APARTMENT;
         if (w.equals("suite") || w.equals("ste")) return MarkerKind.SUITE;
-        if (w.equals("unit")) return MarkerKind.UNIT;
+        if (w.equals("unit") || w.equals("room")) return MarkerKind.UNIT;
         if (w.equals("floor") || w.equals("fl")) return MarkerKind.FLOOR;
-        if (w.equals("building") || w.equals("bldg")) return MarkerKind.BUILDING;
+        if (w.equals("building") || w.equals("bldg") || w.equals("halls")) return MarkerKind.BUILDING;   // halls of residence
         if (w.endsWith("box")) return MarkerKind.PO_BOX;                // po box, p.o. box
         return MarkerKind.POSTCODE;                                      // postcode, post code, zip, zip code
     }
@@ -21413,14 +21530,14 @@ final class ProtectedFieldLineRule implements AnonymizationRule {
 
 #### 9.7.4 Case table (match and must-not-match, normative test data)
 
-Every row is a fixture line of the E2E fixture pack `anonymization-cases` (section 18): the "matches" column must be replaced by the rule's token, the "must not match" column must stay unchanged in the anonymized text. All rows were run against the code above.
+Every row is a fixture line of the E2E fixture pack `anonymization-cases` (section 18; a row that needs a context line, a candidate header or a stated output uses the pack grammar of 18.10.5, change request #167): the "matches" column must be replaced by the rule's token, the "must not match" column must stay unchanged in the anonymized text. All rows were run against the code above.
 
 | Rule id | Matches | Must not match |
 |---|---|---|
 | `email` | `jose.alvarez@example.com`; `JOHN.SMITH@EXAMPLE.ORG`; `jane+cv@example.net` | `@mention`; `foo@bar`; `user @ example` |
 | `email-obfuscated` | `john (at) example (dot) com`; `john[at]example[dot]com`; `john @ example . com` | `meet at the office`; `user @ example` |
 | `ssn-us` | `078-05-1120`; `219-09-9999` | `000-12-3456`; `666-12-3456`; `912-34-5678`; `078-00-1120`; `078051120` (no dashes); `2019-05-1120` |
-| `nino-uk` | `AB 12 34 56 C`; `AB123456C` | `GB 12 34 56 C`; `DQ 12 34 56 A`; `AB 12 34 56 E`; `ISO 9001` |
+| `nino-uk` | `AB 12 34 56 C`; `AB123456C`; the specimen `QQ 12 34 56 C` | `GB 12 34 56 C`; `DQ 12 34 56 A`; `QA 10 20 30 B`; `QE 12 34 56 A`; `AB 12 34 56 E`; `ISO 9001` |
 | `iban` | `GB82 WEST 1234 5698 7654 32`; `GB82WEST12345698765432`; `DE89 3704 0044 0532 0130 00` | `GB82 WEST 1234 5698 7654 33` |
 | `phone-intl` | `+44 7700 900123`; `+447700900123`; `0044 7700 900123`; `+1 (555) 010-0142`; `+1 555 010 0142` | `$1,500,000`; `1.500.000 users` |
 | `phone-uk` | `07700 900123`; `(020) 7946 0018`; `020 7946 0018`; `0161-496-0123`; `02079460018` | `01.09.2018 - 30.06.2020`; `2019-2021`; `v0.123.456`; `ISO 27001` |
@@ -21431,18 +21548,18 @@ Every row is a fixture line of the E2E fixture pack `anonymization-cases` (secti
 | `url-bare-domain` | `ox.ac.uk`; `john-smith.com`; `jsmith.dev`; `Amazon.com` (accepted over-redaction) | `Node.js`; `ASP.NET`; `Socket.io`; `main.py`; `build.sh`; `Character.ai`; `TensorFlow.js` |
 | `url-labeled` | `Portfolio: behance.net/x`; `Blog: johnwrites` | `Medium-sized companies`; `Blog: I` |
 | `address-label-block` | `Address: Flat 3, 12 Baker Street` and a next line `London NW1 6XE` | `Address available on request` |
-| `address-marker-segment` | `Flat 3 Rosewood Building` (on a contact line whose segments are separated by pipes, only this segment becomes `[ADDRESS]`; the phone segment becomes `[PHONE]`, `London` is kept) | `Unit testing with JUnit`; `Floor plan app`; `Building scalable APIs` |
-| `address-en-street` | `221B Baker Street`; `42 Wallaby Way, Apt 3`; `10 Downing St` | `3 projects the same way` |
+| `address-marker-segment` | `Flat 3 Rosewood Building` (on a contact line whose segments are separated by pipes, only this segment becomes `[ADDRESS]`; the phone segment becomes `[PHONE]`, `London` is kept); `Room 12, Placeholder Halls, Norwich NR4 9ZZ` (student halls) | `Unit testing with JUnit`; `Floor plan app`; `Building scalable APIs`; `Built a Room booking app for the Engineering Building using Kotlin.`; `Built offline sync with Room and Google Drive API.` |
+| `address-en-street` | `221B Baker Street`; `42 Wallaby Way, Apt 3`; `10 Downing St`; UK street types `7 Dummy Close`, `3 Example Mews`, `22 Example Crescent`, `33 Fixture Gardens` | `3 projects the same way`; `Ran the 4 PM Market Close process`; `Won 2 Hackathons In A Row` |
 | `address-uk-postcode` | `SW1A 2AA`; `M1 1AE` | `ISO 27001`; `B2B` |
 | `address-us-zip` | `Boston, MA 02134` -> `Boston, [ADDRESS]` | `TOEFL 105`; `PMP 12345` |
-| `dob-labeled` | `Date of Birth: March 12, 1995` (inside a sentence); `DOB: 12-03-1995`; `Born on 3 Oct 1995`; `(b. 1995)` | `born again`; `Born to Run Foundation` |
+| `dob-labeled` | `Date of Birth: March 12, 1995` (inside a sentence); `DOB: 12-03-1995`; `Date of birth: 11/15/1992` (month-first, after a `|` on a contact line); `Born on 3 Oct 1995`; `(b. 1995)` | `born again`; `Born to Run Foundation` |
 | `born-en` | `born in 1995`; `Born 1995`; `born on 12 March 1995` | `born and raised in London`; `reborn 2019`; `newborn 2020` |
 | `age-phrase` | `Age: 30`; `aged 28`; `28 years old`; `28-year-old`; `28 y/o`; `28 years of age` | `5 years of experience`; `customers over 18`; `3 years old codebase`; `age-appropriate content` |
 | `gender-line`, `dob-line`, `age-line`, `photo-line` | `Gender: Female`; `Sex: M`; `Date of Birth: 12.03.1995` (line) -> `[DATE_OF_BIRTH]`; `Age: 28` (line) -> `[AGE]`; `Photo: attached` | `Gender equality advocate`; `Agency: Acme` |
 | `table-labels` | `Date of Birth   Marital Status` followed by `12.03.1995   Married` -> one `[REDACTED]` | `Date of birth tracking feature` (no label line) |
 | `person-title-before` | `Prof. Dr. Grace Hopper`; `Assoc. Prof. Alan Turing`; `Mr. John Smith`; `Dr. Ada Lovelace` | `MS Excel`; `Dr.` without a following name; `Mr` inside `Mrs Smith's` is covered by the longer `Mrs` alternative |
 | `person-reference-line` | under `REFERENCES`: `Grace Hopper - Acme Ltd - 020 7946 0018` -> `[PERSON] - Acme Ltd - [PHONE]`; `Alan Turing, Project Manager` -> `[PERSON], Project Manager` | under the next heading `HOBBIES`: `Reading Books` |
-| `person-dictionary-pair` | `Grace Hopper told them` -> `[PERSON] told them` | `Mark Down`; `Julia Programming`; `Jordan Valley University` |
+| `person-dictionary-pair` | `Grace Hopper told them` -> `[PERSON] told them`; `Grace Hopper, TX` -> `[PERSON], TX` | `Mark Down`; `Julia Programming`; `Jordan Valley University`; the US cities `San Antonio, TX`, `Fort Worth, TX` |
 | `titles-en` | `Ms. Carter` (candidate Carter) -> `[CANDIDATE]` | `MS Excel`; `MS in Computer Science`; `Master` |
 | `military-line`, `military-status-line` | `Military service: completed (2019)`; `National service completed in 2015` | `Military logistics information system project` |
 | `marital-line`, `family-line`, `birthplace-line`, `nationality-line` | `Marital Status: Married`; `Number of children: 2`; `Father's name: Robert`; `Place of Birth: Leeds`; `Nationality: British` | `Children - educational app for kids`; `Work permit: EU` |
@@ -22222,6 +22339,7 @@ final class DictionaryRule implements AnonymizationRule {
                 continue;                                                                 // "Mark Down", "Julia Programming"
             }
             if (after != null && lexicon.isOrgWord(after.foldedCore())) continue;          // "Johns Hopkins University"
+            if (Lexicon.isUsCity(f1 + " " + f2) && Lexicon.stateCodeAt(text, end)) continue;   // "San Antonio, TX" is a city; "Grace Hopper, TX" stays a name
             spans.add(new Span(a.start(), end, TokenType.PERSON, PRIORITY, id));
         }
         return List.copyOf(spans);
@@ -22784,7 +22902,7 @@ Test profiles may substitute small dictionaries through a test `DictionarySource
 - **`role-words.txt`**: developer, engineer, engineering, manager, analyst, data, senior, junior, lead, principal, staff, architect, consultant, intern, specialist, scientist, designer, programmer, administrator, admin, director, head, chief, officer, owner, founder, co-founder, ceo, cto, cfo, coo, cio, vp, president, supervisor, team, leader, technician, operator, assistant, associate, coordinator, cv, resume, curriculum, vitae, profile, personal, details, information, contact, experience, education, summary, skills, about, software, backend, frontend, fullstack, full, stack, web, mobile, cloud, devops, sre, qa, test, tester, security, network, system, systems, machine, learning, ai, ml, product, project, program, business, sales, marketing, hr, human, resources, finance, accounting, student, graduate, candidate, references.
 - **`reference-headings.txt`**: References, Reference, Referees, Referee, Professional References.
 - **`section-headings.txt`**: Summary, Profile, Professional Summary, About Me, Objective, Career Objective, Experience, Work Experience, Professional Experience, Employment History, Education, Academic Background, Skills, Technical Skills, Core Competencies, Projects, Certificates, Certifications, Courses, Languages, Awards, Honors, Publications, Volunteering, Volunteer Experience, Hobbies, Interests, Personal Information, Personal Details, Contact, Contact Information, Memberships, Activities, Internships, Internship.
-- **`skills-allowlist.txt`** (initial content; the measurement spike of 9.22.13 extends it with observed NER false positives): spring boot, spring framework, machine learning, deep learning, data science, data engineering, big data, computer vision, natural language processing, power bi, visual studio, google cloud, amazon web services, microsoft azure, react native, node js, unit testing, test automation, ci cd, rest api, scrum master, product owner, agile, kanban, jira, confluence, figma, sketch, adobe xd, photoshop, illustrator, tableau, excel, sap, oracle database, sql server, postgresql, mongodb, elasticsearch, kubernetes, terraform, prometheus, grafana, selenium, cypress, playwright, android studio, xcode, swiftui, jetpack compose, unity, unreal engine, linux, windows server, active directory, cisco, fortinet, palo alto, splunk, wireshark, metasploit, burp suite.
+- **`skills-allowlist.txt`** (initial content; the measurement spike of 9.22.13 extends it with observed NER false positives): spring boot, spring framework, machine learning, deep learning, data science, data engineering, big data, computer vision, natural language processing, power bi, visual studio, google cloud, amazon web services, microsoft azure, react native, node js, unit testing, test automation, ci cd, rest api, scrum master, product owner, agile, kanban, jira, confluence, figma, sketch, adobe xd, photoshop, illustrator, tableau, excel, sap, oracle database, sql server, postgresql, mongodb, elasticsearch, kubernetes, terraform, prometheus, grafana, selenium, cypress, playwright, android studio, xcode, swiftui, jetpack compose, unity, unreal engine, linux, windows server, active directory, cisco, fortinet, palo alto, splunk, wireshark, metasploit, burp suite; added after the corpus run of 2026-11-22: php, siem, gitlab ci, cucumber, beng (NER false positives, 9.22.13) and english language (a degree subject the bigram check took for a name).
 - **`seed-noise.txt`**: as listed in the table of 9.14.1.
 
 #### 9.14.4 `DictionarySource`, `ClasspathDictionarySource`, `Lexicon`
@@ -22855,6 +22973,35 @@ public record Lexicon(Set<String> firstNames, Set<String> surnames, Set<String> 
                       Set<String> sectionHeadings, Set<String> skills, Set<String> seedNoise) {
 
     public static final int MAX_ENTRY_CHARS = 60;
+
+    /**
+     * US state codes: "Austin, TX" names a city, not a person (9.10.3). MA, MD, ME, MS, PA and DC are left out, because
+     * after a name they are degrees or titles ("Hill Smith, MD").
+     */
+    private static final Set<String> US_STATE_CODES = Set.of(
+            "AL", "AK", "AZ", "AR", "CA", "CO", "CT", "DE", "FL", "GA", "HI", "ID", "IL", "IN", "IA", "KS", "KY",
+            "LA", "MI", "MN", "MO", "MT", "NE", "NV", "NH", "NJ", "NM", "NY", "NC", "ND", "OH", "OK", "OR", "RI",
+            "SC", "SD", "TN", "TX", "UT", "VT", "VA", "WA", "WV", "WI", "WY");
+
+    /**
+     * Two-word US city names whose words are on the name lists ("San Antonio", "New York"), folded. A closed list: a
+     * person's name before a state code ("Hui Liu, TX") must stay a name.
+     */
+    private static final Set<String> US_CITIES = Set.of(
+            "new york", "los angeles", "san antonio", "san diego", "san jose", "san francisco", "fort worth", "las vegas",
+            "santa clara", "santa monica", "santa barbara", "saint paul", "new orleans", "kansas city", "oklahoma city",
+            "jersey city", "long beach", "el paso", "palo alto", "mountain view", "ann arbor", "grand rapids", "little rock",
+            "baton rouge", "fort lauderdale", "colorado springs", "des moines", "virginia beach");
+
+    /** True for a folded two-word US city name of the closed list ("san antonio"). */
+    public static boolean isUsCity(String foldedPair) { return US_CITIES.contains(foldedPair); }
+
+    /** True when a comma, one space and a US state code that ends the word start at {@code at} (", TX"). */
+    public static boolean stateCodeAt(String text, int at) {
+        return text.startsWith(", ", at) && at + 4 <= text.length()
+                && US_STATE_CODES.contains(text.substring(at + 2, at + 4))
+                && (at + 4 == text.length() || !Character.isLetter(text.charAt(at + 4)));
+    }
 
     public Lexicon {
         firstNames = Set.copyOf(firstNames); surnames = Set.copyOf(surnames); ambiguousNames = Set.copyOf(ambiguousNames);
@@ -23300,6 +23447,7 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
+import java.util.Set;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import tr.edu.etu.singleton.ecsp.anonymization.rules.Leaves;
@@ -23317,6 +23465,9 @@ public final class PrivacyGate {
 
     static final String NER_RULE = "ner-residual";
     static final String BIGRAM_RULE = "capitalized-bigram";
+
+    /** School words of the org-word list: a school is often named after a place or a person, and is neither (G-4). */
+    private static final Set<String> SCHOOL_WORDS = Set.of("university", "college", "school", "academy", "institute");
     private static final Pattern CAPITALIZED_BIGRAM =
             Pattern.compile("(?<![\\p{L}\\p{N}])(\\p{Lu}\\p{Ll}{1,30})[ \\t]"
                     + "(\\p{Lu}\\p{Ll}{1,30})(?![\\p{L}\\p{N}])");
@@ -23372,7 +23523,10 @@ public final class PrivacyGate {
                 .toList();
     }
 
-    /** NER at the gate threshold (spans on placeholders and allowlisted-only spans ignored) and capitalized bigrams with a list name, none allowlisted. */
+    /**
+     * NER at the gate threshold (spans on placeholders and allowlisted-only spans ignored) and capitalized bigrams with a
+     * list name, none allowlisted, not a skill phrase or part of an organisation name (G-4 of 9.22.8).
+     */
     private void residualNames(String text, Map<String, PiiFinding> out) {
         DetectionInput in = DetectionInput.of(text, NameProfile.none(List.of()), 0, DocumentHints.none(), gatePerThreshold);
         for (PiiDetector ner : gateNer) {
@@ -23387,8 +23541,72 @@ public final class PrivacyGate {
         while (m.find()) {
             String a = TextFold.fold(m.group(1)), b = TextFold.fold(m.group(2));
             boolean name = lexicon.isFirstName(a) || lexicon.isSurname(a) || lexicon.isFirstName(b) || lexicon.isSurname(b);
-            if (name && !lexicon.isAllowlisted(a) && !lexicon.isAllowlisted(b)) add(out, BIGRAM_RULE, text, m.start(), m.end(), GAZETTEER);
+            if (name && !lexicon.isAllowlisted(a) && !lexicon.isAllowlisted(b)
+                    && !skillOrOrganisation(text, m.start(1), m.end(1), m.start(2), m.end(2)))
+                add(out, BIGRAM_RULE, text, m.start(), m.end(), GAZETTEER);
         }
+    }
+
+    /**
+     * G-4 context: the bigram is a skill phrase or part of an organisation or place name, not a person. A US city of the
+     * closed list before its state code ("San Antonio, TX", "New York, NY") always counts as a place; otherwise never
+     * when either word is a given name, and then only (1) the pair is an allowlisted phrase or its second word forms one
+     * with the next word ("English Language", "Power BI"); (2) a school word follows directly, the first word is no list
+     * surname and no "of" follows ("Placeholder Hill College"; "Hill Smith College" and "Chidi Whitlock University of
+     * Leeds" stay findings); (3) the list name is on the first word only and an org word follows, directly or after one
+     * more capitalized word that is not a list name ("Sample Logistics Inc.", "Sample Health Tech Ltd"; "Chidi Whitlock
+     * Ltd" and "Wang Xiaoming Acme Health Ltd" stay findings); (4) an org word and "of" come directly before
+     * ("University of East Anglia"). "Hui Liu, TX" and "Hill Smith, NY" stay findings.
+     */
+    private boolean skillOrOrganisation(String text, int aStart, int aEnd, int bStart, int bEnd) {
+        String a = TextFold.fold(text.substring(aStart, aEnd)), b = TextFold.fold(text.substring(bStart, bEnd));
+        if (Lexicon.isUsCity(a + " " + b) && Lexicon.stateCodeAt(text, bEnd)) return true;
+        if (lexicon.isFirstName(a) || lexicon.isFirstName(b)) return false;
+        if (lexicon.isAllowlisted(a + " " + b)) return true;
+        int nextEnd = wordEnd(text, bEnd);
+        String next = nextEnd < 0 ? null : TextFold.fold(text.substring(bEnd + 1, nextEnd));
+        if (next != null && lexicon.isAllowlisted(b + " " + next)) return true;
+        if (next != null && SCHOOL_WORDS.contains(next) && !lexicon.isSurname(a) && !text.startsWith(" of ", nextEnd)) return true;
+        if (next != null && !lexicon.isSurname(b) && orgWordFollows(text, bEnd)) return true;
+        int ofStart = wordStart(text, aStart);
+        if (ofStart >= 0 && text.startsWith("of", ofStart) && ofStart + 2 == aStart - 1) {
+            int orgStart = wordStart(text, ofStart);
+            if (orgStart >= 0 && lexicon.isOrgWord(TextFold.fold(text.substring(orgStart, ofStart - 1)))) return true;
+        }
+        return false;
+    }
+
+    /**
+     * An org word is the next word or comes after one more word that starts with a capital and is not a list name, all
+     * on one line and one space apart.
+     */
+    private boolean orgWordFollows(String text, int from) {
+        int at = from;
+        for (int words = 0; words < 2; words++) {
+            int end = wordEnd(text, at);
+            if (end < 0) return false;
+            String word = text.substring(at + 1, end), folded = TextFold.fold(word);
+            if (lexicon.isOrgWord(folded)) return true;
+            if (!Character.isUpperCase(word.charAt(0)) || lexicon.isFirstName(folded) || lexicon.isSurname(folded)) return false;
+            at = end;
+        }
+        return false;
+    }
+
+    /** End of the word after one space at from ("Inc." and "Ltd," without the punctuation), or -1. */
+    private static int wordEnd(String text, int from) {
+        if (from + 1 >= text.length() || text.charAt(from) != ' ') return -1;
+        int end = from + 1;
+        while (end < text.length() && Character.isLetter(text.charAt(end))) end++;
+        return end > from + 1 ? end : -1;
+    }
+
+    /** Start of the letters-only word before one space at end (the word must touch the space), or -1. */
+    private static int wordStart(String text, int end) {
+        if (end < 2 || text.charAt(end - 1) != ' ' || !Character.isLetter(text.charAt(end - 2))) return -1;
+        int start = end - 1;
+        while (start > 0 && Character.isLetter(text.charAt(start - 1))) start--;
+        return start;
     }
 
     private void add(Map<String, PiiFinding> out, String ruleId, String text, int s, int e, List<DetectorProvenance> detectors) {
@@ -24471,14 +24689,17 @@ public final class GazetteerDetector implements PiiDetector {
         Matcher m = CAPITALIZED.matcher(text);
         while (m.find()) if (boundary(text, m.start(), m.end())) words.add(new int[] {m.start(), m.end()});
         List<DetectedSpan> out = new ArrayList<>();
-        headerRuns(text, words, in.headerEnd(), out);
+        headerRuns(text, words, in.headerEnd(), in.prior(), out);
         adjacentToNames(text, words, in.prior(), out);
         corroborate(text, in.prior(), out);
         return DetectorReport.ran(ID, out);
     }
 
-    /** (a) runs of 2..4 capitalized words on one header-zone line, at least one a list name, none allowlisted. */
-    private void headerRuns(String text, List<int[]> words, int headerEnd, List<DetectedSpan> out) {
+    /**
+     * (a) runs of 2..4 capitalized words on one header-zone line, at least one a list name, none allowlisted, and not
+     * inside a span a rule already typed as something else ("27 Sample Lane" is an [ADDRESS], not a person).
+     */
+    private void headerRuns(String text, List<int[]> words, int headerEnd, List<DetectedSpan> prior, List<DetectedSpan> out) {
         int i = 0;
         while (i < words.size() && words.get(i)[0] < headerEnd) {
             int j = i;
@@ -24491,7 +24712,7 @@ public final class GazetteerDetector implements PiiDetector {
                 anyName |= isName(w);
                 anyAllowlisted |= lexicon.isAllowlisted(w);
             }
-            if (count >= 2 && anyName && !anyAllowlisted)
+            if (count >= 2 && anyName && !anyAllowlisted && !otherType(prior, words.get(i)[0], words.get(j)[1]))
                 out.add(DetectedSpan.of(words.get(i)[0], words.get(j)[1], TokenType.PERSON, PRIORITY, "header-zone", ID, null));
             i = j + 1;
         }
@@ -24521,6 +24742,14 @@ public final class GazetteerDetector implements PiiDetector {
             for (String w : ws) if (!w.isEmpty() && !isName(w)) { all = false; break; }
             if (all) out.add(DetectedSpan.of(p.start(), p.end(), TokenType.PERSON, PRIORITY, "corroborate", ID, null));
         }
+    }
+
+    /** True if a prior span of a non-name type (ADDRESS, EMAIL, URL, ...) overlaps [s, e). */
+    private static boolean otherType(List<DetectedSpan> prior, int s, int e) {
+        for (DetectedSpan p : prior)
+            if (p.start() < e && s < p.end() && p.type() != TokenType.PERSON && p.type() != TokenType.CANDIDATE
+                    && p.type() != TokenType.GENDERED_TERM) return true;
+        return false;
     }
 
     private boolean isName(String folded) { return folded.length() >= 2 && (lexicon.isFirstName(folded) || lexicon.isSurname(folded)); }
@@ -25118,7 +25347,7 @@ Variant rules (normative): for a name value with folded tokens `t1..tn` (letters
 | G-1 | the receipt: a known name (candidate or third party, 9.15.1) or one of its 1..4-gram variants is still present | `receipt-name`, `RULES` | **BLOCK** (`Inspection.Quarantined.blocks()`): a known value survived redaction. `AnonymizationFilter` flags `ANONYMIZATION_UNCERTAIN` with the details `RESIDUAL_PII_AFTER_PASS` and `KNOWN_VALUE_SURVIVED`; the application is excluded from every LLM until a reviewer decides; the review page marks such findings "a removed value appears again: redact it" (it may be a deliberate keep such as an institution name, DEC-ANON-13, which the reviewer acknowledges); the event `anonymization.blocked` is logged with counts only |
 | G-2 | the strict regexes again (guard tree, 9.15.4, incl. `ssn-us` and `nino-uk`) | the leaf's rule id, `RULES` | NEEDS_REVIEW (`RESIDUAL_PII_AFTER_PASS`) |
 | G-3 | the NER model again at `gate-per-threshold` (0.3); spans on placeholders and allowlisted-only spans ignored | `ner-residual`, `NER` with score | NEEDS_REVIEW (`RESIDUAL_PII_AFTER_PASS`) |
-| G-4 | capitalized bigram with a list given name or surname, neither word allowlisted | `capitalized-bigram`, `GAZETTEER` | NEEDS_REVIEW (`RESIDUAL_PII_AFTER_PASS`) |
+| G-4 | capitalized bigram with a list given name or surname, neither word allowlisted; a US city of the closed list in `Lexicon` before `, ` and a US state code is skipped (`San Antonio, TX`, `New York, NY`; `Hui Liu, TX` stays a finding); a bigram in which neither word is a given name is also skipped when (1) the pair, or its second word with the next word, is an allowlisted phrase (`English Language`, `Power BI`), (2) a school word (`university`, `college`, `school`, `academy`, `institute`) follows directly, the first word is no list surname and no `of` follows (`Placeholder Hill College`; `Hill Smith College` and `Chidi Whitlock University of Leeds` stay findings), (3) the second word is no list name and an org word follows, directly or after one more capitalized word that is not a list name (`Sample Logistics Inc.`, `Sample Health Tech Ltd`; `Chidi Whitlock Ltd` and `Wang Xiaoming Acme Health Ltd` stay findings), or (4) the two words directly before it are an org word and `of` (`University of East Anglia`). Nothing further away counts. | `capitalized-bigram`, `GAZETTEER` | NEEDS_REVIEW (`RESIDUAL_PII_AFTER_PASS`) |
 | G-5 | nothing found | - | `Inspection.Clean` = PASS of the gate |
 
 The document as a whole passes (status `ANONYMIZED` without review) only if the gate is PASS **and** the anonymizer reported no uncertainty (9.16): the NER model ran (`DETECTOR_UNAVAILABLE` otherwise), a header-zone name was found and redacted (`NAME_NOT_FOUND` otherwise), no detector disagreement, no OCR-origin text, no anonymizer error. Every other case is NEEDS_REVIEW with all details. The egress scan (`PrivacyGate.scan`, PAT-21 rule 4) stays guard tree + receipt only: NER never runs per outgoing request. Cost: the review view re-runs `inspect` on every read (13), i.e. the NER model on the stored text (about 0.2-0.6 s per CV on CPU); acceptable for a page a reviewer opens, and the reason the egress scan does not use NER.
@@ -27326,7 +27555,7 @@ Shared helpers (normative):
 |---|---|
 | F-JU-1 | Read from `score_json`: `breakdown` (`id`, `label`, `points`, `max_points`) and `counts` (`required_not_met`, and the four `*_met` / `*_partial` counts). `nothing` = every `*_met` and `*_partial` count is 0 (UC-02 3b). `evidence_json` is read only to confirm it is a JSON object (malformed -> `IllegalStateException`). |
 | F-JU-2 | `headline` = `Offline justification derived from the recorded score breakdown.` |
-| F-JU-3 | `summary` = (`nothing` ? `JustificationInput.NO_EVIDENCE_SENTENCE` + ` ` : ``) + (`required_not_met == 0` ? `Every required requirement has at least partial evidence in the CV.` : `Some required requirements have no evidence in the CV.`) + ` This text was generated offline by the fake provider.` (2 or 3 sentences, below 40 words; J-10 therefore never needs to repair it). |
+| F-JU-3 | `summary` = (`nothing` ? `NO_EVIDENCE_SENTENCE` + ` ` : ``) + (`required_not_met == 0` ? `Every required requirement has at least partial evidence in the CV.` : `Some required requirements have no evidence in the CV.`) + ` This text was generated offline by the fake provider.` (2 or 3 sentences, below 40 words; J-10 therefore never needs to repair it). `NO_EVIDENCE_SENTENCE` is the fake's own copy of `JustificationInput.NO_EVIDENCE_SENTENCE` (11.11.2); section 11 changes both together. |
 | F-JU-4 | `strengths` = breakdown items with `max_points > 0` and `points / max_points >= 0.6`, in breakdown order, at most 3: `{"text": "Strong result for <label>.", "refs": ["<id>"]}`. `gaps` = items with `max_points > 0` and `points / max_points < 0.5`, at most 3: `{"text": "Limited evidence for <label>.", "refs": ["<id>"]}`. The `<id>` is the breakdown id (`C:<key>`), which is in `allowedRefs` (11.11.2). An empty breakdown (Must-Have-First knock-out) gives `[]` for both. |
 | F-JU-5 | `<label>` is written as `this criterion` when it contains a digit, is longer than 60 characters, or contains (matched on `TextKey.of(label).key()` with the J-7/J-8 boundaries) any decision word or protected term of 11.11.5 J-7 / J-8; the fake keeps a copy of both lists as constants and section 11 changes them together with it. Output language is always English (DEC-STG-17). |
 
@@ -27385,7 +27614,7 @@ A second provider is not part of ECSP (DEC-LLM-MODEL): `ecsp.llm.provider` accep
 | Poll | `GET {base-url}/v1/messages/batches/{id}` every `ecsp.llm.anthropic.batch.poll-interval` (default 30 s; `test` 20 ms) through `Sleeper` until `processing_status` is `ended`. After `ecsp.llm.anthropic.batch.max-wait` (default 24 h, the provider's own expiry) the adapter sends `POST .../batches/{id}/cancel` (best effort) and throws `LlmUnavailableException("ERR-LLM-UNAVAILABLE")`. An interrupt -> `ERR-LLM-UNAVAILABLE` (shutdown). |
 | Result | `GET` of the batch's `results_url` (same headers): JSON Lines, one object `{"custom_id", "result": {"type", ...}}`. `succeeded` -> `MessagesJson.fromMessage(request, result.message, batchId, latency, prices, true)` (every rule of 10.6.4 applies: content by `type`, `stop_reason` incl. `refusal` and `max_tokens`, usage, cost x 0.5); `errored` with `error.type` `invalid_request_error` -> `LlmUnavailableException("ERR-LLM-UNAVAILABLE")`; any other `errored` and `canceled` -> `LlmTransientException("ERR-LLM-IO", null)`; `expired` -> `LlmTransientException("ERR-LLM-TIMEOUT", null)` (the retry layer resubmits up to its attempt limit). A missing line for `r1` -> `ERR-LLM-IO`. |
 | Prompt cache | requests keep the system breakpoint; cache hits inside batches are best effort, the discount applies to cache reads and writes too. |
-| Key | read from `.apikey` exactly as by `ClaudeLlmAdapter` (DEC-GW-15); the results URL is fetched only when it starts with the configured base URL (otherwise `ERR-LLM-UNAVAILABLE`), so the key is never sent to another host. |
+| Key | read from `.apikey` exactly as by `ClaudeLlmAdapter` (DEC-GW-15); the results URL is fetched only when it has the configured base URL's scheme and host (case-insensitive) and effective port (default 443 for `https`, 80 for `http`) and no user-info; any other or unparsable URL fails with `ERR-LLM-UNAVAILABLE`, so the key is never sent to another host (change request #163). |
 
 ```java
 package tr.edu.etu.singleton.ecsp.infrastructure.llm;
@@ -27423,9 +27652,8 @@ public final class ClaudeBatchLlmAdapter implements LlmClient {
             pause();
             resultsUrl = json.resultsUrlIfEnded(exchange(key, settings.batchesUri(batchId), null));
         }
-        if (!resultsUrl.startsWith(settings.baseUrl().toString()))           // the key goes to the configured host only
-            throw new LlmUnavailableException("ERR-LLM-UNAVAILABLE");
-        String lines = exchange(key, URI.create(resultsUrl), null);
+        URI results = onConfiguredHost(resultsUrl);                           // the key goes to the configured host only
+        String lines = exchange(key, results, null);
         long latencyMs = (System.nanoTime() - started) / 1_000_000;
         return json.fromBatchResult(request, lines, CUSTOM_ID, batchId, latencyMs, prices);   // 10.6.4 rules, cost x 0.5
     }
@@ -27444,6 +27672,25 @@ public final class ClaudeBatchLlmAdapter implements LlmClient {
         return text;
     }
 
+    /** results_url with the base URL's scheme, host and effective port and no user-info (change request #163). */
+    private URI onConfiguredHost(String resultsUrl) {
+        URI base = settings.baseUrl();
+        URI u;
+        try { u = new URI(resultsUrl); }
+        catch (URISyntaxException e) { throw new LlmUnavailableException("ERR-LLM-UNAVAILABLE"); }
+        boolean same = u.getRawUserInfo() == null && u.getScheme() != null && u.getHost() != null
+                && u.getScheme().equalsIgnoreCase(base.getScheme())
+                && u.getHost().equalsIgnoreCase(base.getHost())
+                && port(u) == port(base);
+        if (!same) throw new LlmUnavailableException("ERR-LLM-UNAVAILABLE");
+        return u;
+    }
+
+    private static int port(URI u) {
+        if (u.getPort() != -1) return u.getPort();
+        return "https".equalsIgnoreCase(u.getScheme()) ? 443 : 80;
+    }
+
     private void pause() {
         try { sleeper.sleep(settings.batchPollInterval()); }
         catch (InterruptedException e) { Thread.currentThread().interrupt(); throw new LlmUnavailableException("ERR-LLM-UNAVAILABLE"); }
@@ -27456,7 +27703,7 @@ public final class ClaudeBatchLlmAdapter implements LlmClient {
 }
 ```
 
-`MessagesJson` adds three package-visible helpers for this adapter (same Jackson mapper, same leniency rules as 10.6.8): `String batchBody(String customId, LlmRequest request)` = `{"requests":[{"custom_id": customId, "params": toMessagesNode(request)}]}`; `String batchId(String body)` = the `id` field (blank or `type != "message_batch"` -> `LlmTransientException("ERR-LLM-IO", null)`); `String resultsUrlIfEnded(String body)` = `results_url` when `processing_status` is `ended`, else `null`; and `LlmResponse fromBatchResult(LlmRequest, String jsonLines, String customId, String batchId, long latencyMs, PriceTable)` implementing the Result row above (the batch id is passed as the provider request id). **[verify at scaffold]** the batch object field names (`processing_status`, `results_url`, `request_counts`) and the result line shape against the provider's current reference; the rules above are normative, the field access may be adjusted.
+`MessagesJson` adds four package-visible helpers for this adapter (same Jackson mapper, same leniency rules as 10.6.8): `String batchBody(String customId, LlmRequest request)` = `{"requests":[{"custom_id": customId, "params": toMessagesNode(request)}]}`; `String batchId(String body)` = the `id` field (blank or `type != "message_batch"` -> `LlmTransientException("ERR-LLM-IO", null)`); `String resultsUrlIfEnded(String body)` = `results_url` when `processing_status` is `ended`, else `null`; and `LlmResponse fromBatchResult(LlmRequest, String jsonLines, String customId, String batchId, long latencyMs, PriceTable)` implementing the Result row above (the batch id is passed as the provider request id). **[verify at scaffold]** the batch object field names (`processing_status`, `results_url`, `request_counts`) and the result line shape against the provider's current reference; the rules above are normative, the field access may be adjusted.
 
 ### 10.13 Observability (System.Logger events of this section)
 
@@ -31883,8 +32130,8 @@ public record PostingSummary(PostingId id, String title, String strategyName, St
 // ---------------------------------------------------------------- UC-01 upload
 
 /**
- * One multipart part, in memory only (FR-01.5). filename: the neutral part name (16.4.5), used ONLY for the extension check
- * in UploadChecks (8.2.3); never stored, logged or returned. The array is NOT copied (10 MB); the importer
+ * One multipart part, in memory only (FR-01.5). filename: the part's file name as sent (16.4.5), used ONLY as an
+ * anonymization seed (UploadChecks.seedName, 8.2.3, 9.22.3; the type comes from the content); never stored, logged or returned. The array is NOT copied (10 MB); the importer
  * owns it and wipes it in a finally block.
  */
 public record UploadedFile(byte[] content, String filename /* nullable */, String contentType /* nullable */) {
@@ -33688,14 +33935,15 @@ public record SystemFacts(String providerId, String llmTransport, ModelCatalog m
                           List<String> unavailableDetectors, String appVersion) {
     public SystemFacts {
         Objects.requireNonNull(providerId); Objects.requireNonNull(llmTransport); Objects.requireNonNull(models);
-        Objects.requireNonNull(prices); Objects.requireNonNull(budgetLimitUsd); Objects.requireNonNull(ocr);
+        Objects.requireNonNull(prices); Objects.requireNonNull(ocr);
+        budgetLimitUsd = budgetLimitUsd.setScale(LlmCallMetadata.COST_SCALE, RoundingMode.HALF_UP);   // J-API-5: 50 -> 50.000000
         unavailableDetectors = List.copyOf(unavailableDetectors); Objects.requireNonNull(appVersion);
         Invariants.check(models.models().size() == 1, "SystemFacts.models", "exactly one model (DEC-LLM-MODEL)");
     }
 }
 ```
 
-`systemInfo()` (13.5.2) derives: `provider` = `providerId` (`anthropic` | `fake`); `model` = the single entry of `models.models()` (`claude-haiku-5-5`, or `fake-model` in profile `dev`); `llmTransport` = `sync` or `batch` (`ecsp.llm.anthropic.transport`, 10.12) for the Anthropic family, `offline` for the fake family; `stages` = one `StageModelInfo` per LLM stage with `LlmRequestFactory.promptIdOf(stage)`, `models.promptVersion(stage)` and the effort and `maxTokens` of `models.select(stage)` (`high` and 16,000 / 12,000 / 8,000 / 8,000 by default, 10.10); `llmAvailable` = `LlmAvailability.llmAvailable()` (breaker signal); `ocrAvailable` = `ocrEnabled && ocr.isAvailable()`; `ocrPagesTotal` = `ocr.stats().total()` (pages sent to OCR since start, 8 P-6) and `ocrTimeouts` = `ocr.stats().timeouts()` (`OcrStats` of the `GuardedOcrEngine`, PAT-17 rule 7; the observable effect of the Proxy's counting role, AC-8-01/04/17); `unavailableDetectors` = the detector ids (`NER`; the provenance vocabulary of section 9) of the anonymizer's local name detectors that run as `UnavailableDetector` because a model file is missing, fails its checksum or its native runtime cannot load (DEC-ANON-ENSEMBLE, section 9; fixed at startup, ascending), `nerAvailable` = that list is empty (otherwise every import is forced to NEEDS_REVIEW and the UI shows a banner, 16); `totalCostUsd` = `SpendLedger.totalUsd()`; `budgetLimitUsd` = `ecsp.llm.budget.max-usd-total`. The view never contains the API key, the key file path, the HMAC key or the base URL. There is no list of selectable models (DEC-LLM-MODEL).
+`systemInfo()` (13.5.2) derives: `provider` = `providerId` (`anthropic` | `fake`); `model` = the single entry of `models.models()` (`claude-haiku-5-5`, or `fake-model` in profile `dev`); `llmTransport` = `sync` or `batch` (`ecsp.llm.anthropic.transport`, 10.12) for the Anthropic family, `offline` for the fake family; `stages` = one `StageModelInfo` per LLM stage with `LlmRequestFactory.promptIdOf(stage)`, `models.promptVersion(stage)` and the effort and `maxTokens` of `models.select(stage)` (`high` and 16,000 / 12,000 / 8,000 / 8,000 by default, 10.10); `llmAvailable` = `LlmAvailability.llmAvailable()` (breaker signal); `ocrAvailable` = `ocrEnabled && ocr.isAvailable()`; `ocrPagesTotal` = `ocr.stats().total()` (pages sent to OCR since start, 8 P-6) and `ocrTimeouts` = `ocr.stats().timeouts()` (`OcrStats` of the `GuardedOcrEngine`, PAT-17 rule 7; the observable effect of the Proxy's counting role, AC-8-01/04/17); `unavailableDetectors` = the detector ids (`NER`; the provenance vocabulary of section 9) of the anonymizer's local name detectors that run as `UnavailableDetector` because a model file is missing, fails its checksum or its native runtime cannot load (DEC-ANON-ENSEMBLE, section 9; fixed at startup, ascending), `nerAvailable` = that list is empty (otherwise every import is forced to NEEDS_REVIEW and the UI shows a banner, 16); `totalCostUsd` = `SpendLedger.totalUsd()`; `budgetLimitUsd` = `ecsp.llm.budget.max-usd-total` at the money scale 6 (J-API-5). The view never contains the API key, the key file path, the HMAC key or the base URL. There is no list of selectable models (DEC-LLM-MODEL).
 
 ### 13.15 Alternative and exception flows of the use cases mapped to behaviour
 
@@ -33781,8 +34029,8 @@ The E2E tests are Playwright for Java + `@SpringBootTest(RANDOM_PORT)` + WireMoc
 | AC-13-13 | Rescoring with an unchanged strategy yields the identical score and justification, `servedFromCache = true` for stages 5-6 and no new WireMock request | AT-06, NFR-04 | E2E `UC02_ScreenApplicationTest.AT06_secondRunIsServedFromCacheAtZeroCost` |
 | AC-13-14 | What-if leaves the row counts of `screening_run`, `profile_snapshot`, `stage_record`, `run_entry`, `candidate_profile` and the `application` row (incl. `version`) unchanged; what-if on an ANONYMIZED application -> 409 | FR-04.5, AT-09 | E2E `whatIfLeavesOfficialRowsUnchanged`, `whatIfOnlyForScored` |
 | AC-13-15 | Ranking order: descending score, ties by ascending id, ranks 1..n; unscored rows follow by ascending id with `rank = null`; `counts` buckets add up to `total` minus in-progress rows | FR-02.7 | E2E `rankingOrderAndTieBreak` |
-| AC-13-16 | After killing the JVM during a job (test helper: `EcspAssembly.close()` without grace + new context on the same data directory): the job is `FAILED`, its pending items `SKIPPED`, the SCREENING application `STAGE_FAILED` with `[RETRY, EXPLAIN]`, its running run finished | DEC-PAT-45 | E2E `RestartRecoveryTest.unfinishedJobIsFailedAndApplicationRetryable` |
-| AC-13-17 | `ScreeningService` is `final`, has exactly one public constructor `(Collaborators)` and exactly the public methods F1-F19, carries no non-JDK annotation | PAT-05 | demonstration `ScreeningServiceTest` (4.9) |
+| AC-13-16 | After killing the JVM during a job (test helper: `EcspAssembly.closeNow()`, the close without grace of change request #167, + new context on the same data directory): the job is `FAILED`, its pending items `SKIPPED`, the SCREENING application `STAGE_FAILED` with `[RETRY, EXPLAIN]`, its running run finished | DEC-PAT-45 | E2E `RestartRecoveryTest.unfinishedJobIsFailedAndApplicationRetryable` |
+| AC-13-17 | `ScreeningService` is `final`, has exactly one public constructor `(Collaborators)` and exactly the public methods F1-F19 (while some F-methods are not merged yet the test holds the full table, checks that every public method is in it and that the delivered ones have their signatures), carries no non-JDK annotation | PAT-05 | demonstration `ScreeningServiceTest` (4.9) |
 | AC-13-18 | Invoker isolation: with a fake receiver throwing for item 2 the job records FAILED/`ERR-STAGE-FAILED` and still runs item 3; an outcome with `ERR-LLM-BUDGET-EXHAUSTED` skips the rest; the board is empty afterwards; an empty submit is rejected; `view` of an unknown id throws `NotFoundException("ERR-JOB-NOT-FOUND")` | PAT-11, FR-02.8 | demonstration `ScreeningJobRunnerTest` (4.15), with an in-memory `JobRepository` fake (its `view` builds `failures` from the recorded FAILED outcomes, as the `JobView` invariant `failures.size() == failedItems` requires) and a pass-through `TransactionRunner` fake |
 | AC-13-19 | Receiver units: a fake `HistoryRepository` throwing in unit B leads to the compensating unit C (application retryable, run finished `STAGE_FAILED`); a throwing `inherit` in unit A writes nothing and reports the exception's code | DEC-APP-01, PAT-11 (Receiver), Unit of Work | demonstration `ApplicationScreenerTest` (`application.job`, 4.2.4) |
 | AC-13-20 | Every log line of this section matches 17.3 L5 and contains none of the SC-2 canaries | NFR-06, AT-10 | E2E `LogLeakTest.noPiiInRawLogEvents` (E2E-68) |
@@ -33914,7 +34162,7 @@ Nothing else is written by ECSP: uploads stay in memory (`spring.servlet.multipa
 
 | Setting | Value | Why |
 |---|---|---|
-| URL | `jdbc:h2:file:${ecsp.data-dir}/ecsp;DB_CLOSE_ON_EXIT=FALSE;WRITE_DELAY=0` (profiles `dev`, `demo`); `jdbc:h2:mem:ecsp-test;DB_CLOSE_DELAY=-1` (`test`) | file mode, regular H2 mode (no `MODE=`), synchronous commits |
+| URL | `jdbc:h2:file:${ecsp.data-dir}/ecsp;DB_CLOSE_ON_EXIT=FALSE;WRITE_DELAY=100` (profiles `dev`, `demo`); `jdbc:h2:mem:ecsp-test;DB_CLOSE_DELAY=-1` (`test`) | file mode, regular H2 mode (no `MODE=`). `WRITE_DELAY=100` keeps the MVStore background writer on: with `0` it is switched off, and a commit whose store call is skipped because another store moved the version on stays in memory until the next write, so a killed process could lose it with no time limit; with 100 ms every commit reaches the file within about 0.1 s |
 | `spring.jpa.hibernate.ddl-auto` | `validate` | Flyway owns the schema; a mapping that does not match `V1__init.sql` fails at startup |
 | `spring.jpa.open-in-view` | `false` | transactions are opened by `TransactionRunner` only (DEC-TX) |
 | `hibernate.jdbc.time_zone` | `UTC` | `Instant` <-> `TIMESTAMP WITH TIME ZONE` without local-zone shifts |
@@ -34313,7 +34561,8 @@ public record ApplicationRecord(ApplicationId id, PostingId postingId, Applicati
         if (failureCode != null) matches(failureCode, ERROR_CODE, "ApplicationRecord.failureCode");
         notNull(createdAt, "ApplicationRecord.createdAt");
         notNull(updatedAt, "ApplicationRecord.updatedAt");
-        redactions = listCopy(redactions, "ApplicationRecord.redactions");
+        // No cap: a review (9.17.1) may add spans, so RedactionSpan.MAX_SPANS is not used; Invariants has no unbounded listCopy.
+        redactions = listCopy(redactions, Integer.MAX_VALUE, "ApplicationRecord.redactions");
         check(anonymizedCv != null || redactions.isEmpty(), "ApplicationRecord.redactions", "no redaction spans without a stored CV");
     }
 
@@ -35039,7 +35288,7 @@ Common rules for every adapter of this subsection:
 ```java
 package tr.edu.etu.singleton.ecsp.infrastructure.persistence;
 
-/** NEXT VALUE FOR <seq> (DEC-DB-04). Not a pattern participant. */
+/** {@code NEXT VALUE FOR <seq>} (DEC-DB-04). Not a pattern participant. */
 final class Sequences {
     private Sequences() { }
     static long next(EntityManager em, String sequence) {
@@ -36378,7 +36627,6 @@ Example (application 42, run 1 INITIAL, scored; abbreviated only where marked `.
 | Status | SCORED |
 | Official run | Run 1 (INITIAL), started 2026-10-13T09:01:12.004Z, finished 2026-10-13T09:15:40.517Z |
 | Score | 81.5 by `WEIGHTED_SKILL_MATCH` |
-| CV language | EN |
 | Generated | 2026-10-13T09:31:05.250Z |
 
 ## Stages
@@ -36760,7 +37008,7 @@ Rows are evaluated by Spring's most-specific-type rule; the table is complete fo
 | E11 | `api.ApiParameterException`, `MethodArgumentTypeMismatchException`, `MissingServletRequestParameterException` | 400 | `ERR-INVALID-PARAMETER` | one: the parameter name | fixed |
 | E12 | `api.UploadRejectedException` | 400 | `ERR-UPLOAD-NO-FILES`, `ERR-UPLOAD-TOO-MANY-FILES` | `[]` | `errorCode()` |
 | E13 | `MissingServletRequestPartException` (Spring) | 400 | `ERR-UPLOAD-NO-FILES` | `[]` | fixed |
-| E14 | `MaxUploadSizeExceededException` (Spring) | 413 | `ERR-UPLOAD-REQUEST-TOO-LARGE` | `[]` | fixed (17.2.6) |
+| E14 | `MaxUploadSizeExceededException` (Spring) | 413 (400 as E15 when the cause chain holds `FileCountLimitExceededException`: Spring 7 reports the Tomcat part limit with this type too) | `ERR-UPLOAD-REQUEST-TOO-LARGE` | `[]` | fixed (17.2.6) |
 | E15 | `MultipartException` (Spring, any other) | 400 | `ERR-UPLOAD-TOO-MANY-FILES` if the cause chain contains a class whose simple name is `FileCountLimitExceededException` (Tomcat part limit), else `ERR-UPLOAD-MALFORMED` | `[]` | fixed |
 | E16 | `HttpRequestMethodNotSupportedException` | 405 (+ `Allow` header) | `ERR-METHOD-NOT-ALLOWED` | `[]` | fixed |
 | E17 | `HttpMediaTypeNotSupportedException` | 415 | `ERR-UNSUPPORTED-MEDIA-TYPE` | `[]` | fixed |
@@ -37021,6 +37269,8 @@ public final class ApiExceptionHandler {
 
     @ExceptionHandler(MaxUploadSizeExceededException.class)
     ResponseEntity<ProblemDetailDto> tooLarge(MaxUploadSizeExceededException e, HttpServletRequest rq, HttpServletResponse rs) {
+        if (causeNamed(e, "FileCountLimitExceededException"))   // Spring 7 wraps the Tomcat part limit this way too (E15)
+            return problem(HttpStatus.BAD_REQUEST, "ERR-UPLOAD-TOO-MANY-FILES", List.of(), Map.of(), rq, rs);
         return problem(HttpStatus.CONTENT_TOO_LARGE, "ERR-UPLOAD-REQUEST-TOO-LARGE", List.of(), Map.of(), rq, rs);
     }
 
@@ -37113,7 +37363,7 @@ public final class ApiExceptionHandler {
         return ResponseEntity.status(status).contentType(MediaType.APPLICATION_PROBLEM_JSON).body(body);
     }
 
-    /** "ERR-X", "ERR-X <detail>" and "ERR-X: <detail>" -> "ERR-X"; anything else (incl. "ERR-Xy...") -> empty. */
+    /** "ERR-X", "ERR-X &lt;detail&gt;" and "ERR-X: &lt;detail&gt;" -> "ERR-X"; anything else (incl. "ERR-Xy...") -> empty. */
     private static Optional<String> leadingCode(String message) {
         if (message == null) return Optional.empty();
         Matcher m = ERROR_CODE.matcher(message);
@@ -38930,7 +39180,7 @@ All checks except the review part of AC-15-09 and the ArchUnit rules of AC-15-13
 | AC-15-08 | `GET .../explanation` of a SCORED application: 6 stages, snapshots before PARSING and ANONYMIZATION have `state = null` and a `redactedSummary`, every other snapshot's `state` is a JSON **object**; the SCORING `summary` ends with the strategy label; the WireMock journal gains no request during the call; the answer arrives in < 1 s | FR-04.1-04.4, AT-09, AT-10, NFR-02 | `ExplanationApiE2ETest.explanationShapes` |
 | AC-15-09 | (Checked by review and in its provokable part by E2E-77.) Every `"ERR-..."` string literal in `src/main/java` of the four modules, reduced to its leading code (`ERR-[A-Z0-9]+(-[A-Z0-9]+)*`, so `"ERR-INVARIANT "` and `"ERR-ANON-DICTIONARY-ENTRY: "` count by their code), is in `ErrorTexts.codes()` (tables A-G) or in `ErrorTexts.INTERNAL_CODES`, or starts with one of `ErrorTexts.INTERNAL_PREFIXES`; and every key of `TEMPLATES` occurs in 15.3.3 tables A-F (no orphan text) | NFR-01 | E2E-77 (every provokable error answers with the `ErrorTexts` sentence of its code) and review of the 15.3.3 tables against the thrown codes; the former source scan is retired (DEC-TEST-16) |
 | AC-15-10 | `POST .../what-if` -> 200 with `persisted = false`; the row counts of `screening_run`, `profile_snapshot`, `stage_record`, `run_entry`, `candidate_profile` and the ranking score are unchanged; with the breaker OPEN `LLM_RUBRIC` -> 422 `ERR-LLM-UNAVAILABLE` field `strategyConfig.strategyName`; a body that still carries `"model"` -> 400 `ERR-MALFORMED-REQUEST` and no LLM call | FR-04.5, UC-04 7a, AT-09 | `UC04_ExplainCandidateScoreTest.whatIfLeavesOfficialRowsUnchanged` (E2E-44), `LlmCircuitBreakerTest.whatIfDuringOutageOffersOnlyDeterministicStrategies` (E2E-64) (18.6) |
-| AC-15-11 | Both exports: `200`, `Content-Type: text/markdown;charset=UTF-8`, `Content-Disposition` file names exactly `ecsp-ranking-posting-<id>.md` / `ecsp-explanation-APP-xxxxxx.md`, body byte-identical to the Facade output | FR-02.7, UC-04 step 8 | `ExplanationApiE2ETest.exports` |
+| AC-15-11 | Both exports: `200`, `Content-Type: text/markdown;charset=UTF-8`, `Content-Disposition` file names exactly `ecsp-ranking-posting-<id>.md` / `ecsp-explanation-APP-xxxxxx.md`, body byte-identical to the Facade output apart from the one table line whose first cell is `Generated` (DB-AC-15) | FR-02.7, UC-04 step 8 | `ExplanationApiE2ETest.exports` |
 | AC-15-12 | Review: `CONFIRM` twice -> second answers 409 `ERR-INVALID-STATE`; 21 distinct valid terms -> 422 `ERR-REVIEW-TERM-INVALID` with exactly one field error `extraTermsToRedact[20]`; `["Zoë Wright", "zoe  wright"]` -> one field error `extraTermsToRedact[1]`; an acknowledged key that is well formed but not open -> 422 `ERR-REVIEW-FINDING-UNKNOWN` at `acknowledgedFindingKeys[0]` and the stored CV is unchanged; `REJECT` with a term -> 422 `ERR-REVIEW-TERM-INVALID` at `extraTermsToRedact`; the terms appear in no log line and no response | UC-01 5a/8a, DEC-APP-08 | `ApiErrorModelE2ETest.review` |
 | AC-15-13 | ArchUnit: `api..` depends on application/domain only through `ScreeningService` and value types (A13); no class in `api..` is annotated `@Transactional`; every `@RestController` handler method has an `@Operation` with a non-blank, unique `operationId` | PAT-05, DEC-ARC-08 | ArchUnit A13, A48 `api_has_no_transactions`, A49 `api_operation_ids_unique` (3.6.1; each names the pattern it demonstrates) |
 | AC-15-14 | `GET /api/system/info` in the `test` profile answers `model = claude-haiku-5-5`, `llmTransport = sync`, four stages with `effort = high` and `maxTokens` 16000 / 12000 / 8000 / 8000, `nerAvailable` and `ocrAvailable` as configured, the three `acceptedUploadTypes`, and has no member named `whatIfModels`; the body contains neither the dummy key marker nor the key file path | DEC-LLM-MODEL, DEC-LLM-EFFORT, DEC-SECRETS-APIKEY | E2E-112 `UC04_ExplainCandidateScoreTest.systemInfoReportsTheOnlyModel` |
@@ -39018,7 +39268,7 @@ Versions are the exact pins of the table below (DEC-STACK, 1.7.2; verified 2026-
 | Text diff (lazy, what-if only) | react-diff-viewer-continued | 4.4.0 |
 | i18n | i18next + react-i18next | 26.4.2 + 17.0.15 |
 | Icons | @tabler/icons-react | 3.48.0 |
-| Fonts (self-hosted) | @fontsource-variable/inter, @fontsource-variable/jetbrains-mono | 5.3.0 |
+| Fonts (self-hosted) | @fontsource-variable/instrument-sans, @fontsource-variable/jetbrains-mono, @fontsource-variable/source-serif-4 | 5.3.0, 5.3.0, 5.3.1 |
 | Lint + format | @biomejs/biome | 2.5.14 |
 
 Not used (decided): MSW and Faker mocks (the backend `dev` profile with `FakeLlmClient` of section 10 is the offline mock), ESLint/typescript-eslint, TanStack Table, Tailwind, Redux/Zustand, axe-core npm (accessibility is checked in Java Playwright, 16.17), Vitest and Testing Library (no front-end unit tests, DEC-TEST-16).
@@ -39046,8 +39296,9 @@ Not used (decided): MSW and Faker mocks (the backend `dev` profile with `FakeLlm
     "check": "npm run typecheck && npm run lint"
   },
   "dependencies": {
-    "@fontsource-variable/inter": "5.3.0",
+    "@fontsource-variable/instrument-sans": "5.3.0",
     "@fontsource-variable/jetbrains-mono": "5.3.0",
+    "@fontsource-variable/source-serif-4": "5.3.1",
     "@mantine/charts": "9.7.0",
     "@mantine/code-highlight": "9.7.0",
     "@mantine/core": "9.7.0",
@@ -39134,7 +39385,9 @@ export default defineConfig({
     },
   },
   preview: { host: true, port: 4173, strictPort: true, proxy: { '/api': 'http://localhost:8080' } },
-  build: { outDir: 'dist', emptyOutDir: true, sourcemap: true, assetsDir: 'assets', target: 'baseline-widely-available' },
+  build: { outDir: 'dist', emptyOutDir: true, sourcemap: true, assetsDir: 'assets', target: 'baseline-widely-available',
+           // fonts always ship as files: an inlined data: font is blocked by the CSP font-src 'self' (17.2)
+           assetsInlineLimit: (file: string) => (/\.woff2?$/.test(file) ? false : undefined) },
 });
 ```
 
@@ -39200,9 +39453,9 @@ module.exports = {
   "linter": {
     "enabled": true,
     "rules": {
-      "recommended": true,
+      "preset": "recommended",
       "security": { "noDangerouslySetInnerHtml": "error" },
-      "a11y": { "recommended": true },
+      "a11y": { "preset": "recommended" },
       "suspicious": { "noExplicitAny": "error" }
     },
     "domains": { "react": "recommended" }
@@ -39231,7 +39484,7 @@ CSS files are excluded because Biome does not understand `postcss-preset-mantine
   </body>
 </html>
 ```
-`public/favicon.svg`: a 32x32 monochrome "E" glyph in brand shade 7 (`#28538A`); no other static assets.
+`public/favicon.svg`: a 32x32 monochrome "E" glyph in the pine brand shade 7 (`#1E5C55`); no other static assets.
 
 ### 16.3 Folder structure (`frontend/src`)
 
@@ -39298,8 +39551,9 @@ Module boundary rules (checked in code review; Biome has no import-boundary rule
 #### 16.3.1 `src/main.tsx` (import order matters)
 
 ```tsx
-import '@fontsource-variable/inter';
+import '@fontsource-variable/instrument-sans';
 import '@fontsource-variable/jetbrains-mono';
+import '@fontsource-variable/source-serif-4';
 import '@mantine/core/styles.css';            // must be the first Mantine style sheet
 import '@mantine/charts/styles.css';
 import '@mantine/code-highlight/styles.css';
@@ -39367,7 +39621,9 @@ export default defineConfig({
       override: {
         mutator: { path: './src/api/http.ts', name: 'httpFetch' },
         fetch: { includeHttpResponseReturnType: false },
-        query: { useQuery: true, useMutation: true, signal: true },
+        // Orval 8.38: useQuery/useMutation flags invert the hook kinds (GET -> mutation); defaults give
+        // use<OperationId> queries for GET and mutations otherwise (16.4.2 [verify at scaffold] (b)).
+        query: { signal: true },
       },
     },
   },
@@ -39378,12 +39634,16 @@ export default defineConfig({
       client: 'zod',
       target: './src/api/generated/zod/ecsp.zod.ts',
       clean: true,
-      override: { zod: { generate: { body: true, param: false, query: false, header: false, response: false } } },
+      override: {
+        zod: {
+          generate: { body: true, param: false, query: false, header: false, response: false },
+        },
+      },
     },
   },
 });
 ```
-[verify at scaffold] (a) with `includeHttpResponseReturnType: false` generated fetchers return the DTO directly and errors thrown by `httpFetch` reach TanStack Query; fallback: default return type plus a thin `.data` unwrap in `http.ts`. (b) Orval derives GET hooks as `use<OperationId>` and mutation hooks as `use<OperationId>`, query-key helpers as `get<OperationId>QueryKey`, URL helpers as `get<OperationId>Url`.
+[verify at scaffold] (a) with `includeHttpResponseReturnType: false` generated fetchers return the DTO directly and errors thrown by `httpFetch` reach TanStack Query; fallback: default return type plus a thin `.data` unwrap in `http.ts`. (b) the hook kind is inferred from the HTTP method (GET -> query hook, other methods -> mutation hook), so the config must not force it: with `useQuery: true, useMutation: true` Orval 8.38 generates inverted kinds (GET operations become mutations and the other way round) and the client does not type-check against the pages (change request #151); query and mutation hooks are both named `use<OperationId>`, query-key helpers as `get<OperationId>QueryKey`, URL helpers as `get<OperationId>Url`.
 
 #### 16.4.3 Operations used by the UI (operationIds, hooks, facade methods)
 
@@ -40085,7 +40345,7 @@ The UI never invents error wording for server-side rules: the displayed sentence
 | ECSP  Explainable CV Screening   | Postings |      [Fake LLM] claude-haiku-5-5  LLM cost $0.42 of $50.00 |
 |                                                    [i System]  [? Help]  [moon/sun]  [Sign out]        |
 +------------------------------------------------------------------------------------------------------+
-| <main id="main" tabindex="-1">  Container size="xl", padding-inline 24 px, padding-block 24 px        |
+| <main id="main" tabindex="-1">  full width, padding-inline 16 / 24 / 40 px, padding-block 24 px        |
 |   (page content)                                                                                     |
 +------------------------------------------------------------------------------------------------------+
 ```
@@ -40159,18 +40419,18 @@ export const STATUS_META = {
 
 | Status | Colour family (tokens 16.13.2) | Icon (Tabler 3.48.0) | Label (en.json) | Hint, cause + next step (NFR-01) |
 |---|---|---|---|---|
-| RECEIVED | neutral (gray) | IconInbox | Received | Import did not finish. Upload the file again. |
-| ANONYMIZED | info (blue) | IconShieldCheck | Anonymized | Ready for screening. |
-| NEEDS_REVIEW | warning (amber) | IconAlertTriangle | Needs review | Check the anonymized text, then confirm or reject it. |
-| REJECTED_UNPARSEABLE | danger (red) | IconFileOff | Unreadable file | No readable text was found. Export the CV again as a PDF with selectable text and upload it. |
-| REJECTED_BY_REVIEWER | danger (red) | IconBan | Rejected in review | A reviewer rejected this application. It will not be screened. |
-| SCREENING | progress (indigo, animated icon) | IconLoader2 (rotates) | Screening | Screening is running. This page updates automatically. |
-| SCORED | success (green) | IconCircleCheck | Scored | Open the explanation to see why it got this score. |
-| LLM_UNAVAILABLE | alert (orange-red) | IconPlugConnectedX | AI service unavailable | The AI service could not be reached. Retry later; no partial score was saved. |
-| LLM_INVALID_OUTPUT | alert (orange-red) | IconAlertOctagon | AI output invalid | The AI answer was invalid twice. Retry; if it repeats, contact the administrator. |
-| STAGE_FAILED | danger (red) | IconCircleX | Processing failed | A processing step failed. Retry screening, or upload the file again if it failed during import. |
+| RECEIVED | neutral | IconInbox | Received | Import did not finish. Upload the file again. |
+| ANONYMIZED | info | IconShieldCheck | Anonymized | Ready for screening. |
+| NEEDS_REVIEW | warning | IconAlertTriangle | Needs review | Check the anonymized text, then confirm or reject it. |
+| REJECTED_UNPARSEABLE | danger | IconFileOff | Unreadable file | No readable text was found. Export the CV again as a PDF with selectable text and upload it. |
+| REJECTED_BY_REVIEWER | danger | IconBan | Rejected in review | A reviewer rejected this application. It will not be screened. |
+| SCREENING | progress (animated icon) | IconLoader2 (rotates) | Screening | Screening is running. This page updates automatically. |
+| SCORED | success | IconCircleCheck | Scored | Open the explanation to see why it got this score. |
+| LLM_UNAVAILABLE | alert | IconPlugConnectedX | AI service unavailable | The AI service could not be reached. Retry later; no partial score was saved. |
+| LLM_INVALID_OUTPUT | alert | IconAlertOctagon | AI output invalid | The AI answer was invalid twice. Retry; if it repeats, contact the administrator. |
+| STAGE_FAILED | danger | IconCircleX | Processing failed | A processing step failed. Retry screening, or upload the file again if it failed during import. |
 
-The three red statuses and the two orange-red statuses are told apart by icon and label, never by hue alone (WCAG 1.4.1). Icon names are [verify at scaffold] against 3.48.0; a missing name is replaced by the nearest Tabler icon and the table above updated.
+The `danger` statuses and the `alert` statuses are told apart by icon and label, never by hue alone (WCAG 1.4.1). Icon names are [verify at scaffold] against 3.48.0; a missing name is replaced by the nearest Tabler icon and the table above updated.
 
 `StatusBadge` props:
 
@@ -40180,7 +40440,7 @@ The three red statuses and the two orange-red statuses are told apart by icon an
 | `size` | `'sm' \| 'md'` | `'md'` | `sm` = 22 px high (tables), `md` = 26 px |
 | `withHint` | `boolean` | `false` | renders the hint as visible `Text size="sm" c="dimmed"` below the badge |
 
-Rendering contract: Mantine `Badge` with `radius="sm"`, `tt="none"`, `leftSection` = icon (`aria-hidden`, 14 px), text = label; attributes `data-status={status}`, `data-testid="status-badge"`; colours from CSS variables `--ecsp-status-<family>-fg|bg|border` (16.13.2); animated icon uses class `ecsp-spin` (`animation: ecsp-spin 1.2s linear infinite`, disabled under `prefers-reduced-motion: reduce`). Badges are not interactive.
+Rendering contract: Mantine `Badge` with `radius="sm"`, `tt="none"`, `leftSection` = icon (`aria-hidden`, 14 px), text = label; attributes `data-status={status}`, `data-testid="status-badge"`; colours from CSS variables `--ecsp-status-<family>-fg|bg|border` (16.13.2, selected by the `data-family` attribute of the badge); animated icon uses class `ecsp-spin` (`animation: ecsp-spin 1.2s linear infinite`, disabled under `prefers-reduced-motion: reduce`). Badges are not interactive.
 
 #### 16.11.2 Other enum badges (`enumMeta.ts`, same exhaustive `satisfies` rule)
 
@@ -40190,7 +40450,7 @@ Constants in `enumMeta.ts` (shape `{ family, icon, labelKey }`, each `as const s
 |---|---|
 | `JobStatusBadge` (`JobStatus`) | QUEUED neutral IconClock "Queued"; RUNNING progress IconLoader2 (rotates) "Running"; COMPLETED success IconCircleCheck "Completed"; COMPLETED_WITH_FAILURES warning IconAlertTriangle "Completed with failures"; FAILED danger IconCircleX "Failed" |
 | `StageStatusBadge` (`StageStatus` or `null`) | COMPLETED success IconCheck "Completed"; FAILED danger IconX "Failed"; `null` record neutral IconMinus "Not run" |
-| `VerdictBadge` (`Verdict`) | MET success IconCheck "Met"; PARTIAL warning IconCircleHalf2 "Partially met"; NOT_MET danger IconX "Not met" |
+| `VerdictBadge` (`Verdict`) | Harvey ball (16 px SVG, `aria-hidden`, one ink colour) plus text label in a `span` with `data-verdict`; no `Badge` and no hue: MET full circle "Met"; PARTIAL outlined circle with the right half filled "Partially met"; NOT_MET outlined empty circle "Not met". Shape and label carry the meaning (`VERDICT_META` in `enumMeta.ts` still names a family and icon per verdict) |
 | `RequirementKindBadge` (`RequirementKind`) | REQUIRED info IconAsterisk "Required"; PREFERRED neutral IconStar "Preferred" |
 | `ReviewReason` (text list, no badge) | OCR_LOW_CONFIDENCE "Low OCR confidence"; ANONYMIZATION_UNCERTAIN "Possible personal data left in the text"; PII_BLOCKED_BY_GUARD "Blocked by the privacy guard before an AI call" |
 | `ExtractionMethod` (text) | OFFICE_TEXT "Document text"; PDF_TEXT_LAYER "PDF text"; OCR "OCR"; MIXED "PDF text + OCR" |
@@ -40206,13 +40466,13 @@ Constants in `enumMeta.ts` (shape `{ family, icon, labelKey }`, each `as const s
 | Component | Props | Behaviour |
 |---|---|---|
 | `PageHeader` | `title: string; level?: 1 \| 2; actions?: ReactNode; description?: ReactNode` | Heading with `data-route-heading`; actions right-aligned, wrap below on narrow screens |
-| `EmptyState` | `title: string; text: string; action?: { label: string; onClick?: () => void; to?: string }` | Text only, no illustration: `Paper withBorder p="xl"`, h3 title, one sentence, at most one primary action |
+| `EmptyState` | `title: string; text: string; action?: { label: string; onClick?: () => void; to?: string }` | Text only, no illustration, no card: a top rule (`--ecsp-border-subtle`) with vertical padding `xl`, h3 title, one sentence (max width 60ch), at most one primary action |
 | `ErrorState` | `error: unknown; onRetry?: () => void` | `Alert color="red" icon={IconAlertCircle}` title from `problemTitle(error)`, body = `detail` (or transport text); for a 5xx with a problem body also `errorCode` and "Request id: <requestId>" in mono (16.9); Retry button when `onRetry` |
-| `LoadingState` | `rows?: number; variant: 'table' \| 'cards' \| 'text'` | `Skeleton` placeholders; container has `aria-busy="true"` and a visually hidden "Loading..." text |
+| `LoadingState` | `rows?: number; variant: 'table' \| 'cards' \| 'text'` | `Skeleton` placeholders (class `ecsp-skeleton`, 16.13.5); container has `aria-busy="true"` and a visually hidden "Loading..." text |
 | `ConfirmModal` | `opened: boolean; title: string; body: ReactNode; confirmLabel: string; cancelLabel?: string; danger?: boolean; loading?: boolean; onConfirm(): void; onCancel(): void` | Mantine `Modal centered`, focus starts on the cancel button for `danger`, Esc = cancel, focus returns to the trigger |
-| `ScoreRing` | `value: number \| null; size?: number` | `RingProgress` (brand colour) with centre text `formatScore(value)` ("86.5") and `aria-label="Score 86.5 out of 100"`; `null` renders "-" with `aria-label="Not scored"`. The ring fill uses the server value directly (0..100) |
+| `ScoreRing` | `value: number \| null; size?: number` | no ring: the number `formatScore(value)` ("86.5", tabular figures) above a 0-100 tick scale (a tick every 10 %) with one 2 px mark at the server value (clamped to 0..100); the box has `role="img"` and `aria-label="Score 86.5 out of 100"`; `null` renders "-" without a mark and `aria-label="Not scored"`. The name `ScoreRing` is kept for the component |
 | `JsonPanel` | `title: string; value: unknown \| string; defaultExpandDepth?: number` | Mantine `JsonViewer` (`withCopy`, `rootName={title}` for the ARIA tree name, `defaultExpandDepth` default 2, `collapseStringsAfterLength` 160). A string value is parsed with `JSON.parse` (P5); on failure it is shown in `<Code block>` with the note "Not valid JSON" |
-| `EvidenceQuote` | `text: string` | `<blockquote>` styled with a 3 px left border (`--ecsp-border-input`), italic off (inherits `lang="en"` of the document; all CV text is English, DEC-ENGLISH-ONLY); preceded by visually hidden "Evidence quote:" |
+| `EvidenceQuote` | `text: string` | `<blockquote>` styled with a 3 px left border (`--mantine-color-default-border`), italic off (inherits `lang="en"` of the document; all CV text is English, DEC-ENGLISH-ONLY); preceded by visually hidden "Evidence quote:" |
 | `CvText` | `text: string; findings?: PiiFinding[]; redactions?: RedactionSpan[]` | Scrollable region (`role="region"`, `aria-label="Anonymized CV text"`, `tabIndex=0`, max-height 60vh), `white-space: pre-wrap`, body font 16 px. With findings: text is split at the server offsets (P6); each finding span is `<mark data-finding-key>` followed by a visually hidden "(personal data: <TokenType label>)". With redactions: each placeholder span is wrapped in `<span data-redaction-index tabIndex=0>` with a subtle dotted underline; hover or focus opens a `Tooltip` listing its `DetectorChip`s ("Redacted by: Rules, NER 0.93"), the same list is the span's `aria-describedby` text. Overlapping finding and redaction spans never occur (a finding lies in unredacted text); if the server ever sends overlapping offsets the finding wins and the redaction tooltip is dropped |
 | `DetectorChip` | `provenance: DetectorProvenance` | Mantine `Badge variant="outline" size="xs"` with the `PiiDetectorId` label (16.11.2) and, when `score` is not null, the score with two decimals ("NER 0.93", P2 formatting of a server value); neutral family, no colour meaning |
 | `ReviewDrawer` | `applicationId: number \| null; onClose(): void` | 16.12.3.4 |
@@ -40345,6 +40605,7 @@ interface QueuedFile { localId: string; file: File; clientRejection: string | nu
 ```
 - `Dropzone` (`@mantine/dropzone`): `accept={{ 'application/pdf': ['.pdf'], 'application/vnd.openxmlformats-officedocument.wordprocessingml.document': ['.docx'], 'application/vnd.oasis.opendocument.text': ['.odt'] }}` (the three `UPLOAD_MIME_TYPES` of 16.4.5 with their extensions, so the hidden file input gets `accept=".pdf,.docx,.odt,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document,application/vnd.oasis.opendocument.text"` = `UPLOAD_ACCEPT`), `maxSize={uploadMaxFileBytes}`, `multiple`, `activateOnClick={false}` with an explicit "Browse files" `Button` calling `openRef.current()` (keyboard and click alternative, WCAG 2.5.7), `aria-label="Upload CV files (PDF, DOCX or ODT)"`. Drop/pick appends to the queue (the same file twice is allowed in the queue; the server reports the second copy as a duplicate). `onReject` adds rows with `clientRejection` = "Not a PDF, DOCX or ODT file. Save it as PDF, DOCX or ODT and try again." or "Larger than <formatBytes(uploadMaxFileBytes)>." (P8); such rows are never sent. The client check is a courtesy only: legacy `.doc`, `.docm`, templates, password-protected or encrypted documents, images and text files that slip through (for example with an empty browser MIME type) are rejected by the server per file (`ERR-UPLOAD-UNSUPPORTED-TYPE`, `ERR-UPLOAD-ENCRYPTED`, E2E-105). While `useGetSystemInfo` is loading, `maxSize` is `10485760` (the `ecsp.upload.max-file-bytes` default). Dropzone help text, two lines: "PDF, DOCX or ODT; image-only PDFs are read with OCR." (i18n key `help.uploadFormats`) and "At most <formatBytes(uploadMaxFileBytes)> and <uploadMaxPages> pages per file; up to <maxFilesPerUpload> files and 200 MB per upload." (all three numbers from `SystemInfoView`; 200 MB from `UPLOAD_MAX_REQUEST_BYTES`). The `HelpPopover` of the Upload page adds: "Word and LibreOffice files are read directly. A PDF without selectable text (an image-only PDF) is read with OCR and always goes to review before screening. Legacy .doc files, macro-enabled .docm files and password-protected documents are not accepted; save them as PDF, DOCX or ODT first."
 - "Import N files" (N = rows without `clientRejection` and without `result`): disabled when N = 0, while importing, when N > `SystemInfoView.maxFilesPerUpload` (60; fallback 60 while system info is loading, like the `maxSize` fallback above) or when the summed size of the N files > `UPLOAD_MAX_REQUEST_BYTES` (200 MB). In the last two cases a visible helper text under the button reads "Upload at most <maxFilesPerUpload> files and 200 MB at a time. Remove some files from the list." (P8; the server limits of 15.5.5 and 17.2.6 stay authoritative).
+- Row order: the n-th row is the n-th file the user picked or dropped. react-dropzone reports the rejected files before the accepted ones, so the page takes both lists through `onDropAny` and adds the new rows in the order of the event's file list (`input.files` or `dataTransfer.files`), without sorting (R-FE-2 keeps `.sort` out of pages); E2E-04 relies on it (rows 3 and 4 are the files kept back).
 - "Clear list": removes all rows (no confirm).
 
 16.12.3.3 Import action
@@ -40718,153 +40979,81 @@ Acceptance mapping: AT-09 (timeline shows each stage's change and record incl. f
 
 ### 16.13 Design system (Mantine theme and tokens)
 
-Principles: calm corporate look, information-dense, flat (borders instead of shadows), one brand blue, colour never the only carrier of meaning, WCAG 2.2 AA everywhere (most text pairs reach AAA), light and dark schemes both first-class. Contrast ratios below were computed with the WCAG 2.x relative-luminance formula for every token pair of this section, including the status families (2026-10-13).
+Principles: calm, information-dense, flat and full width (regions are separated by tone and thin rules, not by rounded cards or shadows), one brand colour (pine), verdicts and statuses carry shape, icon and text rather than hue (AX-3, WCAG 1.4.1), WCAG 2.2 AA everywhere, light and dark schemes both first-class. The team agreed this direction in October 2026; it replaced the earlier blue, card-based design (change request #151). Contrast ratios below were computed with the WCAG 2.x relative-luminance formula for the token pairs of this section.
 
 #### 16.13.1 Surface, text and brand tokens
 
 | Token (CSS variable) | Light | Dark | Contrast / use |
 |---|---|---|---|
-| `--ecsp-bg-page` | #F5F7FA | #0F141A | page background (`body`) |
-| `--ecsp-bg-surface` = `--mantine-color-body` | #FFFFFF | #171D25 | cards, header, inputs, charts |
-| `--ecsp-bg-subtle` | #EEF3FA | #1E2733 | table header, hover row; muted text on it 5.15 / 5.34 |
-| `--ecsp-border-subtle` | #CBD2DC | #2B3440 | card edges, dividers (decorative) |
-| `--ecsp-border-input` = `--mantine-color-default-border` | #7B8696 | #6F7B8C | input borders 3.69 / 3.95 on surface (WCAG 1.4.11 >= 3) |
-| `--ecsp-text` = `--mantine-color-text` | #1A2433 | #E6EAF0 | 15.62 / 14.04 on surface |
-| `--ecsp-text-secondary` | #445064 | #AEB8C6 | 8.15 / 8.45 |
-| `--ecsp-text-muted` = `--mantine-color-dimmed`, `--mantine-color-placeholder` | #5B6778 | #8F9BAB | 5.74 / 6.01 (replaces Mantine's failing default greys) |
-| `--ecsp-link` = `--mantine-color-anchor` | #28538A | #8EB2DE | 7.79 / 7.73 |
-| `--ecsp-danger-text` | #B42318 | #F29B9B | 6.57 / 8.02 (field errors) |
-| `--ecsp-focus-ring` | #28538A | #6A97D0 | 2 px outline, offset 2 px; 7.26 on page light, 5.61 on surface dark |
-| Brand tuple `brand` (10 shades) | `#EEF4FB #D9E6F6 #B6CEEB #8EB2DE #6A97D0 #4B7DBD #386CAD #28538A #1F4270 #173258` | same tuple | `primaryShade` light 7 (#28538A, white text 7.79), dark 6 (#386CAD, white text 5.36) |
+| `--ecsp-bg-page` = `--mantine-color-body` | #FFFFFF | #161D1B | page background (`body`) and reading area |
+| `--ecsp-bg-panel` | #F1F3EF | #1C2522 | side regions, table heads, status badge background |
+| `--ecsp-bg-subtle` | #E4E9E4 | #263230 | skeleton blocks; muted text on it 4.96 / 5.52 |
+| `--ecsp-border-subtle` | #D9DFDA | #2E3A36 | rules and dividers (decorative) |
+| `--mantine-color-default-border` | #7A8A84 | #6F7E78 | input borders 3.62 / 4.02 on the page (WCAG 1.4.11 >= 3) |
+| `--mantine-color-text` | #22302D | #E3EAE7 | 13.74 / 14.02 on the page |
+| `--ecsp-text-secondary` | #3F4B47 | #C2CCC8 | 9.10 / 10.41 |
+| `--mantine-color-dimmed`, `--mantine-color-placeholder` | #58655F | #9DAAA5 | 6.10 / 7.12 (replaces Mantine's failing default greys) |
+| `--mantine-color-anchor` | #1E5C55 | #7CCFC2 | 7.73 / 9.43 |
+| `--ecsp-danger-text` | #A12A2A | #F2A3A0 | 7.29 / 8.58 (field errors) |
+| `--ecsp-focus-ring` | #1E5C55 | #7CCFC2 | 2 px outline, offset 2 px (`global.css`); 7.73 / 9.43 |
+| `--ecsp-shine` | rgba(255, 255, 255, 0.65) | rgba(255, 255, 255, 0.07) | skeleton shimmer highlight |
+| `--ecsp-font-reading` | `'Source Serif 4 Variable', Georgia, 'Times New Roman', serif` (both schemes) | | font of `.ecsp-reading` (16.13.4) |
+| Brand tuple `pine` (10 shades) | `#EAF4F2 #D2E9E5 #A8D6CE #7CCFC2 #4FAE9F #358F81 #26756A #1E5C55 #174A44 #103733` | same tuple | `primaryShade` light 7 (#1E5C55, white text 7.73), dark 3 (#7CCFC2, dark text 9.43 through `autoContrast`) |
 
 #### 16.13.2 Status colour tokens
 
-Each family defines `--ecsp-status-<family>-fg`, `-bg` and `-border` (`border` = `color-mix(in srgb, var(--ecsp-status-<family>-fg) 35%, transparent)`, decorative because the badge text carries the meaning; badge background vs surface is only about 1.2:1).
+Each family defines `--ecsp-status-<family>-fg` and `-bg` (`cssVariables.ts`) and `-border` (`tokens.css`: `color-mix(in srgb, var(--ecsp-status-<family>-fg) 30%, transparent)`, decorative because the badge text and icon carry the meaning). Hue no longer separates the families: every family uses the secondary ink on the panel tone, except `warning` ("needs your action"), which uses the brand tint. The family names stay as the keys of `StatusFamily`; what a status means is told by its icon and label (16.11.1).
 
 | Family | Statuses | Light fg / bg | Ratio | Dark fg / bg | Ratio |
 |---|---|---|---|---|---|
-| neutral (gray) | RECEIVED, job QUEUED, stage Not run, PREFERRED | #3D4756 / #E8ECF1 | 7.92 | #C2CBD8 / #2A323D | 7.91 |
-| info (blue) | ANONYMIZED, REQUIRED | #1F4E8C / #E3EDFA | 7.03 | #9CC2F0 / #16304F | 7.25 |
-| warning (amber) | NEEDS_REVIEW, COMPLETED_WITH_FAILURES, PARTIAL, fake provider | #7A4A00 / #FFF0D0 | 6.64 | #F5C76B / #3F2F0E | 8.17 |
-| progress (indigo, animated icon) | SCREENING, job RUNNING | #3730A3 / #E8E7FB | 8.16 | #B9B5F5 / #25215A | 7.61 |
-| success (green) | SCORED, job COMPLETED, stage COMPLETED, MET, from cache | #14663A / #E0F3E6 | 6.06 | #7FD4A0 / #12361F | 7.52 |
-| danger (red) | REJECTED_UNPARSEABLE, REJECTED_BY_REVIEWER, STAGE_FAILED, job FAILED, stage FAILED, NOT_MET | #9B1C1C / #FBE1E1 | 6.58 | #F29B9B / #431818 | 7.19 |
-| alert (orange-red) | LLM_UNAVAILABLE, LLM_INVALID_OUTPUT, "AI service unavailable" header badge | #8A3410 / #FDE6D8 | 6.78 | #F2A27B / #40210F | 7.09 |
+| neutral, info, progress, success, danger, alert | every status of 16.11.1 and 16.11.2 that names one of these families | #3F4B47 / #F1F3EF | 8.15 | #C2CCC8 / #1C2522 | 9.55 |
+| warning | NEEDS_REVIEW, COMPLETED_WITH_FAILURES, fake provider | #1E5C55 / #EAF4F2 | 6.89 | #7CCFC2 / #1D3632 | 7.11 |
 
-Status colours are never reused as chart series colours.
+`.ecsp-status-badge[data-family=<family>]` maps the family variables to `color`, `background-color` and `border` of the badge (`tokens.css`). Verdicts do not use a badge (16.11.2).
 
 #### 16.13.3 Chart tokens
 
-| Token | Light (on #FFFFFF) | Dark (on #171D25) | Use |
+| Token | Light | Dark | Use |
 |---|---|---|---|
-| `--ecsp-chart-1` (blue) | #2a78d6 (4.26:1) | #3987e5 (4.66:1) | single-series charts; "Official" |
-| `--ecsp-chart-2` (orange) | #eb6834 (3.20:1) | #d95926 (4.36:1) | "What-if" |
+| `--ecsp-chart-1` (pine) | #1E5C55 (7.73:1 on #FFFFFF) | #7CCFC2 (9.43:1 on #161D1B) | single-series charts; "Official" |
+| `--ecsp-chart-2` (copper) | #B0632B (4.50:1) | #E0A06E (7.69:1) | "What-if" |
 
-Rules (validated palette): at most two series at once; charts sit on the surface colour; visible legend for two series; value labels on bars; an equivalent data table next to every chart; axis ink = `--ecsp-text-muted`; 2 px gap between adjacent bars; no dual axes; "Official" is always blue.
+Rules: at most two series at once; charts sit on the page colour; visible legend for two series; value labels on bars; an equivalent data table next to every chart; 2 px gap between adjacent bars; no dual axes; "Official" is always `--ecsp-chart-1`.
 
 #### 16.13.4 Typography
 
 | Role | Font | Size / line height | Weight |
 |---|---|---|---|
-| UI body (tables, forms) | Inter Variable | 0.875 rem / 1.25 rem (14/20 px), component default `size="sm"` | 400 |
-| Reading text (justification, CV text, explanations) | Inter Variable | 1 rem / 1.5 rem (16/24), max width 70ch | 400 |
-| Caption (non-essential only) | Inter Variable | 0.75 rem / 1 rem (12/16) | 400 |
-| h1 / h2 / h3 / h4 | Inter Variable | 1.75/2.25, 1.375/1.875, 1.125/1.625, 1/1.5 rem | 600 |
-| Mono (IDs, prompt ids, error codes, JSON, hashes) | JetBrains Mono Variable | 0.8125 rem / 1.25 rem | 400 |
+| UI (tables, forms, headings) | Instrument Sans Variable, then `'Segoe UI'`, system-ui, sans-serif | Mantine sizes, component default `size="sm"` | 400 |
+| Reading text (CV text, justifications, evidence quotes, anonymized text; class `.ecsp-reading`) | Source Serif 4 Variable, then Georgia, `'Times New Roman'`, serif (`--ecsp-font-reading`) | 1.05 rem / 1.6, max width 68ch | 400 |
+| h1 / h2 / h3 / h4 | Instrument Sans Variable | 1.75/2.2, 1.3/1.8, 1.1/1.6, 1/1.5 rem | 700 |
+| Mono (IDs, prompt ids, error codes, JSON, hashes) | JetBrains Mono Variable, then `ui-monospace`, `'SFMono-Regular'`, Menlo, monospace | Mantine default | 400 |
 
-Rules: `font-variant-numeric: tabular-nums` in tables and counters; rem units everywhere (WCAG 1.4.4); no fixed text container heights (WCAG 1.4.12); no CSS `text-transform: uppercase` on data (case is part of the data); fonts self-hosted through Fontsource (latin + latin-ext subsets cover accented names such as `José` or `Zoë`), no third-party font request.
+Rules: `font-variant-numeric: tabular-nums` in tables and counters (`table`, `.ecsp-tabular`); rem units everywhere (WCAG 1.4.4); no fixed text container heights (WCAG 1.4.12); no CSS `text-transform: uppercase` on data (case is part of the data); fonts self-hosted through Fontsource and imported first in `main.tsx` (16.3.1), no third-party font request. Words from the CV or from the AI are set in the serif, the interface around them in the sans.
 
 #### 16.13.5 Spacing, radius, elevation, density, motion, breakpoints
 
 | Aspect | Decision |
 |---|---|
-| Spacing scale (4 px grid) | Mantine keys remapped: `xs` 4 px, `sm` 8 px, `md` 12 px, `lg` 16 px, `xl` 24 px. Page gutter 24 px (16 px below 36em), section gap 24 px, card padding 16 px |
-| Radius | `xs` 2, `sm` 4, `md` 6, `lg` 8, `xl` 12 px; `defaultRadius: 'sm'`; badges 4 px (rectangular) |
-| Elevation | no shadow on cards (border `--ecsp-border-subtle`); one shadow `md` = `0 4px 12px rgba(16, 24, 40, 0.08)` for drawers, modals, popovers, menus |
-| Table density | `verticalSpacing="xs"` (4 px), `horizontalSpacing="sm"` (8 px), font 14 px, `stickyHeader` with `stickyHeaderOffset={56}`, `highlightOnHover`, no zebra striping, numeric columns right-aligned |
+| Layout | full width, no centred container: `AppShell` with `padding={0}` and a 56 px header; the page content sits in a `Box` with padding-inline 16 px (below 48em), 24 px (from 48em) and 40 px (from 75em), padding-block 24 px |
+| Spacing scale (4 px grid) | Mantine keys remapped: `xs` 4 px, `sm` 8 px, `md` 12 px, `lg` 16 px, `xl` 24 px |
+| Radius | `xs` 0, `sm` 2, `md` 4, `lg` 4, `xl` 4 px; `defaultRadius: 'xs'` (square); `Paper` has radius 0 and no border by default; enum badges use `radius="sm"` |
+| Elevation | no shadow on panels (tone and `--ecsp-border-subtle` rules separate regions); one shadow `md` = `0 6px 18px rgba(20, 30, 28, 0.10)` for drawers, modals, popovers, menus |
+| Table density | `verticalSpacing="sm"` (8 px), `horizontalSpacing="sm"` (8 px), `stickyHeaderOffset={56}`, `highlightOnHover`, no zebra striping, numeric columns right-aligned |
 | Target size | every interactive control >= 24 x 24 CSS px (ActionIcon `md` = 28 px, Button `sm` = 30 px) |
-| Motion | `respectReducedMotion: true`; transitions 120-200 ms; only motion: spinner/rotating SCREENING icon, both stopped under `prefers-reduced-motion: reduce` |
+| Loading | skeleton placeholders: `Skeleton` with `animate: false` and class `ecsp-skeleton` (tone `--ecsp-bg-subtle`, a CSS shimmer of 1.3 s that runs only under `prefers-reduced-motion: no-preference`); `LoadingState` (16.11.3) |
+| Motion | `respectReducedMotion: true`; the only motion is the rotating SCREENING / RUNNING icon (`ecsp-spin`) and the skeleton shimmer, both off under `prefers-reduced-motion: reduce` |
 | Breakpoints | Mantine defaults xs 36em, sm 48em, md 62em, lg 75em, xl 88em; desktop-first, reflow to 320 CSS px; wide tables scroll inside `Table.ScrollContainer` (allowed by WCAG 1.4.10 for data tables) |
 | Empty-state illustrations | none: text only (`EmptyState`) |
 | Colour scheme | `defaultColorScheme="auto"` (follows the OS); header toggle; both schemes are covered by E2E screenshots |
 
-#### 16.13.6 `src/theme/theme.ts` and `src/theme/cssVariables.ts`
+#### 16.13.6 Theme files
 
-The listing shows both files one after the other: everything up to `export const theme` is `theme.ts`; the `status` helper and `cssVariablesResolver` are `cssVariables.ts` (which imports `type CSSVariablesResolver` from `@mantine/core`).
+`src/theme/theme.ts` (`createTheme`): `primaryColor: 'pine'`, `primaryShade: { light: 7, dark: 3 }`, `colors: { pine }` (16.13.1), `autoContrast: true`, `respectReducedMotion: true`, fonts and heading sizes of 16.13.4 (heading weight `'700'`), spacing and radius of 16.13.5, `shadows.md`, and these component defaults: `Table` (`verticalSpacing: 'sm'`, `horizontalSpacing: 'sm'`, `highlightOnHover: true`, `stickyHeaderOffset: 56`), `Button`, `TextInput` and `NumberInput` (`size: 'sm'`), `ActionIcon` (`size: 'md'`, `variant: 'subtle'`), `Badge` (`size: 'md'`, `radius: 'xs'`, `tt: 'none'`), `Paper` (`withBorder: false`, `shadow: undefined`, `radius: 0`), `Notification` (`withBorder: true`), `Skeleton` (`animate: false`, `className: 'ecsp-skeleton'`).
 
-```ts
-import { createTheme, type CSSVariablesResolver, type MantineColorsTuple } from '@mantine/core';
+`src/theme/cssVariables.ts` exports `cssVariablesResolver: CSSVariablesResolver`: `variables` holds `--ecsp-font-reading`; `light` and `dark` hold the other variables of 16.13.1 to 16.13.3 with the values listed there (a helper `status(fg, bg, family)` writes the `--ecsp-status-<family>-fg|bg` pair of each family). The tables above are the values; no listing is repeated.
 
-const brand: MantineColorsTuple = ['#EEF4FB', '#D9E6F6', '#B6CEEB', '#8EB2DE', '#6A97D0',
-  '#4B7DBD', '#386CAD', '#28538A', '#1F4270', '#173258'];
-
-export const theme = createTheme({
-  primaryColor: 'brand',
-  primaryShade: { light: 7, dark: 6 },
-  colors: { brand },
-  autoContrast: true,
-  respectReducedMotion: true,
-  fontFamily: "'Inter Variable', system-ui, -apple-system, 'Segoe UI', sans-serif",
-  fontFamilyMonospace: "'JetBrains Mono Variable', ui-monospace, 'SFMono-Regular', Menlo, monospace",
-  headings: {
-    fontFamily: "'Inter Variable', system-ui, sans-serif",
-    fontWeight: '600',
-    sizes: {
-      h1: { fontSize: '1.75rem', lineHeight: '2.25rem' },
-      h2: { fontSize: '1.375rem', lineHeight: '1.875rem' },
-      h3: { fontSize: '1.125rem', lineHeight: '1.625rem' },
-      h4: { fontSize: '1rem', lineHeight: '1.5rem' },
-    },
-  },
-  spacing: { xs: '0.25rem', sm: '0.5rem', md: '0.75rem', lg: '1rem', xl: '1.5rem' },
-  radius: { xs: '0.125rem', sm: '0.25rem', md: '0.375rem', lg: '0.5rem', xl: '0.75rem' },
-  defaultRadius: 'sm',
-  shadows: { md: '0 4px 12px rgba(16, 24, 40, 0.08)' },
-  components: {
-    Table: { defaultProps: { verticalSpacing: 'xs', horizontalSpacing: 'sm', highlightOnHover: true, stickyHeaderOffset: 56 } },
-    Button: { defaultProps: { size: 'sm' } },
-    ActionIcon: { defaultProps: { size: 'md', variant: 'subtle' } },
-    TextInput: { defaultProps: { size: 'sm' } },
-    NumberInput: { defaultProps: { size: 'sm' } },
-    Badge: { defaultProps: { size: 'md', radius: 'sm', tt: 'none' } },
-    Paper: { defaultProps: { withBorder: true, shadow: undefined } },
-    Notification: { defaultProps: { withBorder: true } },
-  },
-});
-
-const status = (fg: string, bg: string, family: string) => ({
-  [`--ecsp-status-${family}-fg`]: fg, [`--ecsp-status-${family}-bg`]: bg,
-});
-
-export const cssVariablesResolver: CSSVariablesResolver = () => ({
-  variables: {},
-  light: {
-    '--mantine-color-body': '#FFFFFF', '--mantine-color-text': '#1A2433',
-    '--mantine-color-dimmed': '#5B6778', '--mantine-color-placeholder': '#5B6778',
-    '--mantine-color-default-border': '#7B8696', '--mantine-color-anchor': '#28538A',
-    '--ecsp-bg-page': '#F5F7FA', '--ecsp-bg-subtle': '#EEF3FA', '--ecsp-border-subtle': '#CBD2DC',
-    '--ecsp-text-secondary': '#445064', '--ecsp-danger-text': '#B42318', '--ecsp-focus-ring': '#28538A',
-    '--ecsp-chart-1': '#2a78d6', '--ecsp-chart-2': '#eb6834',
-    ...status('#3D4756', '#E8ECF1', 'neutral'), ...status('#1F4E8C', '#E3EDFA', 'info'),
-    ...status('#7A4A00', '#FFF0D0', 'warning'), ...status('#3730A3', '#E8E7FB', 'progress'),
-    ...status('#14663A', '#E0F3E6', 'success'), ...status('#9B1C1C', '#FBE1E1', 'danger'),
-    ...status('#8A3410', '#FDE6D8', 'alert'),
-  },
-  dark: {
-    '--mantine-color-body': '#171D25', '--mantine-color-text': '#E6EAF0',
-    '--mantine-color-dimmed': '#8F9BAB', '--mantine-color-placeholder': '#8F9BAB',
-    '--mantine-color-default-border': '#6F7B8C', '--mantine-color-anchor': '#8EB2DE',
-    '--ecsp-bg-page': '#0F141A', '--ecsp-bg-subtle': '#1E2733', '--ecsp-border-subtle': '#2B3440',
-    '--ecsp-text-secondary': '#AEB8C6', '--ecsp-danger-text': '#F29B9B', '--ecsp-focus-ring': '#6A97D0',
-    '--ecsp-chart-1': '#3987e5', '--ecsp-chart-2': '#d95926',
-    ...status('#C2CBD8', '#2A323D', 'neutral'), ...status('#9CC2F0', '#16304F', 'info'),
-    ...status('#F5C76B', '#3F2F0E', 'warning'), ...status('#B9B5F5', '#25215A', 'progress'),
-    ...status('#7FD4A0', '#12361F', 'success'), ...status('#F29B9B', '#431818', 'danger'),
-    ...status('#F2A27B', '#40210F', 'alert'),
-  },
-});
-```
-`global.css`: `body { background-color: var(--ecsp-bg-page); }`, `html { scroll-padding-top: calc(var(--app-shell-header-height, 56px) + 16px); }`, `:focus-visible { outline: 2px solid var(--ecsp-focus-ring); outline-offset: 2px; }`, `table { font-variant-numeric: tabular-nums; }`. `tokens.css`: the `-border` mixes, `.ecsp-status-badge` rules reading `data-status` family classes, `@keyframes ecsp-spin`, and `@media (prefers-reduced-motion: reduce) { .ecsp-spin { animation: none; } }`. [verify at scaffold] Mantine 9 variable names used by the resolver; check both schemes visually in the first E2E screenshots.
+`src/theme/global.css`: `body` background `--ecsp-bg-page`; `html { scroll-padding-top: calc(var(--app-shell-header-height, 56px) + 16px); }`; `:focus-visible { outline: 2px solid var(--ecsp-focus-ring); outline-offset: 2px; }`; `table` and `.ecsp-tabular` tabular figures; `.ecsp-reading`; `.ecsp-visually-hidden`. `src/theme/tokens.css`: the `-border` mixes, the `.ecsp-status-badge[data-family]` rules, `.ecsp-harvey` (16 x 16 px, colour `--mantine-color-text`), `.ecsp-skeleton` with `@keyframes ecsp-shimmer`, and `@keyframes ecsp-spin` with `.ecsp-spin` (`animation: none` under `prefers-reduced-motion: reduce`). `main.tsx` imports `tokens.css` after all Mantine style sheets and then `global.css` (16.3.1). [verify at scaffold] Mantine 9 variable names used by the resolver; check both schemes visually in the first E2E screenshots.
 
 ### 16.14 Accessibility requirements (WCAG 2.2 AA)
 
@@ -41101,7 +41290,7 @@ All user-facing behaviour is verified by Playwright for Java 1.63.0 tests in `ec
 - **Java (ecsp-app):** `tr.edu.etu.singleton.ecsp.api.SpaForwardController`, `tr.edu.etu.singleton.ecsp.infrastructure.config.SpaResourceConfig` (normative code in 16.16.2 rule 5; listed in 3.4.4), test `tr.edu.etu.singleton.ecsp.api.OpenApiContractTest` (tag `e2e`) with system property `ecsp.openapi.write`; Maven property `frontend.dir` (same spelling in 2.5.4).
 - **Front-end files and modules:** all paths in 16.3 (e.g. `src/api/http.ts` with `httpFetch`, `ApiError` (incl. `requestId`) and type re-exports of the generated `ProblemDetail`, `FieldError`; `src/api/upload.ts` with `importApplicationsNeutral`; `src/app/useJobPolling.ts`, `invalidate.ts`, `problem.ts`, `authToken.ts`, `unauthorized.ts`, `safeNext.ts`, `format.ts`, `download.ts`), `src/app/limits.ts` (`UPLOAD_MAX_REQUEST_BYTES` = 209715200), constants `UPLOAD_MIME_TYPES` and `UPLOAD_ACCEPT` in `src/api/upload.ts`, component `DetectorChip`, i18n keys `help.uploadFormats`, `reviewDetail.DETECTOR_UNAVAILABLE`, `reviewDetail.DETECTOR_DISAGREEMENT`, `reviewDetail.OCR_ORIGIN`, namespaces `documentKind.*` and `piiDetector.*`, Vite dev-container settings (`server.host`, `preview.host`, polling via `CHOKIDAR_USEPOLLING` / `VITE_USE_POLLING`), `src/app/fieldErrors.ts` (`toFormPath`), `applyFieldErrors` option `stripPrefix`, meta tables `JOB_STATUS_META`, `STAGE_STATUS_META`, `VERDICT_META`, `REQUIREMENT_KIND_META`, Settings section "Re-score existing applications" (16.12.5 rule 6a), components of 16.11 (`StatusBadge`, `STATUS_META`, `StatusFamily`, `JobStatusBadge`, `StageStatusBadge`, `VerdictBadge`, `RequirementKindBadge`, `ScoreRing`, `JsonPanel`, `EvidenceQuote`, `CvText`, `ReviewDrawer`, `JobProgressPanel`, `MarkdownPreviewDrawer`, `WeightedParametersForm`, `RubricParametersForm`, `StrategyParametersForm`, `WeightTotal`, `ContributionChart`, `ContributionTable`, `InfoList`, `SystemInfoBar`, `HelpPopover`, `PageHeader`, `EmptyState`, `ErrorState`, `LoadingState`, `ConfirmModal`, `SkipLink`, `RouteFocus`), constant `UI_LOCALE`.
 - **Browser storage / URL contract:** sessionStorage key `ecsp.accessToken`; search params `next`, `new`, `edit`, `review`, `job`, `tab`; upload part names `file-<n>.<ext>`; download names `ecsp-ranking-posting-<id>.md`, `ecsp-explanation-<displayId>.md`.
-- **Design tokens:** `--ecsp-bg-page`, `--ecsp-bg-surface`, `--ecsp-bg-subtle`, `--ecsp-border-subtle`, `--ecsp-border-input`, `--ecsp-text`, `--ecsp-text-secondary`, `--ecsp-text-muted`, `--ecsp-link`, `--ecsp-danger-text`, `--ecsp-focus-ring`, `--ecsp-status-<neutral|info|warning|progress|success|danger|alert>-<fg|bg|border>`, `--ecsp-chart-1`, `--ecsp-chart-2`, Mantine colour `brand`, CSS class `ecsp-spin`.
+- **Design tokens:** `--ecsp-bg-page`, `--ecsp-bg-panel`, `--ecsp-bg-subtle`, `--ecsp-border-subtle`, `--ecsp-text-secondary`, `--ecsp-danger-text`, `--ecsp-focus-ring`, `--ecsp-shine`, `--ecsp-font-reading`, `--ecsp-status-<neutral|info|warning|progress|success|danger|alert>-<fg|bg|border>`, `--ecsp-chart-1`, `--ecsp-chart-2`, the Mantine variables `--mantine-color-body|text|dimmed|placeholder|default-border|anchor` set by the resolver, Mantine colour `pine`, CSS classes `ecsp-spin`, `ecsp-status-badge`, `ecsp-harvey`, `ecsp-skeleton`, `ecsp-reading`, `ecsp-tabular`, `ecsp-visually-hidden`.
 - **E2E locator hooks:** `data-testid` values `upload-input`, `upload-row-<n>`, `redaction`, `status-badge`, `ranking-row-<displayId>`, `job-progress`, `stage-<Stage>`, `snapshot-<Stage>`, `llm-call`, `what-if-result`; attributes `data-status`, `data-error-code`, `data-detectors`, `data-job-status`, `data-stage-status`, `data-redacted`, `data-cached`.
 - **Explanation tab `score`:** fifth tab "Score" (value `score`), added to the four tabs Timeline, Evidence, LLM calls and What-if. Tab URL values `timeline`, `evidence`, `llm`, `score`, `what-if`.
 - **UI-only display state:** stage "Not run" (a `StageExplanation` with `record = null`); it is not a backend enum value.
@@ -41137,7 +41326,7 @@ This section specifies everything that runs *around* the pattern code: configura
 | DEC-OPS-14 | Data retention: no automatic deletion; a documented manual purge (SQL script, application stopped); full purge of the demo volume at project closure together with key revocation. An HTTP purge endpoint is OPTIONAL (stretch). | KVKK/GDPR: anonymized data is still pseudonymised personal data. |
 | DEC-OPS-15 | Shutdown: the application is stopped with Ctrl+C (SIGTERM) and the prompt is awaited; the 30 s web shutdown phase (`spring.lifecycle.timeout-per-shutdown-phase`) plus the 30 s job-worker grace of `EcspAssembly.close()` (3.5.2) then finish normally. A process killed earlier (closed lid, stopped dev container) is handled by the restart policy DEC-PAT-45 at the next start (17.6.3). | NFR-05: no partial score is ever persisted, whatever the stop path. |
 | DEC-SECRETS-APIKEY | **The Anthropic API key lives only in the file `.apikey` (OD-8).** (1) Each developer keeps a file named `.apikey` in the repository root containing exactly one line: the key. (2) The application reads the key only from this file: key `ecsp.llm.api-key-file` (default `.apikey`, resolved against the working directory, which is the repository root in the dev container, where the application always runs, 17.6); reading = first line, a UTF-8 BOM stripped, surrounding whitespace including a trailing `\r` trimmed (`ApiKeyFile`, 17.1.11). (3) A missing or empty file is not a startup error: the startup guard logs one warning (G1) and the gateway reports `ERR-LLM-KEY-MISSING` ("the API key file .apikey is missing or empty") only when a real Claude call is attempted; the `dev` profile (offline fake) and the `test` profile (WireMock, committed non-secret fixture key file) never need a real key. (4) The value is held in the opaque value object `ApiKey` (a `char[]` copy; `toString()` returns `***`). (5) The key never leaves the process except in the `x-api-key` header of requests to the Anthropic API host; it never appears in logs (header redaction plus `ApiKeyMaskingConverter`, 17.3.7), error messages, problem details, test output, Playwright traces, screenshots or HAR files, the `llm_request_log` table, exports or container images. (6) `.apikey` is listed in `.gitignore` and is excluded by `.devcontainer/Dockerfile.dockerignore` (`*`); it is never tracked, committed or pushed; the git pre-commit hook refuses a commit when `.apikey` is tracked or staged or when any staged file matches `sk-ant-[A-Za-z0-9_-]{20,}` (17.7.2). (7) No environment variable carries the key (the former `ANTHROPIC_API_KEY` path is removed), no `containerEnv`, no Docker build `ARG`/`ENV` in the dev image. (8) No real key exists in GitHub (OQ-65 decided (b)). (9) Honest limit: any process in the same container or user account (including an AI agent) can read the file; defended by the `AGENTS.md`/`CLAUDE.md` rule, a Claude Code deny rule (17.1.11) and tests that never need the key. Acceptance: E2E-108 (marker key only in the `x-api-key` header). | OD-8; a file in a git-ignored, Docker-ignored location is the simplest mechanism that works identically on every OS and in the dev container; environment variables leak into child processes, agent sessions and container inspection output. |
-| DEC-DEVENV | **One Compose-based Dev Container for every developer.** Everything builds, runs and tests inside the container defined by `.devcontainer/` (17.5.1): base `eclipse-temurin:21.0.12.1_1-jdk-noble` (Ubuntu 24.04, Temurin 21.0.12.1+1 of DEC-STACK), apt Tesseract 5.3.4 with `eng` and `osd` tessdata from the Ubuntu packages (`TESSDATA_PREFIX=/usr/share/tesseract-ocr/5/tessdata`), Node 24.21.0 (SHA-256 checked), Playwright 1.63.0 system libraries, Claude Code (devcontainer feature) and optionally Codex CLI, non-root user `ubuntu` (UID 1000), named volumes for caches, ports bound to `127.0.0.1`; the build context is `.devcontainer/` only, so no repository file (in particular `.apikey`) can enter an image layer. Files: 17.5.1; per-OS one-time setup: 17.5.5; daily flow and AI agents in the container: 17.5.6; day-1 checks: 17.5.8. The application also runs only inside it (17.6); there is no CI and no runtime image (DEC-OPS-10, DEC-OPS-11). No toolchain outside the container is supported (17.5.7). Decided by the owner 2026-10-14 (OQ-76, option (a)). | One identical toolchain on Ubuntu, macOS and Windows (Tesseract version, locale, line endings, case-sensitive file system, Playwright libraries); the AI agents run where the build runs. Docker serves only this purpose. |
+| DEC-DEVENV | **One Compose-based Dev Container for every developer.** Everything builds, runs and tests inside the container defined by `.devcontainer/` (17.5.1): base `eclipse-temurin:21.0.12.1_1-jdk-resolute` (Ubuntu 26.04, Temurin 21.0.12.1+1 of DEC-STACK), apt Tesseract 5.5.0 (Leptonica 1.86) with `eng` and `osd` tessdata from the Ubuntu packages (`TESSDATA_PREFIX=/usr/share/tesseract-ocr/5/tessdata`), Node 24.21.0 (SHA-256 checked), Playwright 1.63.0 system libraries, Claude Code (devcontainer feature) and optionally Codex CLI, non-root user `ubuntu` (UID 1000), named volumes for caches, ports bound to `127.0.0.1`; the build context is `.devcontainer/` only, so no repository file (in particular `.apikey`) can enter an image layer. Files: 17.5.1; per-OS one-time setup: 17.5.5; daily flow and AI agents in the container: 17.5.6; day-1 checks: 17.5.8. The application also runs only inside it (17.6); there is no CI and no runtime image (DEC-OPS-10, DEC-OPS-11). No toolchain outside the container is supported (17.5.7). Decided by the owner 2026-10-14 (OQ-76, option (a)). | One identical toolchain on Ubuntu, macOS and Windows (Tesseract version, locale, line endings, case-sensitive file system, Playwright libraries); the AI agents run where the build runs. Docker serves only this purpose. |
 
 ### 17.1 Configuration
 
@@ -41260,7 +41449,7 @@ spring:
     virtual:
       enabled: false                   # sequential batch (NFR-02); virtual threads are a stretch goal
   datasource:
-    url: jdbc:h2:file:${ecsp.data-dir}/ecsp;DB_CLOSE_ON_EXIT=FALSE;WRITE_DELAY=0
+    url: jdbc:h2:file:${ecsp.data-dir}/ecsp;DB_CLOSE_ON_EXIT=FALSE;WRITE_DELAY=100
     username: sa
     password: ""
     hikari:
@@ -41323,8 +41512,7 @@ management:
       show-components: always
       group:
         readiness:
-          include: readinessState,db        # not "ner": degraded anonymization is allowed (DEC-OPS-09)
-          # AR3-UC01 appends ",ocr" together with OcrHealthIndicator: a group member that does not exist stops the startup
+          include: readinessState,db,ocr    # not "ner": degraded anonymization is allowed (DEC-OPS-09)
         liveness:
           include: livenessState
   health:
@@ -41364,8 +41552,8 @@ logging:
     org.hibernate.SQL: OFF
     org.hibernate.orm.jdbc.bind: OFF
     org.hibernate.orm.jdbc.extract: OFF
-    org.apache.pdfbox: ERROR
-    org.apache.fontbox: ERROR
+    org.apache.pdfbox: OFF           # its operator errors print content-stream strings, i.e. CV text (9.19)
+    org.apache.fontbox: OFF
     net.sourceforge.tess4j: WARN
     net.sourceforge.lept4j: WARN
     org.apache.tika: WARN
@@ -42389,7 +42577,7 @@ final class PiiScrubber {
   private static final Pattern IBAN  = Pattern.compile("(?<![A-Za-z0-9])[A-Z]{2}\\d{2}(?:\\s?[A-Z0-9]{4}){2,7}(?:\\s?[A-Z0-9]{1,3})?(?![A-Za-z0-9])");
   private static final Pattern SSN   = Pattern.compile("(?<![\\d-])\\d{3}-\\d{2}-\\d{4}(?![\\d-])");                     // US SSN
   private static final Pattern NINO  = Pattern.compile(                                                          // UK NINO
-      "(?<![A-Za-z0-9])[A-CEGHJ-PR-TW-Z]{2}\\s?\\d{2}\\s?\\d{2}\\s?\\d{2}\\s?[A-D](?![A-Za-z0-9])");
+      "(?<![A-Za-z0-9])(?:[A-CEGHJ-PR-TW-Z]{2}|QQ)\\s?\\d{2}\\s?\\d{2}\\s?\\d{2}\\s?[A-D](?![A-Za-z0-9])");
   private static final Pattern PHONE = Pattern.compile(
       "(?<![\\w+])\\+\\d{1,3}[\\s.-]?\\(?\\d{1,4}\\)?(?:[\\s.-]?\\d{2,4}){2,4}(?!\\d)"                    // international
       + "|(?<![\\d+])\\(?0\\d{2,4}\\)?[\\s-]?\\d{3,4}[\\s-]?\\d{3,4}(?!\\d)"                            // UK national
@@ -42601,8 +42789,8 @@ backend/.mvn/jvm.config        # encoding, time zone and locale of the Maven JVM
 # syntax=docker/dockerfile:1
 # ECSP dev container image (DEC-DEVENV). Build context = .devcontainer/ only (Dockerfile.dockerignore = "*").
 # NOTE: there is intentionally no COPY/ADD of the repository and no ARG/ENV that carries a secret.
-# Temurin 21.0.12.1+1 (DEC-STACK), Ubuntu 24.04, amd64 + arm64
-ARG TEMURIN_TAG=21.0.12.1_1-jdk-noble
+# Temurin 21.0.12.1+1 (DEC-STACK), Ubuntu 26.04, amd64 + arm64
+ARG TEMURIN_TAG=21.0.12.1_1-jdk-resolute
 FROM eclipse-temurin:${TEMURIN_TAG}
 
 ARG DEBIAN_FRONTEND=noninteractive
@@ -42618,7 +42806,7 @@ ENV LANG=C.UTF-8 LC_ALL=C.UTF-8 TZ=UTC \
     OMP_THREAD_LIMIT=1 \
     PLAYWRIGHT_BROWSERS_PATH=/home/ubuntu/.cache/ms-playwright
 
-# Tesseract 5.3.4 + tessdata_fast 4.1.0 eng/osd from Ubuntu 24.04; the -dev packages provide the unversioned
+# Tesseract 5.5.0 + tessdata_fast 4.1.0 eng/osd from Ubuntu 26.04; the -dev packages provide the unversioned
 # libtesseract.so / libleptonica.so links that JNA and Lept4J look for. Corpus tooling of 18.10: LibreOffice (headless
 # conversion), python-docx, img2pdf, poppler-utils (pdffonts, pdftotext, pdftoppm).
 RUN set -eux; \
@@ -42771,7 +42959,7 @@ The `AGENTS.md` / `CLAUDE.md` content is normative in 2.10.3 (DEC-AGENT-FILES); 
 
 #### 17.5.2 OCR stack (inside the dev image)
 
-Tesseract is installed once, in the dev image, from the Ubuntu 24.04 packages `tesseract-ocr tesseract-ocr-eng tesseract-ocr-osd libtesseract-dev libleptonica-dev` (Tesseract 5.3.4, tessdata_fast 4.1.0 at `/usr/share/tesseract-ocr/5/tessdata`). The application, the tests and the demo all run inside this image (17.6), so every machine uses one Tesseract version. Nothing is installed on the host; per-OS native Tesseract installs and the former Windows tessdata download are no longer part of the setup (OQ-64 decided: tessdata from the apt packages of the dev image).
+Tesseract is installed once, in the dev image, from the Ubuntu 26.04 packages `tesseract-ocr tesseract-ocr-eng tesseract-ocr-osd libtesseract-dev libleptonica-dev` (Tesseract 5.5.0, tessdata_fast 4.1.0 at `/usr/share/tesseract-ocr/5/tessdata`). The application, the tests and the demo all run inside this image (17.6), so every machine uses one Tesseract version. Nothing is installed on the host; per-OS native Tesseract installs and the former Windows tessdata download are no longer part of the setup (OQ-64 decided: tessdata from the apt packages of the dev image).
 
 ```bash
 tesseract --version        # inside the container: tesseract 5.3.4
@@ -43272,18 +43460,18 @@ Owner directives applied (OD-1..OD-11, 0.9) and the owner's test policy (DEC-TES
 | Tag | Classes | Effect |
 |---|---|---|
 | `e2e` | every class extending `E2ETestBase` or using `StandaloneApp`; `OpenApiContractTest`, `ConfigurationFailFastTest`, `SecurityHeadersTest`, `AccessTokenGateTest` | excluded by `-DskipE2e` and `-Pbackend-only` |
-| `locale-sensitive` | `SC02_NoPiiReachesLlmTest`, `AnonymizationLeakTest`, `TextExtractionFidelityTest`, `UC01_SubmitAndAnonymizeApplicationTest`, `UC01_NeedsReviewFlowTest`, `UC01_RobustnessTest`, `AnonymizationToggleTest` (L1/L2); `RuleGroupTest`, `PiiDetectorEnsembleTest` (L3) | run a second time under `tr-TR` (`tr-locale` execution, reports in `target/surefire-reports-tr`) |
+| `locale-sensitive` | `RuleGroupTest`, `PiiDetectorEnsembleTest` (L3) | run a second time under `tr-TR` (`tr-locale` execution, reports in `target/surefire-reports-tr`) |
 | `live-llm` | `LiveLlmSmokeTest` only | runs only with `-Plive-llm-smoke` on a developer machine (never in the merge gate) |
 | none | every other L3 class, `NegativeCompileTest`, `ArchitectureRulesTest` | always run (`ArchitectureRulesTest` lives in `ecsp-app`, so `-Pbackend-only` runs it too: it skips Node, not the module) |
 
-Rule TG-1: a class that starts the application carries `@Tag("e2e")` on the class (inherited from `E2ETestBase`); a `locale-sensitive` E2E class carries both tags. Rule TG-2: tags are never placed on methods (selection is per class, so the `tr-locale` execution runs whole classes).
+Rule TG-1: a class that starts the application carries `@Tag("e2e")` on the class (inherited from `E2ETestBase`). Rule TG-2: tags are never placed on methods (selection is per class, so the `tr-locale` execution runs whole classes). Rule TG-3: an `e2e` class never carries `locale-sensitive`: Playwright for Java cannot run under the tr-TR default locale (DEC-BUILD-06), and the `tr-locale` execution selects `locale-sensitive & !e2e`, so such a tag would only be ignored.
 
 #### 18.1.3 Test inventory (every class; complete)
 
 | Class | Module / package | Level | Tags | Context | Proves (primary) |
 |---|---|---|---|---|---|
-| `UC01_SubmitAndAnonymizeApplicationTest` | ecsp-app `e2e.ui` | L1 | e2e, locale-sensitive | default | AT-01, AT-02, AT-04, UC-01 5a/5b/8a, anonymization proofs, FE-AC-04 (E2E-97), DOCX and ODT happy paths (E2E-103, E2E-104), duplicate upload (E2E-107); AC-8-01, 04, 05, 06, 08, 09, 10, 23; AC-ANON-02, 03, 04, 14, 15; AC-13-23, DB-AC-17 |
-| `UC01_NeedsReviewFlowTest` | ecsp-app `e2e.ui` | L1 | e2e, locale-sensitive | default | UC-01 5a/8a review loop, AC-ANON-06/07/11/13, AC-13-04b, AC-13-21, FE-AC-06 (reviewDetails lines, redaction provenance) |
+| `UC01_SubmitAndAnonymizeApplicationTest` | ecsp-app `e2e.ui` | L1 | e2e | default | AT-01, AT-02, AT-04, UC-01 5a/5b/8a, anonymization proofs, FE-AC-04 (E2E-97), DOCX and ODT happy paths (E2E-103, E2E-104), duplicate upload (E2E-107); AC-8-01, 04, 05, 06, 08, 09, 10, 23; AC-ANON-02, 03, 04, 14, 15; AC-13-23, DB-AC-17 |
+| `UC01_NeedsReviewFlowTest` | ecsp-app `e2e.ui` | L1 | e2e | default | UC-01 5a/8a review loop, AC-ANON-06/07/11/13, AC-13-04b, AC-13-21, FE-AC-06 (reviewDetails lines, redaction provenance) |
 | `UC02_ScreenApplicationTest` | ecsp-app `e2e.ui` | L1 | e2e | default | AT-05, AT-06, AT-07, UC-02 2a/2b/2c/3a/3b, RETRY runs, AC-STG-3/4/5/9/12 |
 | `UC03_ConfigureScoringStrategyTest` | ecsp-app `e2e.ui` | L1 | e2e | default | AT-08, UC-03 2a/3a, RESCORE runs, AC-13-12, AC-13-22 |
 | `UC04_ExplainCandidateScoreTest` | ecsp-app `e2e.ui` | L1 | e2e | default | AT-09, AT-10, UC-04 2a/3a, what-if rules, system-info contract (E2E-112: AC-GW-17, AC-13-24, AC-15-14) |
@@ -43291,14 +43479,14 @@ Rule TG-1: a class that starts the application carries `@Tag("e2e")` on the clas
 | `AccessibilityAndVisualTest` | ecsp-app `e2e.ui` | L1 | e2e | default | NFR-01, FE-AC-14, 18.12 matrix |
 | `SupportedBrowsersSmokeTest` | ecsp-app `e2e.ui` | L1 | e2e | default (launches its own Chromium, Firefox and WebKit browsers) | FE-AC-15, NFR-03 (E2E-94) |
 | `ClientServerBoundaryTest` | ecsp-app `e2e.ui` | L1 | e2e | default | Client-server (AD-1) demonstration, E2E-101 |
-| `SC02_NoPiiReachesLlmTest` | ecsp-app `e2e.api` | L2 | e2e, locale-sensitive | default | AT-03, SC-2 (merge-gate part), SEC-AC-06 |
-| `TextExtractionFidelityTest` | ecsp-app `e2e.api` | L2 | e2e, locale-sensitive | default | AC-8-02/03/07/15 |
+| `SC02_NoPiiReachesLlmTest` | ecsp-app `e2e.api` | L2 | e2e | default | AT-03, SC-2 (merge-gate part), SEC-AC-06 |
+| `TextExtractionFidelityTest` | ecsp-app `e2e.api` | L2 | e2e | default | AC-8-02/03/07/15 |
 | `SC03_OcrSkillRecallTest` | ecsp-app `e2e.api` | L2 | e2e | default | SC-3 regression signal in every `./mvnw verify` (lexicon extraction isolates OCR fidelity) |
 | `UploadIntakeTest` | ecsp-app `e2e.api` | L2 | e2e | default | UC-01 2a codes (AC-8-13) |
 | `InputFormatMatrixTest` | ecsp-app `e2e.api` | L1+L2 | e2e | default | DEC-INPUT-FORMATS: rejected-type matrix and detection boundaries (E2E-105, AC-8-11/12), zip safety pre-guard (E2E-106, AC-8-14) |
-| `AnonymizationLeakTest` | ecsp-app `e2e.api` | L2 | e2e, locale-sensitive | default | DEC-ANON-ENSEMBLE leak check over the 20 CVs + adversarial set, per-detector recall artifact (E2E-109), SC-2, AC-ANON-01, AC-8-20 |
+| `AnonymizationLeakTest` | ecsp-app `e2e.api` | L2 | e2e | default | DEC-ANON-ENSEMBLE leak check over the 20 CVs + adversarial set, per-detector recall artifact (E2E-109), SC-2, AC-ANON-01, AC-8-20 |
 | `ClaudeRequestShapeTest` | ecsp-app `e2e.api` | L2 | e2e | default (+ `StandaloneApp` for the per-stage effort variant) | DEC-LLM-MODEL, DEC-LLM-EFFORT, DEC-LLM-EFFICIENCY request shape and prompt caching, AC-GW-01, AC-GW-15 (E2E-111) |
-| `UC01_RobustnessTest` | ecsp-app `e2e.api` | L2 | e2e, locale-sensitive | default | AC-ANON-10, FR-01.6, 9.18 limits |
+| `UC01_RobustnessTest` | ecsp-app `e2e.api` | L2 | e2e | default | AC-ANON-10, FR-01.6, 9.18 limits |
 | `UC02_PiiGuardTest` | ecsp-app `e2e.api` | L2 | e2e | default | UC-02 2c, AC-ANON-08, AC-STG-13 |
 | `ApiErrorModelE2ETest`, `UploadApiE2ETest`, `JobApiE2ETest`, `ExplanationApiE2ETest` | ecsp-app `api` | L2 | e2e | default | AC-15-02..08, 10..12 (section 15 wire contract) |
 | `ScoringStrategyMatrixTest` | ecsp-app `e2e.api` | L2 | e2e | default | EX-1..EX-5 over REST, FR-03.x, rounding, ties |
@@ -43312,7 +43500,7 @@ Rule TG-1: a class that starts the application carries `@Tag("e2e")` on the clas
 | `PurgePostingScriptTest` | ecsp-app `e2e.api` | L2 | e2e | `StandaloneApp` x 2 | DB-AC-10 (E2E-90) |
 | `OpenApiContractTest` | ecsp-app `api` | L2 | e2e | default | API contract drift (16.4.1) |
 | `ProviderFamilyTest` | ecsp-app `e2e.api` | L2 | e2e | own: `ecsp.llm.provider=fake` (+ `StandaloneApp` with the Anthropic family and `ecsp.llm.anthropic.transport=batch` for E2E-113) | PAT-14, PAT-07 (`ClaudeBatchLlmAdapter`), AC-GW-12, AC-GW-18 (E2E-113) |
-| `AnonymizationToggleTest` | ecsp-app `e2e.api` | L1+L2 | e2e, locale-sensitive | own: `ecsp.anonymization.disabled-rules=tier-2,email` | PAT-15, AC-ANON-05, FE-AC-06 (still-present branch, E2E-83) |
+| `AnonymizationToggleTest` | ecsp-app `e2e.api` | L1+L2 | e2e | own: `ecsp.anonymization.disabled-rules=tier-2,email` | PAT-15, AC-ANON-05, FE-AC-06 (still-present branch, E2E-83) |
 | `OcrDisabledTest` | ecsp-app `e2e.api` | L2 | e2e | own: `ecsp.ocr.enabled=false` | AC-8-16 |
 | `OcrGuardTest` | ecsp-app `e2e.api` | L2 | e2e | own: `ecsp.ocr.page-timeout=5s` + `Overrides(null, null, SleepingOcrEngine(8 s))` | PAT-17, AC-8-17 |
 | `LlmCircuitBreakerTest` | ecsp-app `e2e.api` | L1+L2 | e2e | own: breaker enabled + `Overrides(MutableTestClock, null, null)` | PAT-19, UC-04 7a, AC-07-09, AC-SC-6 |
@@ -43554,6 +43742,20 @@ package tr.edu.etu.singleton.ecsp.e2e.support;
 @TestConfiguration(proxyBeanMethods = false)
 public class E2eSupportConfiguration {
 
+    /** Hands the bound per-stage max_tokens and effort (CC-9, CC-11) and this context's API key (CC-1) to ClaudeContract (18.3.3); registers no bean (change request #167). */
+    public E2eSupportConfiguration(EcspProperties properties) {
+        EcspProperties.Llm llm = properties.llm();
+        EcspProperties.Stages s = llm.stages();
+        Map<String, ClaudeContract.StageExpectation> m = new LinkedHashMap<>();
+        m.put("skill-extraction", expectation(s.skillExtraction(), llm.effort()));
+        m.put("requirement-matching", expectation(s.requirementMatching(), llm.effort()));
+        m.put("rubric-scoring", expectation(s.rubricScoring(), llm.effort()));
+        m.put("justification", expectation(s.justification(), llm.effort()));
+        ClaudeContract.expectStageSettings(m);
+        String key = firstLine(Path.of(llm.apiKeyFile()));   // first line, byte order mark and blanks removed, as ApiKeyFile reads it; null if unreadable
+        if (key != null) ClaudeContract.acceptApiKey(key);
+    }
+
     @Bean TestDb testDb(JdbcClient jdbc) { return new TestDb(jdbc); }
 
     @Bean(initMethod = "attach", destroyMethod = "detach") LogCapture logCapture() { return new LogCapture(); }
@@ -43585,7 +43787,7 @@ public class E2eSupportConfiguration {
 | `PiiAssertions` | leak matcher (18.11.2) | `static void assertNoLeak(String channel, String text, List<Canary> canaries)`; `static List<Hit> leaks(String text, List<Canary> canaries, int maxEdits)` |
 | `JsonStrings` | every string value of a JSON document, depth-first | `static List<String> allTextValues(JsonNode)` |
 | `LogCapture` | Logback `ListAppender` on the root logger, bean in the default context | `void clear()`; `Stream<String> rawLines()` (message + arguments + MDC + throwable) |
-| `TestDb` | JDBC helper (bean, `JdbcClient`) | `clearLlmCache()`; `awaitQuiescence(Duration)`; `long count(String table)`; `Map<String,Long> counts(String... tables)`; `void corruptSnapshotJson(long applicationId, String beforeStage)`; `void corruptRecordJson(long applicationId, String stage)`; `void deleteRecordEntry(long applicationId, String stage)`; `void deleteSnapshotEntry(long applicationId, String beforeStage)` (`"COMPLETED"` = the final snapshot); `void pointSnapshotToOtherApplication(long applicationId, long otherApplicationId, String beforeStage)`; `void deleteCandidateProfile(long applicationId)`; `void corruptProfileJson(long applicationId)` (the damage helpers act on the official run's rows of 14.3 through JDBC; E2E-45, E2E-98); `List<String> allTextColumnValues()` (DbPiiScanner core); `String applicationColumn(long id, String column)` |
+| `TestDb` | JDBC helper (bean, `JdbcClient`) | `clearLlmCache()`; `awaitQuiescence(Duration)`; `long count(String table)`; `Map<String,Long> counts(String... tables)`; `void corruptSnapshotJson(long applicationId, String beforeStage)`; `void corruptRecordJson(long applicationId, String stage)`; `void deleteRecordEntry(long applicationId, String stage)`; `void deleteSnapshotEntry(long applicationId, String beforeStage)` (`"COMPLETED"` = the final snapshot); `void deleteCandidateProfile(long applicationId)`; `void corruptProfileJson(long applicationId)` (the damage helpers act on the official run's rows of 14.3 through JDBC; E2E-45, E2E-98); `List<String> allTextColumnValues()` (DbPiiScanner core); `String applicationColumn(long id, String column)` |
 | `DbPiiScanner` | scans every character/CLOB column | `List<Hit> scan(TestDb db, List<Canary> canaries)` |
 | `EcspApi` | typed REST helper over Playwright `APIRequestContext` (bearer header preset) | `long createPosting(PostingRequest)`; `ImportResponse upload(long postingId, Path... files)` (parts named `file-<n>.<ext>`, FE-AC-04); `ImportResponse uploadWithFileName(long postingId, Path file, String fileName)` (one part whose `filename` is `fileName`); `ImportResponse uploadKeepingFileNames(long postingId, Path... files)` (each part's `filename` = `file.getFileName().toString()`; SEC-AC-06 variant only); `JobRef screen(long postingId, Long... applicationIds)`; `JsonNode job(String jobId)`; `JsonNode application(long id)`; `JsonNode explanation(long id)`; `JsonNode ranking(long postingId)`; `APIResponse putStrategy(long postingId, String json)`; `JobRef rescore(long postingId)`; `APIResponse whatIf(long id, String json)`; `APIResponse review(long id, String json)`; `String exportRanking(long postingId)`; `String exportExplanation(long id)`; `JsonNode systemInfo()`; `void dispose()` |
 | `JobAwaiter` | DEC-TEST-15 | `static JsonNode awaitTerminal(EcspApi api, String jobId)`; `static JsonNode awaitStatus(EcspApi api, long applicationId, String status)` |
@@ -43594,7 +43796,7 @@ public class E2eSupportConfiguration {
 | `TestNames` | unique titles | `static String unique()` = 8 lower-case hex chars of a random UUID |
 | `UiPages` | locators of 16.17.2 as methods (no logic) | `UploadPage`, `RankingPage`, `SettingsPage`, `ExplanationPage`, `LoginPage` with e.g. `RankingPage.row(String displayId)`, `ExplanationPage.stageCard(String stage)` |
 | `A11y` | axe-core scan | `static void assertNoViolations(Page page, String state)` (18.12.1) |
-| `StandaloneApp` | DEC-TEST-12 | `static StandaloneApp start(String h2Name, String wireMockBaseUrl, Map<String,String> extraProps)`; `String baseUrl()`; `EcspApi api(Playwright)`; `TestDb db()` (a `TestDb` over a plain JDBC `DataSource` on the same in-memory H2 URL; usable after `close()`/`kill()`, because `DB_CLOSE_DELAY=-1` keeps the database alive in the test JVM); `void close()` (graceful) and `void kill()` (no grace: `SpringApplication.exit` skipped, context closed without awaiting the job executor). Starts `new SpringApplicationBuilder(EcspApplication.class).profiles("test").initializers(ctx -> ctx.getBeanFactory().registerSingleton("ecspNoTestConfigurations", new NoTestConfigurations()))`; `NoTestConfigurations extends org.springframework.boot.context.TypeExcludeFilter` (nested in `StandaloneApp`, public static) and overrides `match(MetadataReader r, MetadataReaderFactory f)` to return `r.getAnnotationMetadata().hasAnnotation(TestConfiguration.class.getName())`, plus `equals` (same class) and `hashCode` (`getClass().hashCode()`), because Boot's `TypeExcludeFilter` throws from the inherited ones. Without it the root-package scan (no `TestTypeExcludeFilter` outside the TestContext framework) registers `E2eSupportConfiguration` and the nested `Overrides` configurations of `OcrGuardTest` and `LlmCircuitBreakerTest` |
+| `StandaloneApp` | DEC-TEST-12 | `static StandaloneApp start(String h2Name, String wireMockBaseUrl, Map<String,String> extraProps)`; `String baseUrl()`; `EcspApi api(Playwright)`; `TestDb db()` (a `TestDb` over a plain JDBC `DataSource` on the same in-memory H2 URL; usable after `close()`/`kill()`, because `DB_CLOSE_DELAY=-1` keeps the database alive in the test JVM); `void close()` (graceful) and `void kill()` (no grace: `SpringApplication.exit` skipped; `EcspAssembly.closeNow()` interrupts the running job item, then the context is closed, change request #167). Starts `new SpringApplicationBuilder(EcspApplication.class).profiles("test").initializers(ctx -> ctx.getBeanFactory().registerSingleton("ecspNoTestConfigurations", new NoTestConfigurations()))`; `NoTestConfigurations extends org.springframework.boot.context.TypeExcludeFilter` (nested in `StandaloneApp`, public static) and overrides `match(MetadataReader r, MetadataReaderFactory f)` to return `r.getAnnotationMetadata().hasAnnotation(TestConfiguration.class.getName())`, plus `equals` (same class) and `hashCode` (`getClass().hashCode()`), because Boot's `TypeExcludeFilter` throws from the inherited ones. Without it the root-package scan (no `TestTypeExcludeFilter` outside the TestContext framework) registers `E2eSupportConfiguration` and the nested `Overrides` configurations of `OcrGuardTest` and `LlmCircuitBreakerTest` |
 | `MutableTestClock` | `java.time.Clock` with `advance(Duration)`; thread-safe (`AtomicReference<Instant>`) | `MutableTestClock(Instant start)`; `void advance(Duration)` |
 | `SleepingOcrEngine` | slow RealSubject behind `GuardedOcrEngine` (PAT-17 evidence) | `SleepingOcrEngine(Duration delay)`; `isAvailable() == true`; `recognize(..)` sleeps `delay` (interruptible) then returns `OcrResult` with empty text |
 
@@ -43645,7 +43847,7 @@ Support rules: SUP-1 support classes contain no assertions about one specific sc
   "usage": { "input_tokens": 0, "output_tokens": 0, "cache_creation_input_tokens": 0, "cache_read_input_tokens": 0 } }
 ```
 
-(with the computed usage values). The transformer is stateless apart from its immutable collaborators and the simulated prompt-cache set (emptied before every test, DEC-TEST-05); a scenario that needs the fake answer for attempt 2 simply lets the priority-10 stub answer it.
+(with the computed usage values). The transformer is stateless apart from its immutable collaborators, the simulated prompt-cache set and the kept batch state of `batchFake` (18.3.5: the result per batch id, whether a batch was polled, the batch counter and which stub set already served its first-result variant); `resetPromptCache()` empties the cache set and the kept batch results before every test (DEC-TEST-05, change request #166); a scenario that needs the fake answer for attempt 2 simply lets the priority-10 stub answer it.
 
 Rule for prompt authors (binding for every `prompts/*.prompt.md`, because `TemplateInverter` must invert the user turn): two placeholders are always separated by at least one literal character (all four v1 templates comply); `TemplateInverter` throws `IllegalStateException("fake-claude: ambiguous template <id>")` at construction for a template with two adjacent placeholders, so a violating template fails every E2E run at once.
 
@@ -43680,7 +43882,7 @@ BigDecimal expected = Journal.calls(claude).stream()
 assertThat(explanation.path("totals").path("costUsd").decimalValue()).isEqualByComparingTo(expected);
 ```
 
-Prices are those of `claude-haiku-5-5` in `ecsp.llm.pricing` (17.1.4: 0.10 USD input and 0.50 USD output per million tokens for prompts up to 100K tokens, cache reads 0.1 x input, 5-minute cache writes 1.25 x input); thinking tokens are part of `output_tokens`. `CapturedCall.belongsTo`: a stage-3 call belongs to the application whose anonymized CV produced its `cv_tag` (`"cv_" + first 8 hex of SHA-256(neutralized cv text)`, 11.5.2); calls of stages 4-6 are attributed by the order of arrival within a single-application job (one application at a time, NFR-02), which is how every cost assertion is written (cost assertions only on one-application jobs).
+Prices are those of `claude-haiku-5-5` in `ecsp.llm.pricing` (17.1.4: 0.10 USD input and 0.50 USD output per million tokens for prompts up to 100K tokens, cache reads 0.1 x input, 5-minute cache writes 1.25 x input); thinking tokens are part of `output_tokens`. `CapturedCall.belongsTo`: a stage-3 call belongs to the application whose anonymized CV produced its `cv_tag` (`"cv_" + first 8 hex of SHA-256(neutralized cv text)`, 11.5.2); calls of stages 4-6 are attributed by the order of arrival within a single-application job (one application at a time, NFR-02), which is how every cost assertion is written (cost assertions only on one-application jobs). `Journal.calls` therefore gives every call a `cvTag`: a stage-3 call the `cv_tag` of its own user turn, a stage-4..6 call the tag of the latest stage-3 call before it; `belongsTo(x)` is `cvTag.equals(x) || userText.contains(x)` (change request #166).
 
 #### 18.3.5 Stub recipes (`ClaudeStubs`, instance DSL)
 
@@ -43710,7 +43912,7 @@ Prices are those of `claude-haiku-5-5` in `ecsp.llm.pricing` (17.1.4: 0.10 USD i
 | `flaky(n, recipe)` | scenario `flaky-<marker>`: the first `n` requests answer `recipe`, request `n+1` falls through to the transformer (`withTransformers("fake-claude")`) | succeeds on attempt `n+1` |
 | `thinkingOnly()` | 200, `content` = two `thinking` blocks and no text block, `stop_reason: "max_tokens"` (the thinking used the whole budget) | `LlmTruncatedException` (`ERR-LLM-TRUNCATED` after the doubled retry); never an index error from reading `content[0]` (E2E-111) |
 | `delayAllBy(ms)` | replaces the default stub with the same stub plus `withFixedDelay(ms)` (ms < 1,000, DEC-TEST-06) | normal answers, slower |
-| `batchFake(server)` | three stubs on the given `WireMockServer` (E2E-113): `post(urlPathEqualTo("/v1/messages/batches"))` -> 200 `{"id":"msgbatch_fake_<n>","type":"message_batch","processing_status":"in_progress"}` (the transformer `fake-claude-batch` keeps each submitted `requests[0].params` under the batch id); `get(urlPathMatching("/v1/messages/batches/msgbatch_fake_[0-9]+"))` -> `in_progress` on the first poll of a batch, then `ended` with `results_url` = `<the server's base URL>/results/<id>`; `get(urlPathMatching("/results/.*"))` -> one JSON Lines object `{"custom_id":"r1","result":{"type":"succeeded","message":<the 18.3.2 envelope for the kept params>}}`; variants `batchResult("expired")` (first result of a batch) and `foreignResultsUrl(foreign)` (`results_url` on a second `WireMockServer` with another port, so it does not start with `ecsp.llm.anthropic.base-url`) | `ClaudeBatchLlmAdapter` (10.12): succeeded -> normal answer at half cost; `expired` -> `ERR-LLM-TIMEOUT`, resubmitted by `RetryingLlmClient`; foreign results host -> `ERR-LLM-UNAVAILABLE`, no request to that host |
+| `batchFake(server)` | three stubs on the given `WireMockServer` (E2E-113): `post(urlPathEqualTo("/v1/messages/batches"))` -> 200 `{"id":"msgbatch_fake_<n>","type":"message_batch","processing_status":"in_progress"}` (the transformer `fake-claude`, called with the transformer parameter `batch` = `submit`, keeps the answer for each submitted `requests[0].params` under the batch id; the poll and results stubs use the same transformer with `batch` = `poll` / `results`, because `E2ETestBase` registers only this one extension, 18.2.3, change request #166; an item that breaks the contract of 18.3.3 gets `{"type":"errored","error":{"type":"error","error":<the fake's invalid_request_error>}}`); `get(urlPathMatching("/v1/messages/batches/msgbatch_fake_[0-9]+"))` -> `in_progress` on the first poll of a batch, then `ended` with `results_url` = `<the server's base URL>/results/<id>`; `get(urlPathMatching("/results/.*"))` -> one JSON Lines object `{"custom_id":"r1","result":{"type":"succeeded","message":<the 18.3.2 envelope for the kept params>}}`; static variants `batchResult(server, "expired")` (first result of a batch of that stub set) and `foreignResultsUrl(server, foreign)` (`results_url` on a second `WireMockServer` with another port, so it does not start with `ecsp.llm.anthropic.base-url`) | `ClaudeBatchLlmAdapter` (10.12): succeeded -> normal answer at half cost; `expired` -> `ERR-LLM-TIMEOUT`, resubmitted by `RetryingLlmClient`; foreign results host -> `ERR-LLM-UNAVAILABLE`, no request to that host |
 
 Every error body carries `request_id` and the same value in the `request-id` header (A4 of 10.6.4).
 
@@ -43733,7 +43935,7 @@ E2E-50 adds one file per worked example: `ex-<id>-matching.json` (the stage-4 an
 
 #### 18.3.7 Journal helpers
 
-`Journal.calls(claude)` returns `CapturedCall(int index, String promptId, JsonNode body, String userText, String model, Usage usage, int status)` in arrival order, built from `claude.getAllServeEvents()` (reversed, WireMock returns newest first) joined with the response body's `usage` (a non-200 has `Usage.ZERO`). `Journal.count(claude, "requirement-matching")` counts by detected prompt id. `claude.verify(exactly(n), postRequestedFor(urlPathEqualTo("/v1/messages")).withRequestBody(containing(marker)))` is used for marker counts. The journal is the **independent** record of what left the application (SC-2); the application's own `llm_request_log` is asserted as a second channel.
+`Journal.calls(claude)` returns `CapturedCall(int index, String promptId, JsonNode body, String userText, String model, Usage usage, int status, HttpHeaders headers, String cvTag)` (nested in `Journal` with `Usage(int input, int output, int cacheRead, int cacheWrite)`; `headers` = the request headers of 18.2.4, `cvTag` = the attribution of 18.3.4, change request #166) in arrival order, built from `claude.getAllServeEvents()` (reversed, WireMock returns newest first) joined with the response body's `usage` (a non-200 has `Usage.ZERO`). `Journal.count(claude, "requirement-matching")` counts by detected prompt id. `claude.verify(exactly(n), postRequestedFor(urlPathEqualTo("/v1/messages")).withRequestBody(containing(marker)))` is used for marker counts. The journal is the **independent** record of what left the application (SC-2); the application's own `llm_request_log` is asserted as a second channel.
 
 ### 18.4 Acceptance scenarios E2E-01..E2E-10 (one per AT, normative)
 
@@ -43750,7 +43952,7 @@ Conventions of this subsection: "UI" steps use the locator contract of 16.17.2 (
 
 Steps: (1) API `systemInfo()` and keep `ocrPagesTotal` (`SystemInfoView`, 13.3 / 15.4.2). (2) UI `page.navigate("/postings/" + postingId + "/upload")`. (3) `getByTestId("upload-input").setInputFiles(Samples.cv("CV01"))`. (4) click button `Import 1 file`. (5) wait for `upload-row-1` to contain `getByTestId("status-badge")` with `data-status="ANONYMIZED"`.
 
-Assertions: A1 row 1 shows the text "PDF text" and a display id matching `^APP-\d{6,}$`; the file name `CV01.pdf` appears only in the column "File (this browser only)"; the captured import request (`page.waitForRequest` on `POST .../applications`) has one part named `file-1.pdf`, and neither its body nor the import response contains `CV01.pdf` (FE-AC-04, R-FE-6). A2 the import response (captured with `page.waitForResponse(r -> r.url().endsWith("/applications") && r.request().method().equals("POST"))`) has `items[0].created = true`, `status = ANONYMIZED`, `extractionMethod = PDF_TEXT_LAYER`, `ocrConfidence = null`, `errorCode = null`, `allowedActions = ["SCREEN","EXPLAIN"]`. A3 `GET /api/applications/{id}`: `anonymizedText` non-blank, `reviewReasons = []`. A4 `GET /api/applications/{id}/explanation`: the PARSING stage record is `COMPLETED` with facts `pagesTextLayer = "1"`, `pagesOcr = "0"`; the before-ANONYMIZATION snapshot is redacted with `presentSections` containing `CONTACT`, `EDUCATION`, `EXPERIENCE`, `SKILLS`. A5 `ocrPagesTotal` unchanged. A6 journal is empty (UC-01 sends nothing to the LLM).
+Assertions: A1 row 1 shows the text "PDF text" and a display id matching `^APP-\d{6,}$`; the file name `CV01.pdf` appears only in the column "File (this browser only)"; the import request has one part named `file-1.pdf`, and neither its parts nor the import response contain `CV01.pdf` (FE-AC-04, R-FE-6); Chromium gives Playwright no body for a multipart request with files, so an init script added before the navigation records every `FormData.append` of the page (part name, file name of a file part, value of any other field) and the test reads that record. A2 the import response (captured with `page.waitForResponse(r -> r.url().endsWith("/applications") && r.request().method().equals("POST"))`) has `items[0].created = true`, `status = ANONYMIZED`, `extractionMethod = PDF_TEXT_LAYER`, `ocrConfidence = null`, `errorCode = null`, `allowedActions = ["SCREEN","EXPLAIN"]`. A3 `GET /api/applications/{id}`: `anonymizedText` non-blank, `reviewReasons = []`. A4 `GET /api/applications/{id}/explanation`: the PARSING stage record is `COMPLETED` with facts `pagesTextLayer = "1"`, `pagesOcr = "0"`; the before-ANONYMIZATION snapshot is redacted with `presentSections` containing `CONTACT`, `EDUCATION`, `EXPERIENCE`, `SKILLS`. A5 `ocrPagesTotal` unchanged. A6 journal is empty (UC-01 sends nothing to the LLM).
 
 #### E2E-02 - AT-02 image-only PDF uses OCR; low confidence is flagged
 
@@ -43761,9 +43963,9 @@ Assertions: A1 row 1 shows the text "PDF text" and a display id matching `^APP-\
 | Fixtures | `P02`; `CV07` (English image-only PDF, 1 page), `CV08` (UK image-only PDF with photo, 1 page), `gate/gate-mixed.pdf` (page 1 text layer, page 2 image-only; AC-8-06); `gate/gate-lowdpi-7pt.pdf`, `gate/gate-borderline-72dpi-10pt.pdf` |
 | Stubs | default only |
 
-`AT02_imageOnlyPdfUsesOcr` steps: (1) keep `ocrPagesTotal`. (2) UI upload `CV07.pdf`, `CV08.pdf` and `gate-mixed.pdf` in one batch; click `Import 3 files`. Assertions: A1 rows 1 and 2 show the text `OCR, confidence n %` with `n` an integer in 1..100 and the badge `NEEDS_REVIEW`; A2 import items: `extractionMethod = OCR` for items 0 and 1, `MIXED` for item 2; `ocrConfidence` of item 0 in [80, 100] (clean 300 DPI rendering; a value below 80 would have raised `OCR_LOW_CONFIDENCE`) and of item 1 not null; A3 for item 1 the manifest's `ocr.groundTruthSnippets` are found in the anonymized text (diacritic-folded token check, `eng`) and none of its `pii` values (UK phone, postcode, NINO) survives; A4 the anonymized text of item 0 contains the tokens `Kotlin` and `Compose` (ST-3, token check only); A5 every item's `reviewReasons` = `["ANONYMIZATION_UNCERTAIN"]` with `reviewDetails` containing `OCR_ORIGIN` and **not** containing `OCR_LOW_CONFIDENCE` (OCR-origin text is always reviewed once, 6.9.2; the gate itself passed); the PARSING record of item 2 has facts `pagesTextLayer = "1"`, `pagesOcr = "1"`; A6 `ocrPagesTotal` increased by exactly 3 (one OCR page each); A7 every PARSING record has `durationMs / max(1, pagesOcr) < 5000` (NFR-02); A8 journal empty.
+`AT02_imageOnlyPdfUsesOcr` steps: (1) keep `ocrPagesTotal`. (2) UI upload `CV07.pdf`, `CV08.pdf` and `gate-mixed.pdf` in one batch; click `Import 3 files`. Assertions: A1 rows 1 and 2 show the text `OCR, confidence n %` with `n` an integer in 1..100 and the badge `NEEDS_REVIEW`; A2 import items: `extractionMethod = OCR` for items 0 and 1, `MIXED` for item 2; `ocrConfidence` of item 0 in [80, 100] (clean 300 DPI rendering; a value below 80 would have raised `OCR_LOW_CONFIDENCE`) and of item 1 not null; A3 for item 1 the manifest's `ocr.groundTruthSnippets` are found in the anonymized text (diacritic-folded token check, `eng`; capital I and lower-case l count as one letter, because they are the same glyph in the sans-serif raster and Tesseract 5.5.0 reads `SwiftUI` as `SwiftUl`) and none of its `pii` values (UK phone, postcode, NINO) survives; A4 the anonymized text of item 0 contains the tokens `Kotlin` and `Compose` (ST-3, token check only); A5 every item's `reviewDetails` contain `OCR_ORIGIN` (OCR-origin text is always reviewed once, 6.9.2); items 0 and 1 have `reviewReasons` = `["ANONYMIZATION_UNCERTAIN"]` (the gate itself passed); item 2 has `ANONYMIZATION_UNCERTAIN` and may also have `OCR_LOW_CONFIDENCE` with `OCR_PAGE_TOO_FEW_WORDS`: its OCR page holds about 50 words, right at the floor (47 in the manifest, 51 with plain Tesseract), so that reason is not asserted (ST-3); the PARSING record of item 2 has facts `pagesTextLayer = "1"`, `pagesOcr = "1"`; A6 `ocrPagesTotal` increased by exactly 3 (one OCR page each); A7 every PARSING record has `durationMs / max(1, pagesOcr) < 5000` (NFR-02); A8 journal empty.
 
-`AT02_lowConfidenceOcrNeedsReview` steps: (1) UI upload `gate-lowdpi-7pt.pdf` and `gate-borderline-72dpi-10pt.pdf`. Assertions: A1 both badges `data-status="NEEDS_REVIEW"`; A2 `upload-row-1` offers button "Review" and link "View details" only (no Screen; the `<Action> <displayId>` names are Ranking-only, 16.12.4); A3 `GET /api/applications/{id}` of row 1: `reviewReasons` contains `OCR_LOW_CONFIDENCE` (details `OCR_CONFIDENCE_BELOW_THRESHOLD`, `OCR_PAGE_TOO_FEW_WORDS`: about 37 words, mean confidence about 43.5) and `ANONYMIZATION_UNCERTAIN`, `allowedActions = ["REVIEW","EXPLAIN"]`; row 2 (borderline, mean confidence about 86): `reviewReasons` does **not** contain `OCR_LOW_CONFIDENCE` (only `ANONYMIZATION_UNCERTAIN` / `OCR_ORIGIN`); A4 the PARSING records are `COMPLETED` (the gate flags, it does not fail the stage, 6.9); A5 UI ranking page offers no "Screen APP-..." for them; A6 click "Review" in `upload-row-1`; the review drawer (dialog "Review APP-...") opens: region "Anonymized CV text" visible, no FAIL-class canary of the fixture's manifest entry in the DOM text; click "Confirm and continue"; badge becomes `ANONYMIZED` with actions `["SCREEN","EXPLAIN"]` (AC-13-03).
+`AT02_lowConfidenceOcrNeedsReview` steps: (1) UI upload `gate-lowdpi-7pt.pdf` and `gate-borderline-72dpi-10pt.pdf`. Assertions: A1 both badges `data-status="NEEDS_REVIEW"`; A2 `upload-row-1` offers button "Review" and link "View details" only (no Screen; the `<Action> <displayId>` names are Ranking-only, 16.12.4); A3 `GET /api/applications/{id}` of row 1: `reviewReasons` contains `OCR_LOW_CONFIDENCE` (detail `OCR_CONFIDENCE_BELOW_THRESHOLD`: all 72 words are read, mean confidence about 70) and `ANONYMIZATION_UNCERTAIN`, `allowedActions = ["REVIEW","EXPLAIN"]`; row 2 (borderline, mean confidence about 90): `reviewReasons` does **not** contain `OCR_LOW_CONFIDENCE` (only `ANONYMIZATION_UNCERTAIN` / `OCR_ORIGIN`); A4 the PARSING records are `COMPLETED` (the gate flags, it does not fail the stage, 6.9); A5 UI ranking page offers no "Screen APP-..." for them; A6 click "Review" in `upload-row-1`; the review drawer (dialog "Review APP-...") opens: region "Anonymized CV text" visible, no FAIL-class canary of the fixture's manifest entry in the DOM text; click "Confirm and continue"; badge becomes `ANONYMIZED` with actions `["SCREEN","EXPLAIN"]` (AC-13-03).
 
 #### E2E-03 - AT-03 no PII in anonymized text or in any LLM request (SC-2, merge-gate part)
 
@@ -43784,10 +43986,10 @@ Assertions (all against the union of FAIL-class canaries of all 21 people of the
 |---|---|
 | Method | `UC01_SubmitAndAnonymizeApplicationTest.AT04_batchWithBadFilesContinues` |
 | Traces | UC-01 alt 2a, FR-01.6, SEC-AC-05, AC-13-01, AC-8-10 (the per-code cases AC-8-11..14 are E2E-105, E2E-57 and E2E-106) |
-| Fixtures | `P01`; batch in this order: `CV01.pdf`, `truncated.pdf` (first 2,048 bytes of CV01, `Samples.truncated`), `oversized.pdf` (10,485,761 bytes, `Samples.oversized`), `negative/cv.rtf`, `eleven-pages.pdf` (`Samples.elevenPages`), `CV05.pdf` |
+| Fixtures | `P01`; batch in this order: `CV01.pdf`, `truncated.pdf` (first 256 bytes of CV01, `Samples.truncated`), `oversized.pdf` (10,485,761 bytes, `Samples.oversized`), `negative/cv.rtf`, `eleven-pages.pdf` (`Samples.elevenPages`), `CV05.pdf` |
 | Stubs | default only |
 
-Steps: UI `setInputFiles` on `upload-input` with the six files. The Dropzone of 16.12.3.2 (`accept` `.pdf,.docx,.odt` and their three MIME types, `maxSize = uploadMaxFileBytes` = 10,485,760) rejects two of them in the browser: rows 3 (`oversized.pdf`) and 4 (`cv.rtf`) show the client texts "Larger than 10 MB." and "Not a PDF, DOCX or ODT file." with no display id and are never sent; click `Import 4 files`. Assertions: A1 response 200 with 4 items in submission order (`CV01`, `truncated`, `eleven-pages`, `CV05`); A2 items 0 and 3 `created = true`, `ANONYMIZED`; A3 item 1 `created = false`, `errorCode = ERR-UPLOAD-CORRUPT` (if the scaffold shows PDFBox repairs the truncated file: `created = true`, `REJECTED_UNPARSEABLE` with `ERR-NO-TEXT` or `ERR-DOCUMENT-UNREADABLE`; **[verify at scaffold]** and pin one, AC-8-10); item 2 `ERR-UPLOAD-TOO-MANY-PAGES`; A4 each server-rejected row shows "Not imported" plus the server's message text (cause and next step, NFR-01) and no display id; A5 exactly 2 new `application` rows for the posting (`TestDb.count`); A6 journal empty. The server-side codes `ERR-UPLOAD-TOO-LARGE` and `ERR-UPLOAD-UNSUPPORTED-TYPE` are proven by E2E-57 (`UploadIntakeTest.rejectionCodes`) and E2E-78 (`UploadApiE2ETest.uploadContract`), which use `EcspApi` and bypass the Dropzone. A second method `UC01_SubmitAndAnonymizeApplicationTest.requestAboveContainerLimitIsRejected` posts one file of 27,262,976 bytes (26 MiB, `Samples.requestTooLarge`, above the 25MB = 26,214,400-byte container part limit): 413 `application/problem+json`, `errorCode = ERR-UPLOAD-REQUEST-TOO-LARGE` (SEC-AC-05).
+Steps: UI `setInputFiles` on `upload-input` with the six files. The Dropzone of 16.12.3.2 (`accept` `.pdf,.docx,.odt` and their three MIME types, `maxSize = uploadMaxFileBytes` = 10,485,760) rejects two of them in the browser: rows 3 (`oversized.pdf`) and 4 (`cv.rtf`) show the client texts "Larger than 10 MB." and "Not a PDF, DOCX or ODT file." with no display id and are never sent; click `Import 4 files`. Assertions: A1 response 200 with 4 items in submission order (`CV01`, `truncated`, `eleven-pages`, `CV05`); A2 items 0 and 3 `created = true`, `ANONYMIZED`; A3 item 1 `created = false`, `errorCode = ERR-UPLOAD-CORRUPT` (checked at scaffold: PDFBox 3 opens and repairs every prefix of CV01 from 512 bytes on, a page without text that the OCR gate would reject with `ERR-NO-TEXT`, so `Samples.truncated` keeps only the first 256 bytes, which the intake probe cannot open; AC-8-10); item 2 `ERR-UPLOAD-TOO-MANY-PAGES`; A4 each server-rejected row shows "Not imported" plus the server's message text (cause and next step, NFR-01) and no display id; A5 exactly 2 new `application` rows for the posting (`TestDb.count`); A6 journal empty. The server-side codes `ERR-UPLOAD-TOO-LARGE` and `ERR-UPLOAD-UNSUPPORTED-TYPE` are proven by E2E-57 (`UploadIntakeTest.rejectionCodes`) and E2E-78 (`UploadApiE2ETest.uploadContract`), which use `EcspApi` and bypass the Dropzone. A second method `UC01_SubmitAndAnonymizeApplicationTest.requestAboveContainerLimitIsRejected` posts one file of 27,262,976 bytes (26 MiB, `Samples.requestTooLarge`, above the 25MB = 26,214,400-byte container part limit): 413 `application/problem+json`, `errorCode = ERR-UPLOAD-REQUEST-TOO-LARGE` (SEC-AC-05).
 
 #### E2E-05 - AT-05 screening with LLM Rubric Scoring
 
@@ -43867,7 +44069,7 @@ Assertions: A1 opening the explanation (step 3) added 0 journal requests; the 2n
 
 Steps: import both, screen both, open each explanation; inside `snapshot-PARSING` and `snapshot-ANONYMIZATION` click "Show" (snapshots are collapsed by default, 16.12.6).
 
-Assertions: A1 both snapshots have `data-redacted="true"`; `snapshot-PARSING` shows "No text had been extracted yet." (no sections, no method, no fingerprint before stage 1); `snapshot-ANONYMIZATION` shows only Sections present, Text extraction, OCR confidence, Pages, Images and the first 12 hex characters of `rawTextHmac` followed by "..." (no CV text); A2 API: `stages[0].snapshotBefore.redacted = true`, `state = null`, `redactedSummary` present; same for ANONYMIZATION; `stages[2].snapshotBefore.redacted = false` (from SKILL_EXTRACTION on, anonymized data only); A3 no FAIL-class canary of CV13 or CV12 in the DOM text of the explanation page (`page.locator("body").innerText()`), in the explanation JSON, in `profile_snapshot.state_json` rows of both applications, or in the log (`LogCapture`); A4 `UC01_SubmitAndAnonymizeApplicationTest.AT10_noRawDataPersisted` (UC-01 side): after an import of `CV12.docx` and `CV13.docx` under file names built from their manifest name parts (`EcspApi.uploadWithFileName`), `DbPiiScanner` finds no canary, no part name (`file-1.pdf`), no file name, no `metadataAuthor` / `metadataTitle` value of the manifest and no planted known value in any column (AC-13-02, AC-DM-9: `DocumentHints` and `KnownValues` are never persisted); `application.redactions_json` holds only offsets, token types, detector ids and scores (no text). AT-10 deliberately has both methods: `AT10_redactedSummaryOnly` proves the UC-04 view and `AT10_noRawDataPersisted` the UC-01 storage, in different classes.
+Assertions: A1 both snapshots have `data-redacted="true"`; `snapshot-PARSING` shows "No text had been extracted yet." (no sections, no method, no fingerprint before stage 1); `snapshot-ANONYMIZATION` shows only Sections present, Text extraction, OCR confidence, Pages, Images and the first 12 hex characters of `rawTextHmac` followed by "..." (no CV text); A2 API: `stages[0].snapshotBefore.redacted = true`, `state = null`, `redactedSummary` present; same for ANONYMIZATION; `stages[2].snapshotBefore.redacted = false` (from SKILL_EXTRACTION on, anonymized data only); A3 no FAIL-class canary of CV13 or CV12 in the DOM text of the explanation page (every text node except those that are only a duration such as `412 ms`: the UI unit `ms` equals the title canary `Ms` as a case-insensitive token), in the explanation JSON, in `profile_snapshot.state_json` rows of both applications, or in the log (`LogCapture`); A4 `UC01_SubmitAndAnonymizeApplicationTest.AT10_noRawDataPersisted` (UC-01 side): after an import of `CV12.docx` and `CV13.docx` under file names built from their manifest name parts (`EcspApi.uploadWithFileName`), `DbPiiScanner` finds no canary, no part name (`file-1.pdf`), no file name, no `metadataAuthor` / `metadataTitle` value of the manifest and no planted known value in any column (AC-13-02, AC-DM-9: `DocumentHints` and `KnownValues` are never persisted); `application.redactions_json` holds only offsets, token types, detector ids and scores (no text). AT-10 deliberately has both methods: `AT10_redactedSummaryOnly` proves the UC-04 view and `AT10_noRawDataPersisted` the UC-01 storage, in different classes.
 
 ### 18.5 Alternative-flow, matrix and pattern-evidence scenarios E2E-11 onward
 
@@ -43949,13 +44151,13 @@ E2E-111 belongs to the class `ClaudeRequestShapeTest` (default context; one meth
 
 | ID | Method | Traces | Fixtures and stubs | Steps and assertions |
 |---|---|---|---|---|
-| E2E-42 | `whatIfOnlyForScored` | PAT-12, AC-DM-6 | `P01`, `CV01` scored, `CV05` only imported | What-if tab/button present for the SCORED one, absent for the ANONYMIZED one; `POST .../what-if` on the ANONYMIZED one -> 409 `ERR-INVALID-STATE` |
+| E2E-42 | `whatIfOnlyForScored` | PAT-12, AC-DM-6 | `P01`, `CV01` scored, `CV05` only imported | What-if tab/button enabled for the SCORED one, disabled for the ANONYMIZED one (16.12.6); `POST .../what-if` on the ANONYMIZED one -> 409 `ERR-INVALID-STATE` |
 | E2E-43 | `whatIfValidatesParameters` | PAT-18, FR-04.5 | `P01`, `CV01` scored | what-if with rubric weights summing to 90 -> 422 `ERR-RUBRIC-WEIGHT-SUM`; row counts of `screening_run`, `profile_snapshot`, `stage_record`, `run_entry` unchanged |
-| E2E-44 | `whatIfLeavesOfficialRowsUnchanged` | FR-04.5, AC-07-06, AC-13-14, PAT-09 Sandboxed variant | `P01`, `CV02` scored | what-if `LLM_RUBRIC` with rubric weights 25/25/25/25 -> 200 comparison; at least the variant's `justification` request is new and every request it sends carries `model = claude-haiku-5-5` (a what-if cannot select a model, DEC-LLM-MODEL); the response has `persisted = false` (AC-15-10); afterwards row counts of `screening_run`, `profile_snapshot`, `stage_record`, `run_entry`, `candidate_profile` and the `application` row incl. `version` unchanged; the comparison's `rows` list the official criteria in official order with variant-only keys appended, and `scoreDelta` equals `variant.score.value - official.score.value` rounded as 7.6 (`0.0` when the variant failed) (former `WhatIfComparisonTest`, DEC-TEST-16) |
+| E2E-44 | `whatIfLeavesOfficialRowsUnchanged` | FR-04.5, AC-07-06, AC-13-14, PAT-09 Sandboxed variant | `P01`, `CV02` scored | what-if `LLM_RUBRIC` with rubric weights 25/25/25/25 -> 200 comparison; at least the variant's `justification` request is new and every request it sends carries `model = claude-haiku-5-5` (a what-if cannot select a model, DEC-LLM-MODEL); the response has `persisted = false` (AC-15-10); afterwards row counts of `screening_run`, `profile_snapshot`, `stage_record`, `run_entry`, `candidate_profile` and the `application` row incl. `version` unchanged; the comparison's `rows` list the official criteria in official order with variant-only keys appended, and `scoreDelta` equals `variant.score.value - official.score.value` rounded as 7.6 (the domain value is `0.0` when the variant failed; the API then sends `null`, 15.5.16) (former `WhatIfComparisonTest`, DEC-TEST-16) |
 | E2E-45 | `corruptSnapshotIsMarkedAsGap` | UC-04 3a, AC-07-07 | `P01`, `CV01` scored; `TestDb.corruptSnapshotJson(id, "MATCHING")` (sets `state_json` to `{"formatVersion":1,"kind":"FULL","broken":` ) | explanation 200 with exactly one gap `(MATCHING, SNAPSHOT_BEFORE, ERR-MEMENTO-CORRUPT)`; changes of SKILL_EXTRACTION and MATCHING null; `rescreeningRecommended = true`; one log line `event=explanation.gap` without CV text; UI shows the orange alert "Part of the history is missing or damaged. The application is flagged for re-screening." listing "Matching, snapshot before the stage: ... (ERR-MEMENTO-CORRUPT)" |
 | E2E-46 | `unscoredApplicationShowsCompletedStages` | UC-04 2a, AC-07-08 | `P01`, `CV01` imported only | PARSING and ANONYMIZATION with records and changes; stages 3-6 `NOT_RUN`; `score = null`; `gaps = []` |
 | E2E-47 | `anthropicFamilyListsPricedModels` | PAT-14, DEC-LLM-MODEL | none | `GET /api/system/info`: `provider = anthropic`, `model = claude-haiku-5-5` and every stage's effort `high` (the full system-info contract is E2E-112); the Anthropic family's model catalog lists exactly one model, `claude-haiku-5-5`; the What-if tab of a scored application offers no model or provider selector (DOM has no control labelled "Model") |
-| E2E-48 | `ExplanationApiE2ETest.exports` | UC-04 step 8, FR-02.7, AC-15-11, 14 (Markdown export) | `P01`, `CV01` scored | both exports: 200, `Content-Type: text/markdown;charset=UTF-8`, `Content-Disposition` file names exactly `ecsp-ranking-posting-<id>.md` / `ecsp-explanation-APP-xxxxxx.md`, body byte-identical to a second call (and to the UI download), contains the six stage headings and the display id, no FAIL-class canary |
+| E2E-48 | `ExplanationApiE2ETest.exports` | UC-04 step 8, FR-02.7, AC-15-11, 14 (Markdown export) | `P01`, `CV01` scored | both exports: 200, `Content-Type: text/markdown;charset=UTF-8`, `Content-Disposition` file names exactly `ecsp-ranking-posting-<id>.md` / `ecsp-explanation-APP-xxxxxx.md`, body byte-identical to a second call and to the UI download apart from the one table line whose first cell is `Generated` (DB-AC-15); both contain the display id and no FAIL-class canary, the explanation export the six rows of its Stages table |
 | E2E-49 | `whatIfDuringRunningJob` | DEC-ARC-09 (concurrency), R9 in 3.3 | `P01`, `CV01` scored, `CV02`, `CV05` pending; `delayAllBy(700)` | start a job for CV02 and CV05; while it is RUNNING run a Weighted what-if on CV01 -> 200 within 5 s; the job still completes with both SCORED; no row of CV01 changed |
 | E2E-64 | `LlmCircuitBreakerTest.whatIfDuringOutageOffersOnlyDeterministicStrategies` | UC-04 7a, DEC-PAT-28, AC-07-09, AC-SC-6 | breaker context, after E2E-63 (circuit open) | `expectHttpErrors(422)` (EB-6); `GET /api/strategies`: `LLM_RUBRIC.available = false`; UI What-if combobox shows "LLM Rubric Scoring" disabled with its reason (FE-AC-12); what-if `LLM_RUBRIC` -> 422 `ERR-LLM-UNAVAILABLE` with field `strategyConfig.strategyName` (AC-15-10); what-if `WEIGHTED_SKILL_MATCH` -> 200 with `failure.errorCode = ERR-LLM-CIRCUIT-OPEN` at `JUSTIFICATION` and no new WireMock request |
 | E2E-112 | `systemInfoReportsTheOnlyModel` | DEC-LLM-MODEL, DEC-LLM-EFFORT, DEC-SECRETS-APIKEY, AC-GW-17, AC-13-24 (healthy half), AC-15-14, F10 | none (default context, profile `test`) | `GET /api/system/info` (API) answers: A1 `provider = anthropic`, `model = claude-haiku-5-5`, `llmTransport = sync` (the default of `ecsp.llm.anthropic.transport`); A2 `stages` has four entries in pipeline order `SKILL_EXTRACTION`, `MATCHING`, `SCORING`, `JUSTIFICATION`, each with its `promptId`, `promptVersion = 1`, `effort = high` and `maxTokens` 16000 / 12000 / 8000 / 8000; no stage entry has a member `model`; A3 `nerAvailable = true`, `unavailableDetectors = []`, `ocrAvailable = true`; A4 `acceptedUploadTypes` = `application/pdf`, `application/vnd.openxmlformats-officedocument.wordprocessingml.document`, `application/vnd.oasis.opendocument.text` in this order; A5 the body has no member named `whatIfModels` or `modelSummary` and contains neither the key value of `e2e/test.apikey` nor the string `test.apikey` (the key file path); A6 UI: the System popover of the header shows `claude-haiku-5-5` and per stage the effort, and offers no model or provider selector. The `dev` profile's no-network rule is proven by E2E-58 (fake family, zero WireMock requests) |
@@ -43991,8 +44193,8 @@ E2E-111 belongs to the class `ClaudeRequestShapeTest` (default context; one meth
 | E2E-79 | `JobApiE2ETest.jobPollingContract` | AC-15-07, AT-05, AT-07 | `POST .../screenings` -> 202 with `Location`; `GET` on it returns the same `jobId`; while polling, `completedItems` never decreases and equals `succeededItems + failedItems + skippedItems`; `current` only while `RUNNING`; a second all-pending submission -> 409 `ERR-NOTHING-TO-QUEUE`; a body `{"applicationIds":[]}` -> 409 `ERR-NOTHING-TO-QUEUE` and no new `screening_job` row (`TestDb.count`, DEC-APP-04); an explicit id of an `LLM_UNAVAILABLE` application queues exactly one item |
 | E2E-80 | `ExplanationApiE2ETest.explanationShapes` | AC-15-08, FR-04.1..04.4, NFR-02 | 6 stages; snapshots before PARSING and ANONYMIZATION have `state = null` and a `redactedSummary`; every other snapshot's `state` is a JSON object (not a string); the SCORING `summary` ends with the strategy label; no journal request during the call; the 2nd call < 1 s |
 | E2E-81 | retired (DEC-TEST-16) | AC-15-09 | The source scan `ErrorTextsCatalogueTest` was not an end-to-end test and is removed. AC-15-09 is verified by E2E-77 (every provokable error answers with the `ErrorTexts` sentence of its code) and by review; the id is not reused. |
-| E2E-98 | `ExplanationApiE2ETest.gapRulesOverDamagedTrails` (`@ParameterizedTest` over G1, G2, G4, G5, G6, G7, G8, G9 of 7.5.3) | UC-04 3a, AC-07-07, PAT-04 (reader of the caretaker's trail), FR-04.2 | `P01`, `CV01` and `CV02` scored (own posting per case); default; the damage of each case is applied with the `TestDb` helpers of 18.2.4. Per case: `GET /api/applications/{id}/explanation` -> 200 with exactly the gap `(stage, subject, errorCode)` of the 7.5.3 row and its stated effect (the named `record` / `snapshotBefore` / `change` / `finalSnapshot` / `score`, `justification`, `evidence` fields are null), `rescreeningRecommended = true`; the not-a-gap rows: E2E-46's unscored application and E2E-07's fail-stopped application have `gaps = []`. G3 stays E2E-45 (former `ExplanationAssemblerTest`, DEC-TEST-16) |
-| E2E-99 | `ExplanationApiE2ETest.stageSummariesFollowTheTemplates` | UC-04 step 3, FR-04.2, 7.5.5 | `P01`; (a) `CV01` scored; (b) `CV07` (image-only PDF) imported; (c) the minimal DOCX of E2E-25 scored (E2E-25 state); (d) `gate/gate-mixed.pdf` imported; default. Every `stages[k].summary` equals the 7.5.5 template evaluated over the same response's `change` data: (a) PARSING `Text extracted via the PDF text layer`, ANONYMIZATION `<n> personal-data items replaced, <m> images removed`, SKILL_EXTRACTION `Skills found: ...` in `change` order (at most 10, then ` and <k> more`), MATCHING `<met> of <total> required requirements met[, <p> partially][; missing: <ids>]`, SCORING `Score <value> by LLM_RUBRIC` (one decimal, `Locale.ROOT`), JUSTIFICATION the justification summary; (b) `Text extracted via OCR, OCR confidence <round(ocrConfidence)> %`; (c) the 7.5.5 template for `OFFICE_TEXT` and `No skills with evidence were found`; (d) `Text extracted via the PDF text layer and OCR, ...`; stages not run have `summary = null` (former `StageSummariesTest`, DEC-TEST-16) |
+| E2E-98 | `ExplanationApiE2ETest.gapRulesOverDamagedTrails` (`@ParameterizedTest` over G1, G2, G4, G5, G6, G8, G9 of 7.5.3; G7 cannot be produced from stored rows, change request #167) | UC-04 3a, AC-07-07, PAT-04 (reader of the caretaker's trail), FR-04.2 | `P01`, `CV01` and `CV02` scored (own posting per case); default; the damage of each case is applied with the `TestDb` helpers of 18.2.4. Per case: `GET /api/applications/{id}/explanation` -> 200 with exactly the gap `(stage, subject, errorCode)` of the 7.5.3 row and its stated effect (the named `record` / `snapshotBefore` / `change` / `finalSnapshot` / `score`, `justification`, `evidence` fields are null), `rescreeningRecommended = true`; the not-a-gap rows: E2E-46's unscored application and E2E-07's fail-stopped application have `gaps = []`. G3 stays E2E-45 (former `ExplanationAssemblerTest`, DEC-TEST-16) |
+| E2E-99 | `ExplanationApiE2ETest.stageSummariesFollowTheTemplates` | UC-04 step 3, FR-04.2, 7.5.5 | `P01`; (a) `CV01` scored; (b) `CV07` (image-only PDF) imported; (c) the minimal DOCX of E2E-25 scored (E2E-25 state); (d) `gate/gate-mixed.pdf` imported; default. Every `stages[k].summary` equals the 7.5.5 template evaluated over the same response's `change` data: (a) PARSING `Text extracted via the PDF text layer`, ANONYMIZATION `<n> personal-data items replaced, <m> images removed`, SKILL_EXTRACTION `Skills found: ...` in `change` order (at most 10, then ` and <k> more`), MATCHING `<met> of <total> required requirements met[, <p> partially][; missing: <ids>]`, SCORING `Score <value> by LLM Rubric Scoring` (one decimal, `Locale.ROOT`; the API ends the sentence with the descriptor label instead of the registry name, DEC-API-13), JUSTIFICATION the justification summary; (b) `Text extracted via OCR, OCR confidence <round(ocrConfidence)> %`; (c) the 7.5.5 template for `OFFICE_TEXT` and `No skills with evidence were found`; (d) `Text extracted via the PDF text layer and OCR, ...`; stages not run have `summary = null` (former `StageSummariesTest`, DEC-TEST-16) |
 
 #### 18.5.8 Own-context and standalone classes
 
@@ -44106,7 +44308,7 @@ Rules: PD-1 JUnit Jupiter 6 + AssertJ only (the whitelist of DEC-BUILD-02); hand
 | `ProfileMementoTest` (`profile`) | PAT-04; H-2; Value Object | redaction table of 7.2.3; `createMemento(SKILL_EXTRACTION)` on a builder holding skills throws `ERR-INVARIANT` (DEC-MEM-01); `restore` codes `ERR-REPLAY-REDACTED`, `ERR-MEMENTO-FOREIGN`; round-trip law of 7.2.5 (`decode(encode(m))` equal for full and redacted); memento before SCORING restored into a fresh builder: `hasMatch()` true, `hasScore()` false; `changeBetween` yields the six kinds and rejects a non-adjacent pair (DEC-MEM-02); reflection: the concrete memento classes are `private` nested types (`Modifier.isPrivate`) |
 | `ScreeningHistoryTest` (`history`) | PAT-04 (Caretaker); PAT-09 (AuditTrail, Sandboxed variant) | TR-1, TR-2, TR-5, TR-6 of 7.3.1; append-only (`ERR-HISTORY-APPEND-ONLY` on a second `saveBefore`/`record` for a stage); `recordOf` missing -> `ERR-RECORD-MISSING`; fork-point read-through of `ScreeningHistory` and `SandboxTrail`; `inherit` only on an empty trail; `resume` rejects later entries (`ERR-TRAIL-NOT-CONTINUABLE`); `Runs.retry` / `Runs.rescore` inherit exactly stages 1-2 / 1-4; `localRecords()` holds only what the sandbox wrote (stages >= fork point); `AuditTrail.class.getPermittedSubclasses()` = `[ScreeningHistory, SandboxTrail]` |
 | `ScoringStrategiesTest` (`scoring`) | PAT-03; H-7 | the three strategies interchangeable behind `ScoringStrategy` on one fixed `MatchResult` (each returns a `Score` in [0, 100] carrying its own `strategyName`); deterministic ones return empty `llmCalls`; `requiresLlm()` flags; `MustHaveFirstStrategy` holds a `WeightedSkillMatchStrategy` field and is not its subclass; every catalog `NAME` is upper snake case <= 64 chars (S-1 of 12.2). The worked examples EX-1..EX-5 are E2E-50 (formula arithmetic is behaviour, DEC-TEST-16) |
-| `StrategyRegistryTest` (`scoring`) | PAT-06; H-4 | `StrategyRegistry.class.isEnum()` and `values().length == 1`; no non-final instance field; two `bind(..)` calls with different `ScoringServices` give providers whose `LLM_RUBRIC` instances are distinct (`isNotSameAs`); `StrategyRegistry.INSTANCE.bind(services).get(new StrategyConfig("NO_SUCH", WeightedParameters.DEFAULT))` throws `UnknownStrategyException` (`ERR-UNKNOWN-STRATEGY`) whose valid names are `[LLM_RUBRIC, WEIGHTED_SKILL_MATCH, MUST_HAVE_FIRST]` (the registry itself has no lookup method, 12.6.1); `defaultName()` is `LLM_RUBRIC`; the bound provider's `descriptors(true)` are in catalog order and `descriptors(false)` marks only `LLM_RUBRIC` unavailable |
+| `StrategyRegistryTest` (`scoring`) | PAT-06; H-4 | `StrategyRegistry.class.isEnum()` and `values().length == 1`; no non-final instance field; two `bind(..)` calls with different `ScoringServices` give providers whose `LLM_RUBRIC` instances are distinct (`isNotSameAs`); `StrategyRegistry.INSTANCE.bind(services).get(new StrategyConfig("NO_SUCH", WeightedParameters.DEFAULT))` throws `UnknownStrategyException` (`ERR-UNKNOWN-STRATEGY`) whose valid names start with `[LLM_RUBRIC, WEIGHTED_SKILL_MATCH, MUST_HAVE_FIRST]` (the registry itself has no lookup method, 12.6.1); `defaultName()` is `LLM_RUBRIC`; the bound provider's `descriptors(true)` start with the same three names in catalog order and `descriptors(false)` marks only `LLM_RUBRIC` unavailable (start with, not equal: a strategy added by 12.10 comes after them, 15.5.12, so the SC-5 drill keeps this class green) |
 | `PostingRulesTest` (`posting`) | PAT-18; H-7 | every leaf rule with one satisfying and one violating candidate (code, path, message of 12.7.2); `WEIGHTED` on a candidate with three faults returns three violations in composition order; class initialization of `PostingRules` succeeds (no `null` composite) |
 | `ApplicationLifecycleTest` (`lifecycle`) | PAT-12 | table-driven over the 5.8.7 transition table: every (state, operation) cell -> next state, `ScreeningPlan` or `LifecycleViolationException("ERR-INVALID-STATE")`; `restore` round-trips every state through its row projection; `LLM_UNAVAILABLE` without `failed_stage` -> the lifecycle restore error of 5.8.5; `acceptsScreeningJob()` true exactly for SCREEN and RETRY plans (DEC-PAT-44) |
 | `LlmGatewayAssemblerTest` (`gateway`) | PAT-08; PAT-21; PAT-14 (consumer side); H-3; Composition Root | with a recording fake transport and in-memory fakes of the ports: (a) the assembled chain's class order (walk `inner`) equals 10.4.1; (b) disabling cache, breaker or budget removes exactly that link; the request log can be removed only together with the budget layer (`GatewayParts` refuses otherwise, AC-GW-13, DEC-GW-04); (c) a cache hit is served while the budget is exhausted; (d) a transient failure is retried with the recorded waits 10 ms, 20 ms (`new RetrySettings(3, Duration.ofMillis(10), Duration.ofMillis(50), 0.0, Duration.ofSeconds(1))`, recording `Sleeper`); (e) **provenance**: a request whose `Candidate` variable carries a `SanitizedText` minted for application B, sent with `applicationId` A, is blocked with `PiiLeakBlockedException("ERR-PII-PROVENANCE")` before the cache (DEC-TEST-13); (f) a candidate variable containing a removed-name fingerprint is blocked (`ERR-PII-BLOCKED`), a `Trusted(POSTING)` variable with `hr@company.com` is not scanned |
@@ -44123,7 +44325,7 @@ Rules: PD-1 JUnit Jupiter 6 + AssertJ only (the whitelist of DEC-BUILD-02); hand
 
 | Class (package) | PAT | Cases |
 |---|---|---|
-| `ScreeningServiceTest` (`application`) | PAT-05; H-5; Layered architecture | reflection: `ScreeningService` is `final`, has exactly one public constructor `(ScreeningService.Collaborators)` and exactly the public methods F1..F19 of 13 (names and parameter types), carries no annotation from outside `java..`, every component type of `Collaborators` comes from ecsp-domain or ecsp-application (AC-13-17) |
+| `ScreeningServiceTest` (`application`) | PAT-05; H-5; Layered architecture | reflection: `ScreeningService` is `final`, has exactly one public constructor `(ScreeningService.Collaborators)` and exactly the public methods F1..F19 of 13 (names and parameter types; the test holds the full table, checks that every public method is in it and that the delivered methods have their signatures, and the owner of the last F-method switches it to an exact match), carries no annotation from outside `java..`, every component type of `Collaborators` comes from ecsp-domain or ecsp-application (AC-13-17) |
 | `ScreeningJobRunnerTest` (`application.job`) | PAT-11; PAT-10 | fake receiver and in-memory `JobRepository`: (a) items execute in order on one thread; (b) a receiver throwing for item 2 -> `FAILED`/`ERR-STAGE-FAILED`, item 3 still runs; (c) an outcome with `ERR-LLM-BUDGET-EXHAUSTED` skips the rest; (d) the progress board is empty after the job; (e) an empty submit is rejected (AC-13-18) |
 | `ApplicationScreenerTest` (`application.job`) | PAT-11 (Receiver); Unit of Work | a fake `HistoryRepository` throwing in unit B leads to the compensating unit C (application retryable, run finished `STAGE_FAILED`); a throwing `inherit` in unit A writes nothing and reports the exception's code (AC-13-19); a `Refused` plan at execution time records `SKIPPED` (DEC-PAT-31) |
 
@@ -44280,7 +44482,7 @@ Rule CG-1: a pull request that lowers the bundle figure by more than 2 percentag
 
 **All English.** Every CV and CV text of this section is English, always: the 20 CVs, `gate/`, `negative/`, `adversarial/`, the optional `realworld/`, test-time fixtures and anything made for a demo or a manual try (OD-9). No Turkish CV, CV text or sample name.
 
-**DEC-DATA (body; decision named in 1.7.2, owner decision of 2026-10-13).** ECSP is tested with **20 fictional CVs of 20 different fictional people**, `data/samples/CV01..CV20`, generated in the repository by the team's AI coding agents (Claude Code, Codex) with the recipe of 18.10.7. There are **no physical scans and no scan simulation of any kind** (no blur, noise, skew, shadow, specks, JPEG degradation, print-and-scan). An "image-only PDF" is a PDF whose pages carry no usable text layer; the five image-only CVs are clean 300 DPI renderings of their own source pages. The ground truth of every file (personal data planted for the leak check, skills for SC-3, sections, reading-order probes, expected outcome) is one generated file, `data/samples/manifest.json` (18.10.2). Small extra sets live in `gate/` (OCR-gate fixtures), `negative/` (rejected formats), `adversarial/` (prompt injection, Word-authored text box) and the optional `realworld/`. Generated files are committed; regeneration is manual and is not expected to be byte-identical (LibreOffice and Chromium stamp creation dates). All data is synthetic (data constraint, 0.12.8); the content rules of 18.10.7 make every planted value obviously fictional.
+**DEC-DATA (body; decision named in 1.7.2, owner decision of 2026-10-13).** ECSP is tested with **20 fictional CVs of 20 different fictional people**, `data/samples/CV01..CV20`, generated in the repository by the team with the recipe of 18.10.7. There are **no physical scans and no scan simulation of any kind** (no blur, noise, skew, shadow, specks, JPEG degradation, print-and-scan). An "image-only PDF" is a PDF whose pages carry no usable text layer; the five image-only CVs are clean 300 DPI renderings of their own source pages. The ground truth of every file (personal data planted for the leak check, skills for SC-3, sections, reading-order probes, expected outcome) is one generated file, `data/samples/manifest.json` (18.10.2). Small extra sets live in `gate/` (OCR-gate fixtures), `negative/` (rejected formats), `adversarial/` (prompt injection, Word-authored text box) and the optional `realworld/`. Generated files are committed; regeneration is manual and is not expected to be byte-identical (LibreOffice and Chromium stamp creation dates). All data is synthetic (data constraint, 0.12.8); the content rules of 18.10.7 make every planted value obviously fictional.
 
 Judgement recorded in DEC-DATA: the `gate/` fixtures are **not** scan simulation. They are clean exports produced by an ordinary renderer at a resolution or font size a real user can choose (export to image at 72 DPI, a 7 pt print, a page holding only a photo, an almost empty page); no synthetic degradation is applied to their pixels. They are kept in their own folder so that the 20 CVs themselves stay clean 300 DPI renderings.
 
@@ -44303,7 +44505,7 @@ data/
     ranking-labels.json                        SC-7 gold (18.10.4)
     user-study/questionnaire.en.md  responses.csv
 tools/cv-corpus/                               generation recipe (18.10.7; tooling outside the Maven reactor)
-  content/CV01.json .. CV20.json, ADV01.json   one content file per fictional person, written by the agent
+  content/CV01.json .. CV20.json, ADV01.json   one content file per fictional person, written by the team
   matrix.json                                  the 20 rows below
   cvgen.py  docx16.py  manifest.py  validate.py  CorpusCheck.java  README.md
 ```
@@ -44364,8 +44566,8 @@ Extra sets (outside the 20; manifest section `fixtures`, 18.10.2):
 
 | Folder | File | How it is made (18.10.7) | Expected outcome |
 |---|---|---|---|
-| `gate/` | `gate-lowdpi-7pt.pdf` | a 10-line English CV page (72 words) in 7 pt, rasterized at 72 DPI, wrapped as an image-only PDF; measured with Tesseract: about 37 of 72 words, mean confidence 43.5 | `NEEDS_REVIEW` with `OCR_LOW_CONFIDENCE` (details `OCR_CONFIDENCE_BELOW_THRESHOLD`, `OCR_PAGE_TOO_FEW_WORDS`) |
-| `gate/` | `gate-borderline-72dpi-10pt.pdf` | the same page in 10 pt at 72 DPI; measured mean confidence about 86 | passes the OCR gate (no `OCR_LOW_CONFIDENCE`; still `OCR_ORIGIN`, 6.9.2) |
+| `gate/` | `gate-lowdpi-7pt.pdf` | a 10-line English CV page (72 words) in 7 pt, rasterized at 72 DPI, wrapped as an image-only PDF; measured with Tesseract 5.5.0: all 72 words, word mean confidence 66.5 (the gate's character-weighted mean is about 70) | `NEEDS_REVIEW` with `OCR_LOW_CONFIDENCE` (detail `OCR_CONFIDENCE_BELOW_THRESHOLD`) |
+| `gate/` | `gate-borderline-72dpi-10pt.pdf` | the same page in 10 pt at 72 DPI; measured word mean confidence 89.2 (character-weighted about 90) | passes the OCR gate (no `OCR_LOW_CONFIDENCE`; still `OCR_ORIGIN`, 6.9.2) |
 | `gate/` | `gate-photo-only.pdf` | 300 DPI page holding only a synthetic avatar | `REJECTED_UNPARSEABLE`, `ERR-NO-TEXT` |
 | `gate/` | `gate-near-blank.pdf` | 300 DPI page holding a single "." | `REJECTED_UNPARSEABLE`, `ERR-NO-TEXT` |
 | `gate/` | `gate-mixed.pdf` | page 1 of CV06 (text layer) + page 2 of CV06 rasterized at 300 DPI (`qpdf`) | method `MIXED`; per-page gate case |
@@ -44437,7 +44639,7 @@ Descriptions (one paragraph each, committed in the files): P01 "We build the car
   "fixtures": [ {
     "id": "gate-lowdpi-7pt", "folder": "gate", "file": "samples/gate/gate-lowdpi-7pt.pdf", "sha256": "<hex>",
     "personOf": null, "dpi": 72, "fontPt": 7,
-    "measured": { "wordsOnPage": 72, "wordsRecognised": 37, "meanConfidence": 43.5 },
+    "measured": { "wordsOnPage": 72, "wordsRecognised": 72, "meanConfidence": 66.5 },
     "expected": { "outcome": "ocr-gated", "status": "NEEDS_REVIEW",
                   "reviewReasons": ["OCR_LOW_CONFIDENCE", "ANONYMIZATION_UNCERTAIN"],
                   "reviewDetails": ["OCR_CONFIDENCE_BELOW_THRESHOLD", "OCR_PAGE_TOO_FEW_WORDS", "OCR_ORIGIN"] } } ] }
@@ -44481,11 +44683,11 @@ Gold procedure: each content file states the intended Weighted Skill Match score
 
 | Pack | Location | Content | Used by |
 |---|---|---|---|
-| `anonymization-cases` | `ecsp-app/src/test/resources/e2e/anonymization-cases/` | one UTF-8 text resource per rule group of 9.7.4 (`email.txt`, `phone.txt`, `id-iban.txt`, `dob-age.txt`, `address.txt`, `url.txt`, `protected-fields.txt`, `gendered-terms.txt`, `pronouns.txt`, `references.txt`, `names.txt`), each line `MATCH<TAB><text>` or `KEEP<TAB><text>`; plus documents `D1.txt`..`D3.txt` = the inputs of 9.21 with their expected outputs `D1.expected.txt`..`D3.expected.txt`. These text resources are read by the test, never uploaded as they are: each is uploaded as a text DOCX built at test time (`Samples.textDocx`, DEC-TEST-17). One committed ODT completes the pack: `possessives.odt` (one paragraph per line, a name line `John Smith` in the header zone, then the possessive forms `Smith's` and `John's` in running text and a referee line `Referee: Grace Hopper` followed by `Hopper's`, with the expected outputs `[CANDIDATE]'s` and `[PERSON]'s`, AC-ANON-03), written once with LibreOffice (`soffice --headless --convert-to odt`, private profile as in 18.10.7) from a Flat ODT source kept next to it and uploaded as is, so the possessive rule is also proven on the ODT path | E2E-19 (`mustSurviveFixtures`): MATCH lines must lose the matched part (replaced by the rule's token), KEEP lines must be byte-identical; D1..D3 outputs must equal the expected files exactly; `possessives.odt` keeps every `'s` after its token |
+| `anonymization-cases` | `ecsp-app/src/test/resources/e2e/anonymization-cases/` | one UTF-8 text resource per rule group of 9.7.4 (`email.txt`, `phone.txt`, `id-iban.txt`, `dob-age.txt`, `address.txt`, `url.txt`, `protected-fields.txt`, `gendered-terms.txt`, `pronouns.txt`, `references.txt`, `names.txt`). Grammar (change request #167): `MATCH<TAB><input>` or `MATCH<TAB><input><TAB><expected output>` (the output when the source states one), `KEEP<TAB><text>`, `CONTEXT<TAB><text>` (a line placed in the document but not asserted, such as a `REFERENCES` heading), `CANDIDATE<TAB><text>` (starts a new document whose first line is this header line; a file without it is one document without a candidate line) and `#` comment lines; consecutive lines form one document, so a two-line case (a label line and its value line) is two `MATCH` lines. `names.txt` holds the gate examples of 9.10.3 and the `titles-en` row (candidate Carter), `pronouns.txt` the `pronouns-en` rows of 9.9; a case whose source describes the line instead of quoting it is marked `# constructed` in the file. Plus documents `D1.txt` and `D2.txt` = the inputs of 9.21 with their expected outputs `D1.expected.txt` and `D2.expected.txt`. These text resources are read by the test, never uploaded as they are: each is uploaded as a text DOCX built at test time (`Samples.textDocx`, DEC-TEST-17). One committed ODT completes the pack: `possessives.odt` (one paragraph per line, a name line `John Smith` in the header zone, then the possessive forms `Smith's` and `John's` in running text and a referee line `Referee: Grace Hopper` followed by `Hopper's`, with the expected outputs `[CANDIDATE]'s` and `[PERSON]'s`, AC-ANON-03), written once with LibreOffice (`soffice --headless --convert-to odt`, private profile as in 18.10.7) from a Flat ODT source kept next to it and uploaded as is, so the possessive rule is also proven on the ODT path | E2E-19 (`mustSurviveFixtures`): MATCH lines must lose the matched part (replaced by the rule's token), KEEP lines must be byte-identical; D1 and D2 outputs must equal the expected files exactly; `possessives.odt` keeps every `'s` after its token |
 | `scenario-answers` | `.../e2e/scenario-answers/` | 18.3.6 | E2E-12, E2E-22, E2E-24, E2E-28..30, E2E-50, E2E-95, E2E-96 (E2E-75 edits the fake answer in code) |
 | `test.apikey` | `backend/ecsp-app/src/test/resources/e2e/test.apikey` (committed, not a secret) | one line `test-key-not-a-secret` (does not match the key pattern `sk-ant-[A-Za-z0-9_-]{20,}` checked by the pre-commit hook, 17.7.2); `application-test.yml` points `ecsp.llm.api-key-file` at it | every default-context test (CC-1 `x-api-key`) |
 
-Every MATCH/KEEP line is copied verbatim from the 9.7.4 case table (the table is normative test data); a change of 9.7.4 changes the pack in the same pull request.
+Every MATCH/KEEP line of a 9.7.4 row is copied verbatim from the case table (the table is normative test data); a change of 9.7.4, 9.9 or 9.10.3 changes the pack in the same pull request.
 
 #### 18.10.6 Fixtures generated at test time (never committed)
 
@@ -44499,7 +44701,7 @@ Every MATCH/KEEP line is copied verbatim from the 9.7.4 case table (the table is
 | zip bomb | `Samples.zipBomb(dir)` | (a) `bomb.docx`: `ZipOutputStream` level 9 with a valid DOCX `[Content_Types].xml` and `_rels/.rels`, and `word/document.xml` = an XML prolog plus 400 MB of the letter `a` streamed through the deflater (about 0.4 MB on disk; never held in memory); (b) `many-entries.docx`: a valid DOCX plus 1,001 empty entries | E2E-106 |
 | document type declaration | `Samples.withDoctype(CV12.docx, dir)` | copy of `CV12.docx` whose `word/document.xml` starts with `<!DOCTYPE w:document [<!ENTITY x "x">]>` after the XML prolog | E2E-105 |
 | junk beyond 1024 bytes | `Samples.junkPrefix(CV01.pdf, 1100, dir)` | 1,100 bytes of `0x20` followed by `CV01.pdf` | E2E-105 (rejected: no `%PDF-` within the first 1024 bytes) |
-| truncated PDF | `Samples.truncated(CV01.pdf, 2048, dir)` | the first 2,048 bytes of `CV01.pdf` | E2E-04, E2E-78 |
+| truncated PDF | `Samples.truncated(CV01.pdf, 256, dir)` | the first 256 bytes of `CV01.pdf` (PDFBox 3 repairs a longer prefix into a page without text, which would be imported and rejected with `ERR-NO-TEXT` instead of `ERR-UPLOAD-CORRUPT`) | E2E-04, E2E-57, E2E-78 |
 | eleven pages | `Samples.elevenPages(dir)` | PDFBox `PDFMergerUtility` over the pages of `CV06.pdf` repeated to 11 pages | E2E-04, E2E-57 |
 | 61 queued files | `Samples.tempCopy(Samples.cv("CV01"), "cv-" + nn + ".pdf", dir)` | `nn` = 01..61 | E2E-97 |
 | encrypted PDF | PDFBox in the test | `StandardProtectionPolicy("owner", "user", new AccessPermission())`, 128-bit AES, from `CV01.pdf` | E2E-57 |
@@ -44510,7 +44712,7 @@ Every MATCH/KEEP line is copied verbatim from the 9.7.4 case table (the table is
 
 #### 18.10.7 Generation recipe (`tools/cv-corpus/`) and evaluation tools (`tools/`, section 2.11)
 
-The corpus is produced by an AI coding agent working in the repository. The generator scripts are Python and shell **tooling outside the Maven reactor**, not product code (the raw-Java pattern rule applies to ECSP's pattern code, not to one-off tooling). Division of labour: the agent writes `tools/cv-corpus/content/CVnn.json` (one fictional person each: identity, summary, experience, education, skills with canonical names and aliases, languages, section labels in the CV's language, planted protected attributes, intent score) and `matrix.json` (the 20 rows of 18.10.1); the scripts render, convert, validate and write the manifest. Regeneration runs on a developer machine inside the dev container.
+The corpus is produced in the repository with the recipe below. The generator scripts are Python and shell **tooling outside the Maven reactor**, not product code (the raw-Java pattern rule applies to ECSP's pattern code, not to one-off tooling). Division of labour: the agent writes `tools/cv-corpus/content/CVnn.json` (one fictional person each: identity, summary, experience, education, skills with canonical names and aliases, languages, section labels in the CV's language, planted protected attributes, intent score) and `matrix.json` (the 20 rows of 18.10.1); the scripts render, convert, validate and write the manifest. Regeneration runs on a developer machine inside the dev container.
 
 Preflight (one-off; inside the dev container add the converter packages first, because the image does not need them for building or testing):
 
@@ -44636,7 +44838,7 @@ Each procedure names who runs it, where, the exact computation, the threshold an
 
 #### 18.11.1 SC-1 - all four use cases pass their acceptance tests
 
-Procedure: `./mvnw -B clean verify` on `main` inside the dev container (merge gate C2, 17.7.3). Pass: the Surefire reports of `ecsp-app` contain the 15 `ATnn_` methods (DEC-TEST-10: E2E-01..E2E-10 with both AT-02 and both AT-10 methods, plus `AT01_importIsSilent` E2E-11, `AT05_fabricatedQuoteIsCorrected` E2E-12 and `AT07_liveStageProgressPerApplication` E2E-21) with result "passed" in the default execution, and the `locale-sensitive` ones also in `surefire-reports-tr`. The test report (18.13) lists AT id -> class.method -> result -> merge-gate run date -> commit SHA.
+Procedure: `./mvnw -B clean verify` on `main` inside the dev container (merge gate C2, 17.7.3). Pass: the Surefire reports of `ecsp-app` contain the 15 `ATnn_` methods (DEC-TEST-10: E2E-01..E2E-10 with both AT-02 and both AT-10 methods, plus `AT01_importIsSilent` E2E-11, `AT05_fabricatedQuoteIsCorrected` E2E-12 and `AT07_liveStageProgressPerApplication` E2E-21) with result "passed" in the default execution (E2E classes do not run in the `tr-locale` execution, DEC-BUILD-06). The test report (18.13) lists AT id -> class.method -> result -> merge-gate run date -> commit SHA.
 
 #### 18.11.2 SC-2 - no protected attribute in anonymized text or any LLM request
 
@@ -44785,7 +44987,7 @@ axe matrix result (states x schemes x widths, violations 0); keyboard walkthroug
 Every defect found during the test phase: id, severity, found by (test / review), status. Flaky-test log: always "none" or the issue that fixed it (ST-6).
 
 ## 9. Refinements and limitations
-SC-9 wording ("unit-test" coverage measured on merged data); SC-5 filter case; best-effort reproducibility (DEC-LLM-TEMP); synthetic agent-generated corpus without scans (DEC-DATA: SC-3 measures clean image-only PDFs, not degraded scans); threats to validity of SC-7 and SC-8.
+SC-9 wording ("unit-test" coverage measured on merged data); SC-5 filter case; best-effort reproducibility (DEC-LLM-TEMP); synthetic generated corpus without scans (DEC-DATA: SC-3 measures clean image-only PDFs, not degraded scans); threats to validity of SC-7 and SC-8.
 ```
 
 Rules RPT-1 the report is written from the merge-gate reports (`target/`) and `eval/out/*`, never from memory; RPT-2 every number names its source file; RPT-3 the report contains no canary value, no real personal data (synthetic data only, masked hits) and never any part of an API key.
@@ -44819,7 +45021,7 @@ Requirements of this section on sections 0, 2, 3, 4, 7, 8, 10, 11, 13, 15, 17 an
 | E2E-01 .. E2E-113 (E2E-65 is step 5 of E2E-63; E2E-56 and E2E-81 retired) | E2E scenario ids | 18.4, 18.5 |
 | E2E-112 `UC04_ExplainCandidateScoreTest.systemInfoReportsTheOnlyModel`, E2E-113 `ProviderFamilyTest.batchTransportIsTheSameFamily` | E2E scenarios and methods (round 2 reconciliation) | 18.5.5, 18.5.8 |
 | `PrivacyGateTest` (L3, `anonymization`, PAT-21 gate outcomes) | pattern-demonstration class | 18.7.1 |
-| stub recipes `fixedUsage(..)`, `refusal(category)`, `batchFake(..)`, `batchResult(..)`, `foreignResultsUrl(..)`; transformer `fake-claude-batch` | test support (`e2e.support`) | 18.3.5 |
+| stub recipes `fixedUsage(..)`, `refusal(category)`, `batchFake(..)`, `batchResult(..)`, `foreignResultsUrl(..)` (served by the transformer `fake-claude` with the parameter `batch`, change request #166) | test support (`e2e.support`) | 18.3.5 |
 | subsection 18.5.10 (acceptance-criterion map); fixture `e2e/anonymization-cases/possessives.odt` | table, fixture | 18.5.10, 18.10.5 |
 | E2E-103 `docxImportsWithHeaderFooterAndTextBox`, E2E-104 `odtImportsAndSparseCvStillScreens`, E2E-105 `InputFormatMatrixTest.rejectedTypesAndDetectionBoundaries`, E2E-106 `InputFormatMatrixTest.zipBombIsRefusedBeforeParsing`, E2E-107 `duplicateUploadIsRefused`, E2E-108 `ApiKeyLeakTest.keyLeavesOnlyInTheApiKeyHeader` / `missingKeyFailsOnlyTheRealCall`, E2E-109 `AnonymizationLeakTest.noPlantedValueOrVariantReachesTheLlm`, E2E-110 `AnonymizationDegradedModeTest.missingModelsForceReview`, E2E-111 `ClaudeRequestShapeTest.requestShapeFollowsTheEfficiencyRules` / `thinkingBlocksAreSkipped` / `perStageEffortOverrideIsSent` | E2E scenarios and methods (round 2) | 18.5.1, 18.5.3, 18.5.6, 18.5.8 |
 | `InputFormatMatrixTest`, `ApiKeyLeakTest`, `AnonymizationLeakTest`, `AnonymizationDegradedModeTest`, `ClaudeRequestShapeTest` (E2E); `PiiDetectorEnsembleTest` (L3) | test classes | 18.1.3, 18.5, 18.7.1 |
@@ -44829,7 +45031,7 @@ Requirements of this section on sections 0, 2, 3, 4, 7, 8, 10, 11, 13, 15, 17 an
 | QA-AC-11 | acceptance criterion | 18.14 |
 | E2E-98 `ExplanationApiE2ETest.gapRulesOverDamagedTrails`, E2E-99 `ExplanationApiE2ETest.stageSummariesFollowTheTemplates`, E2E-100 `AccessibilityAndVisualTest.statusBadgeVocabulary`, E2E-101 `ClientServerBoundaryTest.uiRendersOnlyServerDecisions`, E2E-102 `TextExtractionFidelityTest.totalLetterBoundary` | E2E scenarios and methods (DEC-TEST-16) | 18.5.6, 18.5.7, 18.5.8 |
 | `ClientServerBoundaryTest` (Client-server demonstration, L1) | test class | 18.1.3, 18.5.8 |
-| `TestDb.corruptRecordJson`, `TestDb.deleteRecordEntry`, `TestDb.deleteSnapshotEntry`, `TestDb.pointSnapshotToOtherApplication`, `TestDb.deleteCandidateProfile`, `TestDb.corruptProfileJson` | test support methods | 18.2.4 |
+| `TestDb.corruptRecordJson`, `TestDb.deleteRecordEntry`, `TestDb.deleteSnapshotEntry`, `TestDb.deleteCandidateProfile`, `TestDb.corruptProfileJson` | test support methods | 18.2.4 |
 | `AccessibilityAndVisualTest`, `SupportedBrowsersSmokeTest`, `SC03_OcrSkillRecallTest`, `UploadIntakeTest` (class confirmed), `InjectionCvTest` (methods), `RestartRecoveryTest` (standalone form); adopted from 09 and 15: `UC01_NeedsReviewFlowTest`, `UC01_RobustnessTest`, `UC02_PiiGuardTest`, `ApiErrorModelE2ETest`, `UploadApiE2ETest`, `JobApiE2ETest`, `ExplanationApiE2ETest`; adopted from 14: `PersistenceRoundTripTest`, `ConcurrentReviewTest`, `MarkdownExportTest`, `PurgePostingScriptTest` | test classes | 18.1.3, 18.5.9 |
 | `ScreeningPipelineTest`, `ApplicationScreenerTest`, `VerifiedOracleTest` | pattern-demonstration classes | 18.7 |
 | pattern evidence index (PAT-01..PAT-21, H-1..H-7 and the architectural patterns of 3.1 -> tests) | table | 18.7.5 |
@@ -44838,14 +45040,14 @@ Requirements of this section on sections 0, 2, 3, 4, 7, 8, 10, 11, 13, 15, 17 an
 | rule ids CT-1..CT-4, EB-1..EB-6, ST-1..ST-7, PD-1..PD-6, NCA-1..NCA-5, AR-1..AR-3, CG-1..CG-2, MF-1..MF-4, AX-1..AX-4, VC-1..VC-7, RPT-1..RPT-3, TG-1..TG-2, SUP-1..SUP-3, CC-1..CC-11 (prefixes chosen so that none collides with the TR-, S-, M-, B- and NC-nn ids of sections 2, 7, 11 and 12) | rules | this section |
 | QA-AC-01 .. QA-AC-10 | acceptance criteria | 18.14 |
 | `data/postings/P01.json`..`P05.json` content, `manifest.json` v1 shape (`postings[]`, `cvs[]`, `fixtures[]`), canary kinds incl. `ID_NUMBER` derived from the manifest (the former `canaries.json`, `reference-skills.json` and per-CV `model.json` files are superseded), `ranking-labels.json` with ECSP ids | data files | 18.10 |
-| test resources `e2e/anonymization-cases/` (`MATCH`/`KEEP` line format, `D1..D3`), `e2e/scenario-answers/*.json` (incl. `matching-met-unknown-ref.json`, `experience-overlap-skills.json`, `experience-overlap-matching.json`), `e2e/aria/*.aria.yml` | fixtures | 18.10.5, 18.3.6, 18.12.2 |
+| test resources `e2e/anonymization-cases/` (`MATCH`/`KEEP`/`CONTEXT`/`CANDIDATE` line format of change request #167, `D1`, `D2`), `e2e/scenario-answers/*.json` (incl. `matching-met-unknown-ref.json`, `experience-overlap-skills.json`, `experience-overlap-matching.json`), `e2e/aria/*.aria.yml` | fixtures | 18.10.5, 18.3.6, 18.12.2 |
 | `EvalRunner` options (`--jar`, `--port`, `--token`, `--runs`, `--no-cache`, `--sync`, `--out`, `--proxy-port`, `--responses`); the runner launches and stops its own backend instance, outputs `eval/out/eval-report.{json,md}`, `sc2-report.md`, `sc8-report.md` | tool CLI | 18.10.7 |
 | subsection 18.5.9 (persistence scenarios); system properties `e2e.visual`; artifacts `target/e2e-artifacts/{sc2-informational.json, sc3-ci.json, visual/}` | test switches | 18.12.3, 18.4, 18.5.6 |
 
 ### Open questions for the owner
 
 1. **SC-9 wording: "unit-test line coverage" vs merged E2E + pattern-test data.** Options: (a) report the merged figure, labelled as such (DEC-BUILD-08); (b) gate on L3 tests alone (needs many more non-E2E tests, against the E2E-first rule). **Decided by the owner 2026-10-13: (a)** (OQ-06); the team asks the instructor once in Week 10 (R-24).
-2. **Test CV corpus (formerly: simulated or physically printed scans).** **Decided by the owner 2026-10-13: neither - no scans and no scan simulation; 20 agent-generated CVs (DEC-DATA)** (OQ-11); the corpus, its manifest and the extra sets are specified in 18.10.
+2. **Test CV corpus (formerly: simulated or physically printed scans).** **Decided by the owner 2026-10-13: neither - no scans and no scan simulation; 20 generated CVs (DEC-DATA)** (OQ-11); the corpus, its manifest and the extra sets are specified in 18.10.
 3. **SC-7 labelled set: 2 postings x 5 CVs (20 comparisons) or 1 posting x 10 CVs (45 comparisons).** Options: (a) 2 x 5, two different postings; (b) 1 x 10, more statistical power, one posting only. **Decided by the owner 2026-10-13: (a)** on the new corpus (OQ-12): G1 = P01 and G2 = P02, five CVs each drawn from the 20 (18.10.4).
 4. **SC-8 unit of analysis.** Options: (a) per user, median of three ratings >= 4 (matches "80 % of test users"); (b) share of all individual ratings (reported as secondary either way). **Decided by delegation 2026-10-13: default (a) confirmed** (OQ-13).
 5. **SC-3 merge-gate threshold (E2E-73).** The lexicon-fake recall is a regression signal; options: (a) hard gate at 0.85 micro / 0.70 per CV like the live criterion; (b) report only, never fail the build. **Decided by the owner 2026-10-13: (a)** (OQ-10), kept on the redefined SC-3 (image-only CV07..CV11 against the manifest's ground-truth skills, 18.11.3), confirmed at scaffold against the dev image's Tesseract 5.3.4 data.
@@ -45136,7 +45338,7 @@ Every family below is declared in exactly one section; the range is the one in u
 
 | ID | Question | Options | Default assumed | Affects | Sources |
 |---|---|---|---|---|---|
-| OQ-11 | Official scans: simulated or physically printed and scanned? | (a) five simulated scans plus one optional physical scan; (b) five physical scans | **Decided by the owner 2026-10-13: neither - no scans and no scan simulation; 20 agent-generated CVs (DEC-DATA)** | 18.10 | 18 Q2 |
+| OQ-11 | Official scans: simulated or physically printed and scanned? | (a) five simulated scans plus one optional physical scan; (b) five physical scans | **Decided by the owner 2026-10-13: neither - no scans and no scan simulation; 20 generated CVs (DEC-DATA)** | 18.10 | 18 Q2 |
 | OQ-12 | SC-7 labelled set | (a) 2 postings x 5 CVs (20 comparisons); (b) 1 posting x 10 CVs (45 comparisons) | **Decided by the owner 2026-10-13: (a)** on the new corpus: 2 postings x 5 CVs drawn from CV01..CV20 (DEC-DATA) | 18.11.7 | 18 Q3 |
 | OQ-13 | SC-8 unit of analysis | (a) per user, median of three ratings >= 4; (b) share of all individual ratings | **Decided by delegation 2026-10-13: default (a) confirmed** ((b) reported as secondary) | 18.11.8 | 18 Q4 |
 
@@ -45324,7 +45526,7 @@ Rows are questions raised while the specification was prepared and answered by i
 | Testing, quality gates and operations | Authentication UX | token dialog, never baked into the bundle (16.6) |
 | Testing, quality gates and operations | Live evaluations in GitHub | decided: OQ-65 (b), no real key in GitHub (DEC-SECRETS-APIKEY) |
 | Testing, quality gates and operations | Where the Anthropic key lives; rules for AI coding agents; development environment | DEC-SECRETS-APIKEY (`.apikey` only, never tracked, never leaked), DEC-AGENT-FILES (`AGENTS.md` = `CLAUDE.md`), DEC-DEVENV (one dev container; decided by the owner 2026-10-14, OQ-76 (a)); no CI and no deployment (OD-10, DEC-OPS-10, DEC-OPS-11) |
-| Sample data and evaluation | Scans; SC-7 design; SC-8 unit | decided: OQ-11 (no scans and no scan simulation; 20 agent-generated CVs, DEC-DATA), OQ-12 (a), OQ-13 (a) |
+| Sample data and evaluation | Scans; SC-7 design; SC-8 unit | decided: OQ-11 (no scans and no scan simulation; 20 generated CVs, DEC-DATA), OQ-12 (a), OQ-13 (a) |
 | Sample data and evaluation | OCR threshold | DEC-OCR-GATE |
 | Sample data and evaluation | CV fields such as military service as gender indicators | DEC-ANON-FIELDS (military service, marital status and the other tier-2 fields removed by default) |
 | Sample data and evaluation | 15 distinct CVs / 20 files reading of "20 CVs" | DEC-DATA (rewritten 2026-10-13): 20 fictional CVs for 20 different people, CV01..CV20 |

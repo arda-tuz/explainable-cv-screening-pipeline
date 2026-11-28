@@ -1,6 +1,6 @@
 # ECSP - Responsibilities and Schedule
 
-Version 1.13, 2026-11-06. Companion of `bil482-spec.md` (version 2.15); both are mirrored by the GitHub issues of the work packages (rule GR-12). The specification says **what** ECSP is; this file says **who** builds each part, **in which sprint**, and **how** the work is handed over. Plain numbers such as 9.22 or 13.5.1 always refer to sections of the specification; this file's own parts are written Part 1 to Part 12 (part 1.2 is the Definition of Done). Identifiers such as PAT-21, AT-03 or E2E-75 are defined in the specification.
+Version 1.15, 2026-11-25. Companion of `bil482-spec.md` (version 2.32); both are mirrored by the GitHub issues of the work packages (rule GR-12). The specification says **what** ECSP is; this file says **who** builds each part, **in which sprint**, and **how** the work is handed over. Plain numbers such as 9.22 or 13.5.1 always refer to sections of the specification; this file's own parts are written Part 1 to Part 12 (part 1.2 is the Definition of Done). Identifiers such as PAT-21, AT-03 or E2E-75 are defined in the specification.
 
 Scope: development of the product only. Reports, other documents, presentations and course assignment packages are not part of this plan (part 11).
 
@@ -544,7 +544,7 @@ Ordered by sprint and member. "Builds" lists the types (by package); "Shared-fil
 - **Builds (2 types):** `e2e`: E2ETestBase; `e2e.support`: E2eSupportConfiguration.
 - **Files:** `backend/ecsp-app/src/test/java/**/e2e/E2ETestBase.java`, `e2e/support/**`; `backend/ecsp-app/src/test/resources/application-test.yml`, `e2e/test.apikey`.
 - **Specification:** 17.1.7, 18.2, 18.10.5, 18.10.6.
-- **Uses:** AR1-PORTS, AR1-SHELL.
+- **Uses:** AR1-PORTS, AR1-SHELL, BE2-FAKECLAUDE, BE2-ILLM.
 - **Used by:** AL3-E2E, AR3-E2E, MU3-E2E.
 
 #### BE2-FAKECLAUDE - WireMock fake Claude: transformer, contract rules, stubs, canned answers, journal
@@ -553,7 +553,7 @@ Ordered by sprint and member. "Builds" lists the types (by package); "Shared-fil
 - **Delivers:** WireMock fake Claude (18.3): `FakeClaudeTransformer`, `ClaudeContract`, `ClaudeStubs`, the canned scenario answers of 18.3.6 and the journal helpers. Kept with BE2-E2EBASE because `E2ETestBase` starts it.
 - **Files:** `backend/ecsp-app/src/test/java/**/e2e/E2ETestBase.java`, `e2e/support/**`; `backend/ecsp-app/src/test/resources/` WireMock files and `e2e/scenario-answers/`.
 - **Specification:** 18.3.
-- **Uses:** AR1-SHELL.
+- **Uses:** AR1-SHELL, BE2-ILLM, AL2-PROMPTS.
 - **Used by:** AL3-E2E, AR3-E2E, MU3-E2E.
 
 #### BE2-GATEWAY - Gateway decorators (cache, budget, schema, retry, request log)
@@ -575,7 +575,7 @@ Ordered by sprint and member. "Builds" lists the types (by package); "Shared-fil
 - **Pattern evidence:** L3 `ProviderFactoriesTest`; ArchUnit A6, A29, A50.
 - **Files:** `backend/ecsp-infrastructure/src/main/resources/fake-llm/**` (incl. `skills.tsv`).
 - **Specification:** 3.5, 4.11, 4.18, 10.0, 10.1, 10.5, 10.6, 10.7, 10.8, 10.9, 10.10, 10.12, 10.14, 11.12.
-- **Uses:** AL0-KERNEL, AR1-PORTS, BE2-GATEWAY.
+- **Uses:** AL0-KERNEL, AR1-PORTS, BE2-GATEWAY, AL2-PROMPTS.
 
 #### MU2-CORPUS - Test CV corpus content part 2: CV11-CV20, labels
 
@@ -677,7 +677,7 @@ Ordered by sprint and member. "Builds" lists the types (by package); "Shared-fil
 #### AL3-CORPUS - Corpus tooling: generator, manifest, validate.py, CorpusCheck, labels check
 
 - **Owner:** Ali. **Deadline:** Thu 5 Nov 23:59. **Effort:** 900 EP. **Kind:** test data. **Issue:** [#47](https://github.com/arda-tuz/explainable-cv-screening-pipeline/issues/47).
-- **Delivers:** Corpus generation and checks (18.10, 2.11): the `tools/cv-corpus/` recipe run by the coding agents, the 20 CV files in their formats, `manifest.json`, the `gate/`, `negative/` and `adversarial/` fixtures, `validate.py` and `CorpusCheck`; optional `realworld/` CVs.
+- **Delivers:** Corpus generation and checks (18.10, 2.11): the `tools/cv-corpus/` recipe run by the team, the 20 CV files in their formats, `manifest.json`, the `gate/`, `negative/` and `adversarial/` fixtures, `validate.py` and `CorpusCheck`; optional `realworld/` CVs.
 - **Files:** `data/samples/*.pdf|docx|odt` (generated), `manifest.json`, `gate/`, `negative/`, `adversarial/`, optional `realworld/`; `tools/cv-corpus/**`.
 - **Specification:** 2.11, 8.17, 18.10.1, 18.10.2, 18.10.3, 18.10.7.
 - **Uses:** AL2-CORPUS, MU2-CORPUS.
@@ -968,7 +968,7 @@ The owner of an F-method also writes its endpoint, the DTOs of 15.4 it needs and
 
 | Controller | Created by | Endpoints added by others |
 |---|---|---|
-| `PostingController` | MU2-FACADE (`getPosting`) | `listPostings` (MU3-CORE), `createPosting` (MU3-CORE), `updatePosting` (MU3-CORE), `setStrategy` (AR3-SCORING), `getRanking` (MU3-JOBS), `exportRankingMarkdown` (BE4-F17) |
+| `PostingController` | MU2-FACADE (`getPosting`) | `listPostings` (MU3-CORE), `createPosting` (MU3-CORE), `updatePosting` (MU3-CORE), `setStrategy` (AR3-SCORING), `getRanking` (MU3-JOBS), `exportRankingMarkdown` (BE4-F17), `MARKDOWN` and `markdown(..)` of 15.10.1 (BE3-UC04, change request #171) |
 | `ApplicationController` | MU2-FACADE (`listApplications`) | `importApplications` (AR3-UC01), `getApplication` (AR3-UC01), `reviewApplication` (AR3-UC01) |
 | `JobController` | MU3-JOBS (`startScreening`, `getJob`, `startRescoring`) | - |
 | `StrategyController` | AR3-SCORING (`listStrategies`) | - |
@@ -991,7 +991,7 @@ The owner of an F-method also writes its endpoint, the DTOs of 15.4 it needs and
 | ASM:6 | block 6: gateway chain (guard, cache, budget, schema, breaker, retry, request log) | BE3-GWASM (Berkay) | S3, merged S4 |
 | ASM:7 | block 7: Verified Oracle, request factory, strategy registry binding | MU4-INTEG (Mustafa) | S4 |
 | ASM:8 | block 8: the six-filter pipeline | MU4-INTEG (Mustafa) | S4 |
-| ASM:9 | block 9: application layer (importer, screener, job runner, recovery, sandbox, explanation, system facts, Facade) | MU4-INTEG (Mustafa) | S4 |
+| ASM:9 | block 9: application layer (importer, screener, job runner, recovery, sandbox, explanation, system facts, Facade); the three lines that build `WhatIfSandbox`, `ExplanationAssembler` and `MarkdownExporter` and their three `Collaborators` arguments are written by BE3-UC04 (change request #171) | MU4-INTEG (Mustafa) | S4 |
 | CFG:core | `EcspConfiguration`: properties, guard, job ids | AR1-SHELL (Arda) | S1 |
 | CFG:json | `EcspConfiguration`: `MementoStateJson` and `DomainJson` beans | MU2-PERSIST (Mustafa) | S2 |
 | CFG:ports | `EcspConfiguration`: the JPA adapters as `EcspAssembly.Ports` | MU2-PERSIST (Mustafa) | S2, merged S4 |
