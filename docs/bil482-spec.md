@@ -6,7 +6,7 @@
 |---|---|
 | Document | **ECSP - Explainable CV Screening Pipeline - Implementation Specification** |
 | File | `bil482-spec.md` (committed as `docs/bil482-spec.md` in the `ecsp/` repository) |
-| Version | 2.35 |
+| Version | 2.36 |
 | Date | 2026-11-28 |
 | Status | Implementation baseline. Normative for the code base from its first commit. The work split and the schedule are kept in `responsibilities.md`, next to this file (19.1). |
 | Team | Singleton |
@@ -55,6 +55,7 @@
 | 2.33 | 2026-11-25 | Change request #180: E2E-48 and AC-15-11 compare the exports with a second call, the UI download and the Facade output apart from the `Generated` line (DB-AC-15: the line carries the generation time), E2E-42 and its 4.16 evidence row expect the What-if tab of an unscored application disabled as 16.12.6 renders it, E2E-48 asks for the six stage rows only of the explanation export (the ranking template has no stage section), E2E-10 leaves duration-only text nodes out of the DOM scan (the unit `ms` equals the title canary `Ms`), E2E-44 names the domain value `0.0` and the API's `null` of a failed variant, and E2E-99 expects the SCORING sentence of the API with the strategy label (DEC-API-13); no behaviour change. |
 | 2.34 | 2026-11-28 | Dev image and front-end build fixes found by the first C2 run with `SupportedBrowsersSmokeTest` (E2E-94) on amd64: Playwright 1.63 runs its Ubuntu 24.04 WebKit build on Ubuntu 26.04, which lacks ICU 74 and `libxml2.so.2`, so WebKit did not start; the Dockerfile (17.5.1) unpacks those two Ubuntu 24.04 packages, pinned by SHA-256, into `/usr/local/lib/webkit-noble`, and D3 (17.5.8) names them. The not-found route of the router (16.7) is no longer lazy, because `RouteError` and `PostingLayout` import the view statically (the bundler warned `INEFFECTIVE_DYNAMIC_IMPORT`); `frontend/package.json` (16.1) gets `allowScripts` for esbuild, written by `npm approve-scripts`, so `npm ci` no longer warns about an unreviewed install script. |
 | 2.35 | 2026-11-28 | Change requests #178, #184, #185 and #189, whose code is already on `main` (#177, #188, #190): the `nerModels` bean of `EcspConfiguration` (3.5.4) declares `destroyMethod = ""`, so Spring no longer closes the NER sessions before `EcspAssembly.close()` has waited the job grace, with a line on inferred destroy methods in the Spring-side facts; E2E-101 step (3) expects the card of a strategy the server reports unavailable to stay selectable with the served reason, as 16.12.5 rule 2 says; EB-4 (18.2.3) adds `LogLeakTest.noPiiInRawLogEvents` (600 s) and `ConfigurationFailFastTest` (300 s on the class) to the raised timeouts and E2E-68 notes its timeout and the one-request-per-file import; the `OpenApiConfiguration` listing of 15.9 is the merged code (`ModelResolver.enumsAsRef`, the `ContractShapes` customizer, the O-10 `ParameterCustomizer`, the `@NotBlank` `ModelConverter`) with the measured springdoc defaults it corrects, O-10 names the customizer instead of `@Parameter` annotations and 16.5 names the enum of `ReviewDecision.kind` `Kind`. No behaviour change. |
+| 2.36 | 2026-11-28 | AR4-NERCAL, the measurement spike of 9.22.13 on the corpus and the English CV check: name recall per detector, leaks 0, 20 of 20 manifest statuses, 0.54 s per CV; a threshold sweep changed no silent name, so `per-threshold` 0.5 and `gate-per-threshold` 0.3 are frozen as calibrated. The gate gains G-5 (9.22.8, finding rule id `name-pair`): a list given name followed by a list surname, both in lower case or both in capitals, goes to review (the model hardly ever marks such names; silent names of the English CV check 65 -> 35); the old G-5 is G-6; the `PrivacyGate` listing (9.15.5) and the finding rule ids follow. `skills-allowlist.txt` (9.14.3) adds seven observed employer false positives. |
 
 ## Table of Contents
 
@@ -22907,7 +22908,7 @@ Test profiles may substitute small dictionaries through a test `DictionarySource
 - **`role-words.txt`**: developer, engineer, engineering, manager, analyst, data, senior, junior, lead, principal, staff, architect, consultant, intern, specialist, scientist, designer, programmer, administrator, admin, director, head, chief, officer, owner, founder, co-founder, ceo, cto, cfo, coo, cio, vp, president, supervisor, team, leader, technician, operator, assistant, associate, coordinator, cv, resume, curriculum, vitae, profile, personal, details, information, contact, experience, education, summary, skills, about, software, backend, frontend, fullstack, full, stack, web, mobile, cloud, devops, sre, qa, test, tester, security, network, system, systems, machine, learning, ai, ml, product, project, program, business, sales, marketing, hr, human, resources, finance, accounting, student, graduate, candidate, references.
 - **`reference-headings.txt`**: References, Reference, Referees, Referee, Professional References.
 - **`section-headings.txt`**: Summary, Profile, Professional Summary, About Me, Objective, Career Objective, Experience, Work Experience, Professional Experience, Employment History, Education, Academic Background, Skills, Technical Skills, Core Competencies, Projects, Certificates, Certifications, Courses, Languages, Awards, Honors, Publications, Volunteering, Volunteer Experience, Hobbies, Interests, Personal Information, Personal Details, Contact, Contact Information, Memberships, Activities, Internships, Internship.
-- **`skills-allowlist.txt`** (initial content; the measurement spike of 9.22.13 extends it with observed NER false positives): spring boot, spring framework, machine learning, deep learning, data science, data engineering, big data, computer vision, natural language processing, power bi, visual studio, google cloud, amazon web services, microsoft azure, react native, node js, unit testing, test automation, ci cd, rest api, scrum master, product owner, agile, kanban, jira, confluence, figma, sketch, adobe xd, photoshop, illustrator, tableau, excel, sap, oracle database, sql server, postgresql, mongodb, elasticsearch, kubernetes, terraform, prometheus, grafana, selenium, cypress, playwright, android studio, xcode, swiftui, jetpack compose, unity, unreal engine, linux, windows server, active directory, cisco, fortinet, palo alto, splunk, wireshark, metasploit, burp suite; added after the corpus run of 2026-11-22: php, siem, gitlab ci, cucumber, beng (NER false positives, 9.22.13) and english language (a degree subject the bigram check took for a name).
+- **`skills-allowlist.txt`** (initial content; the measurement spike of 9.22.13 extends it with observed NER false positives): spring boot, spring framework, machine learning, deep learning, data science, data engineering, big data, computer vision, natural language processing, power bi, visual studio, google cloud, amazon web services, microsoft azure, react native, node js, unit testing, test automation, ci cd, rest api, scrum master, product owner, agile, kanban, jira, confluence, figma, sketch, adobe xd, photoshop, illustrator, tableau, excel, sap, oracle database, sql server, postgresql, mongodb, elasticsearch, kubernetes, terraform, prometheus, grafana, selenium, cypress, playwright, android studio, xcode, swiftui, jetpack compose, unity, unreal engine, linux, windows server, active directory, cisco, fortinet, palo alto, splunk, wireshark, metasploit, burp suite; added after the corpus run of 2026-11-22: php, siem, gitlab ci, cucumber, beng (NER false positives, 9.22.13) and english language (a degree subject the bigram check took for a name); added by the measurement spike of 2026-11-28 (AR4-NERCAL): example merchant, sample design, sample industrial (corpus employers the bigram check took for names) and goldman sachs, morgan stanley, johnson controls, ernst young (employers of the English CV check).
 - **`seed-noise.txt`**: as listed in the table of 9.14.1.
 
 #### 9.14.4 `DictionarySource`, `ClasspathDictionarySource`, `Lexicon`
@@ -23218,7 +23219,7 @@ final class GuardScanner {
 | `address-label-block` | HARD | single markers, postal codes alone never block |
 | `person-title-before` | HARD | `MS Excel`, `Ms` + lower case never block |
 | `receipt-name` | HARD | removed-name digests (every known name, DEC-ANON-22), 1..4-grams; at the source a hit is the BLOCK outcome (9.22.8) |
-| `ner-residual`, `capitalized-bigram` | HARD at the source only | the gate's NER re-run and bigram heuristic (9.22.8); never at egress (the egress scan runs no NER) |
+| `ner-residual`, `capitalized-bigram`, `name-pair` | HARD at the source only | the gate's NER re-run, bigram heuristic and name-pair check (9.22.8); never at egress (the egress scan runs no NER) |
 | `detector-budget`, `detector-input-too-large` | HARD | fail closed |
 | English pronouns, gendered nouns | not scanned | neutralized by the anonymizer |
 
@@ -23470,12 +23471,17 @@ public final class PrivacyGate {
 
     static final String NER_RULE = "ner-residual";
     static final String BIGRAM_RULE = "capitalized-bigram";
+    static final String PAIR_RULE = "name-pair";
 
     /** School words of the org-word list: a school is often named after a place or a person, and is neither (G-4). */
     private static final Set<String> SCHOOL_WORDS = Set.of("university", "college", "school", "academy", "institute");
     private static final Pattern CAPITALIZED_BIGRAM =
             Pattern.compile("(?<![\\p{L}\\p{N}])(\\p{Lu}\\p{Ll}{1,30})[ \\t]"
                     + "(\\p{Lu}\\p{Ll}{1,30})(?![\\p{L}\\p{N}])");
+    /** A word of two or more letters, with inner hyphens and apostrophes (G-5). */
+    private static final Pattern NAME_WORD =
+            Pattern.compile("(?<![\\p{L}\\p{N}'\u2019-])\\p{L}[\\p{L}'\u2019-]{0,40}\\p{L}(?![\\p{L}\\p{N}])");
+
     private static final List<DetectorProvenance> GAZETTEER = List.of(new DetectorProvenance(GazetteerDetector.ID, null));
 
     private final GuardScanner scanner;
@@ -23500,7 +23506,8 @@ public final class PrivacyGate {
     /**
      * Rule 2: the one inspection at the source (UC-01 stage 2; the review view; again after a CONFIRM): the independent
      * re-scan of the stored text (9.22.8): guard tree + receipt (a receipt hit = a known value survived: BLOCK), both
-     * NER models at the gate threshold, and the capitalized-bigram heuristic. Acknowledged keys are filtered.
+     * NER models at the gate threshold, the capitalized-bigram heuristic and the lower-case or capitals name pair.
+     * Acknowledged keys are filtered.
      */
     public Inspection inspect(PrivacyScope scope, AnonymizedCv cv) {
         Map<String, PiiFinding> all = new LinkedHashMap<>();
@@ -23550,6 +23557,38 @@ public final class PrivacyGate {
                     && !skillOrOrganisation(text, m.start(1), m.end(1), m.start(2), m.end(2)))
                 add(out, BIGRAM_RULE, text, m.start(), m.end(), GAZETTEER);
         }
+        Matcher w = NAME_WORD.matcher(text);
+        int prevStart = -1, prevEnd = -1;
+        while (w.find()) {
+            boolean adjacent = prevEnd >= 0 && w.start() == prevEnd + 1
+                    && (text.charAt(prevEnd) == ' ' || text.charAt(prevEnd) == '\t');
+            if (adjacent && namePair(text.substring(prevStart, prevEnd), w.group()))
+                add(out, PAIR_RULE, text, prevStart, w.end(), GAZETTEER);
+            prevStart = w.start();
+            prevEnd = w.end();
+        }
+    }
+
+    /**
+     * G-5: a list given name followed by a list surname, both written in lower case or both in capitals ("emily
+     * clarke", "SIOBHAN O'NEILL"). The NER model hardly ever marks such a name and G-4 sees only capitalized words, so
+     * without this check it stays in the text without a warning (measured on the English CV check, 9.22.13).
+     */
+    private boolean namePair(String a, String b) {
+        boolean lower = noLetterOfCase(a, true) && noLetterOfCase(b, true);
+        boolean upper = noLetterOfCase(a, false) && noLetterOfCase(b, false);
+        if (!lower && !upper) return false;
+        String fa = TextFold.fold(a).replace('\u2019', '\''), fb = TextFold.fold(b).replace('\u2019', '\'');
+        if (lexicon.isAllowlisted(fb) || lexicon.isAllowlisted(fa + " " + fb)) return false;
+        boolean given = lexicon.isFirstName(fa) || lexicon.isFirstName(fa.split("-", 2)[0]);
+        boolean surname = lexicon.isSurname(fb) || lexicon.isSurname(fb.replace("'", ""))
+                || lexicon.isSurname(fb.substring(fb.lastIndexOf('-') + 1));
+        return given && surname;
+    }
+
+    /** True when word has no upper-case letter (upper = true) or no lower-case letter. */
+    private static boolean noLetterOfCase(String word, boolean upper) {
+        return word.codePoints().noneMatch(c -> upper ? Character.isUpperCase(c) : Character.isLowerCase(c));
     }
 
     /**
@@ -25353,7 +25392,8 @@ Variant rules (normative): for a name value with folded tokens `t1..tn` (letters
 | G-2 | the strict regexes again (guard tree, 9.15.4, incl. `ssn-us` and `nino-uk`) | the leaf's rule id, `RULES` | NEEDS_REVIEW (`RESIDUAL_PII_AFTER_PASS`) |
 | G-3 | the NER model again at `gate-per-threshold` (0.3); spans on placeholders and allowlisted-only spans ignored | `ner-residual`, `NER` with score | NEEDS_REVIEW (`RESIDUAL_PII_AFTER_PASS`) |
 | G-4 | capitalized bigram with a list given name or surname, neither word allowlisted; a US city of the closed list in `Lexicon` before `, ` and a US state code is skipped (`San Antonio, TX`, `New York, NY`; `Hui Liu, TX` stays a finding); a bigram in which neither word is a given name is also skipped when (1) the pair, or its second word with the next word, is an allowlisted phrase (`English Language`, `Power BI`), (2) a school word (`university`, `college`, `school`, `academy`, `institute`) follows directly, the first word is no list surname and no `of` follows (`Placeholder Hill College`; `Hill Smith College` and `Chidi Whitlock University of Leeds` stay findings), (3) the second word is no list name and an org word follows, directly or after one more capitalized word that is not a list name (`Sample Logistics Inc.`, `Sample Health Tech Ltd`; `Chidi Whitlock Ltd` and `Wang Xiaoming Acme Health Ltd` stay findings), or (4) the two words directly before it are an org word and `of` (`University of East Anglia`). Nothing further away counts. | `capitalized-bigram`, `GAZETTEER` | NEEDS_REVIEW (`RESIDUAL_PII_AFTER_PASS`) |
-| G-5 | nothing found | - | `Inspection.Clean` = PASS of the gate |
+| G-5 | a list given name directly followed by a list surname, both words in lower case or both in capitals (`emily clarke`, `SIOBHAN O'NEILL`; a hyphenated given name counts by its first part, a surname also without its apostrophe or by its last hyphen part); skipped when the surname or the pair is allowlisted. The NER model hardly ever marks such a name and G-4 sees only capitalized words (measured by the spike of 9.22.13) | `name-pair`, `GAZETTEER` | NEEDS_REVIEW (`RESIDUAL_PII_AFTER_PASS`) |
+| G-6 | nothing found | - | `Inspection.Clean` = PASS of the gate |
 
 The document as a whole passes (status `ANONYMIZED` without review) only if the gate is PASS **and** the anonymizer reported no uncertainty (9.16): the NER model ran (`DETECTOR_UNAVAILABLE` otherwise), a header-zone name was found and redacted (`NAME_NOT_FOUND` otherwise), no detector disagreement, no OCR-origin text, no anonymizer error. Every other case is NEEDS_REVIEW with all details. The egress scan (`PrivacyGate.scan`, PAT-21 rule 4) stays guard tree + receipt only: NER never runs per outgoing request. Cost: the review view re-runs `inspect` on every read (13), i.e. the NER model on the stored text (about 0.2-0.6 s per CV on CPU); acceptable for a page a reviewer opens, and the reason the egress scan does not use NER.
 
@@ -25466,11 +25506,19 @@ Pattern-demonstration tests (DEC-TEST-16; JUnit 6, hand-written fakes, `ecsp-dom
 
 Measurement spike (1-2 days, before the NER defaults are frozen): wire the English model through `NameFinderDL` in the dev container, run the 20-CV corpus, record name recall per detector and per CV, CPU time per CV and the NEEDS_REVIEW rate; calibrate `per-threshold` / `gate-per-threshold` (logit mapping of 9.22.4) and extend `role-words.txt` / `skills-allowlist.txt` with observed false positives. Exit criterion: union + propagation recall of manifest names 100 % with leak check 0. If the model cannot be wired, swap in `dslim/bert-base-NER` (MIT, CoNLL-2003, ONNX export, WordPiece tokenizer, token type ids on) behind the same `PiiDetector` (the `NerModel` constant and lock lines change, nothing else); if that fails too, run rules + seeds + gazetteer + propagation with mandatory review (`ecsp.anonymization.ner.enabled=false`, OQ-75 option (b)).
 
+**Measured 2026-11-28 (AR4-NERCAL), dev image, the pinned English model, the 20 corpus CVs of `data/samples` and the 693 short English CVs of the English CV check (`docs/qa-notes.md`).** Every stage-2 detector was wrapped so that its own spans and the raw NER scores were recorded; the thresholds are applied by the callers (9.22.4), so one run gives every threshold. Name recall over the 130 occurrences of a candidate's name part in the extracted texts of the corpus:
+
+| Detector | RULES | SEED | NER (>= 0.5) | GAZETTEER | union | union + PROPAGATION |
+|---|---|---|---|---|---|---|
+| occurrences covered | 130 (100 %) | 40 (30.8 %) | 32 (24.6 %) | 35 (26.9 %) | 130 (100 %) | 130 (100 %) |
+
+Leaks 0 (no name part of any CV left in its stored text); 20 of 20 CVs end with the status of the manifest (15 ANONYMIZED; CV07-CV11 NEEDS_REVIEW with `OCR_ORIGIN`, CV11 also `OCR_PAGE_TOO_FEW_WORDS`); stage 2 including the gate takes 0.54 s per CV (median, at most 1.2 s). Exit criterion met. Of the 45 raw NER person spans on the corpus 22 are names (lowest score 0.31, `Marsh` of a hyphenated surname, always together with a deterministic detector) and 23 are skills, titles or degrees with scores from 0.09 to 0.99 (`Docker` 0.98, `GitLab CI` 0.99, `Junior Developer` 0.88, `BEng` 0.48): no threshold separates them, the allowlist does. The sweep `per-threshold` / `gate-per-threshold` = 0.5 / 0.3, 0.5 / 0.2, 0.5 / 0.1, 0.4 / 0.2 and 0.3 / 0.15 left the 65 other-person names of the English CV check that stayed without a warning unchanged in every setting and only added reviews (113 to 115 of 693) and over-reviews on the corpus (18 down to 16 of 20 statuses as expected). **The defaults 0.5 and 0.3 are therefore frozen as calibrated.** The names that stayed without a warning were lower-case (31) or capital (7) full names, lone first names (14) or surnames (11) and initials (2); the model hardly ever scores lower-case or capital names, so the gate gained the deterministic check G-5 (9.22.8, `name-pair`), and `skills-allowlist.txt` the observed employer false positives (9.14.3). With both: 35 names stay without a warning (lone first names 14, lone surnames 11, initials 2, lower-case 6 and capitals 2, each with a word that is not in the name lists, for example `nigel fairweather`, `wei chen`), 141 of 693 go to review, 1 of the 13 clean CVs is over-reviewed (was 3), and the corpus keeps leaks 0 and 20 of 20 statuses. The remaining cases are the residual risks of 9.20 (a lone third-party first name or surname); review and the SC-2 sweep bound them.
+
 ### New names introduced in this section
 
 - **Decisions:** DEC-ANON-01 .. DEC-ANON-25 (19-25 round 2) and the body of DEC-ANON-ENSEMBLE (9.1).
 - **Round 2 types (`anonymization`):** `PiiDetector`, `DetectionInput`, `DetectedSpan`, `DetectorProvenance`, `DetectorReport`, `DetectorStatus`, `RuleTreeDetector`, `SeedHarvester`, `GazetteerDetector`, `UnavailableDetector`, `PiiDetectorEnsemble` (pp), `PropagatingPiiDetector`, `SpanUnion` (pp), `KnownValues`, `NormalizedDocument`, `HeaderZone`, `RedactionSpan`, `GateOutcome`; `GuardScanner` (renamed from `PiiDetector`); `Inspection.outcome()`, `Inspection.Quarantined.blocks()`; `PiiFinding` component `detectors`; `AnonymizationResult` components `redactions`, `detectorsRun` and constants `DETECTOR_UNAVAILABLE`, `DETECTOR_DISAGREEMENT`, `OCR_ORIGIN`, `ORDER`, `DETECTOR_ORDER`; `Anonymizer(PiiDetector, Leaves, Fingerprinter, double)`, `redactExtraTerms(AnonymizedCv, PiiFingerprints, List<RedactionSpan>, List<String>)`; `PrivacyGate.standard(Leaves, Fingerprinter, List<PiiDetector>, double)`; `Redactor.TokenRange`, `Redactor.align`. (`anonymization.rules`): `NameSeed`, `NameTokenGate`, `CandidateNameDetector.detect(String, List<NameSeed>)`, `confirmedInText`, `nameShape`, `SEED_CONFIDENCE`, `SEED_FEATURE`, `NameProfile.Source.SEED`, `Leaves.id11Digits()`, `Lexicon` components `skills`, `seedNoise` and `isSkill`, `isSeedNoise`, `isAllowlisted`, `PiiPatterns.ID_11_DIGITS`, `KnownValues.TITLE_WORDS`. (`infrastructure.ner`): `OnnxNerDetector`, `NerModels` (`load`, `detector`, `status`, `close`), `NerModelStatus`, `NerModel`.
-- **Round 2 rule and finding ids:** leaves `ssn-us`, `nino-uk`, `phone-uk` (2026-10-14, English only); finding rule ids `ner-residual`, `capitalized-bigram`; span rule ids `seed-email-local-part`, `seed-url-slug`, `seed-file-name`, `seed-metadata`, `header-zone`, `adjacent`, `corroborate`, `per`, `known-value`; detector ids `RULES`, `SEED`, `NER`, `GAZETTEER`, `PROPAGATION` (ensemble-internal `ENSEMBLE`); review details `DETECTOR_UNAVAILABLE`, `DETECTOR_DISAGREEMENT`, `OCR_ORIGIN`, `KNOWN_VALUE_SURVIVED`; error codes `ERR-ANON-PROVENANCE-ID`, `ERR-ANON-PROVENANCE-SCORE`, `ERR-ANON-REDACTION-OFFSETS` (invariants); dictionary files `skills-allowlist.txt`, `seed-noise.txt`; resource `ner/models.lock`; log events `ner.ready`, `ner.unavailable`, `ner.timeout`, `ner.failed`, `ner.lock.unreadable`, `anonymization.blocked`.
+- **Round 2 rule and finding ids:** leaves `ssn-us`, `nino-uk`, `phone-uk` (2026-10-14, English only); finding rule ids `ner-residual`, `capitalized-bigram`, `name-pair`; span rule ids `seed-email-local-part`, `seed-url-slug`, `seed-file-name`, `seed-metadata`, `header-zone`, `adjacent`, `corroborate`, `per`, `known-value`; detector ids `RULES`, `SEED`, `NER`, `GAZETTEER`, `PROPAGATION` (ensemble-internal `ENSEMBLE`); review details `DETECTOR_UNAVAILABLE`, `DETECTOR_DISAGREEMENT`, `OCR_ORIGIN`, `KNOWN_VALUE_SURVIVED`; error codes `ERR-ANON-PROVENANCE-ID`, `ERR-ANON-PROVENANCE-SCORE`, `ERR-ANON-REDACTION-OFFSETS` (invariants); dictionary files `skills-allowlist.txt`, `seed-noise.txt`; resource `ner/models.lock`; log events `ner.ready`, `ner.unavailable`, `ner.timeout`, `ner.failed`, `ner.lock.unreadable`, `anonymization.blocked`.
 - **Acceptance criteria:** AC-ANON-01 .. AC-ANON-15 (12-15 round 2).
 - **Public types (`anonymization.rules`):** `Lexicon`, `TextNormalizer`, `TextFold`, `NeutralWording`, `CandidateNameDetector`, `NameProfile` (+ nested enum `Source { LABEL, HEADER, EMAIL_LOCAL_PART, NONE }`), `NameVariants`, `RuleBudgetExceededException`.
 - **Public type (`anonymization`):** `ReviewTerms` (`MAX_TERMS`, `MIN_CHARS`, `MAX_CHARS`, `ERROR`, `invalidIndexes(List<String>)`, `normalize(String)`), 9.17.2.
