@@ -68,6 +68,17 @@ public final class PostingController {
     return RankingViewDto.from(service.ranking(ApiIds.posting(postingId)));
   }
 
+  @GetMapping(path = "/{postingId}/export", produces = "text/markdown")
+  @Operation(
+      operationId = "exportRankingMarkdown",
+      summary = "Ranking and justifications as Markdown")
+  @ApiErrors({404})
+  public ResponseEntity<String> exportRankingMarkdown(@PathVariable String postingId) {
+    PostingId id = ApiIds.posting(postingId);
+    return markdown(
+        service.exportRankingMarkdown(id), "ecsp-ranking-posting-" + id.value() + ".md");
+  }
+
   @PutMapping(path = "/{postingId}", consumes = MediaType.APPLICATION_JSON_VALUE)
   @Operation(
       operationId = "updatePosting",
@@ -86,17 +97,6 @@ public final class PostingController {
   public PostingViewDto setStrategy(
       @PathVariable String postingId, @Valid @RequestBody StrategyConfigDto body) {
     return PostingViewDto.from(service.setStrategy(ApiIds.posting(postingId), body.toDomain()));
-  }
-
-  @GetMapping(path = "/{postingId}/export", produces = "text/markdown")
-  @Operation(
-      operationId = "exportRankingMarkdown",
-      summary = "Ranking and justifications as Markdown")
-  @ApiErrors({404})
-  public ResponseEntity<String> exportRankingMarkdown(@PathVariable String postingId) {
-    PostingId id = ApiIds.posting(postingId);
-    return markdown(
-        service.exportRankingMarkdown(id), "ecsp-ranking-posting-" + id.value() + ".md");
   }
 
   /** Markdown download (15.8): attachment with an ECSP-generated file name; shared with ExplanationController (BE3-UC04). */

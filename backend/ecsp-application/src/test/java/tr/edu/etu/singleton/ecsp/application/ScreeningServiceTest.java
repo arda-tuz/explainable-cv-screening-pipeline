@@ -61,7 +61,7 @@ class ScreeningServiceTest {
           new Row("F19", "SystemInfoView", "systemInfo", List.of()));
 
   /** All of F1..F19 are merged (responsibilities 6.1): every row of the table is checked. */
-  static Stream<Row> deliveredFacadeMethods() {
+  static Stream<Row> facadeMethods() {
     return FACADE_METHODS.stream();
   }
 
@@ -95,7 +95,7 @@ class ScreeningServiceTest {
   }
 
   @ParameterizedTest
-  @MethodSource("deliveredFacadeMethods")
+  @MethodSource("facadeMethods")
   void deliveredFacadeMethodHasItsSignature(Row row) {
     assertThat(publicMethods().stream().filter(row::matches)).as(row.f()).hasSize(1);
   }
