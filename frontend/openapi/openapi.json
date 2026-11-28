@@ -289,11 +289,12 @@
         "properties": {
           "description": {
             "maxLength": 5000,
+            "minLength": 0,
             "type": "string"
           },
           "minYearsExperience": {
             "format": "double",
-            "maximum": 50,
+            "maximum": 50.0,
             "multipleOf": 0.5,
             "type": "number"
           },
@@ -302,6 +303,7 @@
               "$ref": "#/components/schemas/RequirementDraft"
             },
             "maxItems": 30,
+            "minItems": 0,
             "type": "array"
           },
           "title": {
@@ -1126,6 +1128,13 @@
         ],
         "type": "object"
       },
+      "Kind": {
+        "enum": [
+          "CONFIRM",
+          "REJECT"
+        ],
+        "type": "string"
+      },
       "LlmCallMetadata": {
         "properties": {
           "attempts": {
@@ -1947,9 +1956,11 @@
           "acknowledgedFindingKeys": {
             "items": {
               "maxLength": 200,
+              "minLength": 0,
               "type": "string"
             },
             "maxItems": 1000,
+            "minItems": 0,
             "type": [
               "array",
               "null"
@@ -1960,17 +1971,14 @@
               "type": "string"
             },
             "maxItems": 1000,
+            "minItems": 0,
             "type": [
               "array",
               "null"
             ]
           },
           "kind": {
-            "enum": [
-              "CONFIRM",
-              "REJECT"
-            ],
-            "type": "string"
+            "$ref": "#/components/schemas/Kind"
           }
         },
         "required": [
@@ -1990,6 +1998,7 @@
         "properties": {
           "description": {
             "maxLength": 500,
+            "minLength": 0,
             "type": "string"
           },
           "key": {
@@ -2024,6 +2033,7 @@
               "$ref": "#/components/schemas/RubricCriterion"
             },
             "maxItems": 10,
+            "minItems": 0,
             "type": "array"
           },
           "type": {
@@ -2188,18 +2198,18 @@
         "properties": {
           "applicationIds": {
             "items": {
+              "exclusiveMinimum": 0,
               "format": "int64",
-              "minimum": 1,
               "type": "integer"
             },
             "maxItems": 500,
+            "minItems": 0,
             "type": [
               "array",
               "null"
             ]
           }
         },
-        "required": [],
         "type": "object"
       },
       "SectionType": {
@@ -2756,11 +2766,12 @@
         "properties": {
           "description": {
             "maxLength": 5000,
+            "minLength": 0,
             "type": "string"
           },
           "minYearsExperience": {
             "format": "double",
-            "maximum": 50,
+            "maximum": 50.0,
             "multipleOf": 0.5,
             "type": "number"
           },
@@ -2769,6 +2780,7 @@
               "$ref": "#/components/schemas/RequirementDraft"
             },
             "maxItems": 30,
+            "minItems": 0,
             "type": "array"
           },
           "title": {
@@ -2931,7 +2943,7 @@
   },
   "info": {
     "description": "Contract between the ECSP SPA and backend (section 15).",
-    "title": "ECSP REST API",
+    "title": "ECSP - Explainable CV Screening Pipeline REST API",
     "version": "1"
   },
   "openapi": "3.1.0",
@@ -3745,7 +3757,6 @@
             }
           },
           {
-            "explode": true,
             "in": "query",
             "name": "status",
             "required": false,
@@ -3754,8 +3765,7 @@
                 "$ref": "#/components/schemas/ApplicationStatus"
               },
               "type": "array"
-            },
-            "style": "form"
+            }
           }
         ],
         "responses": {
@@ -4179,8 +4189,7 @@
                 "$ref": "#/components/schemas/ScreeningRequest"
               }
             }
-          },
-          "required": false
+          }
         },
         "responses": {
           "202": {
@@ -4482,26 +4491,6 @@
   "security": [
     {
       "bearerAuth": []
-    }
-  ],
-  "tags": [
-    {
-      "name": "Postings"
-    },
-    {
-      "name": "Applications"
-    },
-    {
-      "name": "Jobs"
-    },
-    {
-      "name": "Strategies"
-    },
-    {
-      "name": "Explanation"
-    },
-    {
-      "name": "System"
     }
   ]
 }

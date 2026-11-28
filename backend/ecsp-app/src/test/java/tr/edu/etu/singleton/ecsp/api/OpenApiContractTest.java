@@ -14,7 +14,6 @@ import java.util.List;
 import java.util.Map;
 import java.util.TreeMap;
 import java.util.TreeSet;
-import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.Test;
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.json.JsonMapper;
@@ -122,10 +121,6 @@ class OpenApiContractTest extends E2ETestBase {
   // ---- 16.4.1 / AC-15-01 ---------------------------------------------------------------------
 
   @Test
-  @Disabled(
-      "#73: GET /api/postings/{id}/export (exportRankingMarkdown) is not implemented (BE4-F17) and"
-          + " the served /v3/api-docs differs structurally from frontend/openapi/openapi.json"
-          + " (inlined enums, allOf subtypes, fewer required members; AR1-APILEAF/MU1-CONTRACT)")
   void contractMatchesTheCommittedFile() throws IOException {
     APIResponse response =
         page.request()
