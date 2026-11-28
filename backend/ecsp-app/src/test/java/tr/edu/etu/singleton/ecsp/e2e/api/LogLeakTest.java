@@ -11,8 +11,8 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.regex.Pattern;
-import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.Timeout;
 import org.junit.jupiter.api.io.TempDir;
 import org.springframework.beans.factory.annotation.Autowired;
 import tools.jackson.databind.JsonNode;
@@ -35,7 +35,6 @@ import tr.edu.etu.singleton.ecsp.e2e.support.Samples;
  * import, review and screening flow over the 20 sample CVs and ADV01 runs again in this class at DEBUG, then every
  * event captured by {@link LogCapture} (message, arguments, MDC, throwable) is swept.
  */
-@Disabled("#61: pending S4 integration")
 class LogLeakTest extends E2ETestBase {
 
   private static final String ADV01 = "ADV01";
@@ -67,6 +66,7 @@ class LogLeakTest extends E2ETestBase {
   // ---- E2E-68 -------------------------------------------------------------------------------
 
   @Test
+  @Timeout(600) // the E2E-03 flow, like SC02_NoPiiReachesLlmTest (EB-4, change request #185)
   void noPiiInRawLogEvents() {
     CanaryRegistry registry = CanaryRegistry.load();
     positiveControl(registry);
