@@ -21,7 +21,6 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
 import java.util.stream.Stream;
-import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.Arguments;
@@ -103,11 +102,6 @@ class AccessibilityAndVisualTest extends E2ETestBase {
   // ---- E2E-71 -------------------------------------------------------------------------------
 
   /** QA-AC-09, FE-AC-14: zero axe violations in all 4 runs of every state, and the checks AX-1..AX-3. */
-  @Disabled(
-      "#73: 45 of 80 runs fail on front-end defects: color-contrast (dark scheme, buttons and"
-          + " JSON viewer), AX-2 focus indicator on text inputs, aria-allowed-attr on the job"
-          + " progress panel, link-in-text-block on the Timeline, scrollable-region-focusable at"
-          + " 390 px; owner MU1-FE / MU1-FEPAGES / MU3-FEPAGES (front-end)")
   @ParameterizedTest(name = "{0} / {1} / {2} px")
   @MethodSource("matrix")
   void axeMatrixHasNoViolations(String state, ColorScheme scheme, int width) {
@@ -216,6 +210,8 @@ class AccessibilityAndVisualTest extends E2ETestBase {
       case "upload-duplicate" -> {
         UiPages.UploadPage upload = openUpload(newPostingId());
         importThreeFiles(upload);
+        // the drop zone ignores files until the first import has settled (disabled={importing})
+        ui(upload.browseButton()).isEnabled();
         upload.input().setInputFiles(Samples.cv("CV01"));
         page.waitForResponse(
             r -> r.url().endsWith("/applications") && "POST".equals(r.request().method()),

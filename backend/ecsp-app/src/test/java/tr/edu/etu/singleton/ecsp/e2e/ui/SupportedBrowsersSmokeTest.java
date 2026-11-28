@@ -15,7 +15,6 @@ import com.microsoft.playwright.options.ColorScheme;
 import java.util.List;
 import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.regex.Pattern;
-import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
 import tr.edu.etu.singleton.ecsp.e2e.E2ETestBase;
@@ -39,10 +38,6 @@ class SupportedBrowsersSmokeTest extends E2ETestBase {
    * tab selected once; every step's locator is visible and the engine reports no console error or page error. The
    * method launches its own browser and does not use the base {@code page} (EB-3).
    */
-  @Disabled(
-      "#73: Firefox logs a CSP script-src eval violation from assets/ecsp.zod-*.js (Zod JIT"
-          + " probe vs 'self' without 'unsafe-eval'); front-end build/CSP defect, owner"
-          + " MU1-FE (front-end build) or the CSP owner; chromium and webkit pass")
   @ParameterizedTest(name = "{0}")
   @ValueSource(strings = {"chromium", "firefox", "webkit"})
   void smokeNavigationPerEngine(String engine) {
