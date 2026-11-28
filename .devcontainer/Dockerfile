@@ -42,6 +42,31 @@ RUN set -eux; \
 # Playwright: only the OS libraries are baked in (for all three engines: Chromium for the E2E suite, Firefox and WebKit
 # for SupportedBrowsersSmokeTest, E2E-94); the browsers themselves are downloaded on first use into a named volume.
 RUN npx -y playwright@${PLAYWRIGHT_VERSION} install-deps chromium firefox webkit
+# Playwright 1.63 has no WebKit build for Ubuntu 26.04 and runs its Ubuntu 24.04 build, which also needs ICU 74 and
+# libxml2.so.2; 26.04 ships ICU 78 and libxml2.so.16. The two Ubuntu 24.04 packages are unpacked into their own library
+# directory (other sonames, so nothing of 26.04 is replaced) and checked against their SHA-256.
+RUN set -eux; \
+    arch="$(dpkg --print-architecture)"; \
+    case "$arch" in \
+      amd64) triplet=x86_64-linux-gnu; \
+             icu=c9a70989678660eed9a1e904c74fa043da8bec8e2036856fc16e31ced79b04f8; \
+             xml=c5a065f85c1e6f605741e365e40cad71c3ceb0e85e2791400bd35b8896e12ad1;; \
+      arm64) triplet=aarch64-linux-gnu; \
+             icu=48f93acf50dcf237a8d58ce366730a28438ce52d3f06d7a2a88b51261dd791f7; \
+             xml=a80d5bb7f41abae8cf3bd822672f732bd91eef8f2fabdadec3beab02acd1ca01;; \
+      *) exit 1;; \
+    esac; \
+    tmp="$(mktemp -d)"; cd "$tmp"; \
+    base=https://launchpad.net/ubuntu/+archive/primary/+files; \
+    curl -fsSL -o icu.deb "$base/libicu74_74.2-1ubuntu3.1_${arch}.deb"; \
+    curl -fsSL -o xml.deb "$base/libxml2_2.9.14%2Bdfsg-1.3ubuntu3.10_${arch}.deb"; \
+    printf '%s  icu.deb\n%s  xml.deb\n' "$icu" "$xml" | sha256sum -c -; \
+    dpkg-deb -x icu.deb root; dpkg-deb -x xml.deb root; \
+    mkdir -p /usr/local/lib/webkit-noble; \
+    cp -a root/usr/lib/"$triplet"/libicu*.so.74* root/usr/lib/"$triplet"/libxml2.so.2* /usr/local/lib/webkit-noble/; \
+    echo /usr/local/lib/webkit-noble > /etc/ld.so.conf.d/webkit-noble.conf; \
+    ldconfig; \
+    cd /; rm -rf "$tmp"
 
 RUN if [ "$INSTALL_CODEX" = "true" ]; then npm install -g @openai/codex; fi
 
