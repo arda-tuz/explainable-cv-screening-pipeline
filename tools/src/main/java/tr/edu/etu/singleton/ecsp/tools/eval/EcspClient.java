@@ -112,6 +112,33 @@ final class EcspClient {
     return send(request);
   }
 
+  /**
+   * One file in one part whose {@code filename} is {@code fileName}: the FILENAME canary upload of the SC-2 sweep
+   * (18.10.6, 18.11.2 channel 10); every other upload keeps the neutral part names of {@link #upload}.
+   */
+  JsonNode uploadNamed(long postingId, Path file, String fileName)
+      throws IOException, InterruptedException {
+    String boundary = "ecsp-" + UUID.randomUUID();
+    ByteArrayOutputStream body = new ByteArrayOutputStream();
+    String head =
+        "--"
+            + boundary
+            + "\r\nContent-Disposition: form-data; name=\"files\"; filename=\""
+            + fileName
+            + "\"\r\nContent-Type: "
+            + contentTypeOf(extensionOf(file))
+            + "\r\n\r\n";
+    body.write(head.getBytes(StandardCharsets.UTF_8));
+    body.write(Files.readAllBytes(file));
+    body.write(("\r\n--" + boundary + "--\r\n").getBytes(StandardCharsets.US_ASCII));
+    HttpRequest request =
+        request("/api/postings/" + postingId + "/applications")
+            .header("Content-Type", "multipart/form-data; boundary=" + boundary)
+            .POST(HttpRequest.BodyPublishers.ofByteArray(body.toByteArray()))
+            .build();
+    return send(request);
+  }
+
   private HttpRequest.Builder request(String path) {
     return HttpRequest.newBuilder(baseUri.resolve(path))
         .timeout(REQUEST_TIMEOUT)

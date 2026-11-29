@@ -21,6 +21,7 @@ public final class EvalRunner {
 
   static {
     SUBCOMMANDS.put("user-study", new UserStudy());
+    SUBCOMMANDS.put("leaks", new Leaks());
   }
 
   private EvalRunner() {}

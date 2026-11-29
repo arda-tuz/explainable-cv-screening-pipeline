@@ -56,6 +56,22 @@ final class BackendLauncher implements AutoCloseable {
   static BackendLauncher start(
       EvalContext context, Path jar, int port, String token, List<String> arguments, Duration startTimeout)
       throws IOException, InterruptedException {
+    return start(context, jar, port, token, arguments, startTimeout, null);
+  }
+
+  /**
+   * As above, with the child's console output (the JSON log events) appended to {@code logFile} instead of discarded;
+   * {@code leaks} scans that file as the log channel of 18.11.2 and deletes it afterwards.
+   */
+  static BackendLauncher start(
+      EvalContext context,
+      Path jar,
+      int port,
+      String token,
+      List<String> arguments,
+      Duration startTimeout,
+      Path logFile)
+      throws IOException, InterruptedException {
     Objects.requireNonNull(token);
     if (!Files.isRegularFile(jar)) {
       throw new IllegalArgumentException(
@@ -70,7 +86,10 @@ final class BackendLauncher implements AutoCloseable {
         new ProcessBuilder(command)
             .directory(context.repoRoot().toFile())
             .redirectErrorStream(true)
-            .redirectOutput(ProcessBuilder.Redirect.DISCARD);
+            .redirectOutput(
+                logFile == null
+                    ? ProcessBuilder.Redirect.DISCARD
+                    : ProcessBuilder.Redirect.appendTo(logFile.toFile()));
     builder.environment().put("ECSP_ACCESS_TOKEN", token);
     BackendLauncher launcher =
         new BackendLauncher(builder.start(), URI.create("http://localhost:" + port));
