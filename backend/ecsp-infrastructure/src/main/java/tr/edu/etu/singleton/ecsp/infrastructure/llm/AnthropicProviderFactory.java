@@ -20,11 +20,6 @@ public final class AnthropicProviderFactory implements LlmProviderFactory {
   /** The only model ECSP calls. */
   public static final String MODEL = "claude-haiku-5-5";
 
-  /** Configured per-stage output budget (thinking headroom included, 10.10); doubled once by the oracle to at most 32,000. */
-  static final int MIN_STAGE_MAX_TOKENS = 4_096;
-
-  static final int MAX_STAGE_MAX_TOKENS = 16_000;
-
   private final ClaudeSettings
       claude; // base URL, key file, API version, timeout, transport (10.6.1)
   private final Map<Stage, ModelSelection>
@@ -51,6 +46,8 @@ public final class AnthropicProviderFactory implements LlmProviderFactory {
     if (!this.stageModels.keySet().equals(LlmRequest.LLM_STAGES)
         || !this.promptVersions.keySet().equals(LlmRequest.LLM_STAGES))
       throw new IllegalStateException("ecsp.llm.stages must configure exactly the four LLM stages");
+    // effort and max_tokens (1..128000, the model's range) are checked by the ModelSelection
+    // constructor
     this.stageModels.forEach(
         (stage, sel) -> {
           if (!MODEL.equals(sel.model()))
@@ -59,16 +56,7 @@ public final class AnthropicProviderFactory implements LlmProviderFactory {
                     + MODEL
                     + " (the only model ECSP uses); configured: "
                     + sel.model());
-          if (sel.maxTokens() < MIN_STAGE_MAX_TOKENS || sel.maxTokens() > MAX_STAGE_MAX_TOKENS)
-            throw new IllegalStateException(
-                "ecsp.llm.stages."
-                    + stageKey(stage)
-                    + ".max-tokens must be "
-                    + MIN_STAGE_MAX_TOKENS
-                    + ".."
-                    + MAX_STAGE_MAX_TOKENS
-                    + " (answer size plus thinking headroom)");
-        }); // effort: checked by the ModelSelection constructor
+        });
     if (prices.isFree() || !prices.byModel().containsKey(MODEL))
       throw new IllegalStateException("ecsp.llm.pricing has no entry for model " + MODEL);
   }
@@ -96,15 +84,4 @@ public final class AnthropicProviderFactory implements LlmProviderFactory {
   public PriceTable createPriceTable() {
     return prices;
   } // immutable record: sharing is safe
-
-  /** Configuration key segment of a stage (= the prompt id, 11.5.2). */
-  static String stageKey(Stage stage) {
-    return switch (stage) {
-      case SKILL_EXTRACTION -> "skill-extraction";
-      case MATCHING -> "requirement-matching";
-      case SCORING -> "rubric-scoring";
-      case JUSTIFICATION -> "justification";
-      default -> throw new IllegalArgumentException("not an LLM stage: " + stage);
-    };
-  }
 }

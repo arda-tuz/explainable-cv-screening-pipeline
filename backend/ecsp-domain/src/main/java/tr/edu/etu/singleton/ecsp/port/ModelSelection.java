@@ -10,9 +10,10 @@ import tr.edu.etu.singleton.ecsp.kernel.Invariants;
  */
 public record ModelSelection(String provider, String model, String effort, int maxTokens) {
 
-  public static final Set<String> EFFORTS = Set.of("low", "medium", "high", "xhigh", "max");
+  /** The efforts ECSP may send (DEC-LLM-EFFORT): high is the default, max only for an evaluation run. */
+  public static final Set<String> EFFORTS = Set.of("high", "max");
 
-  /** Largest output of the model (128K); the configuration admits far less (4,096..16,000 per stage, doubled once to 32,000). */
+  /** Largest output of claude-haiku-5-5 (the API rejects more); the default max_tokens of every stage (10.10). */
   public static final int MAX_TOKENS_LIMIT = 128_000;
 
   private static final Pattern PROVIDER =
@@ -24,17 +25,14 @@ public record ModelSelection(String provider, String model, String effort, int m
     Invariants.matches(provider, PROVIDER, "ModelSelection.provider");
     Invariants.matches(model, MODEL, "ModelSelection.model");
     Invariants.notNull(effort, "ModelSelection.effort"); // always sent (DEC-LLM-EFFORT)
-    Invariants.check(
-        EFFORTS.contains(effort),
-        "ModelSelection.effort",
-        "must be low, medium, high, xhigh or max");
+    Invariants.check(EFFORTS.contains(effort), "ModelSelection.effort", "must be high or max");
     Invariants.check(
         maxTokens >= 1 && maxTokens <= MAX_TOKENS_LIMIT,
         "ModelSelection.maxTokens",
         "must be 1..128000");
   }
 
-  /** Truncation retry (DEC-PAT-38): the oracle passes 2 x maxTokens (at most 32,000); values above the limit are clamped. */
+  /** Truncation retry (DEC-PAT-38): the oracle passes 2 x maxTokens; values above the limit are clamped. */
   public ModelSelection withMaxTokens(int newMaxTokens) {
     return new ModelSelection(provider, model, effort, Math.min(newMaxTokens, MAX_TOKENS_LIMIT));
   }

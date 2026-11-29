@@ -15,6 +15,7 @@ import tr.edu.etu.singleton.ecsp.port.LlmRequest;
 import tr.edu.etu.singleton.ecsp.port.LlmResponse;
 import tr.edu.etu.singleton.ecsp.port.LlmSchemaViolationException;
 import tr.edu.etu.singleton.ecsp.port.LlmTruncatedException;
+import tr.edu.etu.singleton.ecsp.port.ModelSelection;
 import tr.edu.etu.singleton.ecsp.port.StructuredOutputParser;
 import tr.edu.etu.singleton.ecsp.spec.Violation;
 
@@ -36,8 +37,8 @@ public final class VerifiedOracle {
   /** One retry with doubled max_tokens, per asked question (DEC-STG-07, DEC-PAT-38). */
   static final int MAX_TRUNCATION_RETRIES = 1;
 
-  /** Upper bound of a doubled max_tokens value (configured stage values {@code <=} 16000, 10.10; the model's maximum output is 128K). */
-  static final int MAX_TOKENS_CEILING = 32_000;
+  /** Upper bound of a doubled max_tokens value: the model's maximum output (10.10). */
+  static final int MAX_TOKENS_CEILING = ModelSelection.MAX_TOKENS_LIMIT;
 
   private final LlmClient oracle; // the full decorator chain (H-3), PII guard outermost
   private final StructuredOutputParser parser; // Jackson behind a port (PAT-07)
@@ -62,11 +63,12 @@ public final class VerifiedOracle {
           verdict = attempt(current, type, verifier, calls);
         } catch (LlmTruncatedException t) { // rule 8: visible, bounded, per question
           calls.addAll(t.attempts());
-          if (truncations == MAX_TRUNCATION_RETRIES)
+          int doubled = Math.min(MAX_TOKENS_CEILING, current.model().maxTokens() * 2);
+          // at the ceiling a retry would repeat the same paid request
+          if (truncations == MAX_TRUNCATION_RETRIES || doubled == current.model().maxTokens())
             throw new LlmInvalidOutputException("ERR-LLM-TRUNCATED", "TRUNCATED", calls);
           truncationRetries++;
-          current =
-              current.withMaxTokens(Math.min(MAX_TOKENS_CEILING, current.model().maxTokens() * 2));
+          current = current.withMaxTokens(doubled);
         } catch (LlmException e) { // refusal, unavailable, budget, breaker, PII block
           throw e.withPriorAttempts(calls); // rule 6: no paid attempt is lost
         }

@@ -248,17 +248,17 @@ class ClaudeRequestShapeTest extends E2ETestBase {
   @Test
   void perStageEffortOverrideIsSent() {
     Map<String, ClaudeContract.StageExpectation> expectations = expectations();
-    Map<String, ClaudeContract.StageExpectation> medium = new LinkedHashMap<>(expectations);
-    medium.put(
+    Map<String, ClaudeContract.StageExpectation> max = new LinkedHashMap<>(expectations);
+    max.put(
         JUSTIFICATION,
-        new ClaudeContract.StageExpectation(stage(JUSTIFICATION).maxTokens(), "medium"));
-    ClaudeContract.expectStageSettings(medium);
+        new ClaudeContract.StageExpectation(stage(JUSTIFICATION).maxTokens(), "max"));
+    ClaudeContract.expectStageSettings(max);
     try (Playwright pw = Playwright.create();
         StandaloneApp app =
             StandaloneApp.start(
                 "ecsp-effort",
                 claude.baseUrl(),
-                Map.of("ecsp.llm.stages.justification.effort", "medium"))) {
+                Map.of("ecsp.llm.stages.justification.effort", "max"))) {
       EcspApi a = app.api(pw);
       try {
         long postingId = a.createPosting(Postings.load("P01").withUniqueTitle(TestNames.unique()));
@@ -279,7 +279,7 @@ class ClaudeRequestShapeTest extends E2ETestBase {
     for (Journal.CapturedCall c : calls)
       assertThat(c.body().path("output_config").path("effort").asString())
           .as(c.promptId())
-          .isEqualTo(c.promptId().equals(JUSTIFICATION) ? "medium" : "high");
+          .isEqualTo(c.promptId().equals(JUSTIFICATION) ? "max" : "high");
   }
 
   // ---- helpers ------------------------------------------------------------------------------

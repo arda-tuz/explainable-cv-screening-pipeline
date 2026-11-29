@@ -100,7 +100,7 @@ public record EcspProperties(
           Provider provider,
       @NotBlank String model, // must be claude-haiku-5-5 (G10)
       @NotBlank String apiKeyFile, // a path, not a secret (DEC-SECRETS-APIKEY)
-      @NotBlank @Pattern(regexp = "low|medium|high|xhigh|max") String effort,
+      @NotBlank @Pattern(regexp = "high|max") String effort, // DEC-LLM-EFFORT
       @Valid @NotNull Anthropic anthropic,
       @NotNull @DurationMin(seconds = 1) @DurationMax(minutes = 10) Duration timeout,
       @NotNull @DurationMin(seconds = 1) @DurationMax(seconds = 60) Duration connectTimeout,
@@ -175,8 +175,8 @@ public record EcspProperties(
   }
 
   public record StageModel(
-      @Pattern(regexp = "|low|medium|high|xhigh|max") String effort, // "" = inherit ecsp.llm.effort
-      @Min(4_096) @Max(16_000) int maxTokens, // answer size + thinking headroom (10.10)
+      @Pattern(regexp = "|high|max") String effort, // "" = inherit ecsp.llm.effort
+      @Min(1) @Max(128_000) int maxTokens, // the API range of claude-haiku-5-5 (10.10)
       @Min(1) int promptVersion) {
     public String effortOr(String globalEffort) {
       return effort == null || effort.isBlank() ? globalEffort : effort;
