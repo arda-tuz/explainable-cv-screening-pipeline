@@ -161,7 +161,7 @@ ecsp:
     # provider: set by the profile files (dev: fake, demo/test/live-smoke: anthropic)
     model: claude-haiku-5-5            # the only accepted value (G10, DEC-LLM-MODEL)
     api-key-file: .apikey              # path only; the key itself is never written into YAML (DEC-SECRETS-APIKEY)
-    effort: high                       # sent explicitly as output_config.effort (DEC-LLM-EFFORT)
+    effort: high                       # high or max, sent as output_config.effort; max only for an evaluation run (DEC-LLM-EFFORT)
     anthropic:
       base-url: https://api.anthropic.com
       api-version: "2023-06-01"
@@ -169,7 +169,7 @@ ecsp:
       batch:
         poll-interval: 30s
         max-wait: 24h                  # the provider's own expiry of a batch
-    timeout: 300s                      # per attempt; effort high with adaptive thinking (DEC-GW-09)
+    timeout: 600s                      # per attempt; room for a full 128,000-token answer at effort max (DEC-GW-09)
     connect-timeout: 10s
     retry:
       max-attempts: 3
@@ -190,22 +190,22 @@ ecsp:
       open-duration: 60s
     fake:
       simulated-latency: 0ms
-    stages:                            # effort "" = inherit ecsp.llm.effort; max-tokens = answer size + thinking headroom
+    stages:                            # effort "" = inherit ecsp.llm.effort; max-tokens = the model maximum, no own cap (10.10)
       skill-extraction:
         effort: ""
-        max-tokens: 16000
+        max-tokens: 128000
         prompt-version: 1
       requirement-matching:
         effort: ""
-        max-tokens: 12000
+        max-tokens: 128000
         prompt-version: 1
       rubric-scoring:
         effort: ""
-        max-tokens: 8000
+        max-tokens: 128000
         prompt-version: 1
       justification:
         effort: ""
-        max-tokens: 8000
+        max-tokens: 128000
         prompt-version: 1
     pricing:                           # USD per million tokens, prompts <= 100k tokens (Anthropic list prices, Oct 2026)
       claude-haiku-5-5:                # above 100k input tokens: 0.50 / 2.50 (event llm.price.long-prompt, 10.13)

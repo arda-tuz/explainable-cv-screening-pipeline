@@ -139,22 +139,46 @@ class ConfigurationFailFastTest {
                 + " got claude-haiku-4-5",
             "ecsp.llm.pricing has no entry for model claude-haiku-4-5"),
         row(
-            "effort outside low..max",
+            "effort other than high or max",
             "test",
             Map.of("ecsp.llm.effort", "extreme"),
             "ecsp.llm.effort"),
         row(
-            "stage max-tokens below 4096",
+            "effort xhigh (DEC-LLM-EFFORT)",
             "test",
-            Map.of("ecsp.llm.stages.justification.max-tokens", "1000"),
-            "llm.stages.justification.maxTokens",
-            "must be greater than or equal to 4096"),
+            Map.of("ecsp.llm.effort", "xhigh"),
+            "ecsp.llm.effort",
+            "\"high|max\""),
         row(
-            "stage max-tokens above 16000",
+            "effort medium (DEC-LLM-EFFORT)",
             "test",
-            Map.of("ecsp.llm.stages.justification.max-tokens", "20000"),
+            Map.of("ecsp.llm.effort", "medium"),
+            "ecsp.llm.effort",
+            "\"high|max\""),
+        row(
+            "effort low (DEC-LLM-EFFORT)",
+            "test",
+            Map.of("ecsp.llm.effort", "low"),
+            "ecsp.llm.effort",
+            "\"high|max\""),
+        row(
+            "stage effort xhigh (DEC-LLM-EFFORT)",
+            "test",
+            Map.of("ecsp.llm.stages.skill-extraction.effort", "xhigh"),
+            "llm.stages.skillExtraction.effort",
+            "\"|high|max\""),
+        row(
+            "stage max-tokens below 1",
+            "test",
+            Map.of("ecsp.llm.stages.justification.max-tokens", "0"),
             "llm.stages.justification.maxTokens",
-            "must be less than or equal to 16000"),
+            "must be greater than or equal to 1"),
+        row(
+            "stage max-tokens above the model maximum 128000",
+            "test",
+            Map.of("ecsp.llm.stages.justification.max-tokens", "128001"),
+            "llm.stages.justification.maxTokens",
+            "must be less than or equal to 128000"),
         row(
             "unknown transport",
             "test",
@@ -263,6 +287,42 @@ class ConfigurationFailFastTest {
     Files.writeString(
         oneOf.resolve("schemas/justification.v1.schema.json"), brokenText, StandardCharsets.UTF_8);
     assertThat(startupFailureIn(oneOf, List.of("test"), Map.of())).contains("oneOf");
+  }
+
+  // ---- DEC-LLM-EFFORT -----------------------------------------------------------------------
+
+  /** max (evaluation runs) starts next to a stage kept at high; the startup summary names the effort of every stage. */
+  @Test
+  void effortMaxStartsAndEveryStageEffortIsReported() {
+    List<String> lines = new ArrayList<>();
+    ListAppender<ILoggingEvent> appender = new ListAppender<>();
+    try (ConfigurableApplicationContext context =
+        builder(List.of("test"))
+            .listeners(
+                (ApplicationPreparedEvent e) -> {
+                  Logger root = (Logger) LoggerFactory.getLogger(org.slf4j.Logger.ROOT_LOGGER_NAME);
+                  appender.setContext(root.getLoggerContext());
+                  appender.start();
+                  root.addAppender(appender);
+                })
+            .run(
+                arguments(
+                    Map.of(
+                        "ecsp.llm.effort", "max",
+                        "ecsp.llm.stages.justification.effort", "high")))) {
+      assertThat(context.isActive()).isTrue();
+    } finally {
+      appender.list.forEach(e -> lines.add(e.getFormattedMessage()));
+      appender.stop();
+    }
+    assertThat(lines)
+        .anyMatch(
+            l ->
+                l.contains("event=config.summary")
+                    && l.contains("skill-extraction:max")
+                    && l.contains("requirement-matching:max")
+                    && l.contains("rubric-scoring:max")
+                    && l.contains("justification:high"));
   }
 
   // ---- G1, DEC-SECRETS-APIKEY ---------------------------------------------------------------

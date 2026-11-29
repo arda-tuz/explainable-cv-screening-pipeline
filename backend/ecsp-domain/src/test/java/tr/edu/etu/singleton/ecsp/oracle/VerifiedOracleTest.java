@@ -9,6 +9,7 @@ import org.junit.jupiter.api.Test;
 import tr.edu.etu.singleton.ecsp.kernel.ApplicationId;
 import tr.edu.etu.singleton.ecsp.port.LlmInvalidOutputException;
 import tr.edu.etu.singleton.ecsp.port.LlmRequest;
+import tr.edu.etu.singleton.ecsp.port.ModelSelection;
 import tr.edu.etu.singleton.ecsp.port.PiiLeakBlockedException;
 import tr.edu.etu.singleton.ecsp.spec.Violation;
 import tr.edu.etu.singleton.ecsp.testkit.ScriptedLlmClient;
@@ -111,6 +112,24 @@ class VerifiedOracleTest {
               assertThat(e.ruleCodes()).isEqualTo("TRUNCATED");
               assertThat(e.attempts()).hasSize(2);
             });
+  }
+
+  @Test
+  void aTruncationAtTheModelMaximumIsNotRepeated() {
+    ScriptedLlmClient gateway = new ScriptedLlmClient().truncates().answers(GOOD);
+    LlmRequest atMaximum = ScriptedLlmClient.question(APP, ModelSelection.MAX_TOKENS_LIMIT);
+
+    assertThatThrownBy(
+            () ->
+                new VerifiedOracle(gateway, ScriptedLlmClient.PARSER)
+                    .ask(atMaximum, String.class, VERIFIER))
+        .isInstanceOfSatisfying(
+            LlmInvalidOutputException.class,
+            e -> {
+              assertThat(e.errorCode()).isEqualTo("ERR-LLM-TRUNCATED");
+              assertThat(e.attempts()).hasSize(1);
+            });
+    assertThat(gateway.suffixes()).containsExactly("");
   }
 
   // ---------------------------------------------------------------- (e) S6, DEC-PAT-38

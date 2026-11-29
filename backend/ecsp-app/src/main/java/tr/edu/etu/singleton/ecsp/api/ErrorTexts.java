@@ -202,7 +202,7 @@ public final class ErrorTexts {
                   + "content, then use Retry."),
           Map.entry(
               "ERR-LLM-TRUNCATED",
-              "The AI answer was cut off even with a doubled length limit. Use Retry; if it "
+              "The AI answer was cut off at its length limit. Use Retry; if it "
                   + "repeats, report the application id."),
           Map.entry(
               "ERR-PII-BLOCKED",

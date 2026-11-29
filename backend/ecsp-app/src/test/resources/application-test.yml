@@ -32,6 +32,15 @@ ecsp:
       enabled: true                                 # AT-06 needs the response cache
     request-log:
       enabled: true
+    stages:                                         # below the model maximum, so the doubled truncation retry
+      skill-extraction:                             # (DEC-PAT-38) stays observable against WireMock
+        max-tokens: 16000
+      requirement-matching:
+        max-tokens: 12000
+      rubric-scoring:
+        max-tokens: 8000
+      justification:
+        max-tokens: 8000
   ocr:
     enabled: true                                   # AT-02 runs real Tesseract (apt tessdata of the dev image, auto-detected)
   anonymization:

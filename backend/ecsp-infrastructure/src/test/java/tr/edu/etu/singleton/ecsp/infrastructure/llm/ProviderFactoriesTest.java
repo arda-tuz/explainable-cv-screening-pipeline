@@ -167,14 +167,25 @@ class ProviderFactoriesTest {
   }
 
   @Test
-  void aStageOutputBudgetOutsideTheAllowedRangeStopsTheStartup() {
+  void aStageOutputBudgetAboveTheModelMaximumIsRejected() {
     assertThatThrownBy(
             () ->
                 anthropic(
                     ClaudeSettings.Transport.SYNC,
-                    stageModels(AnthropicProviderFactory.MODEL, 16_001)))
-        .isInstanceOf(IllegalStateException.class)
-        .hasMessageContaining("max-tokens must be 4096..16000");
+                    stageModels(AnthropicProviderFactory.MODEL, 128_001)))
+        .isInstanceOf(IllegalArgumentException.class)
+        .hasMessageContaining("ModelSelection.maxTokens: must be 1..128000");
+  }
+
+  @Test
+  void theModelMaximumIsAValidStageOutputBudget() {
+    assertThat(
+            anthropic(
+                    ClaudeSettings.Transport.SYNC,
+                    stageModels(AnthropicProviderFactory.MODEL, 128_000))
+                .createModelCatalog()
+                .models())
+        .containsExactly("claude-haiku-5-5");
   }
 
   @Test
