@@ -693,10 +693,6 @@ final class LiveMetrics implements Subcommand {
     return null;
   }
 
-  private static double seconds(JsonNode start, JsonNode end) {
-    return Duration.between(Instant.parse(start.asString()), Instant.parse(end.asString())).toMillis() / 1000.0;
-  }
-
   private static Map<String, Pattern> orderedPatterns(String... nameAndRegex) {
     Map<String, Pattern> patterns = new LinkedHashMap<>();
     for (int i = 0; i < nameAndRegex.length; i += 2) {

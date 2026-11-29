@@ -37,7 +37,7 @@ import tools.jackson.databind.node.ObjectNode;
 import tr.edu.etu.singleton.ecsp.kernel.JobStatus;
 
 /**
- * L7 live smoke against the real Anthropic API (17.7.4, 18 L7, OQ-65 decided (b), R-20): one synthetic CV through the
+ * L7 live smoke against the real Anthropic API (17.7.4, 18 L7, OQ-65 decided (b), R-20): two synthetic CVs (change request #198) through
  * six stages with profile {@code live-smoke}, run only with {@code -Plive-llm-smoke} on a developer machine with the
  * developer's own repository-root {@code .apikey} (DEC-SECRETS-APIKEY, C19, S-BLD-05). It is the contract check of the
  * strict WireMock fake against reality: provider {@code anthropic}, model {@code claude-haiku-5-5} (DEC-LLM-MODEL), a

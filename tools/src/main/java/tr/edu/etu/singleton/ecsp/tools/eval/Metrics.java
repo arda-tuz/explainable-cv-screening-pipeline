@@ -163,7 +163,8 @@ final class Metrics {
    * runs by more than 5 points; otherwise the mean is.
    */
   static double officialAgreement(double cachedDemoRun, double cacheOffMean) {
-    return cachedDemoRun - cacheOffMean > 0.05 ? cacheOffMean : cachedDemoRun;
+    // agreements move in steps of 0.05: compare in whole points so a gap of exactly 5 points keeps the cached run
+    return Math.round((cachedDemoRun - cacheOffMean) * 1000) > 50 ? cacheOffMean : cachedDemoRun;
   }
 
   // ---- SC-3 (18.11.3) ----------------------------------------------------------------------------
