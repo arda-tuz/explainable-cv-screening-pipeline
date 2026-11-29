@@ -18,7 +18,7 @@ public record SystemInfoViewDto(
     boolean nerAvailable,
     List<String> unavailableDetectors,
     BigDecimal totalCostUsd,
-    BigDecimal budgetLimitUsd,
+    @Schema(nullable = true) BigDecimal budgetLimitUsd, // null: no budget guard configured
     long uploadMaxFileBytes,
     int uploadMaxPages,
     int maxFilesPerUpload,

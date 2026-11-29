@@ -326,7 +326,7 @@ public final class EcspAssembly implements AutoCloseable {
             clock,
             ports.spendLedger(),
             llm.cache().enabled() ? ports.cache() : null,
-            new BudgetSettings(llm.budget().maxUsdTotal()),
+            llm.budgetLimitUsd() == null ? null : new BudgetSettings(llm.budgetLimitUsd()),
             llm.circuit().enabled()
                 ? new BreakerSettings(
                     llm.circuit().failureThreshold(), llm.circuit().openDuration())
@@ -417,7 +417,7 @@ public final class EcspAssembly implements AutoCloseable {
             llmTransport,
             models,
             prices,
-            llm.budget().maxUsdTotal(),
+            llm.budgetLimitUsd(),
             props.upload().maxFileBytes(),
             props.upload().maxPages(),
             ocr.enabled(),

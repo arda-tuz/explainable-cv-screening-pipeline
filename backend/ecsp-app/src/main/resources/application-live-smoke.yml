@@ -15,7 +15,5 @@ ecsp:
     api-key-file: ../../.apikey                     # Surefire working directory is backend/ecsp-app
     anthropic:
       base-url: https://api.anthropic.com
-    budget:
-      max-usd-total: ${ECSP_LLM_BUDGET_MAX_USD_TOTAL:1}
     circuit:
       enabled: false

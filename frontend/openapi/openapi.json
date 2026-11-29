@@ -2663,7 +2663,10 @@
             "type": "string"
           },
           "budgetLimitUsd": {
-            "type": "number"
+            "type": [
+              "number",
+              "null"
+            ]
           },
           "llmAvailable": {
             "type": "boolean"

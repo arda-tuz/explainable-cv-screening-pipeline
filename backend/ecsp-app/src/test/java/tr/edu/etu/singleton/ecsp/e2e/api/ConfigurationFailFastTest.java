@@ -206,7 +206,9 @@ class ConfigurationFailFastTest {
         row(
             "request log off with the budget layer (GatewayParts)",
             "dev",
-            Map.of("ecsp.llm.request-log.enabled", "false"),
+            Map.of(
+                "ecsp.llm.request-log.enabled", "false",
+                "ecsp.llm.budget.max-usd-total", "50"),
             "the budget guard needs the request log as its spend source: "
                 + "set ecsp.llm.request-log.enabled=true"),
         row(
@@ -291,7 +293,10 @@ class ConfigurationFailFastTest {
 
   // ---- DEC-LLM-EFFORT -----------------------------------------------------------------------
 
-  /** max (evaluation runs) starts next to a stage kept at high; the startup summary names the effort of every stage. */
+  /**
+   * max (evaluation runs) starts next to a stage kept at high; the startup summary names the effort of every stage and
+   * reports no budget guard, because none is configured by default.
+   */
   @Test
   void effortMaxStartsAndEveryStageEffortIsReported() {
     List<String> lines = new ArrayList<>();
@@ -322,7 +327,8 @@ class ConfigurationFailFastTest {
                     && l.contains("skill-extraction:max")
                     && l.contains("requirement-matching:max")
                     && l.contains("rubric-scoring:max")
-                    && l.contains("justification:high"));
+                    && l.contains("justification:high")
+                    && l.contains("budgetUsd=none")); // no budget guard unless one is set
   }
 
   // ---- G1, DEC-SECRETS-APIKEY ---------------------------------------------------------------
