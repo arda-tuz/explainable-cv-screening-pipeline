@@ -53,6 +53,7 @@
     "providerAnthropic": "Anthropic",
     "providerFake": "Fake LLM (offline)",
     "cost": "LLM cost {{total}} of {{limit}}",
+    "costNoLimit": "LLM cost {{total}}",
     "llmUnavailable": "AI service unavailable",
     "systemInfo": "System information",
     "systemInfoUnavailable": "System info unavailable",

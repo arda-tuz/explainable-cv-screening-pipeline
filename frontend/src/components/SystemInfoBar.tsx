@@ -113,10 +113,12 @@ export function SystemInfoBar() {
         </Badge>
       )}
       <Text size="sm" className="ecsp-tabular" style={{ whiteSpace: 'nowrap' }}>
-        {t('header.cost', {
-          total: formatUsd(data.totalCostUsd),
-          limit: formatUsd(data.budgetLimitUsd),
-        })}
+        {data.budgetLimitUsd == null
+          ? t('header.costNoLimit', { total: formatUsd(data.totalCostUsd) })
+          : t('header.cost', {
+              total: formatUsd(data.totalCostUsd),
+              limit: formatUsd(data.budgetLimitUsd),
+            })}
       </Text>
     </Group>
   );

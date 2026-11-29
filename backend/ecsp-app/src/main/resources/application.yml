@@ -182,8 +182,8 @@ ecsp:
       enabled: true
     prompt-cache:
       enabled: true
-    budget:
-      max-usd-total: ${ECSP_LLM_BUDGET_MAX_USD_TOTAL:50}
+    budget:                            # no default: the spend limit lives on the API keys' workspace;
+      max-usd-total: ${ECSP_LLM_BUDGET_MAX_USD_TOTAL:}  # a value (env or .env) installs the budget guard layer
     circuit:
       enabled: true
       failure-threshold: 3

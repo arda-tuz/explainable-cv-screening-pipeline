@@ -476,6 +476,9 @@ class UC04_ExplainCandidateScoreTest extends E2ETestBase {
       assertThat(s.path("maxTokens").asInt()).isEqualTo(maxTokens.get(i));
       assertThat(s.has("model")).as("stage entry has no model member").isFalse();
     }
+    // no budget guard unless ecsp.llm.budget.max-usd-total is set (owner 2026-11-29)
+    assertThat(info.has("budgetLimitUsd")).isTrue();
+    assertThat(info.path("budgetLimitUsd").isNull()).isTrue();
     // A3, A4
     assertThat(info.path("nerAvailable").asBoolean()).isTrue();
     assertThat(info.path("unavailableDetectors")).isEmpty();

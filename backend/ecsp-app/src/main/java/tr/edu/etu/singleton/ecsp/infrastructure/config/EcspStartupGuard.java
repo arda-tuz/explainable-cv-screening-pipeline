@@ -121,7 +121,7 @@ public final class EcspStartupGuard {
             + " dataDir="
             + props.dataDir()
             + " budgetUsd="
-            + llm.budget().maxUsdTotal().toPlainString()
+            + (llm.budgetLimitUsd() == null ? "none" : llm.budgetLimitUsd().toPlainString())
             + " cache="
             + llm.cache().enabled()
             + " breaker="

@@ -108,7 +108,7 @@ public record EcspProperties(
       @Valid @NotNull Toggle cache,
       @Valid @NotNull Toggle requestLog,
       @Valid @NotNull Toggle promptCache,
-      @Valid @NotNull Budget budget,
+      @Valid Budget budget, // absent = no budget guard layer (owner 2026-11-29)
       @Valid @NotNull Circuit circuit,
       @Valid @NotNull Fake fake,
       @Valid @NotNull Stages stages,
@@ -116,6 +116,11 @@ public record EcspProperties(
           Map<String, @Valid @NotNull Price> pricing) {
     public Llm {
       pricing = Map.copyOf(pricing);
+    }
+
+    /** The configured spend limit, or null: ECSP installs the budget guard only when one is set. */
+    public BigDecimal budgetLimitUsd() {
+      return budget == null ? null : budget.maxUsdTotal();
     }
   }
 
@@ -154,7 +159,7 @@ public record EcspProperties(
 
   public record Toggle(boolean enabled) {}
 
-  public record Budget(@NotNull @DecimalMin("0") @DecimalMax("1000") BigDecimal maxUsdTotal) {}
+  public record Budget(@DecimalMin("0") BigDecimal maxUsdTotal) {} // opt-in, no default
 
   public record Circuit(
       boolean enabled,
