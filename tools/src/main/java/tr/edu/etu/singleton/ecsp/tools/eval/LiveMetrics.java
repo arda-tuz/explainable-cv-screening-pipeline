@@ -450,11 +450,21 @@ final class LiveMetrics implements Subcommand {
       return truth;
     }
 
-    /** extracted(cv) = the skill names of the stored SkillSet after the evidence check (evidence.skills). */
+    /**
+     * extracted(cv) = the skill names of the stored SkillSet after the evidence check (18.11.3 step 2): the explanation's
+     * evidence of a SCORED application, otherwise the SkillSet in the snapshot before MATCHING, which exists as soon as
+     * stage 3 completed even when a later stage failed.
+     */
     private static List<String> storedSkills(JsonNode explanation) {
       List<String> names = new ArrayList<>();
-      if (explanation != null) {
-        explanation.path("evidence").path("skills").forEach(s -> names.add(s.path("name").asString()));
+      if (explanation == null) return names;
+      explanation.path("evidence").path("skills").forEach(s -> names.add(s.path("name").asString()));
+      if (names.isEmpty()) {
+        for (JsonNode stage : explanation.path("stages")) {
+          if (!stage.path("stage").asString().equals("MATCHING")) continue;
+          JsonNode state = stage.path("snapshotBefore").path("state");
+          state.path("skills").path("skills").forEach(s -> names.add(s.path("name").asString()));
+        }
       }
       return names;
     }
@@ -517,10 +527,18 @@ final class LiveMetrics implements Subcommand {
       Map<String, Double> wall = new LinkedHashMap<>();
       explanations.forEach(
           (cv, explanation) -> {
-            JsonNode official = explanation.path("officialRun");
-            if (official.path("startedAt").isString() && official.path("finishedAt").isString()) {
-              wall.put(cv, seconds(official.path("startedAt"), official.path("finishedAt")));
+            // job item start to finish (18.11.10): the stage durations of the official run; the run's own
+            // startedAt is the queueing time of the job, so it would add the wait behind earlier items
+            long ms = 0;
+            boolean any = false;
+            for (JsonNode stage : explanation.path("stages")) {
+              JsonNode record = stage.path("record");
+              if (record.isObject() && !stage.path("inherited").asBoolean()) {
+                ms += record.path("durationMs").asLong();
+                any = true;
+              }
             }
+            if (any) wall.put(cv, ms / 1000.0);
           });
       Instant first = null;
       Instant last = null;

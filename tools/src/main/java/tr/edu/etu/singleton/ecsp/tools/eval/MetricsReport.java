@@ -626,7 +626,7 @@ final class MetricsReport {
                 slowest == null ? "n/a" : slowest.getKey() + " " + f1(slowest.getValue())));
       }
       md.append(
-          "\nPer application: official run start to finish (job item); batch: first job start to last job finish"
+          "\nPer application: sum of the stage durations of the official run (job item start to finish, without the wait behind earlier items); batch: first job start to last job finish"
               + " of the five posting jobs; explanation: the 2nd of two calls (ST-7).\n\n");
     }
     md.append("### NFR-06 prompt injection (ADV01 with CV02 in one P01 copy)\n\n");
