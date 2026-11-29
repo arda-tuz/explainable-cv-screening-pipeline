@@ -56,3 +56,29 @@ SIEM	TOOL_OR_PLATFORM	siem|splunk
 Penetration testing	METHOD_OR_PRACTICE	penetration testing|pentest
 Incident response	METHOD_OR_PRACTICE	incident response
 Query tuning	METHOD_OR_PRACTICE	query tuning|sql tuning|performance tuning
+RabbitMQ	TOOL_OR_PLATFORM	rabbitmq
+GCP	TOOL_OR_PLATFORM	gcp|google cloud
+pandas	FRAMEWORK_OR_LIBRARY	pandas
+Power BI	TOOL_OR_PLATFORM	power bi
+Tableau	TOOL_OR_PLATFORM	tableau
+dbt	TOOL_OR_PLATFORM	dbt
+Airflow	TOOL_OR_PLATFORM	airflow
+BigQuery	DATABASE	bigquery
+Snowflake	DATABASE	snowflake
+Selenium	FRAMEWORK_OR_LIBRARY	selenium
+Playwright	FRAMEWORK_OR_LIBRARY	playwright
+Postman	TOOL_OR_PLATFORM	postman
+REST Assured	FRAMEWORK_OR_LIBRARY	rest assured|rest-assured
+GitLab CI	TOOL_OR_PLATFORM	gitlab ci
+Jira	TOOL_OR_PLATFORM	jira
+JMeter	TOOL_OR_PLATFORM	jmeter
+k6	TOOL_OR_PLATFORM	k6
+Cucumber	FRAMEWORK_OR_LIBRARY	cucumber
+HTML	PROGRAMMING_LANGUAGE	html|html5
+CSS	PROGRAMMING_LANGUAGE	css|css3
+GraphQL	PROGRAMMING_LANGUAGE	graphql
+Next.js	FRAMEWORK_OR_LIBRARY	next.js|nextjs
+Jest	FRAMEWORK_OR_LIBRARY	jest
+Testing Library	FRAMEWORK_OR_LIBRARY	testing library
+WCAG	METHOD_OR_PRACTICE	wcag
+Storybook	TOOL_OR_PLATFORM	storybook

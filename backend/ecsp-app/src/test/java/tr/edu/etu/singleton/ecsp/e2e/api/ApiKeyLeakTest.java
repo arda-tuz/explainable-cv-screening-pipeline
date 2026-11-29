@@ -33,7 +33,6 @@ import java.util.Map;
 import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.zip.ZipEntry;
 import java.util.zip.ZipInputStream;
-import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 import org.slf4j.LoggerFactory;
@@ -61,7 +60,6 @@ import tr.edu.etu.singleton.ecsp.e2e.support.UiPages;
  * full UI flow runs with trace and HAR recording, and the marker is searched in every channel; a missing or empty key
  * file lets the application start and fails only the real call.
  */
-@Disabled("#55: pending S4 integration")
 @TestPropertySource(
     properties = "spring.datasource.url=jdbc:h2:mem:ecsp-ApiKeyLeakTest;DB_CLOSE_DELAY=-1")
 class ApiKeyLeakTest extends E2ETestBase {
@@ -205,7 +203,7 @@ class ApiKeyLeakTest extends E2ETestBase {
       ui.navigate("/postings/" + postingId + "/settings");
       UiPages.SettingsPage settings = new UiPages.SettingsPage(ui);
       settings.strategy("Weighted Skill Match").check();
-      // located by label: this flow needs a 422, the spinbutton contract is E2E-35's
+      // located by label: this flow needs a 422, the weight-field contract is E2E-35's
       ui.getByLabel("Required requirements", new Page.GetByLabelOptions().setExact(true))
           .fill("70");
       com.microsoft.playwright.Response rejected =

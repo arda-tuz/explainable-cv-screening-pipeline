@@ -13,7 +13,6 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.regex.Pattern;
-import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Qualifier;
@@ -39,7 +38,6 @@ import tr.edu.etu.singleton.ecsp.port.PriceTable;
  * The shape of every request the real {@code ClaudeLlmAdapter} sends and how it reads the answers (18.5.3 E2E-111;
  * DEC-LLM-MODEL, DEC-LLM-EFFORT, DEC-LLM-EFFICIENCY rules 2, 4, 5, 7, CC-1..CC-11, AC-GW-01, AC-GW-15).
  */
-@Disabled("#55: pending S4 integration")
 class ClaudeRequestShapeTest extends E2ETestBase {
 
   private static final String SKILLS = "skill-extraction";

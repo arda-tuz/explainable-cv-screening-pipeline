@@ -18,7 +18,6 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.function.BiConsumer;
 import java.util.stream.Stream;
-import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -46,7 +45,6 @@ import tr.edu.etu.singleton.ecsp.kernel.ApplicationId;
  * two Markdown exports, the shape of the explanation report, the gap rules of 7.5.3 over damaged trails and the stage
  * summary sentences of 7.5.5.
  */
-@Disabled("#55: pending S4 integration")
 class ExplanationApiE2ETest extends E2ETestBase {
 
   private static final List<String> STAGES =

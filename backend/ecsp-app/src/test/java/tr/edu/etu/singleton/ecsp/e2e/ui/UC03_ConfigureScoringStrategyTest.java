@@ -15,7 +15,6 @@ import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
-import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.dao.DataIntegrityViolationException;
@@ -40,7 +39,6 @@ import tr.edu.etu.singleton.ecsp.e2e.support.UiPages;
  * UC-03 alternative flows 2a and 3a, the RESCORE run's storage sharing (DB-AC-05, DB-AC-06), the failed re-score that
  * keeps the official score, posting editing in the UI and the requirements guard of a re-score and a what-if.
  */
-@Disabled("#55: pending S4 integration")
 class UC03_ConfigureScoringStrategyTest extends E2ETestBase {
 
   private static final List<String> TRAIL_TABLES =

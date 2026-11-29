@@ -241,7 +241,8 @@ public final class UiPages {
 
     public Locator weight(
         String name) { // "Required requirements", "Preferred requirements", "Experience"
-      return page.getByRole(AriaRole.SPINBUTTON, new Page.GetByRoleOptions().setName(name));
+      return page.getByRole(
+          AriaRole.TEXTBOX, new Page.GetByRoleOptions().setName(name).setExact(true));
     }
 
     public Locator saveStrategy() {

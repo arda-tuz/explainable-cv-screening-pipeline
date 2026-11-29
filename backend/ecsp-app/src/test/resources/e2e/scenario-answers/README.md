@@ -32,6 +32,12 @@ P01 (dump the journal with `Journal.redactedDump`), apply the same one edit, and
 | `matching-met-unknown-ref.json` | 4 | fake answer for CV01 and P01 | `R1`: `MET`, `evidence_refs` = `["X99"]` |
 | `experience-overlap-skills.json` | 3 | written for E2E-96 | the four entries of the 11.6.5 worked example; each evidence is one line of the DOCX text below |
 | `experience-overlap-matching.json` | 4 | written for E2E-96 | P01 verdicts over the facts of `experience-overlap-skills.json`, `relevant_experience_ids` = `E1`..`E4` |
+| `ex-1-matching.json` | 4 | written for E2E-50 | `P-EX1` (12.9) and the `CV_042` text of `ScoringStrategyMatrixTest` (facts S1 Java, S2 Spring Boot, S3 PostgreSQL, S4 Docker, E1 01/2020-08/2022): R1 MET, R2 MET, R3 PARTIAL, R4 MET, R5 NOT_MET, `relevant_experience_ids` = `E1` (2.7 years); used by EX-1, EX-3a, EX-4 and EX-5 |
+| `ex-2-matching.json` | 4 | written for E2E-50 | `P-EX2` and `CV_043` (S1 SQL, S2 Excel, S3 pandas, E1 01/2023-05/2024): R1 MET, R2 PARTIAL, R3 NOT_MET, R4 MET, `E1` (1.4 years); used by EX-2a/b/c |
+| `ex-3b-matching.json` | 4 | written for E2E-50 | `P-EX1` and `CV_044` (S1 Java, S2 Docker, S3 Kubernetes, E1 01/2015-12/2020): R1 MET, R2 NOT_MET, R3 NOT_MET, R4 MET, R5 MET, `E1` (6.0 years); used by EX-3b and EX-5 |
+| `ex-5-matching.json` | 4 | written for E2E-50 | `P-EX1` and `CV_045` (S1 Java, S2 SQL, S3 Spring, S4 Docker, E1 03/2021-10/2023): R1 MET, R2 PARTIAL, R3 MET, R4 MET, R5 NOT_MET, `E1` (2.7 years); APP-000045 of EX-5 |
+| `ex-4-rubric-attempt1.json` | 5 | written for E2E-50 | default rubric: `required_skills` 8, `experience_depth` 5, `relevant_projects` 6, `preferred_skills` omitted (RB-1 `MISSING_CRITERION`) |
+| `ex-4-rubric-attempt2.json` | 5 | written for E2E-50 | the corrective answer of EX-4: 8, 5, 6, 4 |
 
 ## E2E-96 DOCX text
 
@@ -44,3 +50,10 @@ Backend Engineer (full-time), 2021-01 to 2023-06: built Spring Boot payment APIs
 Java Consultant (part-time), 2025-01 to present: reviews Java code for a retail team.
 Engineering Intern (internship), 2018-06 to 2018-08: wrote JUnit tests.
 ```
+
+## E2E-50 CV texts
+
+The CV texts of the worked examples are the constants `CV_042`, `CV_043`, `CV_044`, `CV_045` and `CV_047` of
+`ScoringStrategyMatrixTest`. Stage 3 is the fake's own answer for them (lexicon skills in lexicon order, one
+experience entry per `MM/YYYY - MM/YYYY` line), which is what makes the fact ids cited by the `ex-*-matching` files
+exist. Changing a CV text or `fake-llm/skills.tsv` requires checking those ids again.
