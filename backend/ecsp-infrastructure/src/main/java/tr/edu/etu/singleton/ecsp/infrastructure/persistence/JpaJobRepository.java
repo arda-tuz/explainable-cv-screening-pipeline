@@ -2,9 +2,7 @@ package tr.edu.etu.singleton.ecsp.infrastructure.persistence;
 
 import jakarta.persistence.EntityManager;
 import java.time.Clock;
-import java.util.HashMap;
 import java.util.List;
-import java.util.Map;
 import java.util.NoSuchElementException;
 import java.util.Objects;
 import java.util.Optional;
@@ -128,25 +126,22 @@ public final class JpaJobRepository implements JobRepository {
   public JobView view(JobId id) {
     ScreeningJobEntity job = em.find(ScreeningJobEntity.class, id.value());
     if (job == null) throw new NoSuchElementException("ERR-JOB-NOT-FOUND");
-    Map<String, Long> byOutcome = new HashMap<>();
-    em.createQuery(
-            "select i.outcome, count(i) from ScreeningJobItemEntity i where i.jobId = :j and"
-                + " i.outcome is not null group by i.outcome",
-            Object[].class)
-        .setParameter("j", job.id)
-        .getResultList()
-        .forEach(row -> byOutcome.put((String) row[0], (Long) row[1]));
-    int succeeded = byOutcome.getOrDefault("SUCCEEDED", 0L).intValue();
-    int failed = byOutcome.getOrDefault("FAILED", 0L).intValue();
-    int skipped = byOutcome.getOrDefault("SKIPPED", 0L).intValue();
-    int completed = succeeded + failed + skipped;
-    List<ScreeningJobItemEntity> failedRows =
+    // one read of the closed items: counts and failures come from the same rows, so an item that
+    // closes
+    // between two queries can never break JobView's "one failure per FAILED item" invariant
+    List<ScreeningJobItemEntity> closed =
         em.createQuery(
                 "select i from ScreeningJobItemEntity i where i.jobId = :j "
-                    + "and i.outcome = 'FAILED' order by i.listIndex",
+                    + "and i.outcome is not null order by i.listIndex",
                 ScreeningJobItemEntity.class)
             .setParameter("j", job.id)
             .getResultList();
+    int succeeded = (int) closed.stream().filter(i -> "SUCCEEDED".equals(i.outcome)).count();
+    int skipped = (int) closed.stream().filter(i -> "SKIPPED".equals(i.outcome)).count();
+    List<ScreeningJobItemEntity> failedRows =
+        closed.stream().filter(i -> "FAILED".equals(i.outcome)).toList();
+    int failed = failedRows.size();
+    int completed = succeeded + failed + skipped;
     try {
       List<JobView.JobItemFailure> failures =
           failedRows.stream()

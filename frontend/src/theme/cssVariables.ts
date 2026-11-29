@@ -29,6 +29,7 @@ export const cssVariablesResolver: CSSVariablesResolver = () => ({
     '--ecsp-shine': 'rgba(255, 255, 255, 0.65)',
     '--ecsp-chart-1': '#1E5C55',
     '--ecsp-chart-2': '#B0632B',
+    '--ecsp-orange-light-fg': '#9A3D00', // 6.3 on the light-orange tint (Alert color="orange" variant="light")
     // One ink for every family; only "needs your action" (warning) carries the brand tint.
     ...status('#3F4B47', '#F1F3EF', 'neutral'),
     ...status('#3F4B47', '#F1F3EF', 'info'),
@@ -56,6 +57,7 @@ export const cssVariablesResolver: CSSVariablesResolver = () => ({
     '--ecsp-shine': 'rgba(255, 255, 255, 0.07)',
     '--ecsp-chart-1': '#7CCFC2',
     '--ecsp-chart-2': '#E0A06E',
+    '--ecsp-orange-light-fg': 'var(--mantine-color-orange-4)', // Mantine's dark default, 7.1 on its tint
     ...status('#C2CCC8', '#1C2522', 'neutral'),
     ...status('#C2CCC8', '#1C2522', 'info'),
     ...status('#7CCFC2', '#1D3632', 'warning'),

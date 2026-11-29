@@ -18,17 +18,21 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.regex.Pattern;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.boot.health.contributor.Health;
 import org.springframework.boot.health.contributor.HealthIndicator;
 import org.springframework.boot.health.contributor.Status;
+import org.springframework.boot.test.system.CapturedOutput;
+import org.springframework.boot.test.system.OutputCaptureExtension;
 import org.springframework.test.context.DynamicPropertyRegistry;
 import org.springframework.test.context.DynamicPropertySource;
 import org.springframework.test.context.TestPropertySource;
 import tools.jackson.core.JacksonException;
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.json.JsonMapper;
+import tools.jackson.databind.node.ObjectNode;
 import tr.edu.etu.singleton.ecsp.e2e.E2ETestBase;
 import tr.edu.etu.singleton.ecsp.e2e.support.A11y;
 import tr.edu.etu.singleton.ecsp.e2e.support.Canary;
@@ -49,6 +53,10 @@ import tr.edu.etu.singleton.ecsp.e2e.support.UiPages;
  * {@code DETECTOR_UNAVAILABLE}, the global and the per-document banners are shown, and the remaining detectors still
  * keep every planted value away from the LLM.
  */
+// the startup WARNING of A5 is written while Spring sets Logback up, before any appender of the
+// test
+// exists; the extension captures the console from before the context starts
+@ExtendWith(OutputCaptureExtension.class)
 @TestPropertySource(
     properties =
         "spring.datasource.url=jdbc:h2:mem:ecsp-AnonymizationDegradedModeTest;DB_CLOSE_DELAY=-1")
@@ -95,7 +103,7 @@ class AnonymizationDegradedModeTest extends E2ETestBase {
   // ---- E2E-110 ------------------------------------------------------------------------------
 
   @Test
-  void missingModelsForceReview() throws IOException {
+  void missingModelsForceReview(CapturedOutput startup) throws IOException {
     // A1: the application started; health UP, the ner component UP with the model UNAVAILABLE
     // ecsp.data-dir of profile test (17.1.7) is only read by the disk-space health check, which
     // reports DOWN while the directory does not exist
@@ -209,22 +217,30 @@ class AnonymizationDegradedModeTest extends E2ETestBase {
     assertThat(canaries).isNotEmpty();
     List<ServeEvent> events = claude.getAllServeEvents();
     for (ServeEvent e : events) {
-      String body = e.getRequest().getBodyAsString();
       String channel = "WireMock request " + e.getRequest().getUrl();
-      PiiAssertions.assertNoLeak(channel + " (raw body)", body, canaries);
-      JsonNode parsed = parseOrNull(body);
-      if (parsed != null)
-        for (String value : JsonStrings.allTextValues(parsed))
-          PiiAssertions.assertNoLeak(channel + " (string value)", value, canaries);
+      JsonNode parsed = parseOrNull(e.getRequest().getBodyAsString());
+      assertThat(parsed).as("JSON body of %s", channel).isNotNull();
+      // the static system block is the released prompt, not candidate data; justification.v1 itself
+      // names "he, she, his or her" in its own rule, so only the rest of the body is scanned (CR
+      // #207)
+      if (parsed instanceof ObjectNode o) o.remove("system");
+      PiiAssertions.assertNoLeak(channel + " (body without system)", parsed.toString(), canaries);
+      for (String value : JsonStrings.allTextValues(parsed))
+        PiiAssertions.assertNoLeak(channel + " (string value)", value, canaries);
     }
 
     // A5: one WARNING line for the missing model at startup, no stack trace above WARNING
-    List<String> lines = logs.rawLines().toList();
+    List<String> console = startup.getAll().lines().toList();
     List<String> unavailable =
-        lines.stream().filter(l -> l.contains("event=ner.unavailable")).toList();
+        console.stream().filter(l -> l.contains("event=ner.unavailable")).toList();
     assertThat(unavailable).hasSize(1);
-    assertThat(unavailable.get(0)).startsWith("WARN ").contains(NER_UNAVAILABLE_EVENT);
-    assertThat(unavailable.get(0)).as("no throwable on the line").doesNotContain(" at ");
+    assertThat(unavailable.get(0)).contains(" WARN ").contains(NER_UNAVAILABLE_EVENT);
+    int at = console.indexOf(unavailable.get(0));
+    assertThat(at + 1 < console.size() ? console.get(at + 1) : "")
+        .as("no stack trace after the line")
+        .doesNotStartWith("\tat ")
+        .doesNotStartWith("java.");
+    List<String> lines = logs.rawLines().toList();
     assertThat(lines)
         .filteredOn(l -> l.startsWith("ERROR "))
         .as("no error about the missing model")

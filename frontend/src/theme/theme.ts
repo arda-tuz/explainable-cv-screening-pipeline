@@ -25,6 +25,10 @@ const pine: MantineColorsTuple = [
 // token that follows the colour scheme (cssVariables.ts).
 const variantColorResolver: VariantColorsResolver = (input) => {
   const colors = defaultVariantColorsResolver(input);
+  // Light orange (the warning alerts of 16.10 and 16.12) draws Mantine's orange 6 on its own tint: 2.3:1 in the light
+  // scheme. --ecsp-orange-light-fg follows the colour scheme (cssVariables.ts) and keeps the text above 4.5:1.
+  if (input.variant === 'light' && input.color === 'orange')
+    return { ...colors, color: 'var(--ecsp-orange-light-fg)' };
   if (input.variant !== 'filled') return colors;
   const parsed = parseThemeColor({
     color: input.color || input.theme.primaryColor,
