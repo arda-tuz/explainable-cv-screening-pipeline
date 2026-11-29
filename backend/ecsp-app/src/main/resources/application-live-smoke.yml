@@ -10,6 +10,9 @@ ecsp:
     access-token: live-smoke-token-0123456789abcdef0123456789
   privacy:
     hmac-key: live-smoke-hmac-0123456789abcdef0123456789abcd
+  anonymization:
+    ner:
+      models-dir: ../../models                      # repository-root models/ seen from backend/ecsp-app (change request #198)
   llm:
     provider: anthropic
     api-key-file: ../../.apikey                     # Surefire working directory is backend/ecsp-app
