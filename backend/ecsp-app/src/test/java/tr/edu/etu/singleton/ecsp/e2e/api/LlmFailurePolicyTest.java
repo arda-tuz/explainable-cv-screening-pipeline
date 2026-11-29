@@ -9,7 +9,6 @@ import java.util.List;
 import java.util.Map;
 import java.util.function.Consumer;
 import java.util.stream.Stream;
-import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -35,7 +34,6 @@ import tr.edu.etu.singleton.ecsp.e2e.support.TestNames;
  * LLM failure policy at API level (18.5.3): every row of the provider-outcome table of 10.6.5, the budget guard below
  * the cache, the duplicate queued item and the provider spend limit (AC-GW-03..08, AC-13-08, AC-13-09, COST-AC-01).
  */
-@Disabled("#48: pending S4 integration")
 class LlmFailurePolicyTest extends E2ETestBase {
 
   private static final String SKILLS = "skill-extraction";
