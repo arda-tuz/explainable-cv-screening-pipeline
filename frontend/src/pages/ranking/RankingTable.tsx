@@ -128,7 +128,7 @@ export function RankingTable({
                   {row.rank ?? '-'}
                 </Text>
               </Table.Td>
-              <Table.Td>
+              <Table.Td style={{ whiteSpace: 'nowrap' }}>
                 <Anchor component={Link} to={`/applications/${row.applicationId}`} fw={600}>
                   {row.displayId}
                 </Anchor>
@@ -146,7 +146,9 @@ export function RankingTable({
                 </Stack>
               </Table.Td>
               <Table.Td>
-                <StatusBadge status={row.status} size="sm" />
+                <Box w="max-content">
+                  <StatusBadge status={row.status} size="sm" />
+                </Box>
               </Table.Td>
               <Table.Td maw={420}>
                 {row.summary === null ? (
