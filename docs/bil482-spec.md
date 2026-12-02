@@ -6,7 +6,7 @@
 |---|---|
 | Document | **ECSP - Explainable CV Screening Pipeline - Implementation Specification** |
 | File | `bil482-spec.md` (committed as `docs/bil482-spec.md` in the `ecsp/` repository) |
-| Version | 2.42 |
+| Version | 2.43 |
 | Date | 2026-12-02 |
 | Status | Implementation baseline. Normative for the code base from its first commit. The work split and the schedule are kept in `responsibilities.md`, next to this file (19.1). |
 | Team | Singleton |
@@ -62,6 +62,7 @@
 | 2.40 | 2026-11-29 | Change request #198: `LiveLlmSmokeTest` screens `CV01.pdf` and `CV12.docx` of P01 in one job, so the second application shows the cache read that 11.0.1 rule 3 promises (each stage has its own system block; the first application writes it); run cost about 0.02 USD; the `live-smoke` profile reads the NER models from the repository root (`ecsp.anonymization.ner.models-dir: ../../models`, as the `test` profile), without which every import ends `NEEDS_REVIEW` with `DETECTOR_UNAVAILABLE`; no behaviour change. Change request #204: the SC-3/SC-7 runs of `EvalRunner metrics` may use the synchronous transport (`--sync`); with several runs SC-3 is judged on the means over the runs; NFR-02 per application is the sum of the official run's stage durations; no behaviour change. Sections changed: 2.8 (2.40 row), 17.7.4 (`LiveLlmSmokeTest`), 17.1 (`application-live-smoke.yml`), 17.9 (cost table), 18.10.7, 18.11.3, 18.11.7, 18.11.10, 10.12 and 19.4.4. |
 | 2.41 | 2026-11-29 | Change request #191: the fake skill lexicon of 10.9.3 gains the 26 tools and technologies named in the requirements of P01..P04 (appended, existing fact ids unchanged), as its own rule requires. Change request #192: the Settings row of the locator table (16) and E2E-35 locate the weight fields as textboxes, as the `NumberInput`s of 16.12.5 render them. Change request #193: E2E-106, AC-8-14 and row 4a-6 expect `ERR-UPLOAD-UNSUPPORTED-TYPE` for a DOCX with more than 1,000 directory entries, as the type detection of 8.2.3 refuses it before the zip pre-guard; no behaviour change. Change request #207: the canary scan of E2E-110 A4 covers each captured request without its static `system` block, whose released prompt text names gendered pronouns; no behaviour change. |
 | 2.42 | 2026-12-02 | Change request #210: in the SC-2 oracle (18.10.3) `TITLE_GENDER` is matched case-sensitively in its listed spelling, so the duration unit in "42 ms" of the explanation export is no hit; `PRONOUN` and `TITLE_GENDER` are not asserted in `llm_request_log.system_text`, the released prompt text whose `justification.v1` rules name gendered pronouns (as CR #207 does for the request `system` block), while every other kind is still scanned there; the merge-gate request scan of E2E-03 A1 leaves out the static `system` block as E2E-110 A4 does, and 9.15.4 no longer calls templates pronoun-free (18.10.3, 18.11.2 step 3, E2E-03 A1 and A5, DB-AC-08; `PiiAssertions`, `DbPiiScanner`, `TestDb.textColumnValues`); no behaviour change. |
+| 2.43 | 2026-12-02 | Change request #211, whose code is on `main` (#212): the production base of both clock expressions (3.5.2 step 1, `ecspClock` of 3.5.4) is `MonotonicClock.SYSTEM_UTC`, one shared non-decreasing view of `Clock.systemUTC()` (new type in `infrastructure.config`, 3.4.4, 3.5.4), because a wall clock that steps back made a run finish before it started (`ScreeningRun` invariant) and an application be updated before it was created (`ck_application_dates`) in loaded dev-container runs (#209); test clocks are unchanged. `job.item.persist_failed` (13.17, `ApplicationScreener`) gains the key `at`, the first ECSP frame below `kernel.Invariants` as `Class.method:line`, an identifier and never the message. Sections changed: 2.8 (2.43 row), 3.4.4, 3.5.2, 3.5.4, DEC-ARC-02, R-DM-7, DEC-DB-15, 13.8.4 (`ApplicationScreener`), 13.17. |
 
 ## Table of Contents
 
@@ -3642,7 +3643,7 @@ These decisions resolve conflicts found while assembling the composition root be
 | ID | Decision | Reason |
 |---|---|---|
 | DEC-ARC-01 | The composition root is one plain-Java class `tr.edu.etu.singleton.ecsp.infrastructure.config.EcspAssembly` (module ecsp-app). It builds every pattern object with `new`. Spring supplies only (a) the bound `EcspProperties` and `EcspStartupGuard` (section 17.1.9/17.1.10), (b) the persistence adapters, the `TransactionRunner` and the beans the adapters are constructor-injected with: `MementoStateJson`, `DomainJson` (bean `domainJson`), `Clock` (bean `ecspClock`) and `Supplier<UUID>` (bean `ecspJobIds`) (the adapters need the shared JPA `EntityManager` and `PlatformTransactionManager`; no Spring Data repository interface exists, DEC-DB-03, DEC-DB-15, 14.5.4), and (c) an optional test seam `EcspAssembly.Overrides`. `EcspConfiguration` exposes exactly four products as beans: `EcspAssembly` (for shutdown), `ScreeningService` (the only bean controllers inject), `OcrEngine` (for `OcrHealthIndicator`, section 17.4) and `NerModels` (for the `ner` health component `NerHealthIndicator`, section 17.4; DEC-ARC-12). | Owner directive 4: Spring only at the edges; house rule J-4 of 4.2 (constructor injection, no service locator). |
-| DEC-ARC-02 | One test seam: record `EcspAssembly.Overrides(Clock clock, Sleeper sleeper, OcrEngine ocrEngine)`, all components nullable, registered by test configurations as a bean. `clock` replaces `Clock.systemUTC()`, `sleeper` replaces `Sleeper.SYSTEM`, `ocrEngine` replaces `TesseractOcrAdapter` as the RealSubject behind `GuardedOcrEngine` (the proxy is never bypassed). Production registers no such bean (`Overrides.none()`). | PAT-17 evidence (4.21) needs a slow fake OCR engine; PAT-08 evidence wants an observable `Sleeper`; no other seam is allowed, so tests exercise the production assembly. |
+| DEC-ARC-02 | One test seam: record `EcspAssembly.Overrides(Clock clock, Sleeper sleeper, OcrEngine ocrEngine)`, all components nullable, registered by test configurations as a bean. `clock` replaces the production base `MonotonicClock.SYSTEM_UTC` (a non-decreasing view of `Clock.systemUTC()`, change request #211), `sleeper` replaces `Sleeper.SYSTEM`, `ocrEngine` replaces `TesseractOcrAdapter` as the RealSubject behind `GuardedOcrEngine` (the proxy is never bypassed). Production registers no such bean (`Overrides.none()`). | PAT-17 evidence (4.21) needs a slow fake OCR engine; PAT-08 evidence wants an observable `Sleeper`; no other seam is allowed, so tests exercise the production assembly. |
 | DEC-ARC-03 | `JobRepository` is a **consumer-owned port in `application.job`**, not in `port`. Its methods use `JobItemRow`, `ItemOutcome` and `JobView`, which section 4 places in `application.job`/`application` (PAT-11, 4.15); a `port` interface mentioning them would make the domain depend on the application layer (AD-2). The JPA adapter `infrastructure.persistence.JpaJobRepository` implements it (adapters may implement application-owned ports, rule 3.3.2-R7). Precedent: DEC-PAT-08 (consumer-owned `DictionarySource`). | Removes a domain -> application dependency hidden in the call `jobs.recordItem(id, o)` of the Command sketch (4.15). |
 | DEC-ARC-04 | Loading an `OfficialRun` (posting, lifecycle, official `ReadableTrail`, official `CandidateProfile`, `PrivacyScope`) is done by a private method `ScreeningService.officialRun(ApplicationId)` inside a read-only transaction; `sandbox.OfficialRun` is a pure record with no static `load(..)` method. | A static `OfficialRun.load(id, applications, histories)` would contradict the rule `sandbox_has_no_repository` (PAT-09 Sandboxed variant, rule S1; ArchUnit A38). |
 | DEC-ARC-05 | `ApplicationScreener` (Command Receiver, PAT-11) takes `List<PipelineListener> sharedListeners` in its constructor and builds each run's `PipelineEventPublisher` from `[progress, sharedListeners...]` (per-job `JobProgressTracker` first). `EcspAssembly` passes `List.of(new MdcPipelineListener())`. | Section 17.3.6 requirement; the publisher is created where the `PipelineContext` is created (`PipelineContext.forRun`, inside the receiver), so the list belongs there, not in the Invoker. |
@@ -4361,6 +4362,7 @@ Package-private helpers that a subsystem section adds inside its own package (fo
 | `infrastructure.config` | `EcspAssembly` | final class, `AutoCloseable` | - (Composition Root; Client of PAT-14 provider switch and of the PAT-08 assembler) | builds every pattern object (3.5.2) | 3 |
 | `infrastructure.config` | `EcspAssembly.Ports`, `EcspAssembly.Overrides` | records | - | Spring-supplied adapters; test seam (DEC-ARC-02) | 3 |
 | `infrastructure.config` | `EcspConfiguration` | Spring `@Configuration` | - | registers `EcspProperties`, guard, `MementoStateJson`, `DomainJson`, `ecspClock`, `ecspJobIds`; exposes `EcspAssembly`, `ScreeningService`, `OcrEngine`, `NerModels` | 3 |
+| `infrastructure.config` | `MonotonicClock` | pp final class (`java.time.Clock`) | - | production base clock: a non-decreasing view of `Clock.systemUTC()`, one shared instance `SYSTEM_UTC` for both clock expressions (3.5.4, change request #211) | 3 |
 | `infrastructure.config` | `EcspProperties` (+ nested records) | `@ConfigurationProperties` record | - | typed `ecsp.*` keys | 17 |
 | `infrastructure.config` | `EcspStartupGuard` | final class (bean) | - | rules G1..G10 (G1 a warning only; G10: `ecsp.llm.model` must be `claude-haiku-5-5`) | 17 |
 | `infrastructure.config` | `SpaResourceConfig` | Spring `WebMvcConfigurer` | - | `/assets/**` with one-year immutable caching (16) | 16 |
@@ -4455,7 +4457,8 @@ public final class EcspAssembly implements AutoCloseable {
         // 1. Kernel services: time, waiting, randomness, keyed fingerprints (J-6, DEC-ARC-09)
         //    Same expression over the same Overrides object as the Spring bean ecspClock (3.5.4, DEC-DB-15):
         //    both clocks wrap one base clock, so a test clock moves domain and bookkeeping timestamps together.
-        Clock clock = Clock.tick(overrides.clock() != null ? overrides.clock() : Clock.systemUTC(),
+        //    The production base is the shared non-decreasing system clock (change request #211).
+        Clock clock = Clock.tick(overrides.clock() != null ? overrides.clock() : MonotonicClock.SYSTEM_UTC,
                 Duration.ofMillis(1));                          // millisecond instants (R-DM-7, section 5)
         Sleeper sleeper = overrides.sleeper() != null ? overrides.sleeper() : Sleeper.SYSTEM;
         RandomGenerator random = new Random();                  // thread-safe; shared by job and HTTP threads
@@ -4791,7 +4794,7 @@ public class EcspConfiguration {
     @Bean
     Clock ecspClock(ObjectProvider<EcspAssembly.Overrides> overrides) {
         EcspAssembly.Overrides o = overrides.getIfAvailable(EcspAssembly.Overrides::none);
-        return Clock.tick(o.clock() != null ? o.clock() : Clock.systemUTC(), Duration.ofMillis(1));
+        return Clock.tick(o.clock() != null ? o.clock() : MonotonicClock.SYSTEM_UTC, Duration.ofMillis(1));
     }
 
     @Bean
@@ -4836,6 +4839,34 @@ public class EcspConfiguration {
     @Bean(destroyMethod = "")
     NerModels nerModels(EcspAssembly assembly) {                       // NER status, for NerHealthIndicator (DEC-ARC-12)
         return assembly.nerModels();
+    }
+}
+```
+
+`MonotonicClock` is the production base of both clock expressions (change request #211). `Clock.systemUTC()` is a wall clock and may step back, for example when a loaded VM or dev container resynchronises its time; a run would then finish before it started (`ScreeningRun` rejects it) or an application would be updated before it was created (`ck_application_dates`). The one shared instance keeps a high-water mark in epoch milliseconds, and every view returned by `withZone` shares it, so the domain clock and `ecspClock` never go back relative to each other. Test clocks (`Overrides.clock()`) are used as given.
+
+```java
+package tr.edu.etu.singleton.ecsp.infrastructure.config;
+
+final class MonotonicClock extends Clock {
+    static final Clock SYSTEM_UTC = new MonotonicClock(Clock.systemUTC());   // the one shared instance
+
+    private final Clock base;
+    private final AtomicLong lastMillis;
+
+    MonotonicClock(Clock base) { this(base, new AtomicLong(Long.MIN_VALUE)); }   // own mark (tests)
+
+    private MonotonicClock(Clock base, AtomicLong lastMillis) {
+        this.base = Objects.requireNonNull(base);
+        this.lastMillis = Objects.requireNonNull(lastMillis);
+    }
+
+    @Override public long millis() { return lastMillis.accumulateAndGet(base.millis(), Math::max); }
+    @Override public Instant instant() { return Instant.ofEpochMilli(millis()); }
+    @Override public ZoneId getZone() { return base.getZone(); }
+
+    @Override public Clock withZone(ZoneId zone) {   // a view in another zone shares the mark
+        return zone.equals(base.getZone()) ? this : new MonotonicClock(base.withZone(zone), lastMillis);
     }
 }
 ```
@@ -12040,7 +12071,7 @@ Package prefix everywhere: `tr.edu.etu.singleton.ecsp`. All types in this sectio
 | R-DM-4 | **No CV-derived content in `toString()` (J-12).** Every record that can hold CV-derived or LLM-derived text overrides `toString()` to print ids, stage labels, enum values and sizes only. The list: `PageText`, `ExtractedText`, `AnonymizedCv`, `Skill`, `ExperienceEntry`, `EducationEntry`, `ProjectEntry`, `SkillSet`, `RequirementVerdict`, `ProjectHighlight`, `MatchResult`, `Justification`, `CandidateProfile`, `MementoState.Full`, `LlmCallMetadata` (its `responseJson` quotes CV evidence), `StageChange.SkillExtraction`, `StageChange.Justification`, `ScoringInput`. `equals`/`hashCode` stay generated. |
 | R-DM-5 | **`Optional` only as a return type (J-13).** An optional component is a nullable component marked `/* nullable */`; where callers need it, a convenience method with a different name returns `Optional`. |
 | R-DM-6 | **Deterministic collections.** `Map.copyOf` / `Set.copyOf` have an unspecified, per-JVM randomized iteration order, which would make persisted JSON, cache keys and UI lists unstable. Maps with enum keys are copied into an unmodifiable `EnumMap` (`Invariants.enumMapCopy`), maps with `String` keys into an unmodifiable `TreeMap` (`Invariants.sortedMapCopy`), sets of enums into an unmodifiable `EnumSet`; lists keep their order (`List.copyOf`). Equality is unaffected (`Map.equals` / `Set.equals` compare content). |
-| R-DM-7 | **Millisecond instants.** The single `java.time.Clock` built in `EcspAssembly` is `Clock.tick(base, Duration.ofMillis(1))`, where `base` is `Overrides.clock()` when a test supplies one and `Clock.systemUTC()` otherwise (DEC-ARC-02, section 3.5.2: the line `Clock clock = overrides.clock() != null ? overrides.clock() : Clock.systemUTC();` is wrapped in `Clock.tick(.., Duration.ofMillis(1))`). Every `Instant` in a domain value therefore has millisecond precision and survives the H2 `TIMESTAMP(3) WITH TIME ZONE` and JSON round trip unchanged, so a decoded memento `equals` the encoded one. `YearMonth` values derived from the clock use `ZoneOffset.UTC`. |
+| R-DM-7 | **Millisecond instants.** The single `java.time.Clock` built in `EcspAssembly` is `Clock.tick(base, Duration.ofMillis(1))`, where `base` is `Overrides.clock()` when a test supplies one and `MonotonicClock.SYSTEM_UTC` otherwise (DEC-ARC-02, section 3.5.2: the line `Clock clock = overrides.clock() != null ? overrides.clock() : MonotonicClock.SYSTEM_UTC;` is wrapped in `Clock.tick(.., Duration.ofMillis(1))`). `MonotonicClock.SYSTEM_UTC` is the system UTC clock made non-decreasing (3.5.4, change request #211): a wall clock that steps back never makes a later instant smaller than an earlier one. Every `Instant` in a domain value therefore has millisecond precision and survives the H2 `TIMESTAMP(3) WITH TIME ZONE` and JSON round trip unchanged, so a decoded memento `equals` the encoded one. `YearMonth` values derived from the clock use `ZoneOffset.UTC`. |
 | R-DM-8 | **Base component order is kept; additions are appended.** Where this section adds components to a base record (`JobPosting`, `Skill`, `ExperienceEntry`, `SkillSet`, `RequirementVerdict`, `MatchResult`), the base components keep their positions and the new ones follow, so any code written against the base shape remains a positional prefix. Every addition is listed in "New names introduced". |
 | R-DM-9 | **No `get`/`is` prefixes on derived helpers of serialized records.** Jackson treats `isX()` / `getX()` methods as extra JSON properties; with `FAIL_ON_UNKNOWN_PROPERTIES` enabled (5.10) such a property would break reading. Derived helpers therefore use plain names (`knockedOut()`, `noFacts()`, `running()`). Interfaces that are never serialized (`ProfileMemento.isRedacted()`, the lifecycle states) keep their section 4 names. |
 | R-DM-10 | **Pattern role tags (J-1).** Types that are pattern participants carry `/** Pattern: <Name> (<Role>) - PAT-nn */`; plain values carry no tag. |
@@ -33507,6 +33538,8 @@ package tr.edu.etu.singleton.ecsp.application.job;
 public final class ApplicationScreener {
 
     private static final System.Logger LOG = System.getLogger(ApplicationScreener.class.getName());
+    private static final String ECSP_PACKAGE = "tr.edu.etu.singleton.ecsp.";
+    private static final String INVARIANTS = Invariants.class.getName();
 
     private final PostingRepository postings;
     private final ApplicationRepository applications;
@@ -33710,7 +33743,18 @@ public final class ApplicationScreener {
 
     private static void logPersistFailure(ApplicationId id, RuntimeException e) {
         LOG.log(System.Logger.Level.ERROR, "event=job.item.persist_failed app=" + id.displayId()
-                + " exception=" + e.getClass().getName());
+                + " exception=" + e.getClass().getName() + " at=" + throwSite(e));
+    }
+
+    /** The first ECSP frame that threw, below the invariant helpers, as Class.method:line: an identifier, never the
+     *  message (13.17, change request #211); "unknown" without one. */
+    static String throwSite(Throwable e) {
+        for (StackTraceElement f : e.getStackTrace()) {
+            String c = f.getClassName();
+            if (c.startsWith(ECSP_PACKAGE) && !c.equals(INVARIANTS))
+                return c.substring(c.lastIndexOf('.') + 1) + "." + f.getMethodName() + ":" + f.getLineNumber();
+        }
+        return "unknown";
     }
 
     private ApplicationRecord requireRecord(ApplicationId id) {
@@ -34117,7 +34161,7 @@ public record SystemFacts(String providerId, String llmTransport, ModelCatalog m
 | `job.started`, `job.finished`, `job.failed` | INFO / INFO / ERROR | `ScreeningJobRunner` | `jobId`, `type`, `postingId`, `items`, `status`, `succeeded`, `failed`, `skipped`, `exception` |
 | `job.item`, `job.item.crashed` | INFO / ERROR | `ScreeningJobRunner` | `jobId`, `app`, `outcome`, `status`, `code`, `exception` |
 | `job.item.not_started` | WARNING | `ApplicationScreener` | `app`, `code`, `exception` |
-| `job.item.persist_failed` | ERROR | `ApplicationScreener` | `app`, `exception` |
+| `job.item.persist_failed` | ERROR | `ApplicationScreener` | `app`, `exception`, `at` (the first ECSP frame below `kernel.Invariants` as `Class.method:line`, or `unknown`; change request #211) |
 | `whatif.finished` | INFO | `whatIf` | `app`, `strategy`, `failed`, `costUsd` |
 | `export.profile_unreadable` | WARNING | `exportRankingMarkdown` | `runId`, `code` |
 | `startup.recovery` | INFO | `EcspAssembly.start()` (3.5.2) | `failedJobs`, `skippedItems`, `retryableApplications` |
@@ -34236,7 +34280,7 @@ Section-local decisions use the area code `DB` reserved for this section (0.7.2)
 | DEC-DB-12 | **Corrupt stored documents** are reported with a code only: `MementoStateJson.read` throws `IllegalStateException("ERR-MEMENTO-CORRUPT")`; `DomainJson.readProfile` throws `IllegalStateException("ERR-PROFILE-CORRUPT")` (aligns the comment of 7.8 with the gap code of 7.5.2/7.5.3 G9); every other `DomainJson` read throws `IllegalStateException("ERR-STORE-CORRUPT")`, which `StoredTrail` turns into `MissingRecordException.corrupt(stage)` (`ERR-RECORD-CORRUPT`) for stage records and the adapters propagate as `ERR-STORE-CORRUPT` for application, posting, run and job rows. The causing exception is never chained and its message is never logged. Three log events, ids and class names only: `json.decode.failed` (target type, exception class; 14.5), `persistence.decode.failed` (table, row id, error code; 14.7) and `history.decode.failed` (run, stage, table, row id, exception class; 7.3.3). | Jackson and H2 messages quote the offending input, which may be anonymized CV text (J-9, NFR-06, 17.3.1 L1). |
 | DEC-DB-13 | **Light read model.** List and ranking queries return `port.ApplicationHeader` / `port.RankingEntry` built from JPQL constructor expressions over scalar columns; only `find(ApplicationId)` loads the CLOB columns of an application. | A ranking of 20-100 applications must not load 20-100 anonymized CVs (NFR-02 page loads). |
 | DEC-DB-14 | **Markdown export inputs and escaping.** `MarkdownExporter` renders an `ExplanationReport` (7.5.1) and a new input record `RankingDocument` assembled by the facade (13); every string that the exporter did not write itself is passed through one escaping function (14.10.2) that extends the base set of 4.29.1 with backslash, `&`, `~`, every `#` (not only a leading one) and the leading list / ordered-list markers. File names are fixed per resource (14.10.5). | The ranking export contains full justifications, which `RankingView` lacks; an escape set without the backslash can be defeated by a trailing `\`; `&` and `~` are active in CommonMark/GFM. |
-| DEC-DB-15 | **Bookkeeping timestamps come from one clock bean.** Timestamps that no domain value carries (`application.created_at` / `updated_at`, `screening_job.created_at` / `started_at` / `finished_at`, `screening_job_item.finished_at`, `llm_response_cache.created_at`) are taken from the Spring bean `ecspClock` (`java.time.Clock`), which `EcspConfiguration` declares with exactly the expression of R-DM-7: `Clock.tick(overrides.clock() != null ? overrides.clock() : Clock.systemUTC(), Duration.ofMillis(1))`. Every other instant is a domain value written as given. | The port signatures of 4.15 and 5.8.5 carry no time; both clocks wrap the same base object, so a test clock moves both (DEC-ARC-02), and every stored instant has millisecond precision. |
+| DEC-DB-15 | **Bookkeeping timestamps come from one clock bean.** Timestamps that no domain value carries (`application.created_at` / `updated_at`, `screening_job.created_at` / `started_at` / `finished_at`, `screening_job_item.finished_at`, `llm_response_cache.created_at`) are taken from the Spring bean `ecspClock` (`java.time.Clock`), which `EcspConfiguration` declares with exactly the expression of R-DM-7: `Clock.tick(overrides.clock() != null ? overrides.clock() : MonotonicClock.SYSTEM_UTC, Duration.ofMillis(1))`. Both expressions use the one shared `MonotonicClock.SYSTEM_UTC` instance, so the two clocks never go back relative to each other (change request #211). Every other instant is a domain value written as given. | The port signatures of 4.15 and 5.8.5 carry no time; both clocks wrap the same base object, so a test clock moves both (DEC-ARC-02), and every stored instant has millisecond precision. |
 | DEC-DB-16 | **Duplicate upload guard column** (DEC-APP-15, rule E-3 of 10.0.1). `application.source_sha256 CHARACTER VARYING(64)` holds the SHA-256 (64 lower-case hex) of the exact upload bytes from T1 on; `UNIQUE (posting_id, source_sha256)` (`uq_application_source`; NULLs are distinct in H2, so released rows never collide). The column is written only by `insertReceived` and set to `NULL` only in two places: the import-failure release of `saveLifecycle` on the managed entity (rule W5) and the bulk statement of `releaseScoredSourceHashes(PostingId)` (a requirement was added to the posting, 13.10); the F2 unit that runs the bulk statement holds no managed `ApplicationEntity` (it reads header rows only), so no stale entity can write the old value back. The change is part of `V1__init.sql` (pre-release: no database exists that ran an earlier V1; 14.2.2 policy applies from the first merge on). | One indexed equality lookup per accepted upload; the unique key closes the race of two concurrent uploads of the same file (the loser gets `port.DuplicateDocumentException`). A plain SHA-256 is acceptable here although DEC-PII-FP keys every digest of a name: a 256-bit digest of a whole document cannot be inverted or guessed from a dictionary, it only recognizes a byte-identical copy of the same file (14.9). |
 
 ### 14.1 Classes and files specified in this section

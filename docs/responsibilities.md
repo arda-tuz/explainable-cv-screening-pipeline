@@ -1,6 +1,6 @@
 # ECSP - Responsibilities and Schedule
 
-Version 1.15, 2026-11-25. Companion of `bil482-spec.md` (version 2.32); both are mirrored by the GitHub issues of the work packages (rule GR-12). The specification says **what** ECSP is; this file says **who** builds each part, **in which sprint**, and **how** the work is handed over. Plain numbers such as 9.22 or 13.5.1 always refer to sections of the specification; this file's own parts are written Part 1 to Part 12 (part 1.2 is the Definition of Done). Identifiers such as PAT-21, AT-03 or E2E-75 are defined in the specification.
+Version 1.16, 2026-12-02. Companion of `bil482-spec.md` (version 2.43); both are mirrored by the GitHub issues of the work packages (rule GR-12). The specification says **what** ECSP is; this file says **who** builds each part, **in which sprint**, and **how** the work is handed over. Plain numbers such as 9.22 or 13.5.1 always refer to sections of the specification; this file's own parts are written Part 1 to Part 12 (part 1.2 is the Definition of Done). Identifiers such as PAT-21, AT-03 or E2E-75 are defined in the specification.
 
 Scope: development of the product only. Reports, other documents, presentations and course assignment packages are not part of this plan (part 11).
 
@@ -911,7 +911,7 @@ Ordered by sprint and member. "Builds" lists the types (by package); "Shared-fil
 
 - **Owner:** Mustafa. **Deadline:** Sat 7 Nov 12:00. **Effort:** 150 EP. **Kind:** code. **Issue:** [#74](https://github.com/arda-tuz/explainable-cv-screening-pipeline/issues/74).
 - **Delivers:** Integration morning, Saturday 7 Nov, merged by 12:00: `EcspAssembly` (3.5.2) with its skeleton (constants, records `Ports` and `Overrides`, fields, constructor head, `start()`, `close()`, accessors), block 1 and blocks 7-9, merged together with blocks 2-6 from their owners; the final `EcspConfiguration` beans (3.5.4) including `ecspClock` and the `EcspAssembly` bean, the first full C2 run with every E2E class, and the triage of each failure to the owner of the failing part.
-- **Builds (1 type):** `infrastructure.config`: EcspAssembly.
+- **Builds (2 types):** `infrastructure.config`: EcspAssembly, MonotonicClock.
 - **Shared-file parts:** ASM:skeleton, ASM:1, ASM:7, ASM:8, ASM:9, CFG:final.
 - **Specification:** 3.5, 3.8.
 - **Uses:** AL3-CORPUS, AL3-E2E, AL3-EVIDENCE, AL3-FILTERS, AL3-PARSING, AL3-STAGES, AR3-E2E, AR3-PATTESTS, AR3-SCORING, AR3-UC01, BE3-E2E, BE3-GWASM, BE3-UC04, MU3-CORE, MU3-E2E, MU3-EVAL, MU3-FEPAGES, MU3-JOBS, MU3-MDC.
