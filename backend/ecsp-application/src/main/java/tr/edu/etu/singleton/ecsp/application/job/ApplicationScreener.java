@@ -14,6 +14,7 @@ import tr.edu.etu.singleton.ecsp.history.ScreeningRun;
 import tr.edu.etu.singleton.ecsp.kernel.ApplicationId;
 import tr.edu.etu.singleton.ecsp.kernel.ApplicationStatus;
 import tr.edu.etu.singleton.ecsp.kernel.Fingerprinter;
+import tr.edu.etu.singleton.ecsp.kernel.Invariants;
 import tr.edu.etu.singleton.ecsp.kernel.PipelineFailure;
 import tr.edu.etu.singleton.ecsp.kernel.PostingId;
 import tr.edu.etu.singleton.ecsp.kernel.RunKind;
@@ -41,6 +42,8 @@ import tr.edu.etu.singleton.ecsp.profile.CandidateProfileBuilder;
 public final class ApplicationScreener {
 
   private static final System.Logger LOG = System.getLogger(ApplicationScreener.class.getName());
+  private static final String ECSP_PACKAGE = "tr.edu.etu.singleton.ecsp.";
+  private static final String INVARIANTS = Invariants.class.getName();
 
   private final PostingRepository postings;
   private final ApplicationRepository applications;
@@ -335,7 +338,27 @@ public final class ApplicationScreener {
         "event=job.item.persist_failed app="
             + id.displayId()
             + " exception="
-            + e.getClass().getName());
+            + e.getClass().getName()
+            + " at="
+            + throwSite(e));
+  }
+
+  /**
+   * The first ECSP frame that threw, below the invariant helpers, as {@code Class.method:line}: an identifier, never the
+   * message (13.17, change request #211); {@code unknown} without one.
+   */
+  static String throwSite(Throwable e) {
+    for (StackTraceElement f : e.getStackTrace()) {
+      String c = f.getClassName();
+      if (c.startsWith(ECSP_PACKAGE) && !c.equals(INVARIANTS)) {
+        return c.substring(c.lastIndexOf('.') + 1)
+            + "."
+            + f.getMethodName()
+            + ":"
+            + f.getLineNumber();
+      }
+    }
+    return "unknown";
   }
 
   private ApplicationRecord requireRecord(ApplicationId id) {
