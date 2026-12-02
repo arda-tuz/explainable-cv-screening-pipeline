@@ -9,7 +9,6 @@ import com.microsoft.playwright.assertions.PlaywrightAssertions;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
-import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 import org.springframework.test.context.TestPropertySource;
@@ -37,6 +36,7 @@ import tr.edu.etu.singleton.ecsp.e2e.support.UiPages;
 class AnonymizationToggleTest extends E2ETestBase {
 
   private static final String MARITAL = "Marital status: Married";
+  private static final String CONTACT_EMAIL = "applications@example.org";
   private static final String STILL_PRESENT =
       "Some possible personal data is still present. Check the highlighted places, then confirm"
           + " again or reject.";
@@ -62,13 +62,10 @@ class AnonymizationToggleTest extends E2ETestBase {
   // ---- E2E-82 -------------------------------------------------------------------------------
 
   @Test
-  @Disabled(
-      "#63: with the email rule disabled the e-mail is still redacted by another detector, so no"
-          + " residual finding exists")
   void disabledEmailRuleIsCaughtByInspection() {
-    String email = cv01Email();
+    String email = CONTACT_EMAIL;
     long postingId = newPosting("P01");
-    long id = importAll(postingId, Samples.cv("CV01")).get(0);
+    long id = importAll(postingId, cv01WithContactEmail()).get(0);
 
     JsonNode finding = assertEmailLeftForReview(id, email);
     assertThat(finding.path("type").asString()).isEqualTo("EMAIL");
@@ -78,13 +75,10 @@ class AnonymizationToggleTest extends E2ETestBase {
   // ---- E2E-83 -------------------------------------------------------------------------------
 
   @Test
-  @Disabled(
-      "#63: needs the residual e-mail finding of E2E-82 (the e-mail is redacted although the rule"
-          + " is disabled)")
   void acknowledgedFindingIsNotReblocked() {
-    String email = cv01Email();
+    String email = CONTACT_EMAIL;
     long postingId = newPosting("P01");
-    long id = importAll(postingId, Samples.cv("CV01")).get(0);
+    long id = importAll(postingId, cv01WithContactEmail()).get(0);
     JsonNode finding = assertEmailLeftForReview(id, email);
     String key = finding.path("key").asString();
     String displayId = api.application(id).path("displayId").asString();
@@ -165,8 +159,16 @@ class AnonymizationToggleTest extends E2ETestBase {
     return finding;
   }
 
-  private static String cv01Email() {
-    return Samples.manifestEntry("CV01").path("pii").path("email").asString();
+  /**
+   * CV01's text with its e-mail swapped for an address that does not spell the name. The name is removed wherever it
+   * stands, also inside an address, so CV01's own e-mail never survives whole and leaves nothing for the e-mail rule
+   * of the guard tree to find.
+   */
+  private Path cv01WithContactEmail() {
+    String own = Samples.manifestEntry("CV01").path("pii").path("email").asString();
+    String text = Samples.text("CV01");
+    assertThat(text).contains(own);
+    return Samples.textDocx(tmp, "cv01-contact-email.docx", text.replace(own, CONTACT_EMAIL));
   }
 
   private List<Long> importAll(long postingId, Path... files) {

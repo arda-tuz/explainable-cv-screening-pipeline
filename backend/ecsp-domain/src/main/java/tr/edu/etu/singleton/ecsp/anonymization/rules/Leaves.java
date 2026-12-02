@@ -33,7 +33,9 @@ public final class Leaves {
     this.lexicon = Objects.requireNonNull(lexicon);
     this.nameDetector = new CandidateNameDetector(lexicon);
     email = PatternRule.of("email", EMAIL, TokenType.EMAIL, 96);
-    obfuscatedEmail = PatternRule.of("email-obfuscated", EMAIL_OBFUSCATED, TokenType.EMAIL, 94);
+    obfuscatedEmail =
+        new PatternRule(
+            "email-obfuscated", EMAIL_OBFUSCATED, TokenType.EMAIL, 94, Validators::obfuscatedEmail);
     ssnUs = PatternRule.of("ssn-us", SSN_US, TokenType.ID_NUMBER, 95);
     ninoUk = PatternRule.of("nino-uk", NINO_UK, TokenType.ID_NUMBER, 95);
     iban = new PatternRule("iban", IBAN, TokenType.ID_NUMBER, 95, Validators::iban);

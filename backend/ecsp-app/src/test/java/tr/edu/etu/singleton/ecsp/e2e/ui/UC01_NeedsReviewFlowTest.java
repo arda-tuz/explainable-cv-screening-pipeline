@@ -12,7 +12,6 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
-import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -41,6 +40,7 @@ class UC01_NeedsReviewFlowTest extends E2ETestBase {
           + " terms to redact.";
   private static final Pattern PLACEHOLDER = Pattern.compile("\\[[A-Z_]+\\]");
   private static final String REDACTED = "[REDACTED]";
+  private static final String OWN_EMPLOYER = "Example Broadcast Platform Ltd";
   private static final JsonMapper JSON = JsonMapper.builder().build();
 
   @Autowired LogCapture logs;
@@ -50,14 +50,19 @@ class UC01_NeedsReviewFlowTest extends E2ETestBase {
   // ---- E2E-15 -------------------------------------------------------------------------------
 
   @Test
-  @Disabled(
-      "#63: the final inspection after a CONFIRM with the employer term reports three new HARD"
-          + " findings, so the application stays NEEDS_REVIEW")
   void confirmClosesTheLoop() {
     logs.clear();
-    String term = Samples.manifestEntry("CV04").path("employers").get(0).asString();
+    // other scenarios import CV04 and keep its employers in their rows, so the term of this one is
+    // an employer of its own, or step (4) would find it in their text
+    String employer = Samples.manifestEntry("CV04").path("employers").get(0).asString();
+    String term = OWN_EMPLOYER;
+    String text = personalLinesRemoved("CV04", true);
+    assertThat(text).contains(employer);
     long postingId = newPosting("P01");
-    long id = importOne(postingId, withoutPersonalLines("CV04", "cv04-no-name.docx", true));
+    long id =
+        importOne(
+            postingId,
+            Samples.textDocx(tmp, "cv04-own-employer.docx", text.replace(employer, term)));
 
     // (1) waits for review without a HARD finding
     JsonNode before = api.application(id);
@@ -133,7 +138,6 @@ class UC01_NeedsReviewFlowTest extends E2ETestBase {
   // ---- E2E-20 -------------------------------------------------------------------------------
 
   @Test
-  @Disabled("#63: an e-mail-only name gives NAME_NOT_FOUND, 9.16 expects NAME_LOW_CONFIDENCE")
   void residualPiiNeedsReview() {
     long postingId = newPosting("P01");
     long noName = importOne(postingId, withoutPersonalLines("CV01", "cv01-no-pii.docx", true));
@@ -286,6 +290,10 @@ class UC01_NeedsReviewFlowTest extends E2ETestBase {
 
   /** Samples.text(cvId) without every line that holds a planted personal value (and the name line). */
   private Path withoutPersonalLines(String cvId, String fileName, boolean dropNameParts) {
+    return Samples.textDocx(tmp, fileName, personalLinesRemoved(cvId, dropNameParts));
+  }
+
+  private String personalLinesRemoved(String cvId, boolean dropNameParts) {
     JsonNode pii = Samples.manifestEntry(cvId).path("pii");
     List<String> values = new ArrayList<>();
     for (String k :
@@ -296,7 +304,7 @@ class UC01_NeedsReviewFlowTest extends E2ETestBase {
     StringBuilder kept = new StringBuilder();
     for (String line : Samples.text(cvId).split("\n"))
       if (values.stream().noneMatch(line::contains)) kept.append(line).append('\n');
-    return Samples.textDocx(tmp, fileName, kept.toString());
+    return kept.toString();
   }
 
   /** E2E-20 (b): CV01's text with the name line removed and the e-mail line kept. */

@@ -92,7 +92,9 @@ public final class Anonymizer {
                 s ->
                     s.start() < headerEnd
                         && (s.type() == TokenType.CANDIDATE || s.type() == TokenType.PERSON));
-    if (profile.isEmpty() || !headerName) u.add(AnonymizationResult.NAME_NOT_FOUND);
+    // a name read off the e-mail address has no header line of its own, but it is a name
+    boolean fromEmail = profile.source() == NameProfile.Source.EMAIL_LOCAL_PART;
+    if (profile.isEmpty() || (!headerName && !fromEmail)) u.add(AnonymizationResult.NAME_NOT_FOUND);
     else if (profile.confidence() < NameProfile.MIN_CONFIDENCE)
       u.add(AnonymizationResult.NAME_LOW_CONFIDENCE);
     if (doc.truncated()
@@ -119,8 +121,9 @@ public final class Anonymizer {
 
   /**
    * Review CONFIRM (DEC-PAT-32): literal reviewer terms become [REDACTED] in text and sections; their digests join the
-   * receipt; the stored redaction spans move with the text and every new token gets a span with no detector (the
-   * reviewer). The facade validates first with ReviewTerms (13.7.1 R0, DEC-APP-08); the same rules are re-checked here.
+   * receipt (the whole term and its words alone, except a word of an organisation's name that the CV also writes as
+   * an ordinary word); the stored redaction spans move with the text and every new token gets a span with no detector
+   * (the reviewer). The facade validates first with ReviewTerms (13.7.1 R0, DEC-APP-08); the same rules are re-checked here.
    */
   public AnonymizationResult redactExtraTerms(
       AnonymizedCv stored,
@@ -137,8 +140,16 @@ public final class Anonymizer {
     for (String term : clean) {
       String folded = TextFold.fold(term).replaceAll("[ \\t]+", " ");
       digests.add(fingerprinter.hmacHex(folded));
-      for (String word : folded.split("[^\\p{L}]+"))
-        if (PiiFingerprints.digestable(word, lexicon) && !lexicon.isRoleWord(word))
+      List<String> words = List.of(folded.split("[^\\p{L}]+"));
+      // "Example Streaming Platform Ltd" names a company, and the same CV writes "platform" as
+      // an ordinary word. With a digest of its own that word came back as a removed value on
+      // every line that uses it. Only such a word of an organisation's name is left out: nobody
+      // writes a person's name in lower case in the middle of a sentence.
+      boolean organisation = words.stream().anyMatch(lexicon::isOrgWord);
+      for (String word : words)
+        if (PiiFingerprints.digestable(word, lexicon)
+            && !lexicon.isRoleWord(word)
+            && !(organisation && ordinaryWord(text.text(), word)))
           digests.add(fingerprinter.hmacHex(word));
     }
     List<RedactionSpan> moved = new ArrayList<>();
@@ -158,6 +169,19 @@ public final class Anonymizer {
         List.of(),
         moved,
         List.of());
+  }
+
+  /**
+   * The text writes the folded word in lower case inside a sentence: after a lower-case word and one blank, and not as
+   * the start of an address or a handle ("platform.io", "platform_team").
+   */
+  private static boolean ordinaryWord(String text, String word) {
+    return Pattern.compile(
+            "(?<=\\p{Ll}[ \\t])"
+                + Pattern.quote(word)
+                + "(?![\\p{L}\\p{N}_])(?![.@/-][\\p{L}\\p{N}])")
+        .matcher(text)
+        .find();
   }
 
   /** Defensive re-check with the one rule set (ReviewTerms, 9.17.2): 1..20 valid terms. Output: ReviewTerms.normalize(term). */
