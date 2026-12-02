@@ -6,7 +6,7 @@
 |---|---|
 | Document | **ECSP - Explainable CV Screening Pipeline - Implementation Specification** |
 | File | `bil482-spec.md` (committed as `docs/bil482-spec.md` in the `ecsp/` repository) |
-| Version | 2.46 |
+| Version | 2.47 |
 | Date | 2026-12-03 |
 | Status | Implementation baseline. Normative for the code base from its first commit. The work split and the schedule are kept in `responsibilities.md`, next to this file (19.1). |
 | Team | Singleton |
@@ -66,6 +66,7 @@
 | 2.44 | 2026-12-02 | Change request #220: EB-4 (18.2.3) gives the import requests of `EcspApi` a 180 s request timeout and the import wait of `UC01_SubmitAndAnonymizeApplicationTest` 60 s, because a batch with image-only PDFs (OCR) answers after the 30 s request and 10 s page defaults; E2E-76 (b) compares its 5 s budget with the pathological item's own `PARSING` + `ANONYMIZATION` `durationMs`, not the wall time of the batch that also extracts `CV01.pdf` and the 400,001-character DOCX of (c). No behaviour change. |
 | 2.45 | 2026-12-02 | Change request #216: `SC02_NoPiiReachesLlmTest` runs in its own Spring context with its own H2 database (18.2.2 "SC-2 sweep", 17.1.7, 18.4), because the database scan of E2E-03 (A5) reads every text column and the default context holds rows other classes store on purpose (the line "Grew the HE (Higher Education) sector" of UC01, which the `PRONOUN` canary `he` hits, and CV data of other scenarios); the oracle of 18.10.3 is unchanged; no behaviour change. |
 | 2.46 | 2026-12-03 | Issue #217 and change request #219. Code: (1) `Anonymizer` reports an e-mail-only name as `NAME_LOW_CONFIDENCE`, as 9.10.1 and 9.16 always said; the header-zone rule of the ensemble reported it as `NAME_NOT_FOUND` (9.13 listing, 9.16, 9.22.8). (2) `email-obfuscated` no longer reads a plain address (`Validators.obfuscatedEmail`): with both rules matching it, `ecsp.anonymization.disabled-rules=email` changed nothing and a leftover address was reported as two findings (9.6.3, 9.7.1, 9.7.3, 9.7.4). (3) `Anonymizer.redactExtraTerms`: a word of a reviewer term that names an organisation (it has an org word) gets no digest of its own when the CV also writes it as an ordinary word, in lower case inside a sentence, so `platform` of `Example Streaming Platform Ltd` is no longer reported as a removed value on every other line that uses it; every other word keeps its digest (9.13 listing, 9.15.1, 9.17.1 step 5). Scenarios: AC-ANON-10 and E2E-76 (a): the 10-page CV is anonymized in under 60 s with every detector run and none timed out; the 500 ms dated from the rule-only anonymizer, while the stage now reads the text three times with the NER model (measured 10 to 18 s in the dev container). E2E-82 and E2E-83 import CV01's text with a contact address that does not spell the name, because the name is removed wherever it stands, also inside an address. E2E-15 redacts an employer of its own, because other scenarios keep CV04's employers in the shared database. E2E-51 (change request #219): assertion (3) covers the instruction payloads V1..V4 and (5) checks that no verdict rests on an instruction and that the score stays below 100; the forged skills line V5 is ordinary CV text that a model may quote verbatim, so whether it counts is a criterion of the live run (18.11.10), not of the merge gate, and `CV02` leaves the scenario. Sections changed: 9.2 (AC-ANON-10), 9.6.3, 9.7.1, 9.7.3, 9.7.4, 9.13, 9.15.1, 9.16, 9.17.1, 9.22.8, 18.5.1 (E2E-15, E2E-76), 18.5.6 (E2E-51), 18.5.8 (E2E-82), 18.5.10, 18.10.1, 18.10.2. |
+| 2.47 | 2026-12-03 | Ranking table (16.12.4): the candidate id stays on one line and the status badge is never shortened. With the "Previous strategy" badge in the row, a window of 1280 px or less broke `APP-000001` at its hyphen and cut the label of `Rejected in review` and `Unreadable file`. The table keeps its width; the justification column gives the room. No behaviour change. |
 
 ## Table of Contents
 
@@ -41130,9 +41131,9 @@ Components and rules:
 | Column | Content | Notes |
 |---|---|---|
 | Rank | `rank` or "-" | right-aligned, tabular numerals |
-| Candidate | `Anchor` `displayId` -> `/applications/<applicationId>` | mono font |
+| Candidate | `Anchor` `displayId` -> `/applications/<applicationId>` | mono font; one line (`white-space: nowrap`), never broken at its hyphen |
 | Score | `formatScore(score)` or "-" | right-aligned; a 4 px tall `Progress value={score}` below the number, `aria-hidden` (number carries the value) |
-| Status | `StatusBadge size="sm"` | |
+| Status | `StatusBadge size="sm"` | in a `max-content` box, so a narrow table never shortens the label |
 | Justification | `summary` clamped to 2 lines (`lineClamp={2}`), full text available on the explanation page | plain text (R-FE-7) |
 | Scored with | `scoredWithStrategyLabel`; when `strategyOutdated` an extra neutral `Badge` "Previous strategy" with visually hidden "scored before the strategy changed" | FR-03.4 |
 | Actions | buttons from `allowedActions` (R-FE-3), fixed order: REVIEW "Review", SCREEN "Screen", RETRY "Retry", EXPLAIN "Explain", WHAT_IF "What-if"; RESCORE is not offered per row (posting-level action on Settings) | each control has `aria-label="<Action> <displayId>"` |
