@@ -10,7 +10,6 @@ import java.io.InputStream;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.List;
-import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.jdbc.core.simple.JdbcClient;
@@ -43,9 +42,6 @@ class UC02_PiiGuardTest extends E2ETestBase {
   // ---- E2E-75 (a) ---------------------------------------------------------------------------
 
   @Test
-  @Disabled(
-      "#63: the egress guard does not block CV01's last name alone in an LLM-derived value"
-          + " (AC-ANON-08)")
   void removedNameVariantIsBlocked() {
     String lastName = Samples.manifestEntry("CV01").path("pii").path("nameParts").get(1).asString();
     stubStage3Once(fakeAnswerForCv01WithExperienceSummary("Maintained services with " + lastName));
@@ -109,6 +105,7 @@ class UC02_PiiGuardTest extends E2ETestBase {
   /**
    * The fake's stage-3 answer for CV01 (18.3.6: {@code project-summary-with-name.json} is that answer plus one project,
    * so the project is removed again) with the first experience summary replaced; letters only, so ShortText keeps it.
+   * The title is replaced too: the stored one holds a '|', which ShortText rejects, and the verifier drops the entry.
    */
   private static String fakeAnswerForCv01WithExperienceSummary(String summary) {
     try (InputStream in =
@@ -118,7 +115,9 @@ class UC02_PiiGuardTest extends E2ETestBase {
       ObjectNode answer =
           (ObjectNode) JSON.readTree(new String(in.readAllBytes(), StandardCharsets.UTF_8));
       answer.putArray("projects");
-      ((ObjectNode) answer.path("experience").get(0)).put("summary", summary);
+      ((ObjectNode) answer.path("experience").get(0))
+          .put("title", "Backend Engineer")
+          .put("summary", summary);
       return answer.toString();
     } catch (IOException e) {
       throw new AssertionError("scenario answer missing", e);
