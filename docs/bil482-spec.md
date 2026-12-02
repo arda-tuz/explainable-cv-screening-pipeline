@@ -6,7 +6,7 @@
 |---|---|
 | Document | **ECSP - Explainable CV Screening Pipeline - Implementation Specification** |
 | File | `bil482-spec.md` (committed as `docs/bil482-spec.md` in the `ecsp/` repository) |
-| Version | 2.44 |
+| Version | 2.45 |
 | Date | 2026-12-02 |
 | Status | Implementation baseline. Normative for the code base from its first commit. The work split and the schedule are kept in `responsibilities.md`, next to this file (19.1). |
 | Team | Singleton |
@@ -64,6 +64,7 @@
 | 2.42 | 2026-12-02 | Change request #210: in the SC-2 oracle (18.10.3) `TITLE_GENDER` is matched case-sensitively in its listed spelling, so the duration unit in "42 ms" of the explanation export is no hit; `PRONOUN` and `TITLE_GENDER` are not asserted in `llm_request_log.system_text`, the released prompt text whose `justification.v1` rules name gendered pronouns (as CR #207 does for the request `system` block), while every other kind is still scanned there; the merge-gate request scan of E2E-03 A1 leaves out the static `system` block as E2E-110 A4 does, and 9.15.4 no longer calls templates pronoun-free (18.10.3, 18.11.2 step 3, E2E-03 A1 and A5, DB-AC-08; `PiiAssertions`, `DbPiiScanner`, `TestDb.textColumnValues`); no behaviour change. |
 | 2.43 | 2026-12-02 | Change request #211, whose code is on `main` (#212): the production base of both clock expressions (3.5.2 step 1, `ecspClock` of 3.5.4) is `MonotonicClock.SYSTEM_UTC`, one shared non-decreasing view of `Clock.systemUTC()` (new type in `infrastructure.config`, 3.4.4, 3.5.4), because a wall clock that steps back made a run finish before it started (`ScreeningRun` invariant) and an application be updated before it was created (`ck_application_dates`) in loaded dev-container runs (#209); test clocks are unchanged. `job.item.persist_failed` (13.17, `ApplicationScreener`) gains the key `at`, the first ECSP frame below `kernel.Invariants` as `Class.method:line`, an identifier and never the message. Sections changed: 2.8 (2.43 row), 3.4.4, 3.5.2, 3.5.4, DEC-ARC-02, R-DM-7, DEC-DB-15, 13.8.4 (`ApplicationScreener`), 13.17. |
 | 2.44 | 2026-12-02 | Change request #220: EB-4 (18.2.3) gives the import requests of `EcspApi` a 180 s request timeout and the import wait of `UC01_SubmitAndAnonymizeApplicationTest` 60 s, because a batch with image-only PDFs (OCR) answers after the 30 s request and 10 s page defaults; E2E-76 (b) compares its 5 s budget with the pathological item's own `PARSING` + `ANONYMIZATION` `durationMs`, not the wall time of the batch that also extracts `CV01.pdf` and the 400,001-character DOCX of (c). No behaviour change. |
+| 2.45 | 2026-12-02 | Change request #216: `SC02_NoPiiReachesLlmTest` runs in its own Spring context with its own H2 database (18.2.2 "SC-2 sweep", 17.1.7, 18.4), because the database scan of E2E-03 (A5) reads every text column and the default context holds rows other classes store on purpose (the line "Grew the HE (Higher Education) sector" of UC01, which the `PRONOUN` canary `he` hits, and CV data of other scenarios); the oracle of 18.10.3 is unchanged; no behaviour change. |
 
 ## Table of Contents
 
@@ -42173,7 +42174,7 @@ logging:
     tr.edu.etu.singleton.ecsp: DEBUG                # LogLeakTest also proves DEBUG lines are PII-free
 ```
 
-One in-memory database per Spring context (DEC-TEST-04, 18.2.2). Spring caches test contexts and every cached context keeps its own `EcspAssembly`, H2 database and `RestartRecovery` run. The name `ecsp-test` above belongs to the **default context** only. Every own-context class (18.2.2 own-context classes: `ProviderFamilyTest`, `AnonymizationToggleTest`, `OcrDisabledTest`, `OcrGuardTest`, `LlmCircuitBreakerTest`, `ApiKeyLeakTest`, `AnonymizationDegradedModeTest`) sets `spring.datasource.url=jdbc:h2:mem:ecsp-<ClassSimpleName>;DB_CLOSE_DELAY=-1` in its class-level `@TestPropertySource` (rule CT-1 of 18.2.2), and every `StandaloneApp` test uses its own test-specific name (`ecsp-restart`, `ecsp-budget`, `ecsp-purge`; DEC-TEST-12). Two contexts therefore never share postings, applications, jobs, cache rows or the cost ledger, and ranking and count assertions do not depend on class order. `spring.datasource.generate-unique-name` is not used: `StandaloneApp` tests reopen the same named database in a second lifetime (`DB_CLOSE_DELAY=-1`), and the purge test passes the URL to `org.h2.tools.RunScript`.
+One in-memory database per Spring context (DEC-TEST-04, 18.2.2). Spring caches test contexts and every cached context keeps its own `EcspAssembly`, H2 database and `RestartRecovery` run. The name `ecsp-test` above belongs to the **default context** only. Every own-context class (18.2.2 own-context classes: `ProviderFamilyTest`, `AnonymizationToggleTest`, `OcrDisabledTest`, `OcrGuardTest`, `LlmCircuitBreakerTest`, `ApiKeyLeakTest`, `AnonymizationDegradedModeTest`, `SC02_NoPiiReachesLlmTest`) sets `spring.datasource.url=jdbc:h2:mem:ecsp-<ClassSimpleName>;DB_CLOSE_DELAY=-1` in its class-level `@TestPropertySource` (rule CT-1 of 18.2.2), and every `StandaloneApp` test uses its own test-specific name (`ecsp-restart`, `ecsp-budget`, `ecsp-purge`; DEC-TEST-12). Two contexts therefore never share postings, applications, jobs, cache rows or the cost ledger, and ranking and count assertions do not depend on class order. `spring.datasource.generate-unique-name` is not used: `StandaloneApp` tests reopen the same named database in a second lifetime (`DB_CLOSE_DELAY=-1`), and the purge test passes the URL to `org.h2.tools.RunScript`.
 
 #### 17.1.8 Overlays `application-quality.yml` and `application-live-smoke.yml`
 
@@ -43903,7 +43904,7 @@ Rule TG-1: a class that starts the application carries `@Tag("e2e")` on the clas
 | `AccessibilityAndVisualTest` | ecsp-app `e2e.ui` | L1 | e2e | default | NFR-01, FE-AC-14, 18.12 matrix |
 | `SupportedBrowsersSmokeTest` | ecsp-app `e2e.ui` | L1 | e2e | default (launches its own Chromium, Firefox and WebKit browsers) | FE-AC-15, NFR-03 (E2E-94) |
 | `ClientServerBoundaryTest` | ecsp-app `e2e.ui` | L1 | e2e | default | Client-server (AD-1) demonstration, E2E-101 |
-| `SC02_NoPiiReachesLlmTest` | ecsp-app `e2e.api` | L2 | e2e | default | AT-03, SC-2 (merge-gate part), SEC-AC-06 |
+| `SC02_NoPiiReachesLlmTest` | ecsp-app `e2e.api` | L2 | e2e | own: its own H2 database (18.2.2) | AT-03, SC-2 (merge-gate part), SEC-AC-06 |
 | `TextExtractionFidelityTest` | ecsp-app `e2e.api` | L2 | e2e | default | AC-8-02/03/07/15 |
 | `SC03_OcrSkillRecallTest` | ecsp-app `e2e.api` | L2 | e2e | default | SC-3 regression signal in every `./mvnw verify` (lexicon extraction isolates OCR fidelity) |
 | `UploadIntakeTest` | ecsp-app `e2e.api` | L2 | e2e | default | UC-01 2a codes (AC-8-13) |
@@ -43977,6 +43978,7 @@ backend/ecsp-app/src/test/
 | slow OCR | `OcrGuardTest` | `ecsp.ocr.page-timeout=5s`; nested `@TestConfiguration` bean `EcspAssembly.Overrides(null, null, new SleepingOcrEngine(Duration.ofSeconds(8)))` | `...ecsp-OcrGuardTest...` |
 | breaker | `LlmCircuitBreakerTest` | `ecsp.llm.circuit.enabled=true`, `ecsp.llm.circuit.failure-threshold=3`, `ecsp.llm.circuit.open-duration=30s`; bean `EcspAssembly.Overrides(new MutableTestClock(Instant.parse("2026-11-02T09:00:00Z")), null, null)` | `...ecsp-LlmCircuitBreakerTest...` |
 | marker key file | `ApiKeyLeakTest` | `@DynamicPropertySource` sets `ecsp.llm.api-key-file` to the temporary marker key file of 18.10.6 | `...ecsp-ApiKeyLeakTest...` |
+| SC-2 sweep | `SC02_NoPiiReachesLlmTest` | none; its own database only, so that the database scan of E2E-03 (A5) sees no row stored by another class (change request #216) | `...ecsp-SC02_NoPiiReachesLlmTest...` |
 | NER models missing | `AnonymizationDegradedModeTest` | `@DynamicPropertySource` sets `ecsp.anonymization.ner.models-dir` to the empty temporary directory of 18.10.6 | `...ecsp-AnonymizationDegradedModeTest...` |
 | standalone | `RestartRecoveryTest`, `PurgePostingScriptTest`, `LlmFailurePolicyTest.budgetExhaustedAbortsRemainingItems`, `ApiKeyLeakTest.missingKeyFailsOnlyTheRealCall`, `ClaudeRequestShapeTest.perStageEffortOverrideIsSent`, `ProviderFamilyTest.batchTransportIsTheSameFamily` (Anthropic family against WireMock, `ecsp.llm.anthropic.transport=batch`, `ecsp.llm.anthropic.batch.poll-interval=20ms`) | started by `StandaloneApp` inside the method (DEC-TEST-12) | `jdbc:h2:mem:ecsp-<test-specific>;DB_CLOSE_DELAY=-1` |
 

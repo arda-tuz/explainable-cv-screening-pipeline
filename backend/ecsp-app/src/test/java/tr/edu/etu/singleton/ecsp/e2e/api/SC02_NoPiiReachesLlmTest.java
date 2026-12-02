@@ -21,6 +21,7 @@ import org.junit.jupiter.api.Timeout;
 import org.junit.jupiter.api.io.TempDir;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.jdbc.core.simple.JdbcClient;
+import org.springframework.test.context.TestPropertySource;
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.json.JsonMapper;
 import tools.jackson.databind.node.ObjectNode;
@@ -41,8 +42,12 @@ import tr.edu.etu.singleton.ecsp.e2e.support.Samples;
 /**
  * AT-03 / SC-2 merge-gate part (18.5, E2E-03) and the one-batch upload with accented file names (E2E-84): no planted
  * personal value of any of the 21 people reaches an LLM request or any other channel of 18.11.2 (FR-01.4, FR-01.5,
- * NFR-06, PAT-21, SEC-AC-06).
+ * NFR-06, PAT-21, SEC-AC-06). Own H2 database (18.2.2, change request #216): the database scan A5 sees only the
+ * data of this class, not the rows other classes store in the default context on purpose.
  */
+@TestPropertySource(
+    properties =
+        "spring.datasource.url=jdbc:h2:mem:ecsp-SC02_NoPiiReachesLlmTest;DB_CLOSE_DELAY=-1")
 class SC02_NoPiiReachesLlmTest extends E2ETestBase {
 
   /** Primary postings of the 20 CVs and ADV01 (18.10.1). */
