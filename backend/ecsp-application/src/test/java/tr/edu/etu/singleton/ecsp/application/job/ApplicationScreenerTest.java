@@ -102,4 +102,27 @@ class ApplicationScreenerTest {
     assertThat(applications.savedStatuses).isEmpty();
     assertThat(unitOpenDuringPipeline).isEmpty();
   }
+
+  @Test
+  void persistFailureNamesTheThrowSiteBelowTheInvariantHelpers() { // issue #209, CR #211
+    IllegalArgumentException invariant =
+        new IllegalArgumentException(
+            "ERR-INVARIANT ScreeningRun.finishedAt: must not be before startedAt");
+    invariant.setStackTrace(
+        new StackTraceElement[] {
+          new StackTraceElement(
+              "tr.edu.etu.singleton.ecsp.kernel.Invariants", "violation", "Invariants.java", 127),
+          new StackTraceElement(
+              "tr.edu.etu.singleton.ecsp.kernel.Invariants", "check", "Invariants.java", 123),
+          new StackTraceElement(
+              "tr.edu.etu.singleton.ecsp.history.ScreeningRun", "<init>", "ScreeningRun.java", 55),
+          new StackTraceElement("java.lang.Thread", "run", "Thread.java", 1583)
+        });
+    RuntimeException foreign = new RuntimeException();
+    foreign.setStackTrace(
+        new StackTraceElement[] {new StackTraceElement("org.h2.Driver", "x", "Driver.java", 1)});
+
+    assertThat(ApplicationScreener.throwSite(invariant)).isEqualTo("ScreeningRun.<init>:55");
+    assertThat(ApplicationScreener.throwSite(foreign)).isEqualTo("unknown");
+  }
 }
