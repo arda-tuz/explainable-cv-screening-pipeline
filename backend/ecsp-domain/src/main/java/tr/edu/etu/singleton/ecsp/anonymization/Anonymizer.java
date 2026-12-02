@@ -143,8 +143,8 @@ public final class Anonymizer {
       List<String> words = List.of(folded.split("[^\\p{L}]+"));
       // "Example Streaming Platform Ltd" names a company, and the same CV writes "platform" as
       // an ordinary word. With a digest of its own that word came back as a removed value on
-      // every line that uses it. Only such a word of an organisation's name is left out: nobody
-      // writes a person's name in lower case in the middle of a sentence.
+      // every line that uses it. Only such a word of an organisation's name is left out. A CV
+      // that writes its names in lower case can lose a surname's digest this way (9.17.1).
       boolean organisation = words.stream().anyMatch(lexicon::isOrgWord);
       for (String word : words)
         if (PiiFingerprints.digestable(word, lexicon)
