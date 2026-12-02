@@ -29,9 +29,6 @@ import tr.edu.etu.singleton.ecsp.e2e.support.UiPages;
  * (E2E-60), the unpruned inspection still catches what a disabled rule left (E2E-82), and an acknowledged finding is not
  * re-blocked at egress (E2E-83). PAT-15, AC-ANON-05, AC-ANON-07, DEC-PAT-32, FE-AC-06.
  */
-@Disabled(
-    "#63: this own context, started after the default one, makes LogLeakTest (E2E-68) miss its"
-        + " stage events even with every method disabled; class-level until that is fixed")
 @TestPropertySource(
     properties = {
       "ecsp.anonymization.disabled-rules=tier-2,email",
@@ -50,9 +47,6 @@ class AnonymizationToggleTest extends E2ETestBase {
   // ---- E2E-60 -------------------------------------------------------------------------------
 
   @Test
-  @Disabled(
-      "#63: green on its own, but starting this own context after the default one makes LogLeakTest"
-          + " (E2E-68) miss its stage events; enabled again once that interaction is fixed")
   void tier2CanBeSwitchedOff() {
     long postingId = newPosting("P02");
     Path docx =
