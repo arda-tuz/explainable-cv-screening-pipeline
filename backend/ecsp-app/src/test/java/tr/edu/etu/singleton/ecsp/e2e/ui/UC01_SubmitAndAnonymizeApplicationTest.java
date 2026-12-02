@@ -55,6 +55,9 @@ import tr.edu.etu.singleton.ecsp.e2e.support.UiPages;
  * E2E-107.
  */
 class UC01_SubmitAndAnonymizeApplicationTest extends E2ETestBase {
+  /** The import answers after OCR of an image-only PDF, not within the 10 s default (EB-4, change request #220). */
+  private static final Page.WaitForResponseOptions IMPORT_WAIT =
+      new Page.WaitForResponseOptions().setTimeout(60_000);
 
   private static final Pattern DISPLAY_ID = Pattern.compile("^APP-\\d{6,}$");
   private static final Pattern OCR_CONFIDENCE = Pattern.compile("OCR, confidence (\\d+) %");
@@ -1113,6 +1116,7 @@ class UC01_SubmitAndAnonymizeApplicationTest extends E2ETestBase {
     ui(upload.importButton()).hasText(buttonName);
     return page.waitForResponse(
         r -> r.url().endsWith("/applications") && r.request().method().equals("POST"),
+        IMPORT_WAIT,
         () -> upload.importButton().click());
   }
 

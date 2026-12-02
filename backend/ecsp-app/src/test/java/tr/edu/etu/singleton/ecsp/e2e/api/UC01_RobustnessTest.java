@@ -63,17 +63,24 @@ class UC01_RobustnessTest extends E2ETestBase {
             "too-long.docx",
             repeatedTo(Samples.text("CV06").replace('\n', ' '), MAX_EXTRACT_CHARS + 1));
 
-    long started = System.nanoTime();
     ImportResponse response = api.upload(postingId, pathological, Samples.cv("CV01"), tooLong);
-    long elapsedMs = (System.nanoTime() - started) / 1_000_000;
     assertThat(response.status()).isEqualTo(200);
-    assertThat(elapsedMs).as("import of the batch").isLessThan(IMPORT_BUDGET_MS);
     JsonNode items = response.body().path("items");
     assertThat(items).hasSize(3);
     items.forEach(i -> assertThat(i.path("created").asBoolean()).as(i.toString()).isTrue());
 
+    // (b) the pathological text is imported within the budget: its own PARSING and ANONYMIZATION
+    // time, not the wall time of the batch, which also extracts the 400,001-character DOCX and
+    // CV01 (change request #220)
+    long oddId = items.get(0).path("applicationId").asLong();
+    JsonNode explanation = api.explanation(oddId);
+    long importMs =
+        record(explanation, "PARSING").path("durationMs").asLong()
+            + record(explanation, "ANONYMIZATION").path("durationMs").asLong();
+    assertThat(importMs).as("import of the pathological text").isLessThan(IMPORT_BUDGET_MS);
+
     // (b) the pathological text is created and never STAGE_FAILED
-    JsonNode odd = api.application(items.get(0).path("applicationId").asLong());
+    JsonNode odd = api.application(oddId);
     assertThat(odd.path("status").asString()).isIn("ANONYMIZED", "NEEDS_REVIEW");
     if (odd.path("status").asString().equals("NEEDS_REVIEW"))
       assertThat(strings(odd.path("reviewReasons"))).contains("ANONYMIZATION_UNCERTAIN");
