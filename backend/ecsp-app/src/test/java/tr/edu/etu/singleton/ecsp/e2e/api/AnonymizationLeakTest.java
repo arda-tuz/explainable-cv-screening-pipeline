@@ -13,7 +13,6 @@ import java.util.Map;
 import java.util.Set;
 import java.util.TreeMap;
 import java.util.concurrent.TimeUnit;
-import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.Timeout;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -62,9 +61,6 @@ class AnonymizationLeakTest extends E2ETestBase {
 
   @Test
   @Timeout(value = 600, unit = TimeUnit.SECONDS)
-  @Disabled(
-      "#63: the normative justification.v1 template names the pronouns he, she, his, her (11),"
-          + " while 18.10.3 requires pronoun-free templates (change request needed)")
   void noPlantedValueOrVariantReachesTheLlm() throws IOException {
     CanaryRegistry registry = CanaryRegistry.load(); // planted values plus every name variant
     List<Canary> failClass = registry.failClass();
@@ -115,11 +111,19 @@ class AnonymizationLeakTest extends E2ETestBase {
     Set<String> ocrTags = ocrOriginTags(owner);
     for (Journal.CapturedCall c : Journal.calls(claude)) {
       int edits = ocrTags.contains(c.cvTag()) ? 2 : 0;
-      List<String> texts = new ArrayList<>(JsonStrings.allTextValues(c.body()));
-      texts.add(c.body().toString());
-      for (String t : texts) {
+      // the static system block is the released prompt, not candidate data: justification.v1
+      // names "he, she, his or her" in its own rule, so the canaries scan the rest (CR #207)
+      JsonNode candidate = c.body().deepCopy();
+      if (candidate instanceof ObjectNode o) o.remove("system");
+      // fuzzy (OCR) matching runs on the decoded string values only: folding the raw body joins
+      // the integers of an output schema (enum 0..10 gives "012345678910"), which lies one edit
+      // from a national id
+      Map<String, Integer> texts = new LinkedHashMap<>();
+      JsonStrings.allTextValues(candidate).forEach(t -> texts.put(t, edits));
+      texts.put(candidate.toString(), 0);
+      for (var t : texts.entrySet()) {
         List<Hit> hits =
-            PiiAssertions.leaks(t, failClass, edits).stream()
+            PiiAssertions.leaks(t.getKey(), failClass, t.getValue()).stream()
                 .filter(h -> h.canary().failOnLeak())
                 .toList();
         assertThat(hits).as("request %d (%s)", c.index(), c.promptId()).isEmpty();

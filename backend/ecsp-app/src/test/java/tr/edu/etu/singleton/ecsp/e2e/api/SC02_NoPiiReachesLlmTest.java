@@ -73,8 +73,10 @@ class SC02_NoPiiReachesLlmTest extends E2ETestBase {
   @Test
   @Timeout(value = 600, unit = TimeUnit.SECONDS)
   @Disabled(
-      "#63: the normative justification.v1 template names the pronouns he, she, his, her (11),"
-          + " while 18.10.3 requires pronoun-free templates (change request needed)")
+      "#63: the requests are clean (CR #207), but the case-insensitive TITLE_GENDER canary Ms"
+          + " matches the durations \"42 ms\" of the explanation export, and"
+          + " llm_request_log.system_text stores the justification.v1 system block with he, she,"
+          + " his, her (change request needed)")
   void AT03_noCanaryInAnyRequest() throws IOException {
     CanaryRegistry registry = CanaryRegistry.load();
     List<Canary> failClass = registry.failClass();
@@ -148,11 +150,17 @@ class SC02_NoPiiReachesLlmTest extends E2ETestBase {
     Set<String> ocrTags = ocrOriginTags(owner);
     for (Journal.CapturedCall c : Journal.calls(claude)) {
       String raw = c.body().toString();
-      assertNoFailHit("request " + c.index() + " (" + c.promptId() + ")", raw, failClass, 0);
-      for (String s : JsonStrings.allTextValues(c.body()))
-        assertNoFailHit("request " + c.index() + " value", s, failClass, 0);
-      if (ocrTags.contains(c.cvTag()))
-        assertNoFailHit("OCR-origin request " + c.index(), raw, failClass, 2);
+      // the static system block is the released prompt, not candidate data: justification.v1
+      // names "he, she, his or her" in its own rule, so the canaries scan the rest (CR #207)
+      JsonNode candidate = withoutSystem(c.body());
+      String scanned = candidate.toString();
+      assertNoFailHit("request " + c.index() + " (" + c.promptId() + ")", scanned, failClass, 0);
+      // fuzzy (OCR) matching runs on the decoded string values only: folding the raw body joins
+      // the integers of an output schema (enum 0..10 gives "012345678910"), which lies one edit
+      // from a national id
+      int edits = ocrTags.contains(c.cvTag()) ? 2 : 0;
+      for (String s : JsonStrings.allTextValues(candidate))
+        assertNoFailHit("request " + c.index() + " value", s, failClass, edits);
       assertThat(IMAGE_BLOCK.matcher(raw).find())
           .as("image block in request %d", c.index())
           .isFalse();
@@ -236,6 +244,13 @@ class SC02_NoPiiReachesLlmTest extends E2ETestBase {
   }
 
   // ---- helpers ------------------------------------------------------------------------------
+
+  /** A copy of a captured request body without its static {@code system} block (CR #207). */
+  private static JsonNode withoutSystem(JsonNode body) {
+    JsonNode copy = body.deepCopy();
+    if (copy instanceof ObjectNode o) o.remove("system");
+    return copy;
+  }
 
   /** 18.11.2 step 2 (a): >= 95 % of the CV's text-layer FAIL-class values are found in its PDFBox text. */
   private static void positiveControl(String cvId, CanaryRegistry registry) {

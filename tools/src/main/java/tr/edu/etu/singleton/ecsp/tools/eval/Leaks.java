@@ -281,7 +281,9 @@ final class Leaks implements Subcommand {
         boolean fuzzy = ocrUserTexts.contains(user);
         ObjectNode withoutSystem = (ObjectNode) body.deepCopy();
         withoutSystem.remove("system");
-        report.scan("request", "?", withoutSystem.toString(), all, fuzzy);
+        // fuzzy only on the decoded values: folding the raw body joins the integers of an output schema
+        // (enum 0..10 gives "012345678910"), which lies one edit from a national id
+        report.scan("request", "?", withoutSystem.toString(), all, false);
         for (String value : strings(withoutSystem)) report.scan("request", "?", value, all, fuzzy);
         report.scanTemplate(system, all);
       }

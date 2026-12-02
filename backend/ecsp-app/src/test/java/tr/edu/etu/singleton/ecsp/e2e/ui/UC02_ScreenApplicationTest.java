@@ -22,7 +22,6 @@ import java.util.Set;
 import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
-import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -672,9 +671,6 @@ class UC02_ScreenApplicationTest extends E2ETestBase {
   // ---- E2E-27 -------------------------------------------------------------------------------
 
   @Test
-  @Disabled(
-      "#63: fake-llm/skills.tsv lacks Selenium, Playwright, REST Assured, Postman and Jira"
-          + " (18.10.2), so CV05 is knocked out on P03")
   void rankingOrderAndTieBreak() throws Exception {
     long postingId = newPosting("P03");
     Path cv16 = Samples.cv("CV16");
@@ -722,8 +718,10 @@ class UC02_ScreenApplicationTest extends E2ETestBase {
 
     Download download = page.waitForDownload(() -> ranking.exportMarkdown().click());
     assertThat(download.suggestedFilename()).isEqualTo("ecsp-ranking-posting-" + postingId + ".md");
-    assertThat(Files.readString(download.path(), StandardCharsets.UTF_8))
-        .isEqualTo(api.exportRanking(postingId));
+    // the two exports are rendered at different instants, so their Generated lines differ
+    // (DB-AC-15)
+    assertThat(withoutGenerated(Files.readString(download.path(), StandardCharsets.UTF_8)))
+        .isEqualTo(withoutGenerated(api.exportRanking(postingId)));
   }
 
   // ---- E2E-28 -------------------------------------------------------------------------------
@@ -920,6 +918,15 @@ class UC02_ScreenApplicationTest extends E2ETestBase {
   }
 
   // ---- helpers ------------------------------------------------------------------------------
+
+  /** DB-AC-15: the raw export without its one table line whose first cell is {@code Generated}. */
+  private static String withoutGenerated(String markdown) {
+    Matcher m = Pattern.compile("(?m)^\\| Generated \\|[^\n]*\n").matcher(markdown);
+    assertThat(m.find()).as("Generated line").isTrue();
+    String rest = markdown.substring(0, m.start()) + markdown.substring(m.end());
+    assertThat(m.find()).as("one Generated line").isFalse();
+    return rest;
+  }
 
   private void assertInvalidOutputWithTwoPaidAttempts(long id, String errorCode) {
     JsonNode application = api.application(id);
