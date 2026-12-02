@@ -15,7 +15,6 @@ import java.util.Set;
 import java.util.TreeMap;
 import java.util.concurrent.TimeUnit;
 import java.util.regex.Pattern;
-import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.Timeout;
 import org.junit.jupiter.api.io.TempDir;
@@ -77,11 +76,6 @@ class SC02_NoPiiReachesLlmTest extends E2ETestBase {
 
   @Test
   @Timeout(value = 600, unit = TimeUnit.SECONDS)
-  @Disabled(
-      "#63: the requests are clean (CR #207), but the case-insensitive TITLE_GENDER canary Ms"
-          + " matches the durations \"42 ms\" of the explanation export, and"
-          + " llm_request_log.system_text stores the justification.v1 system block with he, she,"
-          + " his, her (change request needed)")
   void AT03_noCanaryInAnyRequest() throws IOException {
     CanaryRegistry registry = CanaryRegistry.load();
     List<Canary> failClass = registry.failClass();
