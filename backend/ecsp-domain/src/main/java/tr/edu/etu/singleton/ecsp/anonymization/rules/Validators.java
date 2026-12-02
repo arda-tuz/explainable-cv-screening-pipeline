@@ -30,6 +30,14 @@ final class Validators {
     return rem == 1;
   }
 
+  /**
+   * The obfuscated pattern also reads a plain address. That one belongs to the email rule alone, otherwise switching
+   * email off changes nothing and a leftover address shows up as two findings.
+   */
+  static boolean obfuscatedEmail(String raw) {
+    return !PiiPatterns.EMAIL.matcher(raw).matches();
+  }
+
   enum MarkerKind {
     STREET,
     ROAD,
