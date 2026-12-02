@@ -21,6 +21,12 @@ import tools.jackson.databind.node.ObjectNode;
  * code.
  */
 public final class EcspApi {
+  /**
+   * An import extracts and anonymizes every file in the request, so a batch with image-only PDFs
+   * (OCR) takes longer than the 30 s request default (EB-4, change request #220).
+   */
+  private static final double IMPORT_TIMEOUT_MS = 180_000;
+
   private final APIRequestContext request;
 
   public EcspApi(APIRequestContext request) {
@@ -130,7 +136,7 @@ public final class EcspApi {
     APIResponse r =
         request.post(
             "/api/postings/" + postingId + "/applications",
-            RequestOptions.create().setMultipart(form));
+            RequestOptions.create().setMultipart(form).setTimeout(IMPORT_TIMEOUT_MS));
     return new ImportResponse(r.status(), parse(r));
   }
 
