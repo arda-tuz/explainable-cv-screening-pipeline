@@ -181,10 +181,11 @@ public final class EcspAssembly implements AutoCloseable {
     // 1. Kernel services: time, waiting, randomness, keyed fingerprints (J-6, DEC-ARC-09)
     //    Same expression over the same Overrides object as the Spring bean ecspClock (3.5.4,
     //    DEC-DB-15): both clocks wrap one base clock, so a test clock moves domain and bookkeeping
-    //    timestamps together.
+    //    timestamps together. The production base is the shared non-decreasing system clock
+    //    (change request #211).
     Clock clock =
         Clock.tick(
-            overrides.clock() != null ? overrides.clock() : Clock.systemUTC(),
+            overrides.clock() != null ? overrides.clock() : MonotonicClock.SYSTEM_UTC,
             Duration.ofMillis(1)); // millisecond instants (R-DM-7, section 5)
     Sleeper sleeper = overrides.sleeper() != null ? overrides.sleeper() : Sleeper.SYSTEM;
     RandomGenerator random = new Random(); // thread-safe; shared by job and HTTP threads

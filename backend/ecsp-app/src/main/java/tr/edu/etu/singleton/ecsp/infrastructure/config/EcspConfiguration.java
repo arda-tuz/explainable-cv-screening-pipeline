@@ -54,7 +54,8 @@ public class EcspConfiguration {
   @Bean
   Clock ecspClock(ObjectProvider<EcspAssembly.Overrides> overrides) {
     EcspAssembly.Overrides o = overrides.getIfAvailable(EcspAssembly.Overrides::none);
-    return Clock.tick(o.clock() != null ? o.clock() : Clock.systemUTC(), Duration.ofMillis(1));
+    return Clock.tick(
+        o.clock() != null ? o.clock() : MonotonicClock.SYSTEM_UTC, Duration.ofMillis(1));
   }
 
   @Bean
