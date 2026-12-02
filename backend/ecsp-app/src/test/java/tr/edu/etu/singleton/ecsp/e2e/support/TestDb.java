@@ -4,6 +4,7 @@ import java.time.Duration;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.Objects;
 import java.util.regex.Pattern;
@@ -119,8 +120,18 @@ public final class TestDb {
         "candidate_profile");
   }
 
-  /** Every non-null value of every character or CLOB column of the application's schema (DbPiiScanner core). */
+  /** Every non-null value of every character or CLOB column of the application's schema, flattened. */
   public List<String> allTextColumnValues() {
+    List<String> values = new ArrayList<>();
+    for (List<String> v : textColumnValues().values()) values.addAll(v);
+    return values;
+  }
+
+  /**
+   * Every non-null value of every character or CLOB column, keyed {@code TABLE.COLUMN} in upper case (DbPiiScanner
+   * core).
+   */
+  public Map<String, List<String>> textColumnValues() {
     List<String[]> columns =
         jdbc.sql(
                 "SELECT TABLE_NAME, COLUMN_NAME FROM INFORMATION_SCHEMA.COLUMNS WHERE TABLE_SCHEMA"
@@ -128,9 +139,10 @@ public final class TestDb {
                     + " LARGE OBJECT') ORDER BY TABLE_NAME, ORDINAL_POSITION")
             .query((rs, i) -> new String[] {rs.getString(1), rs.getString(2)})
             .list();
-    List<String> values = new ArrayList<>();
+    Map<String, List<String>> values = new LinkedHashMap<>();
     for (String[] c : columns)
-      values.addAll(
+      values.put(
+          (c[0] + "." + c[1]).toUpperCase(Locale.ROOT),
           jdbc.sql(
                   "SELECT \""
                       + c[1]

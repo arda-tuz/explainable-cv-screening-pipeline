@@ -82,10 +82,13 @@ public final class PiiAssertions {
   }
 
   private static Hit tokenHit(Canary c, String text) {
+    // a gendered title is written capitalized; case-insensitive, "Ms" would hit the unit of "42 ms"
+    // (18.10.3, CR #210)
+    int flags =
+        c.kind() == Canary.Kind.TITLE_GENDER ? 0 : Pattern.CASE_INSENSITIVE | Pattern.UNICODE_CASE;
     Pattern p =
         Pattern.compile(
-            "(?<![\\p{L}\\p{N}])" + Pattern.quote(c.value()) + "(?![\\p{L}\\p{N}])",
-            Pattern.CASE_INSENSITIVE | Pattern.UNICODE_CASE);
+            "(?<![\\p{L}\\p{N}])" + Pattern.quote(c.value()) + "(?![\\p{L}\\p{N}])", flags);
     Matcher m = p.matcher(text);
     return m.find() ? new Hit(c, 0, mask(text, m.start(), m.end())) : null;
   }
