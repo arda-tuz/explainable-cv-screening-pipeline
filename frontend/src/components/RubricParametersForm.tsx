@@ -50,27 +50,35 @@ export function RubricParametersForm<V>({
           {t('rubric.noPreferred')}
         </Alert>
       )}
-      <Table.ScrollContainer minWidth={720}>
-        <Table verticalSpacing="xs">
+      <Table.ScrollContainer className="ecsp-stack-wrap" minWidth={720}>
+        <Table verticalSpacing="xs" className="ecsp-stack ecsp-criteria" role="table">
           <Table.Caption className="ecsp-visually-hidden">{t('rubric.caption')}</Table.Caption>
-          <Table.Thead>
-            <Table.Tr>
-              <Table.Th scope="col">{t('rubric.key')}</Table.Th>
-              <Table.Th scope="col">{t('rubric.label')}</Table.Th>
-              <Table.Th scope="col">{t('rubric.description')}</Table.Th>
-              <Table.Th scope="col">{t('rubric.weight')}</Table.Th>
-              <Table.Th scope="col">
+          <Table.Thead role="rowgroup">
+            <Table.Tr role="row">
+              <Table.Th role="columnheader" scope="col" w="20%">
+                {t('rubric.key')}
+              </Table.Th>
+              <Table.Th role="columnheader" scope="col" w="26%">
+                {t('rubric.label')}
+              </Table.Th>
+              <Table.Th role="columnheader" scope="col">
+                {t('rubric.description')}
+              </Table.Th>
+              <Table.Th role="columnheader" scope="col" w={128} ta="right">
+                {t('rubric.weight')}
+              </Table.Th>
+              <Table.Th role="columnheader" scope="col" w={56}>
                 <span className="ecsp-visually-hidden">{t('rubric.actions')}</span>
               </Table.Th>
             </Table.Tr>
           </Table.Thead>
-          <Table.Tbody>
+          <Table.Tbody role="rowgroup">
             {criteria.map((_, index) => {
               const n = index + 1;
               const row = `${listPath}.${index}`;
               return (
-                <Table.Tr key={form.key(row)}>
-                  <Table.Td miw={150}>
+                <Table.Tr role="row" key={form.key(row)}>
+                  <Table.Td role="cell" data-label={t('rubric.key')} miw={150}>
                     <TextInput
                       aria-label={t('rubric.keyOf', { n })}
                       ff="monospace"
@@ -78,14 +86,14 @@ export function RubricParametersForm<V>({
                       {...form.getInputProps(`${row}.key`)}
                     />
                   </Table.Td>
-                  <Table.Td miw={150}>
+                  <Table.Td role="cell" data-label={t('rubric.label')} data-wide miw={150}>
                     <TextInput
                       aria-label={t('rubric.labelOf', { n })}
                       disabled={disabled}
                       {...form.getInputProps(`${row}.label`)}
                     />
                   </Table.Td>
-                  <Table.Td miw={220}>
+                  <Table.Td role="cell" data-label={t('rubric.description')} data-wide miw={220}>
                     <Textarea
                       aria-label={t('rubric.descriptionOf', { n })}
                       autosize
@@ -95,7 +103,7 @@ export function RubricParametersForm<V>({
                       {...form.getInputProps(`${row}.description`)}
                     />
                   </Table.Td>
-                  <Table.Td miw={110}>
+                  <Table.Td role="cell" data-label={t('rubric.weight')} miw={110}>
                     <NumberInput
                       aria-label={t('rubric.weightOf', { n })}
                       min={0}
@@ -104,11 +112,12 @@ export function RubricParametersForm<V>({
                       allowDecimal={false}
                       allowNegative={false}
                       suffix=" %"
+                      styles={{ input: { textAlign: 'right' } }}
                       disabled={disabled}
                       {...form.getInputProps(`${row}.weightPct`)}
                     />
                   </Table.Td>
-                  <Table.Td>
+                  <Table.Td role="cell" data-end>
                     <ActionIcon
                       aria-label={t('rubric.remove', { n })}
                       color="red"
@@ -124,7 +133,7 @@ export function RubricParametersForm<V>({
           </Table.Tbody>
         </Table>
       </Table.ScrollContainer>
-      <Group justify="space-between" wrap="wrap">
+      <Group justify="space-between" wrap="wrap" className="ecsp-criteria-foot">
         <Button
           variant="default"
           leftSection={<IconPlus size={16} aria-hidden="true" />}

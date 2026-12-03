@@ -28,7 +28,12 @@ export function VerdictBadge({ verdict, size = 'md' }: VerdictBadgeProps) {
   return (
     <Group gap={6} wrap="nowrap" component="span" data-verdict={verdict}>
       <HarveyBall verdict={verdict} />
-      <Text component="span" size={size === 'sm' ? 'xs' : 'sm'} fw={600}>
+      <Text
+        component="span"
+        size={size === 'sm' ? 'xs' : 'sm'}
+        fw={600}
+        style={{ whiteSpace: 'nowrap' }}
+      >
         {t(meta.labelKey)}
       </Text>
     </Group>

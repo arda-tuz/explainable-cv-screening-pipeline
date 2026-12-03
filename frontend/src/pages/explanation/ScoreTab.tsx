@@ -25,8 +25,12 @@ export function ParametersView({ parameters }: { parameters: StrategyParameters 
       );
     case 'RUBRIC':
       return (
-        <Table.ScrollContainer minWidth={420} {...scrollRegionProps(t('rubric.caption'))}>
-          <Table>
+        <Table.ScrollContainer
+          className="ecsp-fit-wrap"
+          minWidth={420}
+          {...scrollRegionProps(t('rubric.caption'))}
+        >
+          <Table className="ecsp-fit">
             <Table.Caption className="ecsp-visually-hidden">{t('rubric.caption')}</Table.Caption>
             <Table.Thead>
               <Table.Tr>
@@ -40,7 +44,9 @@ export function ParametersView({ parameters }: { parameters: StrategyParameters 
             <Table.Tbody>
               {parameters.criteria.map((c) => (
                 <Table.Tr key={c.key}>
-                  <Table.Td>{c.key}</Table.Td>
+                  <Table.Td ff="monospace" fz="0.8125rem">
+                    {c.key}
+                  </Table.Td>
                   <Table.Td>{c.label}</Table.Td>
                   <Table.Td ta="right">{`${c.weightPct} %`}</Table.Td>
                 </Table.Tr>
@@ -140,19 +146,19 @@ export function ScoreTab({
     <Stack gap="xl">
       <Title order={2}>{t('explanation.tabs.score')}</Title>
       <Group gap="xl" align="flex-end">
-        <ScoreRing value={score.value} />
+        <ScoreRing value={score.value} size={72} />
         <Text fw={600}>{score.strategyLabel}</Text>
       </Group>
-      <Stack gap="sm" maw="56rem">
+      <Stack gap="sm" className="ecsp-hang">
         <Title order={3}>{t('score.byCriterion')}</Title>
         <ScoreBreakdown score={score} />
       </Stack>
-      <Stack gap="sm" maw="40rem">
+      <Stack gap="sm" className="ecsp-hang">
         <Title order={3}>{t('score.parameters')}</Title>
         <ParametersView parameters={score.parameters} />
       </Stack>
       {justification !== null && (
-        <Stack gap="sm">
+        <Stack gap="sm" className="ecsp-hang">
           <Title order={3}>{t('score.justification')}</Title>
           <JustificationView justification={justification} />
         </Stack>

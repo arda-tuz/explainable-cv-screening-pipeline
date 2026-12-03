@@ -19,22 +19,16 @@ export function WeightTotal({ values }: WeightTotalProps) {
   }, 0);
   const ok = total === 100;
   return (
-    <div role="status" aria-live="polite">
+    <div role="status" aria-live="polite" className="ecsp-weight-total" data-ok={ok}>
+      {/* the bar fills with the total; the width is the number the text names */}
+      <div className="ecsp-meter" aria-hidden="true">
+        <span style={{ width: `${Math.min(100, Math.max(0, total))}%` }} />
+      </div>
       <Group gap="xs" wrap="nowrap" align="flex-start">
         {ok ? (
-          <IconCircleCheck
-            size={18}
-            aria-hidden="true"
-            color="var(--ecsp-status-success-fg)"
-            style={{ flexShrink: 0 }}
-          />
+          <IconCircleCheck size={18} aria-hidden="true" style={{ flexShrink: 0 }} />
         ) : (
-          <IconAlertTriangle
-            size={18}
-            aria-hidden="true"
-            color="var(--ecsp-status-warning-fg)"
-            style={{ flexShrink: 0 }}
-          />
+          <IconAlertTriangle size={18} aria-hidden="true" style={{ flexShrink: 0 }} />
         )}
         <Text size="sm" className="ecsp-tabular">
           {ok ? t('weights.total', { total }) : t('weights.totalWrong', { total })}

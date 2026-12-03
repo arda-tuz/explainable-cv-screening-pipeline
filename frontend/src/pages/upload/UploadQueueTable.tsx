@@ -53,9 +53,7 @@ function ResultCell({ row, importing }: { row: QueuedFile; importing: boolean })
   return (
     <Group gap="sm" wrap="nowrap">
       <StatusBadge status={row.result.status} size="sm" />
-      <Text size="sm" fw={600}>
-        {row.result.displayId}
-      </Text>
+      <span className="ecsp-plate">{row.result.displayId}</span>
     </Group>
   );
 }
@@ -115,27 +113,37 @@ function ActionCell({ row, onReview }: { row: QueuedFile; onReview(id: number): 
 export function UploadQueueTable({ rows, importing, onReview }: UploadQueueTableProps) {
   const { t } = useTranslation();
   return (
-    <Table.ScrollContainer minWidth={960}>
-      <Table>
+    <Table.ScrollContainer className="ecsp-stack-wrap" minWidth={860}>
+      <Table className="ecsp-stack" role="table">
         <Table.Caption className="ecsp-visually-hidden">
           {t('pages.upload.queueCaption')}
         </Table.Caption>
-        <Table.Thead>
-          <Table.Tr>
-            <Table.Th scope="col" ta="right">
+        <Table.Thead role="rowgroup">
+          <Table.Tr role="row">
+            <Table.Th role="columnheader" scope="col" ta="right">
               #
             </Table.Th>
-            <Table.Th scope="col">{t('pages.upload.columns.file')}</Table.Th>
-            <Table.Th scope="col" ta="right">
+            <Table.Th role="columnheader" scope="col">
+              {t('pages.upload.columns.file')}
+            </Table.Th>
+            <Table.Th role="columnheader" scope="col" ta="right">
               {t('pages.upload.columns.size')}
             </Table.Th>
-            <Table.Th scope="col">{t('pages.upload.columns.result')}</Table.Th>
-            <Table.Th scope="col">{t('pages.upload.columns.extraction')}</Table.Th>
-            <Table.Th scope="col">{t('pages.upload.columns.message')}</Table.Th>
-            <Table.Th scope="col">{t('pages.upload.columns.action')}</Table.Th>
+            <Table.Th role="columnheader" scope="col">
+              {t('pages.upload.columns.result')}
+            </Table.Th>
+            <Table.Th role="columnheader" scope="col">
+              {t('pages.upload.columns.extraction')}
+            </Table.Th>
+            <Table.Th role="columnheader" scope="col">
+              {t('pages.upload.columns.message')}
+            </Table.Th>
+            <Table.Th role="columnheader" scope="col">
+              {t('pages.upload.columns.action')}
+            </Table.Th>
           </Table.Tr>
         </Table.Thead>
-        <Table.Tbody>
+        <Table.Tbody role="rowgroup">
           {rows.map((row, i) => {
             const result = row.result;
             const extraction =
@@ -146,27 +154,42 @@ export function UploadQueueTable({ rows, importing, onReview }: UploadQueueTable
                   : `${t(`extractionMethod.${result.extractionMethod}`)}, ${t('review.confidence', { value: formatConfidence(result.ocrConfidence) })}`;
             return (
               <Table.Tr
+                role="row"
                 key={row.localId}
                 data-testid={`upload-row-${i + 1}`}
                 data-error-code={
                   result !== null && !result.created ? (result.errorCode ?? undefined) : undefined
                 }
               >
-                <Table.Td ta="right">{i + 1}</Table.Td>
-                <Table.Td style={{ overflowWrap: 'anywhere' }}>{row.file.name}</Table.Td>
-                <Table.Td ta="right" style={{ whiteSpace: 'nowrap' }}>
+                <Table.Td role="cell" data-narrow="hide" ta="right">
+                  {i + 1}
+                </Table.Td>
+                <Table.Td role="cell" data-lead style={{ overflowWrap: 'anywhere' }}>
+                  {row.file.name}
+                </Table.Td>
+                <Table.Td
+                  role="cell"
+                  data-label={t('pages.upload.columns.size')}
+                  ta="right"
+                  style={{ whiteSpace: 'nowrap' }}
+                >
                   {formatBytes(row.file.size)}
                 </Table.Td>
-                <Table.Td>
+                <Table.Td role="cell" data-label={t('pages.upload.columns.result')}>
                   <ResultCell row={row} importing={importing} />
                 </Table.Td>
-                <Table.Td>
+                <Table.Td role="cell" data-label={t('pages.upload.columns.extraction')}>
                   <Text size="sm">{extraction}</Text>
                 </Table.Td>
-                <Table.Td maw={360}>
+                <Table.Td
+                  role="cell"
+                  data-label={t('pages.upload.columns.message')}
+                  data-wide
+                  maw={360}
+                >
                   <MessageCell row={row} />
                 </Table.Td>
-                <Table.Td>
+                <Table.Td role="cell">
                   <ActionCell row={row} onReview={onReview} />
                 </Table.Td>
               </Table.Tr>

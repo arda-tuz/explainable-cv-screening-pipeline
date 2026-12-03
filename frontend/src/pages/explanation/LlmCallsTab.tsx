@@ -30,7 +30,7 @@ export function LlmCallsTab({ report }: { report: ExplanationReport }) {
         .map((s) => {
           const record = s.record;
           return (
-            <Stack key={s.stage} gap={0}>
+            <Stack key={s.stage} gap={0} className="ecsp-hang">
               <Group gap="sm" wrap="wrap" mb="xs">
                 <Title order={3}>{t(`stage.${s.stage}`)}</Title>
                 {s.inherited && s.inheritedFromRunNumber !== null && (

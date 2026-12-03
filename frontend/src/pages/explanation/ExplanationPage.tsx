@@ -1,4 +1,5 @@
 import { Stack, Tabs, Text } from '@mantine/core';
+import { useEffect, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useParams, useSearchParams } from 'react-router';
 import { useGetExplanation } from '@/api/generated/client/ecsp';
@@ -30,6 +31,19 @@ export function Component() {
   useDocumentTitle(
     data === undefined ? null : t('explanation.documentTitle', { id: data.displayId }),
   );
+  const tabsRef = useRef<HTMLDivElement>(null);
+  const shown = data === undefined ? null : (params.get('tab') ?? 'timeline');
+  // The row of tabs can be wider than a phone: the chosen tab is brought into view (a deep link to ?tab=what-if).
+  useEffect(() => {
+    if (shown === null) return;
+    const list = tabsRef.current?.querySelector<HTMLElement>('[role="tablist"]');
+    const chosen = list?.querySelector<HTMLElement>('[role="tab"][aria-selected="true"]');
+    if (list == null || chosen == null) return;
+    const left = chosen.offsetLeft;
+    const right = left + chosen.offsetWidth;
+    if (left < list.scrollLeft) list.scrollLeft = left;
+    else if (right > list.scrollLeft + list.clientWidth) list.scrollLeft = right - list.clientWidth;
+  }, [shown]);
 
   if (applicationId === null) return <NotFoundView />;
   if (report.isError) {
@@ -57,6 +71,7 @@ export function Component() {
     <Stack gap="lg">
       <ExplanationHeader report={data} />
       <Tabs
+        ref={tabsRef}
         value={tab}
         keepMounted={false}
         activateTabWithKeyboard

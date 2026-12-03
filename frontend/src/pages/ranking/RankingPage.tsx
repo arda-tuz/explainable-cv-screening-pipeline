@@ -1,4 +1,4 @@
-import { Button, Group, Stack, Text } from '@mantine/core';
+import { Button, Stack, Text } from '@mantine/core';
 import { useQueryClient } from '@tanstack/react-query';
 import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -111,57 +111,62 @@ export function Component() {
   const nothingScored = (data?.counts.scored ?? 0) === 0;
 
   return (
-    <Stack gap="lg">
+    <Stack gap="xl">
       <div ref={headingRef}>
         <PageHeader
           title={t('pages.ranking.title')}
           level={2}
+          actions={
+            data !== undefined &&
+            data.rows.length > 0 && (
+              <>
+                <Button
+                  variant="subtle"
+                  disabled={nothingScored}
+                  onClick={() => {
+                    setPreview(true);
+                    void fetchExport();
+                  }}
+                >
+                  {t('pages.ranking.previewExport')}
+                </Button>
+                <Button
+                  variant="default"
+                  onClick={() => void download()}
+                  loading={exporting}
+                  disabled={nothingScored}
+                >
+                  {t('pages.ranking.export')}
+                </Button>
+                {pending > 0 && (
+                  <Button
+                    onClick={() => void screen(null)}
+                    loading={screening.isPending && screeningId === null}
+                    disabled={activeJobId !== null}
+                  >
+                    {t('pages.ranking.screenAll', { count: pending })}
+                  </Button>
+                )}
+              </>
+            )
+          }
           description={data === undefined ? undefined : <RankingSummary ranking={data} />}
         />
-      </div>
-      {data !== undefined && data.rows.length > 0 && (
-        <Stack gap={4}>
-          <Group gap="sm" wrap="wrap">
-            {pending > 0 && (
-              <Button
-                onClick={() => void screen(null)}
-                loading={screening.isPending && screeningId === null}
-                disabled={activeJobId !== null}
-              >
-                {t('pages.ranking.screenAll', { count: pending })}
-              </Button>
+        {data !== undefined && data.rows.length > 0 && (
+          <Stack gap={4}>
+            {pending > 0 && activeJobId !== null && (
+              <Text size="sm" c="dimmed">
+                {t('pages.settings.rescore.jobRunning')}
+              </Text>
             )}
-            <Button
-              variant="default"
-              onClick={() => void download()}
-              loading={exporting}
-              disabled={nothingScored}
-            >
-              {t('pages.ranking.export')}
-            </Button>
-            <Button
-              variant="subtle"
-              disabled={nothingScored}
-              onClick={() => {
-                setPreview(true);
-                void fetchExport();
-              }}
-            >
-              {t('pages.ranking.previewExport')}
-            </Button>
-          </Group>
-          {pending > 0 && activeJobId !== null && (
-            <Text size="sm" c="dimmed">
-              {t('pages.settings.rescore.jobRunning')}
-            </Text>
-          )}
-          {nothingScored && (
-            <Text size="sm" c="dimmed">
-              {t('pages.ranking.nothingScored')}
-            </Text>
-          )}
-        </Stack>
-      )}
+            {nothingScored && (
+              <Text size="sm" c="dimmed">
+                {t('pages.ranking.nothingScored')}
+              </Text>
+            )}
+          </Stack>
+        )}
+      </div>
 
       {jobId !== null && (
         <JobProgressPanel

@@ -14,12 +14,14 @@ export function NotFoundView({ text }: NotFoundViewProps) {
   const { t } = useTranslation();
   useDocumentTitle(t('app.title.notFound'));
   return (
-    <Stack gap="md">
+    <Stack gap="xl">
       <PageHeader title={t('app.notFound.title')} />
-      <Text>{text ?? t('app.notFound.text')}</Text>
-      <Anchor component={Link} to="/postings">
-        {t('app.notFound.back')}
-      </Anchor>
+      <Stack gap="lg" align="flex-start" className="ecsp-empty">
+        <Text>{text ?? t('app.notFound.text')}</Text>
+        <Anchor component={Link} to="/postings" viewTransition>
+          {t('app.notFound.back')}
+        </Anchor>
+      </Stack>
     </Stack>
   );
 }

@@ -15,8 +15,8 @@ export interface ContributionTableProps {
 export function ContributionTable({ contributions, total, caption }: ContributionTableProps) {
   const { t } = useTranslation();
   return (
-    <Table.ScrollContainer minWidth={420} {...scrollRegionProps(caption)}>
-      <Table>
+    <Table.ScrollContainer className="ecsp-fit-wrap" minWidth={420} {...scrollRegionProps(caption)}>
+      <Table className="ecsp-fit">
         <Table.Caption className="ecsp-visually-hidden">{caption}</Table.Caption>
         <Table.Thead>
           <Table.Tr>

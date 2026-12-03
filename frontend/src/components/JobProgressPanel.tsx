@@ -1,5 +1,5 @@
 import { Anchor, Box, Button, Group, List, Progress, Stack, Text, Title } from '@mantine/core';
-import { useEffect, useRef, useState } from 'react';
+import { type CSSProperties, useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router';
 import { ApiError } from '@/api/http';
@@ -42,7 +42,7 @@ export function JobProgressPanel({ postingId, jobId, onDismiss }: JobProgressPan
 
   if (job === undefined) {
     return (
-      <Box p="md" bg="var(--ecsp-bg-panel)" data-testid="job-progress">
+      <Box className="ecsp-job" data-testid="job-progress">
         <LoadingState variant="text" rows={2} />
       </Box>
     );
@@ -57,11 +57,9 @@ export function JobProgressPanel({ postingId, jobId, onDismiss }: JobProgressPan
     <Box
       component="section"
       aria-labelledby="job-title"
-      p="md"
-      bg="var(--ecsp-bg-panel)"
+      className={active ? 'ecsp-job ecsp-band' : 'ecsp-job'}
       data-testid="job-progress"
       data-job-status={job.status}
-      style={{ borderLeft: '3px solid var(--mantine-primary-color-filled)' }}
     >
       <Stack gap="sm">
         <Group justify="space-between" wrap="wrap">
@@ -71,7 +69,7 @@ export function JobProgressPanel({ postingId, jobId, onDismiss }: JobProgressPan
           <JobStatusBadge status={job.status} />
         </Group>
         {/* The ARIA of the bar sits on the section (role progressbar); the root has no role to carry it. */}
-        <Progress.Root>
+        <Progress.Root size={8} transitionDuration={400}>
           <Progress.Section
             value={job.progressPercent}
             withAria={false}
@@ -90,14 +88,27 @@ export function JobProgressPanel({ postingId, jobId, onDismiss }: JobProgressPan
           {t('jobs.done', { completed: job.completedItems, total: job.totalItems })}
         </Text>
         {job.current !== null && (
-          <Text size="sm">
-            {t('jobs.now', {
-              id: job.current.displayId,
-              stage: t(`stage.${job.current.stage}`),
-              number: job.current.stageNumber,
-              count: job.current.stageCount,
-            })}
-          </Text>
+          <Group gap="md" wrap="wrap" align="center">
+            <Text size="sm">
+              {t('jobs.now', {
+                id: job.current.displayId,
+                stage: t(`stage.${job.current.stage}`),
+                number: job.current.stageNumber,
+                count: job.current.stageCount,
+              })}
+            </Text>
+            {/* One tick per stage of the pipeline, filled up to the stage the server names. */}
+            <span
+              className="ecsp-stage-ticks"
+              aria-hidden="true"
+              style={
+                {
+                  '--ecsp-ticks': job.current.stageCount,
+                  '--ecsp-ticks-done': job.current.stageNumber,
+                } as CSSProperties
+              }
+            />
+          </Group>
         )}
         <Text size="sm" className="ecsp-tabular">
           {t('jobs.finishedCounts', {

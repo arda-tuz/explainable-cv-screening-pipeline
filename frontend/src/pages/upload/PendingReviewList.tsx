@@ -18,35 +18,45 @@ export function PendingReviewList({ postingId, onReview }: PendingReviewListProp
   if (list.isError) return <ErrorState error={list.error} onRetry={() => void list.refetch()} />;
   const rows = list.data;
   return (
-    <Stack gap="sm">
+    <Stack gap="sm" className="ecsp-hang">
       <Title order={3}>{t('pages.upload.waitingForReview', { count: rows.length })}</Title>
       {rows.length === 0 ? (
         <Text c="dimmed">{t('pages.upload.noneWaiting')}</Text>
       ) : (
-        <Table.ScrollContainer minWidth={640}>
-          <Table>
+        <Table.ScrollContainer className="ecsp-stack-wrap" minWidth={640}>
+          <Table className="ecsp-stack" role="table">
             <Table.Caption className="ecsp-visually-hidden">
               {t('pages.upload.waitingCaption')}
             </Table.Caption>
-            <Table.Thead>
-              <Table.Tr>
-                <Table.Th scope="col">{t('pages.upload.columns.candidate')}</Table.Th>
-                <Table.Th scope="col">{t('pages.upload.columns.result')}</Table.Th>
-                <Table.Th scope="col">{t('pages.upload.columns.reason')}</Table.Th>
-                <Table.Th scope="col">{t('pages.upload.columns.action')}</Table.Th>
+            <Table.Thead role="rowgroup">
+              <Table.Tr role="row">
+                <Table.Th role="columnheader" scope="col">
+                  {t('pages.upload.columns.candidate')}
+                </Table.Th>
+                <Table.Th role="columnheader" scope="col">
+                  {t('pages.upload.columns.result')}
+                </Table.Th>
+                <Table.Th role="columnheader" scope="col">
+                  {t('pages.upload.columns.reason')}
+                </Table.Th>
+                <Table.Th role="columnheader" scope="col" ta="right">
+                  {t('pages.upload.columns.action')}
+                </Table.Th>
               </Table.Tr>
             </Table.Thead>
-            <Table.Tbody>
+            <Table.Tbody role="rowgroup">
               {rows.map((row) => (
-                <Table.Tr key={row.id}>
-                  <Table.Td fw={600}>{row.displayId}</Table.Td>
-                  <Table.Td>
+                <Table.Tr role="row" key={row.id}>
+                  <Table.Td role="cell" data-lead>
+                    <span className="ecsp-plate">{row.displayId}</span>
+                  </Table.Td>
+                  <Table.Td role="cell" data-label={t('pages.upload.columns.result')}>
                     <StatusBadge status={row.status} size="sm" />
                   </Table.Td>
-                  <Table.Td>
+                  <Table.Td role="cell" data-label={t('pages.upload.columns.reason')} data-wide>
                     {row.reviewReasons.map((r) => t(`reviewReason.${r}`)).join('; ')}
                   </Table.Td>
-                  <Table.Td>
+                  <Table.Td role="cell" ta="right">
                     {row.allowedActions.includes('REVIEW') && (
                       <Button size="xs" onClick={() => onReview(row.id)}>
                         {t('pages.upload.review')}

@@ -18,57 +18,21 @@ export function StageCard({ stage, last }: { stage: StageExplanation; last: bool
   return (
     <Box
       component="li"
+      className="ecsp-stage"
       data-testid={`stage-${stage.stage}`}
       data-stage-status={status}
-      style={{
-        display: 'grid',
-        gridTemplateColumns: '2rem minmax(0, 1fr)',
-        gap: 'var(--mantine-spacing-md)',
-      }}
+      data-kept={record === null || stage.inherited}
+      data-last={last}
     >
-      <Stack gap={0} align="center">
-        <Box
-          w={28}
-          h={28}
-          aria-hidden="true"
-          style={{
-            display: 'grid',
-            placeItems: 'center',
-            borderRadius: '50%',
-            fontWeight: 700,
-            fontSize: '0.8rem',
-            background:
-              record === null || stage.inherited
-                ? 'var(--ecsp-bg-page)'
-                : 'var(--mantine-primary-color-filled)',
-            color:
-              record === null || stage.inherited
-                ? 'var(--mantine-primary-color-filled)'
-                : 'var(--mantine-primary-color-contrast)',
-            boxShadow: 'inset 0 0 0 2px var(--mantine-primary-color-filled)',
-          }}
-        >
-          {stage.number}
-        </Box>
-        {!last && (
-          <Box
-            aria-hidden="true"
-            style={{
-              flex: 1,
-              minHeight: 24,
-              borderLeft: `2px ${stage.inherited || record === null ? 'dotted' : 'solid'} ${
-                record?.status === 'FAILED'
-                  ? 'var(--ecsp-danger-text)'
-                  : 'var(--mantine-primary-color-filled)'
-              }`,
-            }}
-          />
-        )}
-      </Stack>
-      <Stack gap="xs" pb="xl" style={{ minWidth: 0 }}>
+      <div className="ecsp-stage-rail" aria-hidden="true">
+        <span className="ecsp-stage-number">{stage.number}</span>
+      </div>
+      <Stack gap="sm" pb="2.5rem" style={{ minWidth: 0 }}>
         <Group gap="sm" wrap="wrap" align="center">
-          <Title order={3} fz="h4">
-            {`${stage.number}. ${label}`}
+          <Title order={3}>
+            {/* the number stands large in the rail; here it is kept for the heading's name only */}
+            <span className="ecsp-visually-hidden">{`${stage.number}. `}</span>
+            {label}
           </Title>
           <StageStatusBadge status={record?.status ?? null} size="sm" />
           {record !== null && (
@@ -82,7 +46,12 @@ export function StageCard({ stage, last }: { stage: StageExplanation; last: bool
             </Text>
           )}
         </Group>
-        {stage.summary !== null && <Text>{stage.summary}</Text>}
+        {stage.summary !== null && (
+          // the summary of the last stage is the AI's own sentence; the others are written by the server
+          <Text className={stage.stage === 'JUSTIFICATION' ? 'ecsp-reading' : undefined}>
+            {stage.summary}
+          </Text>
+        )}
         {stage.change !== null && <StageChangeView change={stage.change} />}
         {record?.status === 'FAILED' && (
           <Stack gap={4}>
@@ -117,6 +86,7 @@ export function StageCard({ stage, last }: { stage: StageExplanation; last: bool
         ))}
         {record !== null && Object.keys(record.facts).length > 0 && (
           <InfoList
+            dense
             items={Object.entries(record.facts).map(([key, value]) => ({ label: key, value }))}
           />
         )}

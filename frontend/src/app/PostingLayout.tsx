@@ -1,14 +1,4 @@
-import {
-  Anchor,
-  Badge,
-  Box,
-  Breadcrumbs,
-  Group,
-  Skeleton,
-  Stack,
-  Text,
-  Title,
-} from '@mantine/core';
+import { Anchor, Badge, Breadcrumbs, Group, Skeleton, Stack, Text, Title } from '@mantine/core';
 import { useTranslation } from 'react-i18next';
 import { Link, NavLink, Outlet, useParams } from 'react-router';
 import { useGetPosting } from '@/api/generated/client/ecsp';
@@ -27,30 +17,15 @@ function SectionNav() {
   const { t } = useTranslation();
   return (
     <nav aria-label={t('app.posting.sections')}>
-      <Group component="ul" gap="lg" m={0} p={0} style={{ listStyle: 'none' }} wrap="wrap">
+      <ul className="ecsp-sections">
         {SECTIONS.map((section) => (
           <li key={section.to}>
-            <NavLink to={section.to} style={{ textDecoration: 'none' }}>
-              {({ isActive }) => (
-                <Text
-                  component="span"
-                  fw={isActive ? 600 : 400}
-                  c={isActive ? 'var(--mantine-color-anchor)' : 'var(--ecsp-text-secondary)'}
-                  pb={6}
-                  style={{
-                    display: 'inline-block',
-                    borderBottom: isActive
-                      ? '2px solid var(--mantine-primary-color-filled)'
-                      : '2px solid transparent',
-                  }}
-                >
-                  {t(section.labelKey)}
-                </Text>
-              )}
+            <NavLink to={section.to} className="ecsp-section-link" viewTransition>
+              {t(section.labelKey)}
             </NavLink>
           </li>
         ))}
-      </Group>
+      </ul>
     </nav>
   );
 }
@@ -70,10 +45,10 @@ export function PostingLayout() {
   }
 
   return (
-    <Stack gap="lg">
-      <Stack gap="sm">
+    <Stack gap="xl">
+      <header className="ecsp-posting-head">
         <Breadcrumbs separator="/" aria-label={t('app.posting.breadcrumb')} component="nav">
-          <Anchor component={Link} to="/postings" size="sm">
+          <Anchor component={Link} to="/postings" size="sm" viewTransition>
             {t('nav.postings')}
           </Anchor>
           {posting.data === undefined ? (
@@ -84,16 +59,16 @@ export function PostingLayout() {
             </Text>
           )}
         </Breadcrumbs>
-        <Group justify="space-between" align="center" wrap="wrap" gap="md">
+        <Group justify="space-between" align="flex-end" wrap="wrap" gap="md" mt="sm">
           {posting.data === undefined ? (
-            <Skeleton width={320} height={32} />
+            <Skeleton width={420} height={52} />
           ) : (
-            <Title order={1} style={{ overflowWrap: 'anywhere' }}>
+            <Title order={1} className="ecsp-uncover" style={{ overflowWrap: 'anywhere' }}>
               {posting.data.title}
             </Title>
           )}
           {posting.data !== undefined && (
-            <Group gap="xs" wrap="nowrap">
+            <Group gap="xs" wrap="nowrap" pb={6}>
               <Text size="sm" c="dimmed">
                 {t('app.posting.strategy')}
               </Text>
@@ -109,11 +84,9 @@ export function PostingLayout() {
             </Group>
           )}
         </Group>
-        {posting.data === undefined ? <Skeleton width={280} height={24} /> : <SectionNav />}
-      </Stack>
-      <Box style={{ borderTop: '1px solid var(--ecsp-border-subtle)' }} pt="lg">
-        <Outlet />
-      </Box>
+        {posting.data === undefined ? <Skeleton width={280} height={24} mt="lg" /> : <SectionNav />}
+      </header>
+      <Outlet />
     </Stack>
   );
 }

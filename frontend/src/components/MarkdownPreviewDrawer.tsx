@@ -40,7 +40,7 @@ export function MarkdownPreviewDrawer({
       {loading || markdown === null ? (
         <LoadingState variant="text" rows={8} />
       ) : (
-        <Box className="ecsp-reading" style={{ maxWidth: 'none' }}>
+        <Box className="ecsp-reading ecsp-markdown" style={{ maxWidth: 'none' }}>
           <Markdown remarkPlugins={[remarkGfm]} skipHtml>
             {markdown}
           </Markdown>

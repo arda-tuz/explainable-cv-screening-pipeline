@@ -1,17 +1,6 @@
-import {
-  Alert,
-  Anchor,
-  Box,
-  Breadcrumbs,
-  Button,
-  Group,
-  List,
-  Stack,
-  Text,
-  Title,
-} from '@mantine/core';
+import { Alert, Anchor, Breadcrumbs, Button, List, Stack, Text, Title } from '@mantine/core';
 import { IconAlertTriangle, IconInfoCircle } from '@tabler/icons-react';
-import { useState } from 'react';
+import { type CSSProperties, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router';
 import { exportExplanationMarkdown } from '@/api/generated/client/ecsp';
@@ -68,10 +57,15 @@ export function ExplanationHeader({ report }: { report: ExplanationReport }) {
   return (
     <Stack gap="lg">
       <Breadcrumbs separator="/" aria-label={t('app.posting.breadcrumb')} component="nav">
-        <Anchor component={Link} to="/postings" size="sm">
+        <Anchor component={Link} to="/postings" size="sm" viewTransition>
           {t('nav.postings')}
         </Anchor>
-        <Anchor component={Link} to={`/postings/${report.postingId}/ranking`} size="sm">
+        <Anchor
+          component={Link}
+          to={`/postings/${report.postingId}/ranking`}
+          size="sm"
+          viewTransition
+        >
           {report.postingTitle}
         </Anchor>
         <Text size="sm" aria-current="page">
@@ -79,39 +73,31 @@ export function ExplanationHeader({ report }: { report: ExplanationReport }) {
         </Text>
       </Breadcrumbs>
 
-      <Group justify="space-between" align="flex-start" wrap="wrap" gap="md">
-        <Group gap="md" align="center" wrap="wrap">
-          <Title order={1} data-route-heading tabIndex={-1}>
-            {t('explanation.title', { id: report.displayId })}
-          </Title>
-          <StatusBadge status={report.status} withHint={report.score === null} />
-        </Group>
+      <div className="ecsp-candidate-head">
+        {/* The candidate has no name here: the bar stands where it would be and carries the application number. */}
+        <Title
+          order={1}
+          data-route-heading
+          tabIndex={-1}
+          className="ecsp-plate ecsp-plate-display ecsp-draw"
+          style={{ viewTransitionName: `plate-${report.applicationId}` }}
+        >
+          {t('explanation.title', { id: report.displayId })}
+        </Title>
+        <StatusBadge status={report.status} withHint={report.score === null} />
         <Button variant="default" onClick={() => void exportMarkdown()} loading={exporting}>
           {t('pages.ranking.export')}
         </Button>
-      </Group>
+      </div>
 
-      <Box
-        py="lg"
-        style={{
-          display: 'grid',
-          gridTemplateColumns: 'minmax(0, 1fr) auto',
-          gap: 'var(--mantine-spacing-xl)',
-          borderBottom: '1px solid var(--ecsp-border-subtle)',
-        }}
-      >
-        <Stack gap="md">
+      <div className="ecsp-lead">
+        <Stack gap="xl">
           {report.justification !== null && (
             <Text
               component="p"
               m={0}
-              ff="var(--ecsp-font-reading)"
-              fw={500}
-              style={{
-                fontSize: 'clamp(1.35rem, 2.2vw, 1.85rem)',
-                lineHeight: 1.35,
-                maxWidth: '34ch',
-              }}
+              className="ecsp-lead-text ecsp-uncover"
+              style={{ '--ecsp-order': 1 } as CSSProperties}
             >
               {report.justification.summary}
             </Text>
@@ -119,7 +105,7 @@ export function ExplanationHeader({ report }: { report: ExplanationReport }) {
           <InfoList items={facts} />
         </Stack>
         <ScoreRing value={report.score?.value ?? null} />
-      </Box>
+      </div>
 
       {report.score === null && (
         <Alert

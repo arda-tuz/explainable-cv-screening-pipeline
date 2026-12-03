@@ -21,6 +21,7 @@ import { keyed } from '@/components/keyed';
 import { ScoreRing } from '@/components/ScoreRing';
 import { StatusBadge } from '@/components/StatusBadge';
 import { scrollRegionProps } from '@/components/scrollRegion';
+import { useThemeChoice } from '@/theme/ThemeChoice';
 import { LlmCallCard } from './LlmCallCard';
 import { JustificationView, ScoreBreakdown } from './ScoreTab';
 
@@ -71,6 +72,7 @@ function Side({
 /** The what-if answer, component state only (R-FE-8); the banner is static UI shown with every result (16.12.6). */
 export function WhatIfResult({ result }: { result: WhatIfComparison }) {
   const { t } = useTranslation();
+  const { name: theme } = useThemeChoice();
   const [showDiff, setShowDiff] = useState(false);
   const variant = result.variant;
   const chartData = result.rows.map((r) => ({
@@ -122,7 +124,7 @@ export function WhatIfResult({ result }: { result: WhatIfComparison }) {
       </Grid>
 
       {variant !== null && (
-        <Stack gap="sm">
+        <Stack gap="sm" className="ecsp-hang">
           <Title order={3}>{t('whatIf.comparison')}</Title>
           <Box role="img" aria-label={t('whatIf.chartLabel')}>
             <BarChart
@@ -134,16 +136,22 @@ export function WhatIfResult({ result }: { result: WhatIfComparison }) {
               withBarValueLabel
               valueFormatter={(value) => formatNumber(value, 1)}
               yAxisProps={{ width: 160 }}
+              withXAxis={false}
               gridAxis="none"
-              barProps={{ radius: 0 }}
+              tickLine="none"
+              barProps={{ radius: theme === 'lumen' ? 3 : 0, barSize: 14 }}
               series={[
                 { name: 'official', label: t('whatIf.official'), color: 'var(--ecsp-chart-1)' },
                 { name: 'whatIf', label: t('whatIf.variantShort'), color: 'var(--ecsp-chart-2)' },
               ]}
             />
           </Box>
-          <Table.ScrollContainer minWidth={560} {...scrollRegionProps(t('whatIf.comparison'))}>
-            <Table>
+          <Table.ScrollContainer
+            className="ecsp-fit-wrap"
+            minWidth={560}
+            {...scrollRegionProps(t('whatIf.comparison'))}
+          >
+            <Table className="ecsp-fit">
               <Table.Caption className="ecsp-visually-hidden">
                 {t('whatIf.comparison')}
               </Table.Caption>

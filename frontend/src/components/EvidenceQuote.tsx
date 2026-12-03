@@ -5,19 +5,13 @@ export interface EvidenceQuoteProps {
   text: string;
 }
 
-/** A line quoted from the CV (16.11.3): reading serif, a rule on the left, plain text (R-FE-7). */
+/** A line quoted from the CV (16.11.3): reading serif under the mark, plain text (R-FE-7). */
 export function EvidenceQuote({ text }: EvidenceQuoteProps) {
   const { t } = useTranslation();
   return (
-    <Box
-      component="blockquote"
-      m={0}
-      pl="sm"
-      className="ecsp-reading"
-      style={{ borderLeft: '3px solid var(--mantine-color-default-border)', fontSize: '1rem' }}
-    >
+    <Box component="blockquote" m={0} className="ecsp-reading ecsp-evidence">
       <span className="ecsp-visually-hidden">{t('evidence.quoteLabel')}</span>
-      {text}
+      <span className="ecsp-mark">{text}</span>
     </Box>
   );
 }

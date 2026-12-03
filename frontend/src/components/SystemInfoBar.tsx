@@ -21,7 +21,7 @@ function SystemDetails({ info }: { info: SystemInfoView }) {
         {t('header.system.modelLine', { model: info.model, transport: info.llmTransport })}
       </Text>
       <Table.ScrollContainer minWidth={320}>
-        <Table withTableBorder>
+        <Table>
           <Table.Caption className="ecsp-visually-hidden">
             {t('header.system.stagesCaption')}
           </Table.Caption>
