@@ -9,6 +9,7 @@ import { parseRouteId } from '@/app/routeIds';
 import { ErrorState } from '@/components/ErrorState';
 import { LoadingState } from '@/components/LoadingState';
 import { useDocumentTitle } from '@/components/RouteFocus';
+import { closedWithoutScore } from '@/components/statusMeta';
 import { EvidenceTab } from './EvidenceTab';
 import { ExplanationHeader } from './ExplanationHeader';
 import { LlmCallsTab } from './LlmCallsTab';
@@ -100,7 +101,9 @@ export function Component() {
         </Tabs.List>
         {(disabled.evidence || disabled.score) && (
           <Text size="sm" c="dimmed" mt="xs">
-            {t('explanation.afterScoring')}
+            {closedWithoutScore(data.status)
+              ? t('explanation.onlyScored')
+              : t('explanation.afterScoring')}
           </Text>
         )}
         <Tabs.Panel value="timeline" pt="xl">

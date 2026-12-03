@@ -6,6 +6,8 @@ import type { FieldError } from '@/api/http';
 
 export interface FormErrorAlertProps {
   errors: FieldError[];
+  /** Heading of the alert; the default suits a form that saves. */
+  title?: string;
 }
 
 /**
@@ -13,7 +15,7 @@ export interface FormErrorAlertProps {
  * `message` followed by its code in mono. Focusable so a failed save can move focus here (step 6).
  */
 export const FormErrorAlert = forwardRef<HTMLDivElement, FormErrorAlertProps>(
-  function FormErrorAlert({ errors }, ref) {
+  function FormErrorAlert({ errors, title }, ref) {
     const { t } = useTranslation();
     if (errors.length === 0) return null;
     return (
@@ -23,7 +25,7 @@ export const FormErrorAlert = forwardRef<HTMLDivElement, FormErrorAlertProps>(
         color="red"
         role="alert"
         icon={<IconAlertCircle aria-hidden="true" />}
-        title={t('errors.formTitle')}
+        title={title ?? t('errors.formTitle')}
       >
         <List size="sm" spacing={4}>
           {errors.map((error) => (

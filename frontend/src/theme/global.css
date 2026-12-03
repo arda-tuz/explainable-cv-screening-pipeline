@@ -179,6 +179,10 @@ h4 {
 .ecsp-band .mantine-Button-root[data-variant='default'] {
   --button-bd: 1px solid var(--ecsp-on-band) !important;
 }
+/* Notifications open under the band (AppShell header, 56 px) with a small gap, so they never cover its controls. */
+.mantine-Notifications-root[data-position^='top'] {
+  top: 4rem;
+}
 /* The product mark in the band. */
 .ecsp-brand {
   font-size: 1.375rem;

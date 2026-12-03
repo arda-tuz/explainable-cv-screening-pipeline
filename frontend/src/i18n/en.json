@@ -408,7 +408,17 @@
       "server": "Something went wrong on the server. Try again; if it repeats, contact the administrator.",
       "tooLarge": "The files are too large to send together. Upload fewer files at a time."
     },
-    "formTitle": "The changes were not saved"
+    "formTitle": "The changes were not saved",
+    "field": {
+      "required": "Fill in this field.",
+      "tooShort": "Use at least {{min}} characters.",
+      "tooLong": "Use at most {{max}} characters.",
+      "tooSmall": "Enter {{min}} or more.",
+      "tooBig": "Enter {{max}} or less.",
+      "tooFew": "Add at least {{min}}.",
+      "tooMany": "Keep at most {{max}}.",
+      "invalid": "Check this value: some characters or its form are not allowed."
+    }
   },
   "weights": {
     "required": "Required requirements",
@@ -520,10 +530,12 @@
     "llmTotals": "LLM calls",
     "llmTotalsValue": "{{calls}} calls ({{cached}} from cache), {{cost}}",
     "notScored": "This application is not scored yet. The timeline shows the stages completed so far.",
+    "neverScored": "This application has no score. The timeline shows the stages it completed.",
     "gapsTitle": "Part of the history is missing or damaged. The application is flagged for re-screening.",
     "gapsRepair": "To repair it, upload the CV again for this posting.",
     "gapLine": "{{stage}}, {{subject}}: {{message}} ({{code}})",
     "afterScoring": "Evidence and Score are available after scoring.",
+    "onlyScored": "Evidence and Score exist only for scored applications.",
     "tabs": {
       "timeline": "Timeline",
       "evidence": "Evidence",
@@ -612,6 +624,7 @@
     "costTwo": "This what-if calls the AI service about twice (scoring and justification). It costs money and can take up to a minute.",
     "costOne": "This what-if calls the AI service once (justification). It costs money and can take up to a minute.",
     "run": "Run what-if",
+    "notRun": "The what-if did not run",
     "running": "Running what-if...",
     "ready": "What-if result ready. Not saved.",
     "bannerTitle": "What-if result - not saved",

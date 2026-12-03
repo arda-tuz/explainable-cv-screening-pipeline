@@ -101,3 +101,14 @@ export const STATUS_META = {
     animated: false,
   },
 } as const satisfies Record<ApplicationStatus, StatusMeta>;
+
+/** Statuses that end an application without a score: nothing more will be screened (13.4, bucket FAILED). */
+const CLOSED_WITHOUT_SCORE: ReadonlySet<ApplicationStatus> = new Set([
+  'REJECTED_UNPARSEABLE',
+  'REJECTED_BY_REVIEWER',
+  'STAGE_FAILED',
+]);
+
+export function closedWithoutScore(status: ApplicationStatus): boolean {
+  return CLOSED_WITHOUT_SCORE.has(status);
+}

@@ -30,6 +30,8 @@ export function ContributionChart({ contributions, ariaLabel }: ContributionChar
         xAxisProps={{ domain: [0, end] }}
         withXAxis={false}
         gridAxis="none"
+        // the value label stands after the bar: a full bar needs room for it inside the chart
+        barChartProps={{ margin: { right: 44 } }}
         tickLine="none"
         barProps={{
           radius: theme === 'lumen' ? 4 : 0,
