@@ -27,7 +27,5 @@ backend/ecsp-app/src/main/resources/static/
 # Python caches
 __pycache__/
 *.pyc
-# reports written by the evaluation runner (tools/, spec 2.11); the leading slash keeps the Java package eval tracked
-/eval/
 # corpus generator scratch output (tools/cv-corpus, spec 18.10.7)
 build/cv-corpus/

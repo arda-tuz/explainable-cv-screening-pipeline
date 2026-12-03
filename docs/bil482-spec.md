@@ -6,7 +6,7 @@
 |---|---|
 | Document | **ECSP - Explainable CV Screening Pipeline - Implementation Specification** |
 | File | `bil482-spec.md` (committed as `docs/bil482-spec.md` in the `ecsp/` repository) |
-| Version | 2.53 |
+| Version | 2.54 |
 | Date | 2026-12-03 |
 | Status | Implementation baseline. Normative for the code base from its first commit. The work split and the schedule are kept in `responsibilities.md`, next to this file (19.1). |
 | Team | Singleton |
@@ -73,6 +73,7 @@
 | 2.51 | 2026-12-03 | Owner decision on the visual design (16.13): Lumen is the only look. Ink and the choice of theme are removed. The theme menu of the header, the choice kept in session storage, the theme attribute of the root element and the two files of 2.49 that held the choice are gone; `main.tsx` renders `MantineProvider` with the one Mantine theme (`theme`), the one variables resolver (`cssVariablesResolver`) and `forceColorScheme="light"`. `global.css` holds only the structure of the screens and `lumen.css` the look, with every rule under `:root:root`. The bars of the charts have a fixed radius. The favicon is the mark of the header, a rounded square in the spectrum with a white dot. The axe matrix of 18.12.1 runs over the states and the two widths, 2 runs per state. The application stays light only (OQ-61). Texts (except the three labels of the theme menu), roles and test ids are unchanged. Sections changed: 16.2.5 (favicon), 16.3, 16.3.1, 16.10.1 (wireframe and header paragraph), 16.10.2 (no Theme row), 16.10.3, 16.11.2, 16.11.3, 16.11.4, 16.12.1, 16.12.4, 16.12.6, 16.13 (rewritten for one look; 16.13.7 is now "How the parts look"), 16.14, 16.18 (FE-AC-14), the new names and open question 2 of section 16, 17.2.3 (the note on `index.html`), 17.8.1 (pull request template), 18.12.1, 18.12.3, 18.13, 18.14 (QA-AC-09), 19.7.2 (OQ-61) and 19.7.3. |
 | 2.52 | 2026-12-03 | The README is rewritten as the front page of the project: what ECSP does with real screens, the way of a CV through the six stages, the architecture, the 21 patterns with UML diagrams of the eight that carry the most weight, then the quick start, the run table and the merge gate. Its pictures live in `docs/readme/` (2.2 tree). No code change. |
 | 2.53 | 2026-12-03 | Owner decision of 2026-12-03: files that are not part of the product leave the repository, and every reference to them leaves this document. Removed: the rule files for AI coding agents `AGENTS.md` and `CLAUDE.md`, the agent settings and skills (`.claude/`, `.agents/skills/`), the first assignment package (`docs/assignment-1/`), `docs/qa-notes.md`, the test report that was never filled in (`docs/test-report.md`, `docs/test-report/`) and the committed reports under `eval/out/`. Retired, with ids and numbers kept: DEC-AGENT-FILES (1.7.2, 2.0), section 2.10.3, item 5 of the `.apikey` rules of 17.1.11, section 18.13 with RPT-1..RPT-3, and the first clause of BLD-AC-13 (2.13). The pre-commit hook has three steps (17.7.2); the pull request template (17.8.1), GATE-AC-01 and day-1 check D6 no longer name the two rule files. The `.gitignore` listing of 17.1.11 is the whole file and `/eval/` is ignored: `EvalRunner` still writes its reports into `eval/out`, but no report is committed (2.10.2, 18.10.7). Statements that sent a figure to the test report name the real evidence instead (merge-gate output under `target/`, the request log, the `EvalRunner` reports), among them AC-SC-8, QA-AC-08 and QA-AC-10; the day-1 checks of 17.5.8 are no longer recorded in a file of the repository (OPS-AC-08). Also changed: the reader row for coding agents (0.3) is removed, D-9 no longer lists a test report (0.1, 0.12.3), PO-1 and 17.8.1 no longer name the assignment folder and say that the submitted packages are not kept in the repository, and the repository tree (2.2.1) shows the files that exist. Mentions of things that never existed in the repository are removed as well: the folders `docs/meetings/` and `data/samples/realworld/` (with its `RWnn` files) and a questionnaire file under `data/labels/user-study/`; the compile command of the generic samples in 4.31 follows their README (`-d target/generic`). |
+| 2.54 | 2026-12-03 | The reports of the evaluation runner are back in the repository: `eval/out/eval-report.md`, `eval-report.json` and `sc2-report.md`, the measuring runs of Ali and Berkay of 29 and 30 November 2026. They are the record of the live values of SC-2, SC-3, SC-6, SC-7 and of the live NFR checks. `/eval/` is no longer git-ignored (2.10.2, 17.1.11), and 18.10.7 names the committed reports and their main figures. |
 
 ## Table of Contents
 
@@ -3505,11 +3506,9 @@ target/generic/
 backend/.mvn/wrapper/maven-wrapper.jar
 # static/ is generated from frontend/dist at build time; never commit a copy into the sources
 backend/ecsp-app/src/main/resources/static/
-# reports written by the evaluation runner (tools/, spec 2.11); the leading slash keeps the Java package eval tracked
-/eval/
 ```
 
-`.apikey` is the developer's Anthropic API key file: never tracked, never committed (OD-8, DEC-SECRETS-APIKEY). `models/` holds the NER model files fetched by `scripts/fetch-models` (DEC-ANON-ENSEMBLE): hundreds of MB, never committed. `target/generic/` holds the classes of the generic pattern samples when they are compiled by hand (4.25-4.27). `/eval/` holds the reports that `EvalRunner` writes (2.11, 18.10.7): they stay on the developer's machine and no report is committed.
+`.apikey` is the developer's Anthropic API key file: never tracked, never committed (OD-8, DEC-SECRETS-APIKEY). `models/` holds the NER model files fetched by `scripts/fetch-models` (DEC-ANON-ENSEMBLE): hundreds of MB, never committed. `target/generic/` holds the classes of the generic pattern samples when they are compiled by hand (4.25-4.27).11, 18.10.7): they stay on the developer's machine and no report is committed.
 
 The 17.1.11 line `frontend/node/` is no longer needed (Node is installed into `backend/ecsp-app/target/node`, already covered by `backend/**/target/`) and is kept as harmless protection against a manual `installDirectory` change. The former `data/tessdata/` line is obsolete: tessdata comes from the Ubuntu packages of the dev container (OQ-64 decided).
 
@@ -42759,13 +42758,11 @@ backend/ecsp-app/src/main/resources/static/
 # Python caches
 __pycache__/
 *.pyc
-# reports written by the evaluation runner (tools/, spec 2.11); the leading slash keeps the Java package eval tracked
-/eval/
 # corpus generator scratch output (tools/cv-corpus, spec 18.10.7)
 build/cv-corpus/
 ```
 
-`models/` holds the NER model files fetched by `scripts/fetch-models` (several hundred MB, never committed, 17.5.1). `/eval/` is the folder into which `EvalRunner` writes its reports by default (`eval/out`, 18.10.7); it is git-ignored and no report is committed. The former `data/tessdata/` entry is gone: tessdata comes from the apt packages of the dev image (OQ-64 decided).
+`models/` holds the NER model files fetched by `scripts/fetch-models` (several hundred MB, never committed, 17.5.1). `EvalRunner` writes its reports into `eval/out` by default (18.10.7); the reports of the measuring runs of 29 and 30 November 2026 are committed there. The former `data/tessdata/` entry is gone: tessdata comes from the apt packages of the dev image (OQ-64 decided).
 
 `<repo root>/.gitattributes` (keeps `mvnw` and shell scripts runnable after a Windows checkout, keeps binaries intact):
 
@@ -45389,7 +45386,7 @@ Content rules (binding for every content file):
 ./mvnw -f ../tools/pom.xml -q exec:java@eval -Dexec.args="metrics --runs 3 --no-cache --out eval/out"
 ```
 
-The runner writes its reports into `eval/out` by default. `eval/` is git-ignored (17.1.11), so the reports stay on the developer's machine and no report is committed.
+The runner writes its reports into `eval/out` by default. The reports of the team's measuring runs are committed there: `eval-report.md` and `eval-report.json` (29 November 2026: SC-3 micro recall 0.97, SC-7 agreement 0.93, NFR-08 0.0062 USD per screened application, and the live NFR-02 time of 61 s per application against the limit of 45 s) and `sc2-report.md` (30 November 2026: the live leak sweep with 0 FAIL-class hits).
 
 
 | Subcommand | Options | What it does | Output |
@@ -45562,7 +45559,7 @@ Requirements of this section on sections 0, 2, 3, 4, 7, 8, 10, 11, 13, 15, 17 an
 | QA-AC-01 .. QA-AC-10 | acceptance criteria | 18.14 |
 | `data/postings/P01.json`..`P05.json` content, `manifest.json` v1 shape (`postings[]`, `cvs[]`, `fixtures[]`), canary kinds incl. `ID_NUMBER` derived from the manifest (the former `canaries.json`, `reference-skills.json` and per-CV `model.json` files are superseded), `ranking-labels.json` with ECSP ids | data files | 18.10 |
 | test resources `e2e/anonymization-cases/` (`MATCH`/`KEEP`/`CONTEXT`/`CANDIDATE` line format of change request #167, `D1`, `D2`), `e2e/scenario-answers/*.json` (incl. `matching-met-unknown-ref.json`, `experience-overlap-skills.json`, `experience-overlap-matching.json`), `e2e/aria/*.aria.yml` | fixtures | 18.10.5, 18.3.6, 18.12.2 |
-| `EvalRunner` options (`--jar`, `--port`, `--token`, `--runs`, `--no-cache`, `--sync`, `--out`, `--proxy-port`, `--responses`); the runner launches and stops its own backend instance, outputs `eval/out/eval-report.{json,md}`, `sc2-report.md`, `sc8-report.md` (git-ignored, never committed) | tool CLI | 18.10.7 |
+| `EvalRunner` options (`--jar`, `--port`, `--token`, `--runs`, `--no-cache`, `--sync`, `--out`, `--proxy-port`, `--responses`); the runner launches and stops its own backend instance, outputs `eval/out/eval-report.{json,md}`, `sc2-report.md`, `sc8-report.md` | tool CLI | 18.10.7 |
 | subsection 18.5.9 (persistence scenarios); system properties `e2e.visual`; artifacts `target/e2e-artifacts/{sc2-informational.json, sc3-ci.json, visual/}` | test switches | 18.12.3, 18.4, 18.5.6 |
 
 ### Open questions for the owner
