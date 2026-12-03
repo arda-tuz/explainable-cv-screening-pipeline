@@ -69,6 +69,18 @@ class PrivacyGateTest {
     assertThat(result.outcome()).isEqualTo(GateOutcome.PASS);
   }
 
+  @Test
+  void nerThatCouldNotRunIsNeverASilentPass() {
+    PrivacyGate gate =
+        PrivacyGate.standard(LEAVES, FINGERPRINTER, List.of(new UnavailableDetector("NER")), 0.3);
+
+    Inspection result = gate.inspect(SCOPE, cv("Built the billing service last year."));
+
+    assertThat(result).isInstanceOf(Inspection.Clean.class);
+    assertThat(((Inspection.Clean) result).notRun()).containsExactly("NER");
+    assertThat(result.outcome()).isEqualTo(GateOutcome.NEEDS_REVIEW);
+  }
+
   private static AnonymizedCv cv(String text) {
     return new AnonymizedCv(
         text,

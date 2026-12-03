@@ -1,5 +1,6 @@
 package tr.edu.etu.singleton.ecsp.anonymization;
 
+import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -97,14 +98,14 @@ public final class PrivacyGate {
     Map<String, PiiFinding> all = new LinkedHashMap<>();
     for (PiiFinding f : scanner.scan(cv.text(), scope.receipt()))
       all.putIfAbsent(f.key() + "@" + f.start(), f);
-    residualNames(cv.text(), all);
+    List<String> notRun = residualNames(cv.text(), all);
     List<PiiFinding> open =
         all.values().stream()
             .filter(PiiFinding::hard)
             .filter(f -> !scope.clearance().acknowledges(f))
             .sorted(Comparator.comparingInt(PiiFinding::start).thenComparing(PiiFinding::key))
             .toList();
-    return open.isEmpty() ? new Inspection.Clean() : new Inspection.Quarantined(open);
+    return open.isEmpty() ? new Inspection.Clean(notRun) : new Inspection.Quarantined(open);
   }
 
   /** Rule 6: re-mint the stored sanitizer output, owner-bound; no scan (the egress scan follows). */
@@ -125,13 +126,20 @@ public final class PrivacyGate {
         .toList();
   }
 
-  /** NER at the gate threshold (spans on placeholders and allowlisted-only spans ignored) and capitalized bigrams with a list name, none allowlisted. */
-  private void residualNames(String text, Map<String, PiiFinding> out) {
+  /**
+   * NER at the gate threshold (spans on placeholders and allowlisted-only spans ignored) and capitalized bigrams with a
+   * list name, none allowlisted. Returns the ids of the NER detectors that did not run.
+   */
+  private List<String> residualNames(String text, Map<String, PiiFinding> out) {
     DetectionInput in =
         DetectionInput.of(
             text, NameProfile.none(List.of()), 0, DocumentHints.none(), gatePerThreshold);
+    List<String> notRun =
+        new ArrayList<>(); // a detector that did not run found nothing, which is not "clean"
     for (PiiDetector ner : gateNer) {
-      for (DetectedSpan s : ner.detect(in).spans()) {
+      DetectorReport report = ner.detect(in);
+      if (report.status() != DetectorStatus.RAN) notRun.add(ner.id());
+      for (DetectedSpan s : report.spans()) {
         String part = text.substring(s.start(), s.end());
         if (s.nerScore() < gatePerThreshold
             || part.indexOf('[') >= 0
@@ -167,6 +175,7 @@ public final class PrivacyGate {
       prevStart = w.start();
       prevEnd = w.end();
     }
+    return notRun;
   }
 
   /**
