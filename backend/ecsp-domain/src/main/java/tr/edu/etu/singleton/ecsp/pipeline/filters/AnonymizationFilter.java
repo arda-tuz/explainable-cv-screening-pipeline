@@ -64,7 +64,15 @@ public final class AnonymizationFilter extends AbstractPipelineFilter {
         gate.inspect(scope, result.cv()); // independent re-scan (section 9, 9.22.8)
     int findings =
         switch (inspection) {
-          case Inspection.Clean c -> 0;
+          case Inspection.Clean c -> {
+            // the gate's own NER pass did not run (a timeout after the anonymizer's pass ran):
+            // never a silent PASS
+            if (!c.notRun().isEmpty()
+                && !result.uncertainties().contains(AnonymizationResult.DETECTOR_UNAVAILABLE))
+              ctx.flagForReview(
+                  ReviewReason.ANONYMIZATION_UNCERTAIN, AnonymizationResult.DETECTOR_UNAVAILABLE);
+            yield 0;
+          }
           case Inspection.Quarantined q -> {
             ctx.flagForReview(
                 ReviewReason.ANONYMIZATION_UNCERTAIN,

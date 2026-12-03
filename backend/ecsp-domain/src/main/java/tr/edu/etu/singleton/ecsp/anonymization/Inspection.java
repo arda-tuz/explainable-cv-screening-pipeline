@@ -8,10 +8,23 @@ public sealed interface Inspection {
   /** PASS / NEEDS_REVIEW / BLOCK (9.22.8). */
   GateOutcome outcome();
 
-  record Clean() implements Inspection {
+  /**
+   * Nothing open in the text. `notRun` holds the ids of the gate detectors that could not run in this inspection: the
+   * text is clean as far as the gate could see, but a PASS needs every detector, so the outcome is then NEEDS_REVIEW
+   * (never a silent PASS, 9.22.8).
+   */
+  record Clean(List<String> notRun) implements Inspection {
+    public Clean {
+      notRun = List.copyOf(notRun);
+    }
+
+    public Clean() {
+      this(List.of());
+    }
+
     @Override
     public GateOutcome outcome() {
-      return GateOutcome.PASS;
+      return notRun.isEmpty() ? GateOutcome.PASS : GateOutcome.NEEDS_REVIEW;
     }
   }
 
