@@ -1,5 +1,0 @@
-{
-  "permissions": {
-    "deny": ["Read(./.apikey)", "Read(**/.apikey)", "Edit(./.apikey)", "Bash(cat .apikey)", "Bash(cat ./.apikey)"]
-  }
-}

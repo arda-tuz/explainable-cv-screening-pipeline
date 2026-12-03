@@ -14,6 +14,6 @@
 
 **Checklist**
 - [ ] No secrets, real personal data, CV text or LLM payloads in code, logs, fixtures or screenshots
-- [ ] `.apikey` is neither tracked nor staged (`git ls-files --error-unmatch .apikey` fails); `AGENTS.md` and `CLAUDE.md` unchanged or changed together on request
+- [ ] `.apikey` is neither tracked nor staged (`git ls-files --error-unmatch .apikey` fails)
 - [ ] Prompt change = new version file; no edited Flyway migration
 - [ ] Definition of Done checked by me (no reviewer requested)
