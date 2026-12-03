@@ -1,14 +1,3 @@
-/* Status families (16.13.2): fg/bg come from cssVariablesResolver, the border is a decorative mix. */
-:root {
-  --ecsp-status-neutral-border: color-mix(in srgb, var(--ecsp-status-neutral-fg) 45%, transparent);
-  --ecsp-status-info-border: color-mix(in srgb, var(--ecsp-status-info-fg) 45%, transparent);
-  --ecsp-status-warning-border: color-mix(in srgb, var(--ecsp-status-warning-fg) 30%, transparent);
-  --ecsp-status-progress-border: color-mix(in srgb, var(--ecsp-status-progress-fg) 45%, transparent);
-  --ecsp-status-success-border: color-mix(in srgb, var(--ecsp-status-success-fg) 45%, transparent);
-  --ecsp-status-danger-border: color-mix(in srgb, var(--ecsp-status-danger-fg) 45%, transparent);
-  --ecsp-status-alert-border: color-mix(in srgb, var(--ecsp-status-alert-fg) 45%, transparent);
-}
-
 /* Enum badges (16.11): the family is the data-family attribute; the icon and the label carry the meaning. Three
    steps, no hues: quiet (an outline), "needs you" (the mark) and closed (an outline with a hatched edge). */
 .ecsp-status-badge[data-family] {
@@ -35,7 +24,6 @@
 .ecsp-status-badge[data-family='warning'] {
   --ecsp-status-family-fg: var(--ecsp-status-warning-fg);
   --ecsp-status-family-bg: var(--ecsp-status-warning-bg);
-  --ecsp-status-family-border: transparent;
 }
 .ecsp-status-badge[data-family='progress'] {
   --ecsp-status-family-fg: var(--ecsp-status-progress-fg);
@@ -53,12 +41,6 @@
   --ecsp-status-family-bg: var(--ecsp-status-danger-bg);
   --ecsp-status-family-border: var(--ecsp-status-danger-border);
   /* closed (failed, rejected): the hatched edge of the "failed" part of the posting's bar */
-  padding-left: 1.125rem;
-  background-image: repeating-linear-gradient(
-    135deg,
-    var(--mantine-color-default-border) 0 1px,
-    transparent 1px 4px
-  );
   background-repeat: no-repeat;
   background-size: 0.625rem 100%;
 }
@@ -66,19 +48,12 @@
 /* The bar (16.13.5): what stands for something hidden. A candidate is the bar with the application number in it. */
 .ecsp-plate {
   display: inline-block;
-  padding: 0.1em 0.55em 0.12em;
-  color: var(--ecsp-on-ink);
-  background-color: var(--ecsp-ink);
-  font-stretch: 84%;
-  font-weight: 600;
   font-variant-numeric: tabular-nums;
-  letter-spacing: 0.02em;
   line-height: 1.35;
   white-space: nowrap;
   text-decoration: none;
 }
 a.ecsp-plate:hover {
-  box-shadow: inset 0 -0.22em 0 var(--ecsp-mark);
   text-decoration: none;
 }
 
@@ -86,8 +61,6 @@ a.ecsp-plate:hover {
 .ecsp-mark {
   padding: 0.05em 0.3em;
   margin-inline: -0.3em;
-  color: var(--ecsp-on-mark);
-  background-color: var(--ecsp-mark);
   -webkit-box-decoration-break: clone;
   box-decoration-break: clone;
 }
@@ -95,16 +68,14 @@ a.ecsp-plate:hover {
 /* A horizontal bar that fills from the left: score meters, the job's progress, the weight total. */
 .ecsp-meter {
   position: relative;
-  height: 0.375rem;
   background-color: var(--ecsp-bg-subtle);
 }
 .ecsp-meter > span {
   position: absolute;
   inset: 0 auto 0 0;
-  background-color: var(--ecsp-ink);
 }
 
-/* Harvey balls (verdicts): one ink colour, the fill level is the meaning (met, partly met, not met). */
+/* Harvey balls (verdicts): one colour, the fill level is the meaning (met, partly met, not met). */
 .ecsp-harvey {
   width: 16px;
   height: 16px;
@@ -112,12 +83,11 @@ a.ecsp-plate:hover {
   color: var(--mantine-color-text);
 }
 
-/* Loading content is under bars (16.11.3 LoadingState): solid ink, a slow sheen that runs only when motion is
+/* Loading content is under bars (16.11.3 LoadingState): solid bars, a slow sheen that runs only when motion is
    allowed. */
 .ecsp-skeleton {
   position: relative;
   overflow: hidden;
-  background-color: var(--ecsp-ink);
 }
 .ecsp-skeleton::before,
 .ecsp-skeleton::after {
@@ -159,12 +129,11 @@ a.ecsp-plate:hover {
   }
 }
 
-/* JSON viewer (16.11.3): one ink for the tree, the secondary ink for string values. The stock rainbow palette of
+/* JSON viewer (16.11.3): one colour for the tree, the secondary text colour for string values. The stock rainbow palette of
    @mantine/code-highlight misses 4.5:1 on its background in both schemes (axe color-contrast). */
 .ecsp-json {
   /* room at the right for the copy button, so that it never sits on the first line of the tree */
   padding-right: 2.25rem;
-  background-color: var(--ecsp-bg-panel);
 }
 .ecsp-json-key,
 .ecsp-json-bracket,

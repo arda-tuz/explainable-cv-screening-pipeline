@@ -1,62 +1,9 @@
 import type { CSSVariablesResolver } from '@mantine/core';
-import type { ThemeName } from './themes';
 
-// Ink (16.13.1): paper, ink and one mark. What is hidden is a solid ink bar, what waits for the reviewer or was
-// quoted from the CV carries the mark, everything else is quiet. Status families (16.13.2): meaning is carried by
-// icon and label, never by hue.
+// Status families (16.13.2): every family has its own soft hue; meaning is still carried by icon and label.
 const status = (fg: string, bg: string, family: string) => ({
   [`--ecsp-status-${family}-fg`]: fg,
   [`--ecsp-status-${family}-bg`]: bg,
-});
-
-const QUIET = ['neutral', 'info', 'progress', 'success'] as const;
-const CLOSED = ['danger', 'alert'] as const;
-
-// quiet and closed statuses are ink on the page (a closed one adds a hatched edge, tokens.css); "needs you" is the mark
-const families = (text: string, mark: string, onMark: string) => ({
-  ...Object.assign(
-    {},
-    ...[...QUIET, ...CLOSED].map((family) => status(text, 'transparent', family)),
-  ),
-  ...status(onMark, mark, 'warning'),
-});
-
-const inkVariables: CSSVariablesResolver = () => ({
-  variables: {
-    '--ecsp-font-reading': "'Source Serif 4 Variable', Georgia, 'Times New Roman', serif",
-    '--ecsp-mark': '#FFE14D',
-    '--ecsp-on-mark': '#0A0A0A', // 15.21 on the mark
-    // The band at the top: black with white type.
-    '--ecsp-band': '#000000',
-    '--ecsp-on-band': '#FFFFFF',
-    '--ecsp-on-band-dim': '#BDBDBD', // 11.18 on the band
-  },
-  light: {
-    '--mantine-color-body': '#FFFFFF',
-    '--mantine-color-text': '#0A0A0A',
-    '--mantine-color-dimmed': '#5F5F5F',
-    '--mantine-color-placeholder': '#5F5F5F',
-    '--mantine-color-default-border': '#737373',
-    '--mantine-color-anchor': '#0A0A0A',
-    '--mantine-color-error': '#0A0A0A',
-    '--ecsp-bg-page': '#FFFFFF',
-    '--ecsp-bg-sheet': '#FFFFFF',
-    '--ecsp-bg-panel': '#F3F3F1',
-    '--ecsp-bg-subtle': '#E7E7E4',
-    '--ecsp-border-subtle': '#D6D6D2',
-    '--ecsp-text-secondary': '#3D3D3D',
-    '--ecsp-danger-text': '#0A0A0A',
-    '--ecsp-focus-ring': '#000000',
-    '--ecsp-ink': '#000000',
-    '--ecsp-ink-hover': '#2B2B2B',
-    '--ecsp-on-ink': '#FFFFFF',
-    '--ecsp-mark-wash': '#FFEE9D', // text 16.94, secondary 9.29, dimmed 5.46 on it
-    '--ecsp-shine': 'rgba(255, 255, 255, 0.18)',
-    '--ecsp-chart-1': '#000000',
-    '--ecsp-chart-2': '#8C8C8C', // 3.36 on the page
-    ...families('#0A0A0A', '#FFE14D', '#0A0A0A'),
-  },
-  dark: {}, // never applied: the colour scheme is forced to light (ThemeChoice)
 });
 
 // Lumen (16.13.1): a cool canvas, white sheets, iris for what acts, a soft hue per status family.
@@ -70,7 +17,8 @@ const HUES = {
   alert: ['#B42318', '#FDECEA'],
 } as const;
 
-const lumenVariables: CSSVariablesResolver = () => ({
+/** The colour tokens of 16.13.1. The app is light only: `dark` stays empty and is never applied. */
+export const cssVariablesResolver: CSSVariablesResolver = () => ({
   variables: {
     '--ecsp-font-reading': "'Source Serif 4 Variable', Georgia, 'Times New Roman', serif",
     '--ecsp-mark': '#FFC53D',
@@ -117,11 +65,5 @@ const lumenVariables: CSSVariablesResolver = () => ({
       ...Object.entries(HUES).map(([family, [fg, bg]]) => status(fg, bg, family)),
     ),
   },
-  dark: {}, // never applied: the colour scheme is forced to light (ThemeChoice)
+  dark: {}, // never applied: the colour scheme is forced to light (main.tsx)
 });
-
-/** One resolver per look of 16.13. */
-export const cssVariablesResolvers: Record<ThemeName, CSSVariablesResolver> = {
-  lumen: lumenVariables,
-  ink: inkVariables,
-};

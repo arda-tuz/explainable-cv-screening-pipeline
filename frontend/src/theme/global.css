@@ -15,7 +15,6 @@
 }
 
 body {
-  background-color: var(--ecsp-bg-page);
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
   text-rendering: optimizeLegibility;
@@ -25,36 +24,11 @@ html {
   scroll-padding-top: calc(var(--app-shell-header-height, 56px) + 16px);
 }
 
-::selection {
-  color: var(--ecsp-on-mark);
-  background-color: var(--ecsp-mark);
-}
-
-/* The focused control is marked: an ink outline with the highlighter around it. */
-:focus-visible {
-  outline: 2px solid var(--ecsp-focus-ring);
-  outline-offset: 2px;
-  box-shadow: 0 0 0 7px var(--ecsp-mark);
-}
-
 /* Mantine inputs only recolour their border on focus (outline: none); the ring comes back for every text field,
    select, number input and the typing field of a tags input (AX-2, WCAG 2.4.7). */
 .mantine-Input-input:focus-visible,
 .mantine-PillsInputField-field:focus-visible {
-  outline: 2px solid var(--ecsp-focus-ring);
   outline-offset: 2px;
-}
-
-/* A heading or a region that only receives focus from the program (route change, opened dialog) is not marked. */
-[tabindex='-1']:focus-visible {
-  outline: none;
-  box-shadow: none;
-}
-
-/* Scrollable table regions (scrollRegionProps): the ring is drawn inside, the scroll root clips anything outside. */
-.ecsp-scroll-region:focus-visible {
-  outline-offset: -2px;
-  box-shadow: none;
 }
 
 table {
@@ -69,13 +43,7 @@ table {
    line of a poster and not as a paragraph. */
 h1,
 h2 {
-  font-stretch: 80%;
-  letter-spacing: -0.012em;
   text-wrap: balance;
-}
-h3 {
-  font-stretch: 86%;
-  letter-spacing: -0.008em;
 }
 h4 {
   letter-spacing: -0.005em;
@@ -115,13 +83,6 @@ h4 {
 .ecsp-page {
   padding: 2rem var(--ecsp-gutter) 5rem;
 }
-
-/* A section of a page (16.13.5): a 2 px ink rule, then its name. From 75em the name hangs in a margin column and
-   the content stands beside it; the name stays in view while a long section scrolls. */
-.ecsp-hang {
-  padding-top: 1.25rem;
-  border-top: 2px solid var(--ecsp-ink);
-}
 @media (min-width: 75em) {
   .ecsp-hang {
     display: grid;
@@ -150,86 +111,25 @@ h4 {
 .ecsp-band {
   --mantine-color-text: var(--ecsp-on-band);
   --mantine-color-dimmed: var(--ecsp-on-band-dim);
-  --mantine-color-anchor: var(--ecsp-on-band);
-  --ecsp-focus-ring: var(--ecsp-on-band);
   /* every quiet or closed status on the band is white on it; "needs you" keeps the mark */
-  --ecsp-status-neutral-fg: var(--ecsp-on-band);
-  --ecsp-status-neutral-border: var(--ecsp-on-band-dim);
-  --ecsp-status-info-fg: var(--ecsp-on-band);
-  --ecsp-status-info-border: var(--ecsp-on-band-dim);
-  --ecsp-status-progress-fg: var(--ecsp-on-band);
-  --ecsp-status-progress-border: var(--ecsp-on-band-dim);
-  --ecsp-status-success-fg: var(--ecsp-on-band);
-  --ecsp-status-success-border: var(--ecsp-on-band-dim);
-  --ecsp-status-danger-fg: var(--ecsp-on-band);
-  --ecsp-status-danger-border: var(--ecsp-on-band-dim);
-  --ecsp-status-alert-fg: var(--ecsp-on-band);
-  --ecsp-status-alert-border: var(--ecsp-on-band-dim);
   color: var(--ecsp-on-band);
   background-color: var(--ecsp-band);
-  border-bottom: 1px solid var(--ecsp-band);
 }
 .ecsp-band .mantine-ActionIcon-root,
 .ecsp-band .mantine-Button-root {
-  --ai-color: var(--ecsp-on-band) !important;
-  --ai-hover: rgba(255, 255, 255, 0.16) !important;
   --button-color: var(--ecsp-on-band) !important;
-  --button-hover: rgba(255, 255, 255, 0.16) !important;
-}
-.ecsp-band .mantine-Button-root[data-variant='default'] {
-  --button-bd: 1px solid var(--ecsp-on-band) !important;
 }
 /* Notifications open under the band (AppShell header, 56 px) with a small gap, so they never cover its controls. */
 .mantine-Notifications-root[data-position^='top'] {
   top: 4rem;
 }
-/* The product mark in the band. */
-.ecsp-brand {
-  font-size: 1.375rem;
-  font-stretch: 80%;
-  font-weight: 700;
-}
-.ecsp-glyph {
-  display: none;
-}
-.ecsp-band .mantine-Burger-root {
-  --burger-color: var(--ecsp-on-band);
-}
-.ecsp-band .mantine-Skeleton-root {
-  background-color: #3d3d3d;
-}
 
 /* ---- Mantine, re-skinned ------------------------------------------------------------------------------------- */
 
-/* Links are ink with a thin rule; the pointer marks them. */
+/* Links carry a thin rule (its colour and the pointer state: lumen.css). */
 .mantine-Anchor-root:not([data-underline='never']):not(.ecsp-plate) {
   text-decoration: underline;
   text-decoration-thickness: 1px;
-  text-underline-offset: 0.22em;
-}
-.mantine-Anchor-root:not([data-underline='never']):not(.ecsp-plate):hover {
-  color: var(--ecsp-on-mark);
-  background-color: var(--ecsp-mark);
-  text-decoration-color: transparent;
-}
-.ecsp-band .mantine-Anchor-root:hover {
-  color: var(--ecsp-on-mark);
-}
-
-/* A button is a bar. The filled one is solid ink, the default one an outline of the same shape. */
-.mantine-Button-root {
-  font-weight: 600;
-  letter-spacing: 0;
-}
-.mantine-Button-root[data-variant='filled']:not([data-disabled]):hover {
-  box-shadow: inset 0 -4px 0 var(--ecsp-mark);
-}
-/* A control that cannot be used yet is the outline of itself in the rule colour: no fill, quiet text. */
-.mantine-Button-root[data-disabled],
-.mantine-Button-root:disabled {
-  color: var(--mantine-color-dimmed);
-  background-color: transparent;
-  border: 1px solid var(--ecsp-border-subtle);
 }
 .mantine-ActionIcon-root[data-disabled],
 .mantine-ActionIcon-root:disabled {
@@ -241,30 +141,10 @@ h4 {
 /* A field is a blank on a form: the panel tone with a rule under it. */
 .mantine-Input-input,
 .mantine-PillsInput-input {
-  --input-bd: transparent;
-  --input-bg: var(--ecsp-bg-panel);
-  border-width: 0 0 2px;
   border-style: solid;
-  border-color: var(--mantine-color-default-border);
-}
-.mantine-Input-input:focus,
-.mantine-Input-input:focus-within,
-.mantine-PillsInput-input:focus-within {
-  border-color: var(--ecsp-ink);
-}
-.mantine-Input-input[data-error] {
-  border-color: var(--ecsp-ink);
-  background-color: var(--ecsp-mark-wash);
-}
-.mantine-InputWrapper-label {
-  font-weight: 600;
 }
 .mantine-InputWrapper-error {
-  display: inline-block;
   margin-top: 0.375rem;
-  padding: 0.05em 0.4em;
-  color: var(--ecsp-on-mark);
-  background-color: var(--ecsp-mark);
   font-weight: 500;
 }
 
@@ -278,34 +158,17 @@ h4 {
 }
 .mantine-Table-table {
   --table-border-color: var(--ecsp-border-subtle);
-  --table-hover-color: var(--ecsp-bg-panel);
-}
-/* A table's text is flush with the page edges, so its scroll box is 12 px wider on each side: the focus mark of a
-   control in the first or the last column is not cut off. */
-.mantine-TableScrollContainer-scrollContainer {
-  margin-inline: -0.75rem;
-}
-.mantine-TableScrollContainer-scrollContainer .mantine-ScrollArea-viewport {
-  padding-inline: 0.75rem;
 }
 .mantine-Table-th {
-  color: var(--ecsp-text-secondary);
   font-size: var(--mantine-font-size-xs);
-  font-weight: 600;
   white-space: nowrap;
 }
-.mantine-Table-thead .mantine-Table-tr {
-  border-bottom: 2px solid var(--ecsp-ink);
-}
 
-/* Tabs: the same as the section links of a posting (16.10.3): condensed, on an ink rule, a thick bar under the
-   active one. On a phone the row scrolls sideways and never wraps. */
+/* Tabs: the same as the section links of a posting (16.10.3). On a phone the row scrolls sideways and never
+   wraps. */
 .mantine-Tabs-list {
   --tabs-list-border-size: 2px;
-  flex-wrap: nowrap;
-  gap: 0 1.75rem;
   overflow: auto hidden;
-  scrollbar-width: none;
 }
 @media (max-width: 47.99em) {
   .mantine-Tabs-list {
@@ -354,34 +217,15 @@ h4 {
   letter-spacing: 0;
 }
 
-/* Alerts: no tinted box. A note is the panel tone with an ink edge; a warning carries the mark on its edge. */
+/* Alerts: the message keeps the text colour; the box and its hue come from the status family (lumen.css). */
 .mantine-Alert-root {
   --alert-bd: 0;
-  padding: 0.875rem 1rem;
-  border-left: 4px solid var(--ecsp-ink);
 }
 .mantine-Alert-root[role='alert'] {
   border-left-color: var(--ecsp-mark);
-  background-color: var(--ecsp-bg-panel);
-}
-.mantine-Alert-title {
-  font-weight: 700;
-}
-.mantine-Alert-icon {
-  color: var(--mantine-color-text);
 }
 .mantine-Alert-message {
   color: var(--mantine-color-text);
-}
-
-/* Overlays are cut out with an ink edge (theme.shadows), on a scrim. */
-.mantine-Modal-content,
-.mantine-Drawer-content,
-.mantine-Popover-dropdown,
-.mantine-Menu-dropdown {
-  border: 0;
-  background-color: var(--ecsp-bg-page);
-  box-shadow: 0 0 0 1px var(--ecsp-ink);
 }
 .mantine-Menu-item:hover,
 .mantine-Menu-item[data-hovered] {
@@ -392,24 +236,14 @@ h4 {
   --mantine-color-text: var(--ecsp-on-band);
   min-height: 3.5rem;
   padding: 0.75rem 1.5rem;
-  color: var(--ecsp-on-band);
-  background-color: var(--ecsp-band);
 }
 .mantine-Modal-title,
 .mantine-Drawer-title {
-  font-size: var(--mantine-font-size-xl);
-  font-weight: 700;
-  font-stretch: 82%;
   line-height: 1.15;
 }
 .mantine-Modal-close,
 .mantine-Drawer-close {
   --cb-icon-size: 1.25rem !important;
-  color: var(--ecsp-on-band);
-}
-.mantine-Modal-close:hover,
-.mantine-Drawer-close:hover {
-  background-color: rgba(255, 255, 255, 0.16);
 }
 .mantine-Modal-body,
 .mantine-Drawer-body {
@@ -421,8 +255,6 @@ h4 {
   bottom: 0;
   margin: 0 -1.5rem -1.5rem;
   padding: 1rem 1.5rem;
-  background-color: var(--ecsp-bg-page);
-  border-top: 2px solid var(--ecsp-ink);
 }
 @media (max-width: 35.99em) {
   .ecsp-drawer-actions {
@@ -430,16 +262,10 @@ h4 {
     grid-template-columns: minmax(0, 1fr);
   }
 }
-.mantine-Notification-root {
-  --notification-color: var(--ecsp-ink) !important;
-  border: 0;
-  box-shadow: 0 0 0 1px var(--ecsp-ink);
-}
 .mantine-Notification-root::before {
   width: 4px;
 }
 .mantine-Progress-root {
-  --progress-radius: 0;
   background-color: var(--ecsp-bg-subtle);
 }
 .mantine-Breadcrumbs-root {
@@ -457,52 +283,26 @@ h4 {
 }
 
 /* ---- Page heads ---------------------------------------------------------------------------------------------- */
-
-/* The head of a posting stands on an ink rule; its section links sit on that rule. */
-.ecsp-posting-head {
-  border-bottom: 2px solid var(--ecsp-ink);
-}
 .ecsp-sections {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0 1.75rem;
   margin: 1.5rem 0 0;
-  padding: 0;
   list-style: none;
 }
 .ecsp-section-link {
   display: inline-block;
-  padding: 0.25rem 0 0.75rem;
-  margin-bottom: -2px;
-  color: var(--ecsp-text-secondary);
-  font-size: var(--mantine-font-size-lg);
-  font-stretch: 88%;
-  font-weight: 500;
   text-decoration: none;
-  border-bottom: 6px solid transparent;
 }
 .ecsp-section-link:hover {
-  color: var(--mantine-color-text);
   border-bottom-color: var(--ecsp-mark);
 }
 .ecsp-section-link[aria-current='page'] {
-  color: var(--mantine-color-text);
-  font-weight: 700;
   border-bottom-color: var(--ecsp-ink);
-}
-
-.ecsp-page-head {
-  margin-bottom: 0.5rem;
 }
 
 /* ---- Ranking: the board ---------------------------------------------------------------------------------------- */
 
-/* One bar for the whole posting, divided as its applications are: scored is ink, needs review is the mark, pending
-   is an outline, failed is hatched. */
+/* One bar for the whole posting, divided as its applications are: scored, needs review, pending, failed. */
 .ecsp-summary-bar {
   display: flex;
-  gap: 2px;
-  height: 0.625rem;
   margin-bottom: 0.625rem;
 }
 .ecsp-summary-bar > span {
@@ -512,22 +312,8 @@ h4 {
 .ecsp-summary-bar > [data-empty='true'] {
   display: none;
 }
-.ecsp-summary-bar > [data-kind='scored'] {
-  background-color: var(--ecsp-ink);
-}
 .ecsp-summary-bar > [data-kind='review'] {
   background-color: var(--ecsp-mark);
-}
-.ecsp-summary-bar > [data-kind='pending'] {
-  box-shadow: inset 0 0 0 1px var(--mantine-color-default-border);
-}
-.ecsp-summary-bar > [data-kind='failed'] {
-  background: repeating-linear-gradient(
-    135deg,
-    var(--mantine-color-default-border) 0 1px,
-    transparent 1px 5px
-  );
-  box-shadow: inset 0 0 0 1px var(--mantine-color-default-border);
 }
 .ecsp-summary-list {
   display: flex;
@@ -552,71 +338,26 @@ h4 {
 .ecsp-summary-list > li[data-kind='review']::before {
   background-color: var(--ecsp-mark);
 }
-.ecsp-summary-list > li[data-kind='pending']::before {
-  box-shadow: inset 0 0 0 1px var(--mantine-color-default-border);
-}
-.ecsp-summary-list > li[data-kind='failed']::before {
-  background: repeating-linear-gradient(
-    135deg,
-    var(--mantine-color-default-border) 0 1px,
-    transparent 1px 4px
-  );
-  box-shadow: inset 0 0 0 1px var(--mantine-color-default-border);
-}
 
 .ecsp-rank {
   color: var(--mantine-color-dimmed);
-  font-size: 1.75rem;
-  font-stretch: 78%;
-  font-weight: 700;
   line-height: 1;
 }
 .ecsp-rank[data-ranked='true'] {
   color: var(--mantine-color-text);
 }
 .ecsp-score {
-  font-size: 1.625rem;
-  font-stretch: 80%;
-  font-weight: 700;
   line-height: 1;
-  letter-spacing: -0.01em;
 }
 .ecsp-score[data-scored='false'] {
   color: var(--mantine-color-dimmed);
   font-weight: 400;
-}
-.ecsp-board .ecsp-plate {
-  font-size: 1.0625rem;
-}
-
-/* ---- A running job is a band of its own; when it is done it falls back to the panel tone ---------------------- */
-
-.ecsp-job {
-  padding: 1.25rem var(--ecsp-gutter);
-  margin-inline: calc(var(--ecsp-gutter) * -1);
-  background-color: var(--ecsp-bg-panel);
-}
-.ecsp-job.ecsp-band {
-  background-color: var(--ecsp-band);
-  border: 0;
-}
-.ecsp-job.ecsp-band .mantine-Progress-root {
-  background-color: #3d3d3d;
-}
-.ecsp-job.ecsp-band .mantine-Progress-section {
-  background-color: var(--ecsp-mark);
-}
-.ecsp-job .mantine-Progress-section {
-  background-color: var(--ecsp-ink);
 }
 .ecsp-stage-ticks {
   --ecsp-tick: 1.125rem;
   display: inline-block;
   width: calc(var(--ecsp-ticks) * var(--ecsp-tick));
   height: 0.5rem;
-  background:
-    repeating-linear-gradient(90deg, transparent 0 calc(var(--ecsp-tick) - 3px), var(--ecsp-band) calc(var(--ecsp-tick) - 3px) var(--ecsp-tick)),
-    linear-gradient(90deg, var(--ecsp-mark) 0 calc(var(--ecsp-ticks-done) * var(--ecsp-tick)), #3d3d3d calc(var(--ecsp-ticks-done) * var(--ecsp-tick)) 100%);
 }
 
 /* ---- Candidate explanation ------------------------------------------------------------------------------------ */
@@ -650,10 +391,6 @@ h4 {
 
 .ecsp-lead {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  gap: 2rem 4rem;
-  align-items: start;
-  padding-bottom: 2.5rem;
 }
 @media (max-width: 48em) {
   .ecsp-lead {
@@ -666,32 +403,19 @@ h4 {
 
 /* The AI's one-line reading of the candidate: the document voice at its display size. */
 .ecsp-lead-text {
-  max-width: 40ch;
   font-family: var(--ecsp-font-reading);
   font-optical-sizing: auto;
-  font-size: clamp(1.5rem, 1rem + 1.9vw, 2.375rem);
   font-weight: 400;
-  line-height: 1.2;
-  letter-spacing: -0.012em;
   text-wrap: balance;
 }
 
 .ecsp-score-block {
   width: 4.5rem;
 }
-.ecsp-score-block[data-large='true'] {
-  width: clamp(11rem, 8rem + 12vw, 17rem);
-}
 .ecsp-score-display {
   display: block;
   font-size: 1.5rem;
-  font-stretch: 78%;
-  font-weight: 700;
   line-height: 0.9;
-  letter-spacing: -0.02em;
-}
-.ecsp-score-block[data-large='true'] .ecsp-score-display {
-  font-size: clamp(4rem, 2.6rem + 5.5vw, 7rem);
 }
 .ecsp-score-display[data-scored='false'] {
   color: var(--mantine-color-dimmed);
@@ -717,7 +441,7 @@ h4 {
     top left / calc(100% + 1px) 100% no-repeat;
 }
 
-/* Metadata lists: the label is quiet, the value is ink. */
+/* Metadata lists: the label is quiet, the value has the text colour. */
 .ecsp-facts {
   display: grid;
   grid-template-columns: minmax(6rem, max-content) minmax(0, 1fr);
@@ -739,7 +463,6 @@ h4 {
   align-items: baseline;
   gap: 1rem;
   padding-block: 0.3125rem;
-  border-bottom: 1px solid var(--ecsp-border-subtle);
 }
 /* the keys of a stage record are the keys of the stored record, shown as they are */
 .ecsp-facts-dense > div > dt {
@@ -760,51 +483,22 @@ h4 {
 /* The six stages, numbered because they are a sequence. A dotted rail marks a stage kept from an earlier run. */
 .ecsp-stage {
   display: grid;
-  grid-template-columns: 3.25rem minmax(0, 1fr);
-  column-gap: 1.25rem;
 }
 .ecsp-stage-rail {
   position: relative;
 }
-.ecsp-stage-number {
-  display: block;
-  font-size: 2.5rem;
-  font-stretch: 76%;
-  font-weight: 700;
-  line-height: 0.82;
-}
-.ecsp-stage[data-kept='true'] .ecsp-stage-number {
-  color: var(--mantine-color-dimmed);
-}
 .ecsp-stage:not([data-last='true']) .ecsp-stage-rail::after {
   content: '';
   position: absolute;
-  top: 2.75rem;
   bottom: 0.5rem;
-  left: 0.5rem;
-  border-left: 2px solid var(--ecsp-ink);
-}
-.ecsp-stage[data-kept='true'] .ecsp-stage-rail::after {
-  border-left-style: dotted;
-  border-left-color: var(--mantine-color-default-border);
-}
-.ecsp-stage-final {
-  padding-left: 4.5rem;
 }
 @media (max-width: 36em) {
-  .ecsp-stage {
-    grid-template-columns: 2rem minmax(0, 1fr);
-    column-gap: 0.75rem;
-  }
   .ecsp-stage-number {
     font-size: 1.75rem;
   }
   .ecsp-stage:not([data-last='true']) .ecsp-stage-rail::after {
     top: 2rem;
     left: 0.3rem;
-  }
-  .ecsp-stage-final {
-    padding-left: 2.75rem;
   }
 }
 
@@ -815,17 +509,9 @@ h4 {
   padding: 1.5rem 1.75rem;
   overflow-y: auto;
   white-space: pre-wrap;
-  background-color: var(--ecsp-bg-panel);
 }
 .ecsp-redaction {
   padding: 0.08em 0.4em 0.1em;
-  color: var(--ecsp-on-ink);
-  background-color: var(--ecsp-ink);
-  font-family: var(--mantine-font-family);
-  font-size: 0.8em;
-  font-stretch: 84%;
-  font-weight: 600;
-  letter-spacing: 0.03em;
   white-space: nowrap;
 }
 .ecsp-sheet .ecsp-mark {
@@ -842,7 +528,6 @@ h4 {
   margin-inline: 0;
   padding-block: 0.12em;
   color: var(--mantine-color-text);
-  background-color: var(--ecsp-mark-wash);
 }
 
 /* ---- Choices (strategy picker): the one you chose is a solid bar ---------------------------------------------- */
@@ -850,32 +535,9 @@ h4 {
 .ecsp-choices {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  gap: 0;
-  border-top: 2px solid var(--ecsp-ink);
-  border-bottom: 1px solid var(--ecsp-border-subtle);
 }
 .ecsp-choice {
   height: 100%;
-  border-bottom: 1px solid var(--ecsp-border-subtle);
-}
-.ecsp-choice-name {
-  font-size: var(--mantine-font-size-lg);
-  font-stretch: 88%;
-  font-weight: 700;
-}
-.ecsp-choice:hover {
-  background-color: var(--ecsp-bg-panel);
-}
-.ecsp-choice[data-selected='true'] {
-  --mantine-color-text: var(--ecsp-on-ink);
-  --mantine-color-dimmed: color-mix(in srgb, var(--ecsp-on-ink) 74%, var(--ecsp-ink));
-  --ecsp-status-neutral-fg: var(--ecsp-on-ink);
-  --ecsp-status-neutral-border: color-mix(in srgb, var(--ecsp-on-ink) 55%, transparent);
-  --ecsp-status-info-fg: var(--ecsp-on-ink);
-  --ecsp-status-info-border: color-mix(in srgb, var(--ecsp-on-ink) 55%, transparent);
-  color: var(--ecsp-on-ink);
-  background-color: var(--ecsp-ink);
-  border-bottom-color: var(--ecsp-ink);
 }
 @media (min-width: 62em) {
   .ecsp-choices {
@@ -886,13 +548,7 @@ h4 {
 }
 /* the radio of a choice: a ring; the chosen one has a dot, both in the text colour of its card */
 .ecsp-choice .mantine-RadioIndicator-indicator {
-  background-color: transparent;
   border: 1.5px solid var(--mantine-color-default-border);
-}
-.ecsp-choice[data-selected='true'] .mantine-RadioIndicator-indicator {
-  --radio-icon-color: var(--ecsp-on-ink);
-  background-color: transparent;
-  border-color: var(--ecsp-on-ink);
 }
 
 /* ---- Sign in --------------------------------------------------------------------------------------------------- */
@@ -917,8 +573,6 @@ h4 {
   justify-content: center;
   padding: 2rem var(--ecsp-gutter) 0;
   overflow: hidden;
-  background-color: var(--ecsp-band);
-  border-bottom: 1px solid var(--ecsp-border-subtle);
 }
 .ecsp-login-sheet {
   display: flex;
@@ -928,28 +582,22 @@ h4 {
   height: 14.25rem;
   padding: 1.5rem 1.5rem 0;
   overflow: hidden;
-  background-color: #ffffff;
 }
 .ecsp-login-sheet > span {
   flex: none;
   height: 0.5rem;
-  background-color: #d6d6d2;
 }
 .ecsp-login-sheet > [data-kind='bar'] {
   height: 0.875rem;
-  background-color: #000000;
 }
 .ecsp-login-sheet > [data-kind='mark'] {
   height: 0.875rem;
-  background-color: var(--ecsp-mark);
 }
 .ecsp-login-sheet > [data-kind='head'] {
   height: 0.625rem;
-  background-color: #5f5f5f;
 }
 .ecsp-login-sheet > [data-kind='gap'] {
   height: 0.5rem;
-  background: none;
 }
 @media (min-width: 62em) {
   .ecsp-login {
@@ -998,38 +646,13 @@ h4 {
   gap: 0.5rem;
   min-width: min(100%, 16rem);
 }
-.ecsp-weight-total[data-ok='false'] .ecsp-meter > span {
-  background-color: var(--ecsp-mark);
-}
-
-/* ---- Upload: files go in under a bar --------------------------------------------------------------------------- */
-
-.ecsp-drop {
-  padding: 2rem var(--ecsp-gutter);
-  margin-inline: calc(var(--ecsp-gutter) * -1);
-  border: 0;
-}
 .ecsp-drop-title {
-  font-size: var(--mantine-font-size-xl);
-  font-stretch: 84%;
-  font-weight: 700;
   line-height: 1.15;
-}
-/* Files held over it: the bar is marked. */
-.ecsp-drop[data-accept],
-.ecsp-drop[data-reject] {
-  --mantine-color-text: var(--ecsp-on-mark);
-  --mantine-color-dimmed: var(--ecsp-on-mark);
-  color: var(--ecsp-on-mark);
-  background-color: var(--ecsp-mark);
 }
 
 /* ---- Postings --------------------------------------------------------------------------------------------------- */
 
 .ecsp-posting-title {
-  font-size: var(--mantine-font-size-xl);
-  font-stretch: 84%;
-  font-weight: 700;
   line-height: 1.15;
 }
 @media (max-width: 47.99em) {
@@ -1053,7 +676,6 @@ h4 {
 }
 .ecsp-posting-bar {
   max-width: 22rem;
-  height: 0.375rem;
   margin: 0.625rem 0 0;
 }
 
@@ -1185,11 +807,7 @@ h4 {
   }
 }
 
-/* Empty and not-found states: a head on an ink rule, the next step under it. */
-.ecsp-empty {
-  padding-top: 1.5rem;
-  border-top: 2px solid var(--ecsp-ink);
-}
+/* Empty and not-found states: a head, the next step under it. */
 
 /* A requirement of a posting: the text, required or preferred, remove. */
 .ecsp-req-row {
@@ -1207,7 +825,7 @@ h4 {
   }
 }
 
-/* ---- Charts (16.11.3): ink bars on the subtle tone, the number at the end of each bar, no axis --------------- */
+/* ---- Charts (16.11.3): bars on the subtle tone, the number at the end of each bar, no axis ------------------- */
 
 .mantine-BarChart-root text {
   font-family: var(--mantine-font-family);
@@ -1260,15 +878,10 @@ h4 {
     min-height: 1.375rem;
     padding-left: 7.5rem;
   }
-  /* the first cell of a row can be a labelled line too (a form row): it keeps the room for its label */
-  .ecsp-stack > tbody > tr > td[data-label]:first-child:not([data-wide]) {
-    padding-inline-start: 7.5rem;
-  }
   .ecsp-stack > tbody > tr > td[data-label]::before {
     content: attr(data-label);
     position: absolute;
     top: 0.0625rem;
-    left: 0;
     width: 7rem;
     color: var(--mantine-color-dimmed);
     font-size: var(--mantine-font-size-xs);
@@ -1282,7 +895,6 @@ h4 {
   .ecsp-stack > tbody > tr > td[data-corner] {
     position: absolute;
     top: 1rem;
-    right: 0;
   }
   .ecsp-stack > tbody > tr > td[data-end] {
     justify-self: end;
@@ -1319,9 +931,6 @@ h4 {
 }
 /* The total stands under the weights: its right edge is the right edge of the weight fields. */
 @media (min-width: 62em) {
-  .ecsp-criteria-foot {
-    padding-right: 4.25rem;
-  }
 }
 @media (max-width: 61.99em) {
   .ecsp-criteria-foot > .ecsp-weight-total {
@@ -1331,7 +940,6 @@ h4 {
   .ecsp-stack.ecsp-criteria > tbody > tr > td[data-end] {
     position: absolute;
     top: 1.125rem;
-    right: 0;
   }
 }
 @media (max-width: 35.99em) {
@@ -1360,32 +968,12 @@ h4 {
     padding-left: 7.5rem;
   }
 }
-
-/* ---- Small Mantine parts in the same ink ---------------------------------------------------------------------- */
-
-/* Required or preferred, one of two: an outline of two boxes, the chosen one an ink bar. */
-.mantine-SegmentedControl-root {
-  --sc-color: var(--ecsp-ink) !important;
-  --sc-label-color: var(--ecsp-on-ink) !important;
-  --sc-shadow: none !important;
-  padding: 0;
-  background-color: transparent;
-  box-shadow: inset 0 0 0 1px var(--ecsp-ink);
-}
-.mantine-SegmentedControl-label {
-  color: var(--mantine-color-text);
-  font-weight: 600;
-}
-.mantine-SegmentedControl-label[data-active] {
-  color: var(--ecsp-on-ink);
-}
 .mantine-SegmentedControl-control::before {
   display: none;
 }
 /* An id in running text (R1, an error code): mono on the panel tone in both schemes. */
 .mantine-Code-root {
   color: var(--mantine-color-text);
-  background-color: var(--ecsp-bg-panel);
 }
 .ecsp-json [data-jv-copy] {
   color: var(--mantine-color-text);
@@ -1407,11 +995,9 @@ h4 {
   border-bottom: 1px solid var(--ecsp-border-subtle);
 }
 .ecsp-markdown th {
-  color: var(--ecsp-text-secondary);
   font-size: var(--mantine-font-size-xs);
   font-weight: 600;
   white-space: nowrap;
-  border-bottom: 2px solid var(--ecsp-ink);
 }
 .ecsp-markdown th:first-child,
 .ecsp-markdown td:first-child {
@@ -1426,9 +1012,6 @@ h4 {
 .ecsp-req-row .mantine-SegmentedControl-root {
   min-height: 2.25rem;
 }
-.ecsp-req-row .mantine-SegmentedControl-label {
-  padding-block: 0.4375rem;
-}
 
 /* The calls of one stage: a hairline between two calls, none above the first (its section has the rule). */
 .ecsp-call {
@@ -1437,12 +1020,6 @@ h4 {
 .ecsp-call ~ .ecsp-call {
   padding-top: var(--mantine-spacing-md);
   border-top: 1px solid var(--ecsp-border-subtle);
-}
-
-/* The skip link (16.10.4): shown only while it has the focus, in the mark. */
-.ecsp-skip {
-  color: var(--ecsp-on-mark);
-  background-color: var(--ecsp-mark);
 }
 .ecsp-markdown blockquote {
   padding-left: 1rem;

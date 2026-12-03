@@ -11,11 +11,6 @@
     "openMenu": "Open menu",
     "menuTitle": "Menu",
     "signOut": "Sign out",
-    "theme": {
-      "label": "Theme",
-      "lumen": "Lumen",
-      "ink": "Ink"
-    },
     "pageNotReady": "This page is not available yet.",
     "title": {
       "suffix": "{{title}} - ECSP",

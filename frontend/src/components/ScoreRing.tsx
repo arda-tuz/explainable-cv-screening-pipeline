@@ -24,7 +24,7 @@ export function ScoreRing({ value, size = 112 }: ScoreRingProps) {
       aria-label={label}
       className="ecsp-score-block"
       data-large={large}
-      // the server's value for the style sheet (a ring in Lumen); nothing is computed from it
+      // the server's value for the style sheet (the ring); nothing is computed from it
       style={{ '--ecsp-score': value ?? 0 } as CSSProperties}
     >
       <Text

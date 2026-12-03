@@ -1,7 +1,7 @@
-/* Lumen (16.13): the look of the default theme. The structure of every screen (layout, the margin column, table
-   blocks below 62em, roles) is shared with Ink and lives in global.css; a rule here only changes how a part looks
-   while the root element carries data-ecsp-theme="lumen". Every rule is nested under that attribute, so it wins
-   over the base rule of the same part. */
+/* Lumen (16.13): the look of the application. The structure of every screen (layout, the margin column, table blocks
+   below 62em, roles) lives in global.css; a rule here only says how a part looks. Every rule is nested under
+   :root:root: the doubled selector gives a look rule two classes of weight, so it outweighs the structural rule and
+   the Mantine rule of the same part without repeating their selectors. */
 
 /* The share of a score ring that is drawn; registered as a number so that it can be animated (motion below). */
 @property --ecsp-score-shown {
@@ -10,7 +10,7 @@
   initial-value: 0;
 }
 
-:root[data-ecsp-theme='lumen'] {
+:root:root {
   --ecsp-status-neutral-border: #d9dde8;
   --ecsp-status-info-border: #b9d4fa;
   --ecsp-status-warning-border: #f2d38a;
@@ -969,29 +969,29 @@
 
 }
 
-/* ---- Motion in Lumen (16.13.5): content rises and fades in once; the ring sweeps to its value ----------------- */
+/* ---- Motion (16.13.5): content rises and fades in once; the ring sweeps to its value ----------------- */
 
 @media (prefers-reduced-motion: no-preference) {
-  :root[data-ecsp-theme='lumen'] .ecsp-uncover,
-  :root[data-ecsp-theme='lumen'] .ecsp-draw {
+  :root:root .ecsp-uncover,
+  :root:root .ecsp-draw {
     animation: ecsp-rise 420ms var(--ecsp-ease) both;
     animation-delay: calc(var(--ecsp-order, 0) * 60ms);
   }
-  :root[data-ecsp-theme='lumen'] .ecsp-uncover::after {
+  :root:root .ecsp-uncover::after {
     display: none;
   }
-  :root[data-ecsp-theme='lumen'] .ecsp-score-block[data-large='true'] {
+  :root:root .ecsp-score-block[data-large='true'] {
     animation: ecsp-ring 900ms var(--ecsp-ease) both;
   }
-  :root[data-ecsp-theme='lumen'] .ecsp-score-block[data-large='true'] .ecsp-score-display {
+  :root:root .ecsp-score-block[data-large='true'] .ecsp-score-display {
     animation: ecsp-rise 420ms var(--ecsp-ease) both;
   }
-  :root[data-ecsp-theme='lumen'] .ecsp-evidence .ecsp-mark {
+  :root:root .ecsp-evidence .ecsp-mark {
     background-image: linear-gradient(var(--ecsp-iris-wash), var(--ecsp-iris-wash));
   }
-  :root[data-ecsp-theme='lumen'] .mantine-TableScrollContainer-scrollContainer,
-  :root[data-ecsp-theme='lumen'] .ecsp-choice,
-  :root[data-ecsp-theme='lumen'] .mantine-Input-input {
+  :root:root .mantine-TableScrollContainer-scrollContainer,
+  :root:root .ecsp-choice,
+  :root:root .mantine-Input-input {
     transition:
       border-color 140ms ease,
       box-shadow 140ms ease,

@@ -7,8 +7,6 @@
   /* ---- A bar passes over a block and leaves it uncovered -------------------------------------------------- */
   .ecsp-uncover {
     position: relative;
-    animation: ecsp-under-bar 560ms step-end both;
-    animation-delay: calc(var(--ecsp-order, 0) * 70ms);
   }
   .ecsp-uncover::after {
     content: '';
@@ -18,11 +16,6 @@
     background-color: var(--ecsp-ink);
     transform: scaleX(0);
     animation: ecsp-bar-pass 560ms var(--ecsp-ease) both;
-    animation-delay: calc(var(--ecsp-order, 0) * 70ms);
-  }
-  /* A bar itself is drawn from the left. */
-  .ecsp-draw {
-    animation: ecsp-draw 420ms var(--ecsp-ease) both;
     animation-delay: calc(var(--ecsp-order, 0) * 70ms);
   }
   .ecsp-meter > span,
@@ -39,7 +32,6 @@
   /* ---- A quote is marked from left to right ---------------------------------------------------------------- */
   .ecsp-evidence .ecsp-mark {
     background-color: transparent;
-    background-image: linear-gradient(var(--ecsp-mark-wash), var(--ecsp-mark-wash));
     background-repeat: no-repeat;
     background-size: 100% 100%;
     animation: ecsp-mark-draw 520ms var(--ecsp-ease) both;

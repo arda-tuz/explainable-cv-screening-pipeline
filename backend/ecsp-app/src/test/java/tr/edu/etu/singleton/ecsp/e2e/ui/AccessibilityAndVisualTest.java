@@ -43,7 +43,7 @@ import tr.edu.etu.singleton.ecsp.kernel.ApplicationStatus;
 
 /**
  * Accessibility and visual checks of 18.12 (E2E-71): the axe-core matrix of 18.12.1 over every page and key state,
- * both themes and both viewports, with the per-run checks AX-1..AX-3, and the status badge vocabulary
+ * at both viewport widths, with the per-run checks AX-1..AX-3, and the status badge vocabulary
  * (E2E-100, 18.5.8, AX-4). The review drawer in the degraded context ({@code review-drawer-degraded}) runs inside
  * {@code AnonymizationDegradedModeTest}, which reuses {@link A11y#assertNoViolations}.
  */
@@ -81,10 +81,6 @@ class AccessibilityAndVisualTest extends E2ETestBase {
 
   private static final Page.GetByLabelOptions EXACT = new Page.GetByLabelOptions().setExact(true);
 
-  /** The looks of 16.13; the application has no dark scheme. */
-  private static final List<String> THEMES = List.of("lumen", "ink");
-
-  private static final String THEME_KEY = "ecsp.theme";
   private static final List<Integer> WIDTHS = List.of(1280, 390);
 
   /** A posting with one SCORED application, created once and shared by the states that need one. */
@@ -92,25 +88,21 @@ class AccessibilityAndVisualTest extends E2ETestBase {
 
   private static Scored scored;
 
-  /** The matrix of 18.12.1: states x theme x viewport width. */
+  /** The matrix of 18.12.1: states x viewport width. The application has one look and one colour scheme (16.13). */
   static Stream<Arguments> matrix() {
     List<Arguments> runs = new ArrayList<>();
-    for (String state : STATES)
-      for (String theme : THEMES)
-        for (int width : WIDTHS) runs.add(Arguments.of(state, theme, width));
+    for (String state : STATES) for (int width : WIDTHS) runs.add(Arguments.of(state, width));
     return runs.stream();
   }
 
   // ---- E2E-71 -------------------------------------------------------------------------------
 
-  /** QA-AC-09, FE-AC-14: zero axe violations in all 4 runs of every state, and the checks AX-1..AX-3. */
-  @ParameterizedTest(name = "{0} / {1} / {2} px")
+  /** QA-AC-09, FE-AC-14: zero axe violations in both runs of every state, and the checks AX-1..AX-3. */
+  @ParameterizedTest(name = "{0} / {1} px")
   @MethodSource("matrix")
-  void axeMatrixHasNoViolations(String state, String theme, int width) {
+  void axeMatrixHasNoViolations(String state, int width) {
     page.setViewportSize(width, width == 390 ? 844 : 800);
-    // the viewer's theme choice is read from session storage before the first paint (16.13)
-    page.addInitScript("window.sessionStorage.setItem('" + THEME_KEY + "', '" + theme + "')");
-    String run = state + "-" + theme + "-" + width;
+    String run = state + "-" + width;
 
     reach(state);
     settle();
