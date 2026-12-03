@@ -8,7 +8,6 @@ import com.microsoft.playwright.Route;
 import com.microsoft.playwright.assertions.LocatorAssertions;
 import com.microsoft.playwright.assertions.PlaywrightAssertions;
 import com.microsoft.playwright.options.AriaRole;
-import com.microsoft.playwright.options.ColorScheme;
 import com.microsoft.playwright.options.ReducedMotion;
 import java.io.IOException;
 import java.io.UncheckedIOException;
@@ -44,7 +43,7 @@ import tr.edu.etu.singleton.ecsp.kernel.ApplicationStatus;
 
 /**
  * Accessibility and visual checks of 18.12 (E2E-71): the axe-core matrix of 18.12.1 over every page and key state,
- * both colour schemes and both viewports, with the per-run checks AX-1..AX-3, and the status badge vocabulary
+ * both themes and both viewports, with the per-run checks AX-1..AX-3, and the status badge vocabulary
  * (E2E-100, 18.5.8, AX-4). The review drawer in the degraded context ({@code review-drawer-degraded}) runs inside
  * {@code AnonymizationDegradedModeTest}, which reuses {@link A11y#assertNoViolations}.
  */
@@ -82,7 +81,10 @@ class AccessibilityAndVisualTest extends E2ETestBase {
 
   private static final Page.GetByLabelOptions EXACT = new Page.GetByLabelOptions().setExact(true);
 
-  private static final List<ColorScheme> SCHEMES = List.of(ColorScheme.LIGHT, ColorScheme.DARK);
+  /** The looks of 16.13; the application has no dark scheme. */
+  private static final List<String> THEMES = List.of("lumen", "ink");
+
+  private static final String THEME_KEY = "ecsp.theme";
   private static final List<Integer> WIDTHS = List.of(1280, 390);
 
   /** A posting with one SCORED application, created once and shared by the states that need one. */
@@ -90,12 +92,12 @@ class AccessibilityAndVisualTest extends E2ETestBase {
 
   private static Scored scored;
 
-  /** The matrix of 18.12.1: states x colour scheme x viewport width. */
+  /** The matrix of 18.12.1: states x theme x viewport width. */
   static Stream<Arguments> matrix() {
     List<Arguments> runs = new ArrayList<>();
     for (String state : STATES)
-      for (ColorScheme scheme : SCHEMES)
-        for (int width : WIDTHS) runs.add(Arguments.of(state, scheme, width));
+      for (String theme : THEMES)
+        for (int width : WIDTHS) runs.add(Arguments.of(state, theme, width));
     return runs.stream();
   }
 
@@ -104,10 +106,11 @@ class AccessibilityAndVisualTest extends E2ETestBase {
   /** QA-AC-09, FE-AC-14: zero axe violations in all 4 runs of every state, and the checks AX-1..AX-3. */
   @ParameterizedTest(name = "{0} / {1} / {2} px")
   @MethodSource("matrix")
-  void axeMatrixHasNoViolations(String state, ColorScheme scheme, int width) {
+  void axeMatrixHasNoViolations(String state, String theme, int width) {
     page.setViewportSize(width, width == 390 ? 844 : 800);
-    page.emulateMedia(new Page.EmulateMediaOptions().setColorScheme(scheme));
-    String run = state + "-" + scheme.name().toLowerCase(Locale.ROOT) + "-" + width;
+    // the viewer's theme choice is read from session storage before the first paint (16.13)
+    page.addInitScript("window.sessionStorage.setItem('" + THEME_KEY + "', '" + theme + "')");
+    String run = state + "-" + theme + "-" + width;
 
     reach(state);
     settle();
