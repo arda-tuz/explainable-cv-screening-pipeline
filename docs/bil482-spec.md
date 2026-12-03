@@ -6,7 +6,7 @@
 |---|---|
 | Document | **ECSP - Explainable CV Screening Pipeline - Implementation Specification** |
 | File | `bil482-spec.md` (committed as `docs/bil482-spec.md` in the `ecsp/` repository) |
-| Version | 2.51 |
+| Version | 2.52 |
 | Date | 2026-12-03 |
 | Status | Implementation baseline. Normative for the code base from its first commit. The work split and the schedule are kept in `responsibilities.md`, next to this file (19.1). |
 | Team | Singleton |
@@ -71,6 +71,7 @@
 | 2.49 | 2026-12-03 | Owner decisions on the visual design (16.13). (1) The pine design of change request #151 is replaced by two themes that the viewer chooses between: Lumen, the default (a cool canvas, white sheets, iris for what acts, a spectrum ring for the score, a soft hue per status family), and Ink (black on white with one yellow mark under a black band). (2) The application has no dark colour scheme any more: OQ-61 is re-decided, the scheme toggle of the header becomes a theme menu, the choice is kept in session storage (`ecsp.theme`), and the axe matrix of 18.12.1 runs over the two themes in place of the two schemes. 16.13 is rewritten (tokens, status families, chart tokens, typography, radius, elevation, motion, theme files, a table of how each part looks in each theme). The pages follow: the band and one page measure (16.10), the catalogue rows of the changed components and the table layouts below 62em (16.11.3, 16.11.4), the page notes (16.12), the reflow row (16.14), FE-AC-14 and the visual checklist (18.12.3). New files `src/theme/themes.ts`, `ThemeChoice.tsx`, `lumen.css`, `motion.css` and `src/app/motion.ts` (16.3). The components are the same Mantine components; texts (except the two labels of the old toggle), roles, test ids and dependencies are unchanged. |
 | 2.50 | 2026-12-03 | Findings of the final walk through the packaged application. (1) Privacy gate (9.22, 9.13 listings of `Inspection`, `PrivacyGate`, `AnonymizationFilter`): a gate NER pass that could not run is no longer read as "nothing found"; `Inspection.Clean` carries `notRun`, its outcome is then NEEDS_REVIEW and the filter raises `DETECTOR_UNAVAILABLE`; `PrivacyGateTest` shows it. (2) Front end: the light form checks show plain sentences (`errors.field.*`, R-FE-5); an application that ends without a score says so instead of "not scored yet" (16.12); notifications open under the header (16.9); charts keep room for the value label of a full bar (16.13); the what-if form titles a refused run "The what-if did not run". (3) README: an `ECSP_ACCESS_TOKEN` in `.env` replaces the dev constant also in profile `dev`. |
 | 2.51 | 2026-12-03 | Owner decision on the visual design (16.13): Lumen is the only look. Ink and the choice of theme are removed. The theme menu of the header, the choice kept in session storage, the theme attribute of the root element and the two files of 2.49 that held the choice are gone; `main.tsx` renders `MantineProvider` with the one Mantine theme (`theme`), the one variables resolver (`cssVariablesResolver`) and `forceColorScheme="light"`. `global.css` holds only the structure of the screens and `lumen.css` the look, with every rule under `:root:root`. The bars of the charts have a fixed radius. The favicon is the mark of the header, a rounded square in the spectrum with a white dot. The axe matrix of 18.12.1 runs over the states and the two widths, 2 runs per state. The application stays light only (OQ-61). Texts (except the three labels of the theme menu), roles and test ids are unchanged. Sections changed: 16.2.5 (favicon), 16.3, 16.3.1, 16.10.1 (wireframe and header paragraph), 16.10.2 (no Theme row), 16.10.3, 16.11.2, 16.11.3, 16.11.4, 16.12.1, 16.12.4, 16.12.6, 16.13 (rewritten for one look; 16.13.7 is now "How the parts look"), 16.14, 16.18 (FE-AC-14), the new names and open question 2 of section 16, 17.2.3 (the note on `index.html`), 17.8.1 (pull request template), 18.12.1, 18.12.3, 18.13, 18.14 (QA-AC-09), 19.7.2 (OQ-61) and 19.7.3. |
+| 2.52 | 2026-12-03 | The README is rewritten as the front page of the project: what ECSP does with real screens, the way of a CV through the six stages, the architecture, the 21 patterns with UML diagrams of the eight that carry the most weight, then the quick start, the run table and the merge gate. Its pictures live in `docs/readme/` (2.2 tree). No code change. |
 
 ## Table of Contents
 
@@ -2033,7 +2034,8 @@ ecsp/                                         Git repository root
 │   │   ├── adversarial/                      prompt-injection CV, Word-authored text-box DOCX + licence note
 │   │   └── realworld/                        optional: 1-2 CVs exported from Microsoft Word / Google Docs by team members
 │   └── labels/                               SC-7 ranking labels (SC-2 PII values and SC-3 skills live in samples/manifest.json)
-├── docs/                                     deliverables (`assignment-N/`, PO-1), bil482-spec.md, qa-notes.md, meetings/, test-report.md, ops/purge-posting.sql, patterns/generic/ (4.25-4.27)
+├── docs/                                     deliverables (`assignment-N/`, PO-1), bil482-spec.md, qa-notes.md, meetings/, test-report.md, ops/,
+│                                             readme/ (the pictures of README.md: cover, pipeline, architecture, screens, pattern diagrams)purge-posting.sql, patterns/generic/ (4.25-4.27)
 ├── tools/                                    evaluation runner and corpus recipe, NOT part of the reactor (2.11)
 │   ├── pom.xml, src/                         Maven project ecsp-tools: EvalRunner (2.11)
 │   ├── cv-corpus/                            recipe of the 20 test CVs (Python / shell tooling, 18.10)
@@ -2054,7 +2056,8 @@ ecsp/                                         Git repository root
 ├── .editorconfig                             (2.10.1)
 ├── .apikey                                   NEVER tracked: git-ignored; one line, the developer's own key (OD-8, 17.1.11)
 ├── AGENTS.md, CLAUDE.md                      byte-identical rules for AI coding agents (2.10.3, DEC-AGENT-FILES)
-└── README.md                                 quick start = the dev container setup and the commands of 2.9
+└── README.md                                 what ECSP is, in pictures (docs/readme/), the design patterns, the quick start = the dev container
+                                              setup and the commands of 2.9
 ```
 
 #### 2.2.2 Placement rules
