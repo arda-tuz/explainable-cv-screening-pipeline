@@ -1,6 +1,6 @@
 # ECSP - Responsibilities and Schedule
 
-Version 1.17, 2026-12-03. Companion of `bil482-spec.md` (version 2.49); both are mirrored by the GitHub issues of the work packages (rule GR-12). The specification says **what** ECSP is; this file says **who** builds each part, **in which sprint**, and **how** the work is handed over. Plain numbers such as 9.22 or 13.5.1 always refer to sections of the specification; this file's own parts are written Part 1 to Part 12 (part 1.2 is the Definition of Done). Identifiers such as PAT-21, AT-03 or E2E-75 are defined in the specification.
+Version 1.18, 2026-12-03. Companion of `bil482-spec.md` (version 2.51); both are mirrored by the GitHub issues of the work packages (rule GR-12). The specification says **what** ECSP is; this file says **who** builds each part, **in which sprint**, and **how** the work is handed over. Plain numbers such as 9.22 or 13.5.1 always refer to sections of the specification; this file's own parts are written Part 1 to Part 12 (part 1.2 is the Definition of Done). Identifiers such as PAT-21, AT-03 or E2E-75 are defined in the specification.
 
 Scope: development of the product only. Reports, other documents, presentations and course assignment packages are not part of this plan (part 11).
 
@@ -58,7 +58,7 @@ The owner checks every item before merging and writes `DoD checked` in the pull-
 | DoD-9 | Retired: the Q&A notes file is a document (part 11). | - |
 | DoD-10 | Title and branch follow GR-9; the description lists the delivered types, the members added to shared files (GR-5) and links any deviation to a `change-request` issue. | Owner. |
 | DoD-11 | Commits come from the owner's own GitHub account (PO-3); the owner pushes at least twice a week while the WP is open (PO-2). | GitHub history. |
-| DoD-12 | Front-end WPs satisfy the FE-AC items of their screen, show no horizontal scrolling at 390 px, pass the axe-core matrix of 18.12.1 and were reviewed in both themes (Lumen, Ink; the application has no dark scheme, OQ-61) at 1280x800 and 390x844, with screenshots in the pull request (pixel perfection, 18.12.3). | Owner; `AccessibilityAndVisualTest` from S4. |
+| DoD-12 | Front-end WPs satisfy the FE-AC items of their screen, show no horizontal scrolling at 390 px, pass the axe-core matrix of 18.12.1 and were reviewed at 1280x800 and 390x844 (the application has one look, Lumen, and no dark scheme, OQ-61), with screenshots in the pull request (pixel perfection, 18.12.3). | Owner; `AccessibilityAndVisualTest` from S4. |
 | DoD-13 | `.apikey` is never tracked, staged, committed or pushed, and its content appears nowhere (part 1.1). | Pre-commit hook (17.7.2); `ApiKeyLeakTest` (E2E-108) from S4. |
 | DoD-14 | `AGENTS.md` and `CLAUDE.md` are byte-identical and unchanged unless the owner asked; AI-agent work followed their rules (part 1.1). | Pre-commit hook; owner. |
 | DoD-15 | Code that builds or sends an LLM request follows the LLM efficiency rules of 11.0 and 10.0.1 (gateway only, `claude-haiku-5-5`, effort from configuration, cached prefix, minimal context, per-stage `max_tokens`). | `ClaudeRequestShapeTest`, `ClaudeContract` (18.3.3); owner. |

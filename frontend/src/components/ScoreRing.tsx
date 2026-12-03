@@ -10,8 +10,8 @@ export interface ScoreRingProps {
 }
 
 /**
- * The score as a number over a meter with a 0-100 tick scale (16.11.3); the value comes from the server and is never
- * computed here.
+ * The score as a number: in a ring where it is the head of a page, over a meter in a list (16.11.3); the value comes
+ * from the server and is never computed here.
  */
 export function ScoreRing({ value, size = 112 }: ScoreRingProps) {
   const { t } = useTranslation();

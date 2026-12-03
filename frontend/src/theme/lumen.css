@@ -92,18 +92,6 @@
   /* ---- The band: frosted glass over the canvas -------------------------------------------------------------- */
 
   & .ecsp-band {
-    --ecsp-status-neutral-fg: inherit;
-    --ecsp-status-neutral-border: inherit;
-    --ecsp-status-info-fg: inherit;
-    --ecsp-status-info-border: inherit;
-    --ecsp-status-progress-fg: inherit;
-    --ecsp-status-progress-border: inherit;
-    --ecsp-status-success-fg: inherit;
-    --ecsp-status-success-border: inherit;
-    --ecsp-status-danger-fg: inherit;
-    --ecsp-status-danger-border: inherit;
-    --ecsp-status-alert-fg: inherit;
-    --ecsp-status-alert-border: inherit;
     --mantine-color-anchor: var(--mantine-color-text);
     --ecsp-focus-ring: inherit;
     border-bottom: var(--ecsp-hairline);
@@ -976,9 +964,6 @@
   :root:root .ecsp-draw {
     animation: ecsp-rise 420ms var(--ecsp-ease) both;
     animation-delay: calc(var(--ecsp-order, 0) * 60ms);
-  }
-  :root:root .ecsp-uncover::after {
-    display: none;
   }
   :root:root .ecsp-score-block[data-large='true'] {
     animation: ecsp-ring 900ms var(--ecsp-ease) both;

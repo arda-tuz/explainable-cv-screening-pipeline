@@ -1,23 +1,9 @@
-/* Motion (16.13.5). Three kinds only: bars lift when data arrives, a value that changes rolls in place, a row moves
-   to its new rank. Everything here is finite (the a11y scan waits for it) and sits inside the no-preference query,
-   so nothing moves under prefers-reduced-motion: reduce. Text is never animated: it is in the DOM at once and only
-   uncovered. */
+/* Motion (16.13.5) that belongs to the structure: a meter fills when its data arrives, a value that changes rolls in
+   place, a row moves to its new rank. How content appears is part of the look (lumen.css). Everything here is finite
+   (the a11y scan waits for it) and sits inside the no-preference query, so nothing moves under
+   prefers-reduced-motion: reduce. */
 
 @media (prefers-reduced-motion: no-preference) {
-  /* ---- A bar passes over a block and leaves it uncovered -------------------------------------------------- */
-  .ecsp-uncover {
-    position: relative;
-  }
-  .ecsp-uncover::after {
-    content: '';
-    position: absolute;
-    inset: 0;
-    pointer-events: none;
-    background-color: var(--ecsp-ink);
-    transform: scaleX(0);
-    animation: ecsp-bar-pass 560ms var(--ecsp-ease) both;
-    animation-delay: calc(var(--ecsp-order, 0) * 70ms);
-  }
   .ecsp-meter > span,
   .ecsp-summary-bar,
   .ecsp-posting-bar {
@@ -87,40 +73,6 @@
   }
 }
 
-@keyframes ecsp-under-bar {
-  from {
-    color: transparent;
-  }
-  50% {
-    color: inherit;
-  }
-}
-@keyframes ecsp-bar-pass {
-  0% {
-    transform: scaleX(0);
-    transform-origin: left center;
-  }
-  50% {
-    transform: scaleX(1);
-    transform-origin: left center;
-  }
-  50.01% {
-    transform: scaleX(1);
-    transform-origin: right center;
-  }
-  100% {
-    transform: scaleX(0);
-    transform-origin: right center;
-  }
-}
-@keyframes ecsp-draw {
-  from {
-    clip-path: inset(0 100% 0 0);
-  }
-  to {
-    clip-path: inset(0 0 0 0);
-  }
-}
 @keyframes ecsp-fill {
   from {
     transform: scaleX(0);

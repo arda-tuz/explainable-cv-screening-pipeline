@@ -48,17 +48,3 @@ export function useMoveToNewPlace(container: RefObject<HTMLElement | null>, orde
     tops.current = next;
   }, [order]);
 }
-
-type ViewTransitionDocument = Document & {
-  startViewTransition?: (update: () => void) => unknown;
-};
-
-/** Runs a state change inside a view transition where the browser has one and motion is allowed. */
-export function withViewTransition(update: () => void): void {
-  const doc = document as ViewTransitionDocument;
-  if (typeof doc.startViewTransition === 'function' && motionAllowed()) {
-    doc.startViewTransition(update);
-  } else {
-    update();
-  }
-}
