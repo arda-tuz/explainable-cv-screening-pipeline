@@ -24,7 +24,7 @@ ECSP is never deployed: the executable JAR runs inside the dev container, with t
 | Live demo (profile `demo`, real Claude) | once: `.apikey` in the repository root and `cp .env.example .env` with `ECSP_ACCESS_TOKEN` and `ECSP_PII_HMAC_KEY` filled in (`openssl rand -hex 32` each); then `java -Djava.awt.headless=true -jar backend/ecsp-app/target/ecsp.jar --spring.profiles.active=demo` |
 | Separate data for a rehearsal | append `--ecsp.data-dir=./ecsp-rehearsal-data` |
 | Readiness check | `curl -s http://localhost:8080/actuator/health/readiness` answers `{"status":"UP"}` (HTTP 503 while `db` or `ocr` is down) |
-| Open | `http://localhost:8080` on the host; log in with the access token (dev constant in `dev`, `ECSP_ACCESS_TOKEN` in `demo`) |
+| Open | `http://localhost:8080` on the host; log in with the access token (`ECSP_ACCESS_TOKEN` in `demo`; in `dev` the constant `ecsp-dev-token-not-a-secret-00000000`, unless your `.env` sets `ECSP_ACCESS_TOKEN`, which then applies to `dev` too) |
 | Stop | Ctrl+C once, then wait for the shell prompt; never `kill -9` |
 | Upgrade | `git pull`, rebuild the JAR, start again (Flyway migrates forward) |
 

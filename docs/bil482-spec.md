@@ -6,7 +6,7 @@
 |---|---|
 | Document | **ECSP - Explainable CV Screening Pipeline - Implementation Specification** |
 | File | `bil482-spec.md` (committed as `docs/bil482-spec.md` in the `ecsp/` repository) |
-| Version | 2.49 |
+| Version | 2.50 |
 | Date | 2026-12-03 |
 | Status | Implementation baseline. Normative for the code base from its first commit. The work split and the schedule are kept in `responsibilities.md`, next to this file (19.1). |
 | Team | Singleton |
@@ -69,6 +69,7 @@
 | 2.47 | 2026-12-03 | Ranking table (16.12.4): the candidate id stays on one line and the status badge is never shortened. With the "Previous strategy" badge in the row, a window of 1280 px or less broke `APP-000001` at its hyphen and cut the label of `Rejected in review` and `Unreadable file`. The table keeps its width; the justification column gives the room. No behaviour change. |
 | 2.48 | 2026-12-03 | 9.17.1 step 5 and the comment in the 9.13 listing name the limit of the organisation rule of 2.46 instead of claiming that a name is never written in lower case inside a sentence: in a CV that writes its names in lower case, a surname inside an organisation term gets no digest of its own. No behaviour change. |
 | 2.49 | 2026-12-03 | Owner decisions on the visual design (16.13). (1) The pine design of change request #151 is replaced by two themes that the viewer chooses between: Lumen, the default (a cool canvas, white sheets, iris for what acts, a spectrum ring for the score, a soft hue per status family), and Ink (black on white with one yellow mark under a black band). (2) The application has no dark colour scheme any more: OQ-61 is re-decided, the scheme toggle of the header becomes a theme menu, the choice is kept in session storage (`ecsp.theme`), and the axe matrix of 18.12.1 runs over the two themes in place of the two schemes. 16.13 is rewritten (tokens, status families, chart tokens, typography, radius, elevation, motion, theme files, a table of how each part looks in each theme). The pages follow: the band and one page measure (16.10), the catalogue rows of the changed components and the table layouts below 62em (16.11.3, 16.11.4), the page notes (16.12), the reflow row (16.14), FE-AC-14 and the visual checklist (18.12.3). New files `src/theme/themes.ts`, `ThemeChoice.tsx`, `lumen.css`, `motion.css` and `src/app/motion.ts` (16.3). The components are the same Mantine components; texts (except the two labels of the old toggle), roles, test ids and dependencies are unchanged. |
+| 2.50 | 2026-12-03 | Findings of the final walk through the packaged application. (1) Privacy gate (9.22, 9.13 listings of `Inspection`, `PrivacyGate`, `AnonymizationFilter`): a gate NER pass that could not run is no longer read as "nothing found"; `Inspection.Clean` carries `notRun`, its outcome is then NEEDS_REVIEW and the filter raises `DETECTOR_UNAVAILABLE`; `PrivacyGateTest` shows it. (2) Front end: the light form checks show plain sentences (`errors.field.*`, R-FE-5); an application that ends without a score says so instead of "not scored yet" (16.12); notifications open under the header (16.9); charts keep room for the value label of a full bar (16.13); the what-if form titles a refused run "The what-if did not run". (3) README: an `ECSP_ACCESS_TOKEN` in `.env` replaces the dev constant also in profile `dev`. |
 
 ## Table of Contents
 
@@ -9271,7 +9272,7 @@ public final class PropagatingPiiDetector implements PiiDetector {
 ```
 
 **Behavioural rules (normative).**
-1. *Never a silent PASS:* a detector that cannot run reports `UNAVAILABLE` (Null Object, or the ensemble when a detector throws); any non-`RAN` status becomes the review detail `DETECTOR_UNAVAILABLE` (or `ANONYMIZER_ERROR` for `DEGRADED`), so the document goes to NEEDS_REVIEW (9.22.8).
+1. *Never a silent PASS:* a detector that cannot run reports `UNAVAILABLE` (Null Object, or the ensemble when a detector throws); any non-`RAN` status becomes the review detail `DETECTOR_UNAVAILABLE` (or `ANONYMIZER_ERROR` for `DEGRADED`), so the document goes to NEEDS_REVIEW (9.22.8). The same holds for the gate's own NER pass: when the model ran for the anonymizer but not for the re-scan (a timeout on the second read), `Inspection.Clean.notRun()` names it, the outcome is NEEDS_REVIEW and `AnonymizationFilter` raises `DETECTOR_UNAVAILABLE`. A reviewer's CONFIRM still ends in `ANONYMIZED`: the reviewer is then the second check.
 2. *Union, never veto:* the ensemble merges overlapping spans to the widest extent and keeps every detector's provenance; no detector can remove another's span (`SpanUnion`, DEC-ANON-21). NER-only spans below `ecsp.anonymization.ner.per-threshold` are the one exception (they reappear as residual findings in the gate's lower-threshold re-run).
 3. *Order is data flow, not priority:* each detector sees the spans of the ones before it (`DetectionInput.prior`); only the gazetteer reads them. Priorities still decide the token of a merged span (9.12).
 4. *Libraries at the edge:* `OnnxNerDetector` is the only class that sees OpenNLP or ONNX Runtime types; every adaptee failure becomes `UNAVAILABLE` for that document; the Adapter also translates the adaptee's raw logits into scores and snaps fragmentary spans to whole words (9.22.4).
@@ -11684,7 +11685,7 @@ public final class SanitizedText {                    // constructor package-pri
 }
 public record PrivacyScope(ApplicationId owner, PiiFingerprints receipt, Clearance clearance) { }
 public sealed interface Inspection {
-    record Clean() implements Inspection { }
+    record Clean(List<String> notRun) implements Inspection { }   // notRun: gate detectors that could not run; then the outcome is NEEDS_REVIEW
     record Quarantined(List<PiiFinding> findings) implements Inspection { }
 }
 public final class PrivacyGate {                      // constructor package-private
@@ -15621,7 +15622,12 @@ public final class AnonymizationFilter extends AbstractPipelineFilter {
         result.uncertainties().forEach(u -> ctx.flagForReview(ReviewReason.ANONYMIZATION_UNCERTAIN, u));   // 8a, ruling N-12
         Inspection inspection = gate.inspect(scope, result.cv());              // independent re-scan (section 9, 9.22.8)
         int findings = switch (inspection) {
-            case Inspection.Clean c -> 0;
+            case Inspection.Clean c -> {
+                // the gate's own NER pass did not run (a timeout after the anonymizer's pass ran): never a silent PASS
+                if (!c.notRun().isEmpty() && !result.uncertainties().contains(AnonymizationResult.DETECTOR_UNAVAILABLE))
+                    ctx.flagForReview(ReviewReason.ANONYMIZATION_UNCERTAIN, AnonymizationResult.DETECTOR_UNAVAILABLE);
+                yield 0;
+            }
             case Inspection.Quarantined q -> {
                 ctx.flagForReview(ReviewReason.ANONYMIZATION_UNCERTAIN, RESIDUAL_PII);   // 8a: excluded from LLM until confirmed
                 if (q.blocks()) ctx.flagForReview(ReviewReason.ANONYMIZATION_UNCERTAIN, KNOWN_VALUE_SURVIVED);   // BLOCK, DEC-ANON-23
@@ -23414,8 +23420,15 @@ public sealed interface Inspection {
     /** PASS / NEEDS_REVIEW / BLOCK (9.22.8). */
     GateOutcome outcome();
 
-    record Clean() implements Inspection {
-        @Override public GateOutcome outcome() { return GateOutcome.PASS; }
+    /**
+     * Nothing open in the text. `notRun` holds the ids of the gate detectors that could not run in this inspection: the
+     * text is clean as far as the gate could see, but a PASS needs every detector, so the outcome is then NEEDS_REVIEW
+     * (never a silent PASS, 9.22.8).
+     */
+    record Clean(List<String> notRun) implements Inspection {
+        public Clean { notRun = List.copyOf(notRun); }
+        public Clean() { this(List.of()); }
+        @Override public GateOutcome outcome() { return notRun.isEmpty() ? GateOutcome.PASS : GateOutcome.NEEDS_REVIEW; }
     }
 
     record Quarantined(List<PiiFinding> findings) implements Inspection {
@@ -23581,13 +23594,13 @@ public final class PrivacyGate {
     public Inspection inspect(PrivacyScope scope, AnonymizedCv cv) {
         Map<String, PiiFinding> all = new LinkedHashMap<>();
         for (PiiFinding f : scanner.scan(cv.text(), scope.receipt())) all.putIfAbsent(f.key() + "@" + f.start(), f);
-        residualNames(cv.text(), all);
+        List<String> notRun = residualNames(cv.text(), all);
         List<PiiFinding> open = all.values().stream()
                 .filter(PiiFinding::hard)
                 .filter(f -> !scope.clearance().acknowledges(f))
                 .sorted(Comparator.comparingInt(PiiFinding::start).thenComparing(PiiFinding::key))
                 .toList();
-        return open.isEmpty() ? new Inspection.Clean() : new Inspection.Quarantined(open);
+        return open.isEmpty() ? new Inspection.Clean(notRun) : new Inspection.Quarantined(open);
     }
 
     /** Rule 6: re-mint the stored sanitizer output, owner-bound; no scan (the egress scan follows). */
@@ -23606,12 +23619,16 @@ public final class PrivacyGate {
 
     /**
      * NER at the gate threshold (spans on placeholders and allowlisted-only spans ignored) and capitalized bigrams with a
-     * list name, none allowlisted, not a skill phrase or part of an organisation name (G-4 of 9.22.8).
+     * list name, none allowlisted, not a skill phrase or part of an organisation name (G-4 of 9.22.8). Returns the ids
+     * of the NER detectors that did not run.
      */
-    private void residualNames(String text, Map<String, PiiFinding> out) {
+    private List<String> residualNames(String text, Map<String, PiiFinding> out) {
         DetectionInput in = DetectionInput.of(text, NameProfile.none(List.of()), 0, DocumentHints.none(), gatePerThreshold);
+        List<String> notRun = new ArrayList<>();          // a detector that did not run found nothing, which is not "clean"
         for (PiiDetector ner : gateNer) {
-            for (DetectedSpan s : ner.detect(in).spans()) {
+            DetectorReport report = ner.detect(in);
+            if (report.status() != DetectorStatus.RAN) notRun.add(ner.id());
+            for (DetectedSpan s : report.spans()) {
                 String part = text.substring(s.start(), s.end());
                 if (s.nerScore() < gatePerThreshold || part.indexOf('[') >= 0 || part.indexOf(']') >= 0
                         || PiiDetectorEnsemble.allowlistedOnly(lexicon, part)) continue;
@@ -23636,6 +23653,7 @@ public final class PrivacyGate {
             prevStart = w.start();
             prevEnd = w.end();
         }
+        return notRun;
     }
 
     /**
@@ -25595,7 +25613,7 @@ Pattern-demonstration tests (DEC-TEST-16; JUnit 6, hand-written fakes, `ecsp-dom
 | Class | Demonstrates | Assertions |
 |---|---|---|
 | `PiiDetectorEnsembleTest` | Strategy PAT-03 (second placement), the Null Object idiom and the Decorator PAT-08 (second placement) | (a) the context runs any `PiiDetector` list in order and has no field of a concrete detector type (reflection); (b) replacing a fake NER detector by `UnavailableDetector` with the same id adds no span and turns the report `DEGRADED` with that id `UNAVAILABLE`; (c) a detector that throws is reported `UNAVAILABLE`; (d) overlapping spans of two detectors become one span carrying both provenances; (e) `PropagatingPiiDetector` around a fake detector that finds `Mary Carter` once yields spans for `MARY CARTER`, `Carter, Mary`, `M. Carter` and `Carter's` (possessive outside) while every span of the wrapped detector is still present |
-| `PrivacyGateTest` (new L3 class, 18.7.1) | Sanitized Channel PAT-21 outcomes | a stored text that still contains a receipt name -> `Quarantined`, `blocks()`, outcome BLOCK; a fake NER hit at 0.35 -> NEEDS_REVIEW with a `ner-residual` finding carrying `NER`; a clean text -> `Clean`, PASS |
+| `PrivacyGateTest` (new L3 class, 18.7.1) | Sanitized Channel PAT-21 outcomes | a stored text that still contains a receipt name -> `Quarantined`, `blocks()`, outcome BLOCK; a fake NER hit at 0.35 -> NEEDS_REVIEW with a `ner-residual` finding carrying `NER`; a clean text -> `Clean`, PASS; a clean text with a gate NER that could not run -> `Clean` with `notRun()`, NEEDS_REVIEW |
 
 Measurement spike (1-2 days, before the NER defaults are frozen): wire the English model through `NameFinderDL` in the dev container, run the 20-CV corpus, record name recall per detector and per CV, CPU time per CV and the NEEDS_REVIEW rate; calibrate `per-threshold` / `gate-per-threshold` (logit mapping of 9.22.4) and extend `role-words.txt` / `skills-allowlist.txt` with observed false positives. Exit criterion: union + propagation recall of manifest names 100 % with leak check 0. If the model cannot be wired, swap in `dslim/bert-base-NER` (MIT, CoNLL-2003, ONNX export, WordPiece tokenizer, token type ids on) behind the same `PiiDetector` (the `NerModel` constant and lock lines change, nothing else); if that fails too, run rules + seeds + gazetteer + propagation with mandatory review (`ecsp.anonymization.ner.enabled=false`, OQ-75 option (b)).
 
@@ -39638,7 +39656,7 @@ Numbered rules. A front-end change that breaks one of them is not merged.
 2. **R-FE-2 Ordering is server-provided.** The ranking order (score descending, then ascending `ApplicationId.value`, FR-02.7, UC-03 step 1 of 0.12.9) arrives already sorted in `RankingView.rows`. The UI renders rows in array order and offers **no** client-side sort. Every other list (postings, stages, LLM calls, skills, verdicts, contributions) is also rendered in array order.
 3. **R-FE-3 Buttons come from `allowedActions`.** Every per-application action button (Review, Screen, Retry, Explain, What-if) is rendered if and only if the server-provided `allowedActions` array (enum `ApplicationAction` = `REVIEW`, `SCREEN`, `RETRY`, `RESCORE`, `EXPLAIN`, `WHAT_IF`, PAT-12 State) contains the matching value. The UI never derives an allowed action from `ApplicationStatus`.
 4. **R-FE-4 Display identifiers come from the server.** Candidates are shown only by `displayId` ("APP-000042"), sent by the backend in every DTO that carries an `applicationId`. The UI never pads or formats IDs itself.
-5. **R-FE-5 Validation is enforced in Java.** The UI performs only *light form checks* (required fields, max lengths, numeric ranges) and these come from the OpenAPI-generated zod schemas, which springdoc derives from the Bean Validation annotations on the Java request records. Business rules (weights sum to exactly 100, at least one REQUIRED requirement, rubric not empty, unique criterion keys, known strategy) are checked **only** by Java (PAT-18 Specification, rule table 12.7.2) and surface as RFC 9457 `fieldErrors` (16.9).
+5. **R-FE-5 Validation is enforced in Java.** The UI performs only *light form checks* (required fields, max lengths, numeric ranges) and these come from the OpenAPI-generated zod schemas, which springdoc derives from the Bean Validation annotations on the Java request records. The generated schemas carry no messages, so `app/zodConfig.ts` gives every issue a plain sentence from `errors.field.*` through Zod's `customError` ("Fill in this field.", "Use at most 200 characters.", "Enter 50 or less."); Zod's own wording ("Too small: expected string to have >=1 characters") is never shown. Business rules (weights sum to exactly 100, at least one REQUIRED requirement, rubric not empty, unique criterion keys, known strategy) are checked **only** by Java (PAT-18 Specification, rule table 12.7.2) and surface as RFC 9457 `fieldErrors` (16.9).
 6. **R-FE-6 Uploaded file names never leave the browser.** File names are shown only in the in-memory upload queue of the Upload page and are replaced by neutral part names before sending (16.4.5). The backend never persists or returns file names.
 7. **R-FE-7 CV-derived and LLM-derived text is plain text.** Anonymized CV text, evidence quotes, reasons and justifications are rendered as text nodes (React escapes them). No `dangerouslySetInnerHTML` anywhere (Biome rule `noDangerouslySetInnerHtml` = error). Markdown rendering (react-markdown, no `rehype-raw`) is used only for the backend-produced export preview.
 8. **R-FE-8 What-if results are never cached as official.** What-if responses live only in component state; they are never written to the TanStack Query cache under an official key and never trigger invalidation of ranking or explanation data (FR-04.5).
@@ -40755,7 +40773,7 @@ Rules:
 
 What-if calls `applyFieldErrors(form, error)` without options: the API translates the 7.6.2 guard path (`strategy` -> `strategyConfig.strategyName`, 15.3.2 E8, 15.5.16), so `ERR-LLM-UNAVAILABLE` arrives at `strategyConfig.strategyName` and appears under the Strategy select. There is no model field: a what-if can change only the strategy and its parameters (DEC-LLM-MODEL: every LLM call uses `claude-haiku-5-5`).
 
-Notification defaults (Mantine Notifications, `position="top-right"`, `limit={3}`): success green `autoClose` 5000 ms; info blue 6000 ms; warning orange 8000 ms; error red 10000 ms; every notification has a close button (`aria-label="Close notification"`). Notification region is announced politely by Mantine (`role="alert"` only for errors).
+Notification defaults (Mantine Notifications, `position="top-right"`, `limit={3}`; the container starts 4 rem from the top, under the header, so a notification never covers the header's controls): success green `autoClose` 5000 ms; info blue 6000 ms; warning orange 8000 ms; error red 10000 ms; every notification has a close button (`aria-label="Close notification"`). Notification region is announced politely by Mantine (`role="alert"` only for errors).
 
 The UI never invents error wording for server-side rules: the displayed sentence is `problem.detail` or `fieldErrors[i].message` (NFR-01: "cause and next step" is written in Java, `api.ErrorTexts` and the rule messages of 12.7.2). The UI adds only the transport-level texts listed above (network failure, non-problem 413, non-problem 5xx).
 
@@ -41263,7 +41281,7 @@ Header (`ExplanationHeader`):
 - `ScoreRing value={score?.value ?? null}`; `InfoList`: strategy (`officialRun.strategyLabel`), run (`RunKind` label + " #<runNumber>"), finished (`formatDateTime`), models (`totals.models` joined with ", ", distinct model ids collected in Java), LLM totals (`totals.calls`, `totals.cachedCalls`, `formatUsd(totals.costUsd)`).
 - "Export Markdown" -> `GET /api/applications/{applicationId}/explanation/export` -> `downloadText(text, 'ecsp-explanation-<displayId>.md')` (UC-04 step 8).
 - `gaps` non-empty (then `rescreeningRecommended` is true): `Alert color="orange"` titled "Part of the history is missing or damaged. The application is flagged for re-screening.", followed once (not per gap) by "To repair it, upload the CV again for this posting." (NFR-01, 7.5.3), then listing each gap: "<Stage label>, <subject label>: <message> (<errorCode>)" with subject labels SNAPSHOT_BEFORE "snapshot before the stage", RECORD "stage record", FINAL_SNAPSHOT "final snapshot", PROFILE "scored profile" (UC-04 3a, 7.5.3).
-- No score yet (`score` is null, UC-04 2a): `Alert color="blue"` "This application is not scored yet. The timeline shows the stages completed so far." Tabs Evidence and Score are disabled when `evidence` / `score` is null (data presence, not status logic), with a visible helper line under the tab list: "Evidence and Score are available after scoring."; What-if is disabled unless `allowedActions` contains `WHAT_IF`.
+- No score yet (`score` is null, UC-04 2a): `Alert color="blue"` "This application is not scored yet. The timeline shows the stages completed so far." Tabs Evidence and Score are disabled when `evidence` / `score` is null (data presence, not status logic), with a visible helper line under the tab list: "Evidence and Score are available after scoring.". For a status that ends without a score (`REJECTED_UNPARSEABLE`, `REJECTED_BY_REVIEWER`, `STAGE_FAILED`; `closedWithoutScore` in `statusMeta.ts`) the two texts are "This application has no score. The timeline shows the stages it completed." and "Evidence and Score exist only for scored applications.", because nothing more will be scored; What-if is disabled unless `allowedActions` contains `WHAT_IF`.
 
 Tabs: Mantine `Tabs` (`keepMounted={false}`, `activateTabWithKeyboard`), value bound to `?tab` (`replace: true` on change). Tab order and values: Timeline `timeline`, Evidence `evidence`, LLM calls `llm`, Score `score`, What-if `what-if`. Each panel starts with an h2 equal to the tab name.
 
@@ -41479,7 +41497,7 @@ A component may name a Mantine colour (`color="orange"` on an `Alert`, `color="r
 | `--ecsp-chart-1` | #5448E0 (6.21:1 on a sheet, 5.22:1 on the track #E9EBF3) | #000000 (21.00:1, 16.95:1 on the track #E7E7E4) | single-series charts; "Official" |
 | `--ecsp-chart-2` | #E8590C (3.58:1 on a sheet) | #8C8C8C (3.36:1 on the page) | "What-if" |
 
-Rules: at most two series at once; visible legend for two series; value labels on bars (semibold, tabular figures); no value axis, because every bar carries its number; an equivalent data table next to every chart; no dual axes; "Official" is always `--ecsp-chart-1`; bar ends have a radius of 4 px in Lumen and are square in Ink (the chart components read the theme with `useThemeChoice()`). A single-series chart draws each bar on a track of `--ecsp-bg-subtle`; a two-series chart has no track, so `--ecsp-chart-2` keeps 3:1 (WCAG 1.4.11). Chart text uses the UI font at the `xs` size (`.mantine-BarChart-root text`, `global.css`).
+Rules: at most two series at once; visible legend for two series; value labels on bars (semibold, tabular figures), with 44 px kept free at the right of the plot so the label of a full bar stays inside the chart; no value axis, because every bar carries its number; an equivalent data table next to every chart; no dual axes; "Official" is always `--ecsp-chart-1`; bar ends have a radius of 4 px in Lumen and are square in Ink (the chart components read the theme with `useThemeChoice()`). A single-series chart draws each bar on a track of `--ecsp-bg-subtle`; a two-series chart has no track, so `--ecsp-chart-2` keeps 3:1 (WCAG 1.4.11). Chart text uses the UI font at the `xs` size (`.mantine-BarChart-root text`, `global.css`).
 
 #### 16.13.4 Typography
 
@@ -44871,7 +44889,7 @@ Rules: PD-1 JUnit Jupiter 6 + AssertJ only (the whitelist of DEC-BUILD-02); hand
 | `VerifiedOracleTest` (`oracle`) | PAT-20 | with scripted gateway answers and a scripted `OutputVerifier`: (a) accepted on attempt 1 -> exactly 1 call; (b) rejected then accepted -> exactly 2 calls, the 2nd built by `withCorrection(CorrectionText.from(violations))` with id suffix `-c1`; (c) rejected twice -> `LlmInvalidOutputException` carrying both attempts; (d) truncated then fine -> 2 calls, the 2nd with `maxTokens x 2` (16000 -> 32000) and suffix `-t1`; (d2) `aTruncationAtTheModelMaximumIsNotRepeated`: a question already at `ModelSelection.MAX_TOKENS_LIMIT` (128,000) that is truncated -> `LlmInvalidOutputException(ERR-LLM-TRUNCATED)` after exactly 1 call, no `-t1` request (suffixes `""` only); (e) the worst case of DEC-PAT-38 makes exactly 4 calls; (f) the corrective paragraph never contains a violation `message` (only code, path, known id) |
 | `RuleGroupTest` (`anonymization.rules`), tag `locale-sensitive` | PAT-15 | (a) `without({"tier-2"})` removes the subtree and leaves the original unchanged; (b) `without({"phones"})` removes the nested group inside `contact` and `ruleIds` of the pruned tree no longer contains its four leaf ids; (c) group spans = children's spans in child order |
 | `PiiDetectorEnsembleTest` (`anonymization`), tag `locale-sensitive` | PAT-03 Strategy (`PiiDetector`, second placement); Null Object idiom (`UnavailableDetector`); PAT-08 Decorator (`PropagatingPiiDetector`, second placement) | hand-written fake detectors only (no model, no library); cases (a)-(e) as listed in 9.22.13: (a) **Strategy**: the context (`PiiDetectorEnsemble`) runs any `PiiDetector` list in order and has no field of a concrete detector type (reflection); two fake detectors and a rule detector are interchangeable behind the interface; (b) **Null Object**: replacing a fake NER detector by `UnavailableDetector` with the same id adds no span, throws nothing and turns the report `DEGRADED` with that id `UNAVAILABLE` (uncertainty `DETECTOR_UNAVAILABLE`, never a silent pass); (c) a detector that throws is reported `UNAVAILABLE` for that document (fail closed); (d) **merge**: overlapping spans of two detectors become one span of the widest extent carrying both provenances `(detector, score)`; a span reported by one detector is never dropped because another disagrees, and a span supported only by the (fake) `NER` detector yields `DETECTOR_DISAGREEMENT`; (e) **Decorator**: `PropagatingPiiDetector` around a fake detector that finds `Mary Carter` once yields spans for `MARY CARTER`, `Carter, Mary`, `M. Carter` and `Carter's` (possessive outside the span) with word boundaries (`Maryland` is not a hit), iterates to a bounded fixed point, and every span of the wrapped detector is still present (propagation never removes a span); the decorated detector and the undecorated set are interchangeable behind a `PiiDetector`-typed field |
-| `PrivacyGateTest` (`anonymization`) | PAT-21 Sanitized Channel (gate outcomes of DEC-ANON-ENSEMBLE step 7) | hand-written fake NER detectors (fixed spans and scores, no model): (a) **BLOCK**: a stored text that still contains a receipt name (a known value or one of its variants) -> `Inspection.Quarantined` whose `blocks()` is true, outcome `BLOCK`, detail `KNOWN_VALUE_SURVIVED` (mapped onto `ANONYMIZATION_UNCERTAIN` with `RESIDUAL_PII_AFTER_PASS`, DEC-ANON-23); (b) **NEEDS_REVIEW**: a fake `NER` hit at score 0.35 (above `gate-per-threshold` 0.3, below `per-threshold` 0.5) -> `Quarantined` with one finding of rule id `ner-residual` whose `detectors` carry `NER` with score 0.35, `blocks()` false; (c) **PASS**: a clean text with both fake detectors `RAN` -> `Clean`; (d) the gate is built only by `PrivacyGate.standard(Leaves, Fingerprinter, List<PiiDetector>, double)` and a `SanitizedText` can be minted only through it (the type-level guarantee stays; the compile-time half is NC-02/NC-03) |
+| `PrivacyGateTest` (`anonymization`) | PAT-21 Sanitized Channel (gate outcomes of DEC-ANON-ENSEMBLE step 7) | hand-written fake NER detectors (fixed spans and scores, no model): (a) **BLOCK**: a stored text that still contains a receipt name (a known value or one of its variants) -> `Inspection.Quarantined` whose `blocks()` is true, outcome `BLOCK`, detail `KNOWN_VALUE_SURVIVED` (mapped onto `ANONYMIZATION_UNCERTAIN` with `RESIDUAL_PII_AFTER_PASS`, DEC-ANON-23); (b) **NEEDS_REVIEW**: a fake `NER` hit at score 0.35 (above `gate-per-threshold` 0.3, below `per-threshold` 0.5) -> `Quarantined` with one finding of rule id `ner-residual` whose `detectors` carry `NER` with score 0.35, `blocks()` false; (c) **PASS**: a clean text with both fake detectors `RAN` -> `Clean`; a clean text with an `UnavailableDetector` as the gate's NER -> `Clean` whose `notRun()` is `NER`, outcome `NEEDS_REVIEW` (never a silent PASS); (d) the gate is built only by `PrivacyGate.standard(Leaves, Fingerprinter, List<PiiDetector>, double)` and a `SanitizedText` can be minted only through it (the type-level guarantee stays; the compile-time half is NC-02/NC-03) |
 | `PageReaderChainTest` (`extraction`) | PAT-16; Ports and adapters | recording fake `OcrEngine`: (a) good text layer -> handled by `TextLayerPageReader`, the image supplier never called; (b) bad layer -> OCR called once; (c) OCR returns 0 characters -> terminal result with method `OCR`; (d) `forPdf(.., false)` never calls the engine |
 | `GuardedOcrEngineTest` (`extraction`) | PAT-17 | fake subjects: (a) two threads with `maxConcurrency = 1` never overlap inside the subject (overlap counter = 0 over 20 calls); (b) a subject sleeping longer than the timeout -> `ERR-OCR-TIMEOUT`, `stats().timeouts() == 1`, the permit is free afterwards (next call succeeds within 1 s); (c) a subject throwing `OcrFailedException("ERR-OCR-FAILED")` surfaces the same code and a subject throwing `IllegalStateException` surfaces `ERR-OCR-FAILED`; (d) `stats().total()` counts every `recognize` call that obtained a permit (successful, failed and timed-out, rule P-6 of 8), `stats().inFlight() == 0` after the calls; the proxy is built as `new GuardedOcrEngine(fake, 1, Duration.ofMillis(200), Executors.newCachedThreadPool(daemonFactory))` with a test-local daemon `ThreadFactory` |
 | `NegativeCompileTest` (root package) | PAT-01, PAT-04, PAT-08, PAT-09, PAT-20, PAT-21; H-1; Pipes and filters; Repository (per case, 2.7.4) | 18.7.4 |
