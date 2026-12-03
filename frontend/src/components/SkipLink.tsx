@@ -19,7 +19,7 @@ export function SkipLink() {
         Object.assign(event.currentTarget.style, { left: '-10000px', top: 'auto' });
       }}
       p="sm"
-      bg="var(--mantine-color-body)"
+      className="ecsp-skip"
       fw={600}
     >
       {t('app.skipToMain')}
