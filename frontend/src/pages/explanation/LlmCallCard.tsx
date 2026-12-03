@@ -19,8 +19,7 @@ export function LlmCallCard({ call, anchorId, failedStage = false }: LlmCallCard
       id={anchorId}
       data-testid="llm-call"
       data-cached={String(call.servedFromCache)}
-      py="md"
-      style={{ borderTop: '1px solid var(--ecsp-border-subtle)' }}
+      className="ecsp-call"
     >
       <Stack gap="sm">
         <Group gap="sm" wrap="wrap">
@@ -53,7 +52,14 @@ export function LlmCallCard({ call, anchorId, failedStage = false }: LlmCallCard
             { label: t('llm.cost'), value: formatUsd(call.costUsd) },
             { label: t('llm.attempts'), value: String(call.attempts) },
             { label: t('llm.latency'), value: formatDuration(call.latencyMs) },
-            { label: t('llm.requestId'), value: call.providerRequestId ?? '-' },
+            {
+              label: t('llm.requestId'),
+              value: (
+                <Text span ff="monospace" fz="0.8125rem">
+                  {call.providerRequestId ?? '-'}
+                </Text>
+              ),
+            },
             {
               label: t('llm.inputHash'),
               value: (

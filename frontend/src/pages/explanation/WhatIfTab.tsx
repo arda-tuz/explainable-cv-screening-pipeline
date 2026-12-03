@@ -105,7 +105,7 @@ export function WhatIfTab({ report }: { report: ExplanationReport }) {
         <Text c="dimmed">{t('whatIf.intro')}</Text>
       </Stack>
       <form onSubmit={submit} noValidate>
-        <Stack gap="lg" maw="56rem">
+        <Stack gap="lg">
           <Select
             label={t('whatIf.strategy')}
             data={strategies.data.map((d) => ({

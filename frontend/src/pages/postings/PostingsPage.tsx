@@ -17,28 +17,68 @@ function PostingRow({ posting, onEdit }: { posting: PostingSummary; onEdit(): vo
   const { t } = useTranslation();
   const base = `/postings/${posting.id}`;
   return (
-    <Table.Tr>
-      <Table.Td>
-        <Anchor component={Link} to={`${base}/ranking`} fw={600}>
+    <Table.Tr role="row">
+      <Table.Td role="cell" data-lead>
+        <Anchor
+          component={Link}
+          to={`${base}/ranking`}
+          className="ecsp-posting-title"
+          viewTransition
+        >
           {posting.title}
         </Anchor>
+        {/* how the posting's applications divide; the widths are the server counts (flex-grow) */}
+        <div className="ecsp-summary-bar ecsp-posting-bar" aria-hidden="true">
+          <span
+            data-kind="scored"
+            data-empty={posting.scoredCount === 0}
+            style={{ flexGrow: posting.scoredCount }}
+          />
+          <span
+            data-kind="pending"
+            data-empty={posting.pendingCount === 0}
+            style={{ flexGrow: posting.pendingCount }}
+          />
+          <span
+            data-kind="review"
+            data-empty={posting.needsReviewCount === 0}
+            style={{ flexGrow: posting.needsReviewCount }}
+          />
+          <span
+            data-kind="failed"
+            data-empty={posting.failedCount === 0}
+            style={{ flexGrow: posting.failedCount }}
+          />
+        </div>
       </Table.Td>
-      <Table.Td>
+      <Table.Td role="cell" data-label={t('pages.postings.columns.requirements')}>
         {t('pages.postings.requirementCounts', {
           total: posting.requirementCount,
           required: posting.requiredCount,
           preferred: posting.preferredCount,
         })}
       </Table.Td>
-      <Table.Td>{posting.strategyLabel}</Table.Td>
-      <Table.Td ta="right">{formatNumber(posting.applicationCount)}</Table.Td>
-      <Table.Td ta="right">{formatNumber(posting.scoredCount)}</Table.Td>
-      <Table.Td ta="right">{formatNumber(posting.needsReviewCount)}</Table.Td>
-      <Table.Td style={{ whiteSpace: 'nowrap' }}>
+      <Table.Td role="cell" data-label={t('pages.postings.columns.strategy')}>
+        {posting.strategyLabel}
+      </Table.Td>
+      <Table.Td role="cell" data-label={t('pages.postings.columns.applications')} ta="right">
+        {formatNumber(posting.applicationCount)}
+      </Table.Td>
+      <Table.Td role="cell" data-label={t('pages.postings.columns.scored')} ta="right">
+        {formatNumber(posting.scoredCount)}
+      </Table.Td>
+      <Table.Td role="cell" data-label={t('pages.postings.columns.needsReview')} ta="right">
+        {formatNumber(posting.needsReviewCount)}
+      </Table.Td>
+      <Table.Td
+        role="cell"
+        data-label={t('pages.postings.columns.updated')}
+        style={{ whiteSpace: 'nowrap' }}
+      >
         <span aria-hidden="true">{formatRelative(posting.updatedAt)}</span>
         <span className="ecsp-visually-hidden">{formatDateTime(posting.updatedAt)}</span>
       </Table.Td>
-      <Table.Td>
+      <Table.Td role="cell" data-corner>
         <Menu position="bottom-end" withinPortal>
           <Menu.Target>
             <ActionIcon aria-label={t('pages.postings.actionsFor', { title: posting.title })}>
@@ -98,34 +138,42 @@ export function Component() {
         />
       )}
       {postings.data !== undefined && postings.data.length > 0 && (
-        <Table.ScrollContainer minWidth={900}>
-          <Table>
+        <Table.ScrollContainer className="ecsp-stack-wrap" minWidth={900}>
+          <Table verticalSpacing="lg" className="ecsp-stack ecsp-board" role="table">
             <Table.Caption className="ecsp-visually-hidden">
               {t('pages.postings.caption')}
             </Table.Caption>
-            <Table.Thead>
-              <Table.Tr>
-                <Table.Th scope="col">{t('pages.postings.columns.title')}</Table.Th>
-                <Table.Th scope="col">{t('pages.postings.columns.requirements')}</Table.Th>
-                <Table.Th scope="col">{t('pages.postings.columns.strategy')}</Table.Th>
-                <Table.Th scope="col" ta="right">
+            <Table.Thead role="rowgroup">
+              <Table.Tr role="row">
+                <Table.Th role="columnheader" scope="col">
+                  {t('pages.postings.columns.title')}
+                </Table.Th>
+                <Table.Th role="columnheader" scope="col">
+                  {t('pages.postings.columns.requirements')}
+                </Table.Th>
+                <Table.Th role="columnheader" scope="col">
+                  {t('pages.postings.columns.strategy')}
+                </Table.Th>
+                <Table.Th role="columnheader" scope="col" ta="right">
                   {t('pages.postings.columns.applications')}
                 </Table.Th>
-                <Table.Th scope="col" ta="right">
+                <Table.Th role="columnheader" scope="col" ta="right">
                   {t('pages.postings.columns.scored')}
                 </Table.Th>
-                <Table.Th scope="col" ta="right">
+                <Table.Th role="columnheader" scope="col" ta="right">
                   {t('pages.postings.columns.needsReview')}
                 </Table.Th>
-                <Table.Th scope="col">{t('pages.postings.columns.updated')}</Table.Th>
-                <Table.Th scope="col">
+                <Table.Th role="columnheader" scope="col">
+                  {t('pages.postings.columns.updated')}
+                </Table.Th>
+                <Table.Th role="columnheader" scope="col">
                   <span className="ecsp-visually-hidden">
                     {t('pages.postings.columns.actions')}
                   </span>
                 </Table.Th>
               </Table.Tr>
             </Table.Thead>
-            <Table.Tbody>
+            <Table.Tbody role="rowgroup">
               {postings.data.map((posting) => (
                 <PostingRow key={posting.id} posting={posting} onEdit={() => open(posting.id)} />
               ))}

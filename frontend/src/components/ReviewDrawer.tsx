@@ -14,7 +14,7 @@ import { useForm } from '@mantine/form';
 import { useMediaQuery } from '@mantine/hooks';
 import { IconAlertTriangle } from '@tabler/icons-react';
 import { useQueryClient } from '@tanstack/react-query';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useId, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useGetApplication, useReviewApplication } from '@/api/generated/client/ecsp';
 import type { ApplicationView, ReviewDecision } from '@/api/generated/client/model';
@@ -82,6 +82,7 @@ function ReviewBody({
   onReviewed?(view: ApplicationView): void;
 }) {
   const { t } = useTranslation();
+  const formId = useId();
   const qc = useQueryClient();
   const review = useReviewApplication({ mutation: { meta: { handlesErrors: true } } });
   const [formErrors, setFormErrors] = useState<FieldError[]>([]);
@@ -224,7 +225,7 @@ function ReviewBody({
       </Stack>
 
       {canReview ? (
-        <form onSubmit={confirm} noValidate>
+        <form id={formId} onSubmit={confirm} noValidate>
           <Stack gap="md">
             <TagsInput
               label={t('review.extraTerms')}
@@ -244,28 +245,31 @@ function ReviewBody({
               </Alert>
             )}
             <FormErrorAlert ref={alertRef} errors={formErrors} />
-            <Group justify="flex-end" gap="sm">
-              <Button
-                variant="default"
-                color="red"
-                onClick={() => setConfirmReject(true)}
-                disabled={review.isPending}
-              >
-                {t('review.reject')}
-              </Button>
-              <Button type="submit" loading={review.isPending}>
-                {t('review.confirm')}
-              </Button>
-            </Group>
           </Stack>
         </form>
-      ) : (
-        <Group justify="flex-end">
+      ) : null}
+      {/* Outside the form's box, so the decision stays in view while the text scrolls; `form` ties the submit to it. */}
+      <Group justify="flex-end" gap="sm" className="ecsp-drawer-actions">
+        {canReview ? (
+          <>
+            <Button
+              variant="default"
+              color="red"
+              onClick={() => setConfirmReject(true)}
+              disabled={review.isPending}
+            >
+              {t('review.reject')}
+            </Button>
+            <Button type="submit" form={formId} loading={review.isPending}>
+              {t('review.confirm')}
+            </Button>
+          </>
+        ) : (
           <Button variant="default" onClick={onClose}>
             {t('app.close')}
           </Button>
-        </Group>
-      )}
+        )}
+      </Group>
 
       <ConfirmModal
         opened={confirmReject}

@@ -9,7 +9,7 @@ import { StageCard } from './StageCard';
 export function TimelineTab({ report }: { report: ExplanationReport }) {
   const { t } = useTranslation();
   return (
-    <Stack gap="lg" maw="72rem">
+    <Stack gap="lg">
       <Group justify="space-between" wrap="wrap" align="baseline">
         <Title order={2}>{t('explanation.tabs.timeline')}</Title>
         <Group gap="lg" aria-hidden="true">
@@ -31,11 +31,9 @@ export function TimelineTab({ report }: { report: ExplanationReport }) {
         ))}
       </Box>
       {report.finalSnapshot !== null && (
-        <Stack gap="xs" pl="calc(2rem + var(--mantine-spacing-md))">
+        <Stack gap="xs" className="ecsp-stage-final">
           <Group gap="sm">
-            <Title order={3} fz="h4">
-              {t('stage.COMPLETED')}
-            </Title>
+            <Title order={3}>{t('stage.COMPLETED')}</Title>
             <Text size="sm" c="dimmed">
               {formatDateTime(report.finalSnapshot.createdAt)}
             </Text>

@@ -27,6 +27,8 @@ export function SnapshotView({ snapshot, label }: SnapshotViewProps) {
         <Button
           variant="subtle"
           size="compact-sm"
+          // the label starts on the left edge of the stage, not one padding inside it
+          style={{ marginInlineStart: 'calc(var(--button-padding-x) * -1)' }}
           aria-expanded={open}
           aria-controls={regionId}
           onClick={() => setOpen((o) => !o)}

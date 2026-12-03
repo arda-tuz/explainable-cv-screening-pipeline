@@ -27,13 +27,14 @@ export function RequirementsEditor({ form }: RequirementsEditorProps) {
         const n = index + 1;
         const row = `requirements.${index}`;
         return (
-          <Group key={form.key(row)} gap="sm" align="flex-start" wrap="nowrap">
-            <Text w={24} ta="right" pt={6} c="dimmed" size="sm" aria-hidden="true">
-              {n}
-            </Text>
+          <div key={form.key(row)} className="ecsp-req-row">
             <TextInput
               aria-label={t('pages.postings.form.requirementLabel', { n })}
-              style={{ flex: 1, minWidth: 0 }}
+              leftSection={
+                <Text c="dimmed" size="sm" aria-hidden="true">
+                  {n}
+                </Text>
+              }
               {...form.getInputProps(`${row}.text`)}
             />
             <SegmentedControl
@@ -53,7 +54,7 @@ export function RequirementsEditor({ form }: RequirementsEditorProps) {
             >
               <IconTrash size={16} aria-hidden="true" />
             </ActionIcon>
-          </Group>
+          </div>
         );
       })}
       <Group>

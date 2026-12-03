@@ -53,11 +53,7 @@ function RedactionMark({
         data-redaction-index={index}
         data-detectors={redaction.detectors.map((d) => d.detector).join(',')}
         aria-describedby={id}
-        style={{
-          background: 'var(--ecsp-bg-subtle)',
-          borderBottom: '1px dotted var(--mantine-color-dimmed)',
-          padding: '0 2px',
-        }}
+        className="ecsp-redaction"
       >
         {children}
         <span id={id} className="ecsp-visually-hidden">
@@ -95,15 +91,7 @@ export function CvText({ text, findings = [], redactions = [] }: CvTextProps) {
     const slice = text.slice(i, span.end);
     if (span.kind === 'finding') {
       parts.push(
-        <mark
-          key={`f-${i}`}
-          data-finding-key={span.finding.key}
-          style={{
-            background: 'var(--ecsp-status-warning-bg)',
-            color: 'inherit',
-            boxShadow: 'inset 0 -2px 0 var(--ecsp-status-warning-fg)',
-          }}
-        >
+        <mark key={`f-${i}`} data-finding-key={span.finding.key} className="ecsp-mark">
           {slice}
           <span className="ecsp-visually-hidden">
             {t('cvText.personalData', { type: t(`tokenType.${span.finding.type as TokenType}`) })}
@@ -127,17 +115,8 @@ export function CvText({ text, findings = [], redactions = [] }: CvTextProps) {
       role="region"
       aria-label={t('cvText.region')}
       tabIndex={0}
-      className="ecsp-reading"
+      className="ecsp-reading ecsp-sheet"
       mah="60vh"
-      p="md"
-      style={{
-        overflowY: 'auto',
-        whiteSpace: 'pre-wrap',
-        maxWidth: 'none',
-        background: 'var(--ecsp-bg-page)',
-        borderTop: '1px solid var(--ecsp-border-subtle)',
-        borderBottom: '1px solid var(--ecsp-border-subtle)',
-      }}
     >
       {parts}
     </Box>

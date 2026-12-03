@@ -7,13 +7,15 @@ export interface EmptyStateProps {
   action?: { label: string; onClick?: () => void; to?: string };
 }
 
-/** Text-only empty state with at most one primary action (16.11.3, 16.13.5); a rule above, no card. */
+/** Text-only empty state with at most one primary action (16.11.3, 16.13.5); an ink rule above, no card. */
 export function EmptyState({ title, text, action }: EmptyStateProps) {
   return (
-    <Box py="xl" style={{ borderTop: '1px solid var(--ecsp-border-subtle)' }}>
-      <Stack gap="sm" align="flex-start" maw="60ch">
-        <Title order={3}>{title}</Title>
-        <Text>{text}</Text>
+    <Box className="ecsp-empty">
+      <Stack gap="lg" align="flex-start" maw="60ch">
+        <Stack gap="xs">
+          <Title order={3}>{title}</Title>
+          <Text>{text}</Text>
+        </Stack>
         {action !== undefined &&
           (action.to !== undefined ? (
             <Button component={Link} to={action.to}>

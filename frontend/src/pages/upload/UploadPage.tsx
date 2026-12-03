@@ -1,4 +1,4 @@
-import { Alert, Anchor, Box, Button, Group, Stack, Text, Title } from '@mantine/core';
+import { Alert, Anchor, Button, Group, Stack, Text, Title } from '@mantine/core';
 import { Dropzone, type FileRejection } from '@mantine/dropzone';
 import { IconAlertCircle, IconUpload } from '@tabler/icons-react';
 import { useQueryClient } from '@tanstack/react-query';
@@ -206,14 +206,13 @@ export function Component() {
         }
         aria-label={t('pages.upload.dropzoneLabel')}
         radius={0}
-        bg="var(--ecsp-bg-panel)"
-        p="xl"
+        className="ecsp-drop ecsp-band"
       >
         <Group justify="space-between" wrap="wrap" gap="lg" style={{ pointerEvents: 'none' }}>
           <Group gap="md" wrap="nowrap" align="flex-start">
-            <IconUpload size={28} aria-hidden="true" />
-            <Stack gap={4}>
-              <Text fw={600}>{t('pages.upload.dropHere')}</Text>
+            <IconUpload size={32} aria-hidden="true" />
+            <Stack gap={6}>
+              <Text className="ecsp-drop-title">{t('pages.upload.dropHere')}</Text>
               <Text size="sm" c="dimmed">
                 {t('help.uploadFormats')}
               </Text>
@@ -247,25 +246,23 @@ export function Component() {
       )}
 
       {/* always rendered, so "Import 0 files" stays visible and disabled after "Clear list" (16.12.3.2, E2E-97) */}
-      <Stack gap="sm">
-        <Group justify="space-between" wrap="wrap">
-          <Title order={3}>{t('pages.upload.files', { count: queue.length })}</Title>
-          <Group gap="sm">
-            <Button
-              variant="default"
-              onClick={() => setQueue([])}
-              disabled={importing || queue.length === 0}
-            >
-              {t('pages.upload.clear')}
-            </Button>
-            <Button
-              onClick={() => void runImport()}
-              loading={importing}
-              disabled={sendable.length === 0 || overLimit}
-            >
-              {t('pages.upload.import', { count: sendable.length })}
-            </Button>
-          </Group>
+      <Stack gap="sm" className="ecsp-hang">
+        <Title order={3}>{t('pages.upload.files', { count: queue.length })}</Title>
+        <Group gap="sm">
+          <Button
+            variant="default"
+            onClick={() => setQueue([])}
+            disabled={importing || queue.length === 0}
+          >
+            {t('pages.upload.clear')}
+          </Button>
+          <Button
+            onClick={() => void runImport()}
+            loading={importing}
+            disabled={sendable.length === 0 || overLimit}
+          >
+            {t('pages.upload.import', { count: sendable.length })}
+          </Button>
         </Group>
         {overLimit && (
           <Text size="sm" c="var(--ecsp-danger-text)">
@@ -280,16 +277,9 @@ export function Component() {
         {liveLine}
       </Text>
 
-      <Box pt="lg" style={{ borderTop: '1px solid var(--ecsp-border-subtle)' }}>
-        <PendingReviewList postingId={postingId} onReview={openReview} />
-      </Box>
+      <PendingReviewList postingId={postingId} onReview={openReview} />
 
-      <Group
-        justify="flex-end"
-        gap="md"
-        pt="md"
-        style={{ borderTop: '1px solid var(--ecsp-border-subtle)' }}
-      >
+      <Group justify="flex-end" gap="lg" align="center">
         <Anchor component={Link} to={`/postings/${postingId}/ranking`}>
           {t('pages.upload.goToRanking')}
         </Anchor>

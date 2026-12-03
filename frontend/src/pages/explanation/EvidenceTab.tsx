@@ -17,7 +17,7 @@ export function EvidenceTab({ report }: { report: ExplanationReport }) {
     <Stack gap="xl">
       <Title order={2}>{t('explanation.tabs.evidence')}</Title>
 
-      <Stack gap="sm">
+      <Stack gap="sm" className="ecsp-hang">
         <Title order={3}>{t('evidence.requirements', { count: evidence.verdicts.length })}</Title>
         {report.postingEditedAfterRun && (
           <Alert
@@ -30,29 +30,40 @@ export function EvidenceTab({ report }: { report: ExplanationReport }) {
           </Alert>
         )}
         <Table.ScrollContainer
-          minWidth={900}
+          className="ecsp-stack-wrap"
+          minWidth={860}
           {...scrollRegionProps(t('evidence.requirementsCaption'))}
         >
-          <Table verticalSpacing="sm">
+          <Table verticalSpacing="sm" className="ecsp-stack" role="table">
             <Table.Caption className="ecsp-visually-hidden">
               {t('evidence.requirementsCaption')}
             </Table.Caption>
-            <Table.Thead>
-              <Table.Tr>
-                <Table.Th scope="col">{t('evidence.columns.requirement')}</Table.Th>
-                <Table.Th scope="col">{t('evidence.columns.kind')}</Table.Th>
-                <Table.Th scope="col">{t('evidence.columns.verdict')}</Table.Th>
-                <Table.Th scope="col" ta="right">
+            <Table.Thead role="rowgroup">
+              <Table.Tr role="row">
+                <Table.Th role="columnheader" scope="col">
+                  {t('evidence.columns.requirement')}
+                </Table.Th>
+                <Table.Th role="columnheader" scope="col">
+                  {t('evidence.columns.kind')}
+                </Table.Th>
+                <Table.Th role="columnheader" scope="col">
+                  {t('evidence.columns.verdict')}
+                </Table.Th>
+                <Table.Th role="columnheader" scope="col" ta="right">
                   {t('evidence.columns.strength')}
                 </Table.Th>
-                <Table.Th scope="col">{t('evidence.columns.reason')}</Table.Th>
-                <Table.Th scope="col">{t('evidence.columns.evidence')}</Table.Th>
+                <Table.Th role="columnheader" scope="col">
+                  {t('evidence.columns.reason')}
+                </Table.Th>
+                <Table.Th role="columnheader" scope="col">
+                  {t('evidence.columns.evidence')}
+                </Table.Th>
               </Table.Tr>
             </Table.Thead>
-            <Table.Tbody>
+            <Table.Tbody role="rowgroup">
               {evidence.verdicts.map((v) => (
-                <Table.Tr key={v.requirementId} id={`req-${v.requirementId}`}>
-                  <Table.Td maw={260}>
+                <Table.Tr role="row" key={v.requirementId} id={`req-${v.requirementId}`}>
+                  <Table.Td role="cell" data-lead w="22%">
                     <Text fw={600} span>
                       {v.requirementId}
                     </Text>{' '}
@@ -62,17 +73,29 @@ export function EvidenceTab({ report }: { report: ExplanationReport }) {
                       </Text>
                     )}
                   </Table.Td>
-                  <Table.Td>
+                  <Table.Td role="cell" data-label={t('evidence.columns.kind')}>
                     {v.kind !== null && <RequirementKindBadge kind={v.kind} size="sm" />}
                   </Table.Td>
-                  <Table.Td>
+                  <Table.Td role="cell" data-label={t('evidence.columns.verdict')}>
                     <VerdictBadge verdict={v.verdict} size="sm" />
                   </Table.Td>
-                  <Table.Td ta="right" className="ecsp-tabular">
+                  <Table.Td
+                    role="cell"
+                    data-label={t('evidence.columns.strength')}
+                    ta="right"
+                    className="ecsp-tabular"
+                  >
                     {formatNumber(v.strength, 2)}
                   </Table.Td>
-                  <Table.Td maw={320}>{v.reason}</Table.Td>
-                  <Table.Td maw={360}>
+                  <Table.Td role="cell" data-label={t('evidence.columns.reason')} data-wide w="18%">
+                    {v.reason}
+                  </Table.Td>
+                  <Table.Td
+                    role="cell"
+                    data-label={t('evidence.columns.evidence')}
+                    data-wide
+                    w="36%"
+                  >
                     {v.evidence === null ? '-' : <EvidenceQuote text={v.evidence} />}
                   </Table.Td>
                 </Table.Tr>
@@ -82,7 +105,7 @@ export function EvidenceTab({ report }: { report: ExplanationReport }) {
         </Table.ScrollContainer>
       </Stack>
 
-      <Stack gap="sm">
+      <Stack gap="sm" className="ecsp-hang">
         <Title order={3}>{t('evidence.skills', { count: evidence.skills.length })}</Title>
         {evidence.droppedForMissingEvidence > 0 && (
           <Text size="sm" c="dimmed">
@@ -92,30 +115,44 @@ export function EvidenceTab({ report }: { report: ExplanationReport }) {
         {evidence.skills.length === 0 ? (
           <Text>{t('evidence.noSkills')}</Text>
         ) : (
-          <Table.ScrollContainer minWidth={640} {...scrollRegionProps(t('evidence.skillsCaption'))}>
-            <Table verticalSpacing="sm">
+          <Table.ScrollContainer
+            className="ecsp-stack-wrap"
+            minWidth={640}
+            {...scrollRegionProps(t('evidence.skillsCaption'))}
+          >
+            <Table verticalSpacing="sm" className="ecsp-stack" role="table">
               <Table.Caption className="ecsp-visually-hidden">
                 {t('evidence.skillsCaption')}
               </Table.Caption>
-              <Table.Thead>
-                <Table.Tr>
-                  <Table.Th scope="col">{t('evidence.columns.skill')}</Table.Th>
-                  <Table.Th scope="col">{t('evidence.columns.level')}</Table.Th>
-                  <Table.Th scope="col" ta="right">
+              <Table.Thead role="rowgroup">
+                <Table.Tr role="row">
+                  <Table.Th role="columnheader" scope="col">
+                    {t('evidence.columns.skill')}
+                  </Table.Th>
+                  <Table.Th role="columnheader" scope="col">
+                    {t('evidence.columns.level')}
+                  </Table.Th>
+                  <Table.Th role="columnheader" scope="col" ta="right">
                     {t('evidence.columns.years')}
                   </Table.Th>
-                  <Table.Th scope="col">{t('evidence.columns.evidence')}</Table.Th>
+                  <Table.Th role="columnheader" scope="col">
+                    {t('evidence.columns.evidence')}
+                  </Table.Th>
                 </Table.Tr>
               </Table.Thead>
-              <Table.Tbody>
+              <Table.Tbody role="rowgroup">
                 {evidence.skills.map((s) => (
-                  <Table.Tr key={s.id}>
-                    <Table.Td fw={600}>{s.name}</Table.Td>
-                    <Table.Td>{t(`skillLevel.${s.level}`)}</Table.Td>
-                    <Table.Td ta="right">
+                  <Table.Tr role="row" key={s.id}>
+                    <Table.Td role="cell" data-lead fw={600}>
+                      {s.name}
+                    </Table.Td>
+                    <Table.Td role="cell" data-label={t('evidence.columns.level')}>
+                      {t(`skillLevel.${s.level}`)}
+                    </Table.Td>
+                    <Table.Td role="cell" data-label={t('evidence.columns.years')} ta="right">
                       {s.years === null ? '-' : formatNumber(s.years, 1)}
                     </Table.Td>
-                    <Table.Td>
+                    <Table.Td role="cell" data-label={t('evidence.columns.evidence')} data-wide>
                       <EvidenceQuote text={s.evidence} />
                     </Table.Td>
                   </Table.Tr>
@@ -126,39 +163,46 @@ export function EvidenceTab({ report }: { report: ExplanationReport }) {
         )}
       </Stack>
 
-      <Stack gap="sm">
+      <Stack gap="sm" className="ecsp-hang">
         <Title order={3}>{t('evidence.experience')}</Title>
         <Text className="ecsp-reading">
           {t('evidence.relevantYears', { years: formatNumber(evidence.relevantYears, 1) })}{' '}
           {evidence.experienceSummary}
         </Text>
         <Table.ScrollContainer
+          className="ecsp-stack-wrap"
           minWidth={640}
           {...scrollRegionProps(t('evidence.experienceCaption'))}
         >
-          <Table verticalSpacing="sm">
+          <Table verticalSpacing="sm" className="ecsp-stack" role="table">
             <Table.Caption className="ecsp-visually-hidden">
               {t('evidence.experienceCaption')}
             </Table.Caption>
-            <Table.Thead>
-              <Table.Tr>
-                <Table.Th scope="col">{t('evidence.columns.role')}</Table.Th>
-                <Table.Th scope="col" ta="right">
+            <Table.Thead role="rowgroup">
+              <Table.Tr role="row">
+                <Table.Th role="columnheader" scope="col">
+                  {t('evidence.columns.role')}
+                </Table.Th>
+                <Table.Th role="columnheader" scope="col" ta="right">
                   {t('evidence.columns.duration')}
                 </Table.Th>
-                <Table.Th scope="col">{t('evidence.columns.evidence')}</Table.Th>
+                <Table.Th role="columnheader" scope="col">
+                  {t('evidence.columns.evidence')}
+                </Table.Th>
               </Table.Tr>
             </Table.Thead>
-            <Table.Tbody>
+            <Table.Tbody role="rowgroup">
               {evidence.experience.map((e) => (
-                <Table.Tr key={e.id}>
-                  <Table.Td fw={600}>{e.role}</Table.Td>
-                  <Table.Td ta="right">
+                <Table.Tr role="row" key={e.id}>
+                  <Table.Td role="cell" data-lead fw={600}>
+                    {e.role}
+                  </Table.Td>
+                  <Table.Td role="cell" data-label={t('evidence.columns.duration')} ta="right">
                     {e.durationYears === null
                       ? '-'
                       : t('evidence.years', { years: formatNumber(e.durationYears, 1) })}
                   </Table.Td>
-                  <Table.Td>
+                  <Table.Td role="cell" data-label={t('evidence.columns.evidence')} data-wide>
                     <EvidenceQuote text={e.evidence} />
                   </Table.Td>
                 </Table.Tr>
@@ -169,7 +213,7 @@ export function EvidenceTab({ report }: { report: ExplanationReport }) {
       </Stack>
 
       {evidence.relevantProjects.length > 0 && (
-        <Stack gap="sm">
+        <Stack gap="sm" className="ecsp-hang">
           <Title order={3}>{t('evidence.projects')}</Title>
           <List spacing="sm">
             {evidence.relevantProjects.map((p) => (
