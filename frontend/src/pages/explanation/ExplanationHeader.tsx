@@ -11,6 +11,7 @@ import { notifyError } from '@/app/problem';
 import { InfoList } from '@/components/InfoList';
 import { ScoreRing } from '@/components/ScoreRing';
 import { StatusBadge } from '@/components/StatusBadge';
+import { closedWithoutScore } from '@/components/statusMeta';
 
 /** Breadcrumbs, h1, the justification line, score and run facts, gaps (16.12.6 header). */
 export function ExplanationHeader({ report }: { report: ExplanationReport }) {
@@ -114,7 +115,9 @@ export function ExplanationHeader({ report }: { report: ExplanationReport }) {
           role="note"
           icon={<IconInfoCircle aria-hidden="true" />}
         >
-          {t('explanation.notScored')}
+          {closedWithoutScore(report.status)
+            ? t('explanation.neverScored')
+            : t('explanation.notScored')}
         </Alert>
       )}
       {report.gaps.length > 0 && (

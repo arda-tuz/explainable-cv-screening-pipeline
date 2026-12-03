@@ -138,6 +138,7 @@ export function WhatIfResult({ result }: { result: WhatIfComparison }) {
               yAxisProps={{ width: 160 }}
               withXAxis={false}
               gridAxis="none"
+              barChartProps={{ margin: { right: 44 } }}
               tickLine="none"
               barProps={{ radius: theme === 'lumen' ? 3 : 0, barSize: 14 }}
               series={[

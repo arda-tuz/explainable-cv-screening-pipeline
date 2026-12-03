@@ -136,7 +136,7 @@ export function WhatIfTab({ report }: { report: ExplanationReport }) {
               {descriptor.requiresLlm ? t('whatIf.costTwo') : t('whatIf.costOne')}
             </Alert>
           )}
-          <FormErrorAlert ref={alertRef} errors={formErrors} />
+          <FormErrorAlert ref={alertRef} errors={formErrors} title={t('whatIf.notRun')} />
           {conflict !== null && (
             <Alert color="orange" variant="light" role="alert">
               {problemMessage(conflict)}
