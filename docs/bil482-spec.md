@@ -6,7 +6,7 @@
 |---|---|
 | Document | **ECSP - Explainable CV Screening Pipeline - Implementation Specification** |
 | File | `bil482-spec.md` (committed as `docs/bil482-spec.md` in the `ecsp/` repository) |
-| Version | 2.50 |
+| Version | 2.51 |
 | Date | 2026-12-03 |
 | Status | Implementation baseline. Normative for the code base from its first commit. The work split and the schedule are kept in `responsibilities.md`, next to this file (19.1). |
 | Team | Singleton |
@@ -70,6 +70,7 @@
 | 2.48 | 2026-12-03 | 9.17.1 step 5 and the comment in the 9.13 listing name the limit of the organisation rule of 2.46 instead of claiming that a name is never written in lower case inside a sentence: in a CV that writes its names in lower case, a surname inside an organisation term gets no digest of its own. No behaviour change. |
 | 2.49 | 2026-12-03 | Owner decisions on the visual design (16.13). (1) The pine design of change request #151 is replaced by two themes that the viewer chooses between: Lumen, the default (a cool canvas, white sheets, iris for what acts, a spectrum ring for the score, a soft hue per status family), and Ink (black on white with one yellow mark under a black band). (2) The application has no dark colour scheme any more: OQ-61 is re-decided, the scheme toggle of the header becomes a theme menu, the choice is kept in session storage (`ecsp.theme`), and the axe matrix of 18.12.1 runs over the two themes in place of the two schemes. 16.13 is rewritten (tokens, status families, chart tokens, typography, radius, elevation, motion, theme files, a table of how each part looks in each theme). The pages follow: the band and one page measure (16.10), the catalogue rows of the changed components and the table layouts below 62em (16.11.3, 16.11.4), the page notes (16.12), the reflow row (16.14), FE-AC-14 and the visual checklist (18.12.3). New files `src/theme/themes.ts`, `ThemeChoice.tsx`, `lumen.css`, `motion.css` and `src/app/motion.ts` (16.3). The components are the same Mantine components; texts (except the two labels of the old toggle), roles, test ids and dependencies are unchanged. |
 | 2.50 | 2026-12-03 | Findings of the final walk through the packaged application. (1) Privacy gate (9.22, 9.13 listings of `Inspection`, `PrivacyGate`, `AnonymizationFilter`): a gate NER pass that could not run is no longer read as "nothing found"; `Inspection.Clean` carries `notRun`, its outcome is then NEEDS_REVIEW and the filter raises `DETECTOR_UNAVAILABLE`; `PrivacyGateTest` shows it. (2) Front end: the light form checks show plain sentences (`errors.field.*`, R-FE-5); an application that ends without a score says so instead of "not scored yet" (16.12); notifications open under the header (16.9); charts keep room for the value label of a full bar (16.13); the what-if form titles a refused run "The what-if did not run". (3) README: an `ECSP_ACCESS_TOKEN` in `.env` replaces the dev constant also in profile `dev`. |
+| 2.51 | 2026-12-03 | Owner decision on the visual design (16.13): Lumen is the only look. Ink and the choice of theme are removed. The theme menu of the header, the choice kept in session storage, the theme attribute of the root element and the two files of 2.49 that held the choice are gone; `main.tsx` renders `MantineProvider` with the one Mantine theme (`theme`), the one variables resolver (`cssVariablesResolver`) and `forceColorScheme="light"`. `global.css` holds only the structure of the screens and `lumen.css` the look, with every rule under `:root:root`. The bars of the charts have a fixed radius. The favicon is the mark of the header, a rounded square in the spectrum with a white dot. The axe matrix of 18.12.1 runs over the states and the two widths, 2 runs per state. The application stays light only (OQ-61). Texts (except the three labels of the theme menu), roles and test ids are unchanged. Sections changed: 16.2.5 (favicon), 16.3, 16.3.1, 16.10.1 (wireframe and header paragraph), 16.10.2 (no Theme row), 16.10.3, 16.11.2, 16.11.3, 16.11.4, 16.12.1, 16.12.4, 16.12.6, 16.13 (rewritten for one look; 16.13.7 is now "How the parts look"), 16.14, 16.18 (FE-AC-14), the new names and open question 2 of section 16, 17.2.3 (the note on `index.html`), 17.8.1 (pull request template), 18.12.1, 18.12.3, 18.13, 18.14 (QA-AC-09), 19.7.2 (OQ-61) and 19.7.3. |
 
 ## Table of Contents
 
@@ -39915,13 +39916,13 @@ CSS files are excluded because Biome does not understand `postcss-preset-mantine
   </body>
 </html>
 ```
-`public/favicon.svg`: a 32x32 black square with three bars, the middle one in the mark colour (`#FFE14D`), the other two white (16.13); no other static assets.
+`public/favicon.svg`: a 32x32 rounded square filled with the spectrum of the score ring (`#5448E0`, `#7C3AED`, `#C026D3`, `#EA580C`) with a white dot in the middle, the same mark as in the header (16.13.7); no other static assets.
 
 ### 16.3 Folder structure (`frontend/src`)
 
 ```
 src/
-  main.tsx                     providers: ThemeChoiceProvider (MantineProvider), Notifications, QueryClientProvider, RouterProvider; registers 401 handler
+  main.tsx                     providers: MantineProvider, Notifications, QueryClientProvider, RouterProvider; registers 401 handler
   app/
     router.tsx                 route objects (16.7)
     queryClient.ts             QueryClient + MutationCache error fallback (16.8)
@@ -39939,7 +39940,7 @@ src/
     limits.ts                  UPLOAD_MAX_REQUEST_BYTES = 209715200 (mirror of the container limit of 17.2.6; server authoritative; the file-count cap is SystemInfoView.maxFilesPerUpload)
     fieldErrors.ts             toFormPath(field, options) used by applyFieldErrors (16.9)
     safeNext.ts                validation of the ?next= redirect target
-    motion.ts                  useLive, useMoveToNewPlace, withViewTransition (16.13.5)
+    motion.ts                  useLive, useMoveToNewPlace (16.13.5)
   api/
     http.ts                    Orval mutator httpFetch + ApiError (committed, hand-written; ProblemDetail/FieldError imported from the generated model)
     upload.ts                  importApplicationsNeutral(postingId, files) (16.4.5)
@@ -39965,14 +39966,12 @@ src/
     ContributionChart.tsx, ContributionTable.tsx, JsonPanel.tsx, EvidenceQuote.tsx, CvText.tsx
     SkipLink.tsx, RouteFocus.tsx, InfoList.tsx
   theme/
-    themes.ts                  the theme names, the viewer's choice (session storage), the root attribute (16.13)
-    ThemeChoice.tsx            ThemeChoiceProvider (MantineProvider of the chosen theme), useThemeChoice
-    theme.ts                   one Mantine createTheme per theme (16.13.6)
-    cssVariables.ts            one cssVariablesResolver per theme (the tokens of 16.13.1 to 16.13.3)
-    tokens.css                 status borders and badges, the bar (plate), the mark, meters, skeleton, JSON viewer
-    global.css                 the structure of every screen (layout, page grids, table layouts below 62em) and the look of Ink
+    theme.ts                   the Mantine theme (createTheme, 16.13.6)
+    cssVariables.ts            the cssVariablesResolver (the tokens of 16.13.1 to 16.13.3)
+    tokens.css                 status badges, the id of a candidate (plate), the mark, meters, skeleton, JSON viewer
+    global.css                 the structure of every screen (layout, page grids, table layouts below 62em)
     motion.css                 the animations and transitions, inside prefers-reduced-motion: no-preference
-    lumen.css                  the look of Lumen, nested under :root[data-ecsp-theme='lumen']
+    lumen.css                  the look (16.13.7), every rule nested under :root:root
   i18n/
     index.ts                   i18next init (lng 'en', fallbackLng 'en')
     en.json                    all UI strings
@@ -39987,29 +39986,39 @@ Module boundary rules (checked in code review; Biome has no import-boundary rule
 #### 16.3.1 `src/main.tsx` (import order matters)
 
 ```tsx
-import '@fontsource-variable/instrument-sans/wdth.css';   // weight and width axes (16.13.4)
+import './app/zodConfig'; // before any Zod schema is created (CSP: no eval)
+import '@fontsource-variable/instrument-sans/wdth.css'; // weight and width axes (16.13.4)
 import '@fontsource-variable/jetbrains-mono';
-import '@fontsource-variable/source-serif-4/opsz.css';     // weight and optical-size axes
-import '@mantine/core/styles.css';            // must be the first Mantine style sheet
+import '@fontsource-variable/source-serif-4/opsz.css'; // weight and optical size axes
+import '@mantine/core/styles.css'; // must be the first Mantine style sheet
 import '@mantine/charts/styles.css';
 import '@mantine/code-highlight/styles.css';
 import '@mantine/dropzone/styles.css';
 import '@mantine/notifications/styles.css';
-import './theme/tokens.css';                   // app tokens after all Mantine styles
+import './theme/tokens.css'; // app tokens after all Mantine styles
 import './theme/global.css';
-import './theme/motion.css';                   // all motion in one sheet, off under reduced motion
-import './theme/lumen.css';                    // the look of the Lumen theme, after the shared sheets
-import './i18n';                               // i18next initialised before the first render
+import './theme/motion.css'; // all motion in one sheet, off under reduced motion
+import './theme/lumen.css'; // the look (16.13), after the structure
+import './i18n'; // i18next initialised before the first render
 
+import { MantineProvider } from '@mantine/core';
 import { Notifications } from '@mantine/notifications';
 import { QueryClientProvider } from '@tanstack/react-query';
+import { lazy, Suspense } from 'react';
 import { createRoot } from 'react-dom/client';
 import { RouterProvider } from 'react-router/dom';
 import { queryClient } from './app/queryClient';
 import { router } from './app/router';
 import { registerUnauthorizedHandler } from './app/unauthorized';
-import { ThemeChoiceProvider } from './theme/ThemeChoice';
-import { markDocument, readThemeName } from './theme/themes';
+import { cssVariablesResolver } from './theme/cssVariables';
+import { theme } from './theme/theme';
+
+// Mounted only in development (16.8.1); the production bundle never loads it.
+const QueryDevtools = import.meta.env.DEV
+  ? lazy(() =>
+      import('@tanstack/react-query-devtools').then((m) => ({ default: m.ReactQueryDevtools })),
+    )
+  : null;
 
 registerUnauthorizedHandler(() => {
   queryClient.clear();
@@ -40017,16 +40026,23 @@ registerUnauthorizedHandler(() => {
   void router.navigate(`/login?next=${next}`, { replace: true });
 });
 
-// before the first paint, so the page never shows one theme and then the other (no inline script: CSP)
-markDocument(readThemeName());
-
 createRoot(document.getElementById('root') as HTMLElement).render(
-  <ThemeChoiceProvider>
+  // one look and one colour scheme: the app is light whatever the operating system says (16.13)
+  <MantineProvider
+    theme={theme}
+    cssVariablesResolver={cssVariablesResolver}
+    forceColorScheme="light"
+  >
     <Notifications position="top-right" limit={3} />
     <QueryClientProvider client={queryClient}>
       <RouterProvider router={router} />
+      {QueryDevtools !== null && (
+        <Suspense fallback={null}>
+          <QueryDevtools />
+        </Suspense>
+      )}
     </QueryClientProvider>
-  </ThemeChoiceProvider>,
+  </MantineProvider>,
 );
 ```
 
@@ -40785,13 +40801,13 @@ The UI never invents error wording for server-side rules: the displayed sentence
 +------------------------------------------------------------------------------------------------------+
 | [Skip to main content]  (visible only on focus)                                                      |
 | ECSP  Explainable CV Screening   | Postings |      [Fake LLM] claude-haiku-5-5  LLM cost $0.42           |
-|                                                    [i System]  [? Help]  [moon/sun]  [Sign out]        |
+|                                                    [i System]  [? Help]  [Sign out]                    |
 +------------------------------------------------------------------------------------------------------+
 | <main id="main" tabindex="-1">  one measure (max 100 rem), padding-inline 16 / 24 / 40 px             |
 |   (page content)                                                                                     |
 +------------------------------------------------------------------------------------------------------+
 ```
-The header is the band (class `ecsp-band`; frosted glass in Lumen, black with white type in Ink, 16.13.7); its content and the page content share one measure (`.ecsp-band-inner`, `.ecsp-page`, 16.13.5). Narrow (< 48em): header keeps product mark, "Postings" and a `Burger` that opens a `Drawer` with System info, Help, colour scheme and Sign out (same order). No horizontal page scroll at 320 CSS px (WCAG 1.4.10).
+The header is the band (class `ecsp-band`; frosted glass over the canvas, 16.13.7); its content and the page content share one measure (`.ecsp-band-inner`, `.ecsp-page`, 16.13.5). Narrow (< 48em): header keeps product mark, "Postings" and a `Burger` that opens a `Drawer` with System info, Help and Sign out (same order). The header has no control for the look or the colour scheme: the application has one look and is light only (16.13). No horizontal page scroll at 320 CSS px (WCAG 1.4.10).
 
 #### 16.10.2 Header elements
 
@@ -40805,7 +40821,6 @@ The header is the band (class `ecsp-band`; frosted glass in Lumen, black with wh
 | Cost | `Text` "LLM cost $0.42" (i18n key `header.costNoLimit`) when `budgetLimitUsd` is `null`, the default; "LLM cost $0.42 of $50.00" (`header.cost`) when a budget guard is configured | `totalCostUsd`, `budgetLimitUsd` | tabular numerals; when `llmAvailable` is false an extra `Badge` "AI service unavailable" (alert family) appears left of the cost |
 | System popover | `ActionIcon` (`aria-label="System information"`) + `Popover` | `SystemInfoView` | table: Stage, Prompt (`promptId v<promptVersion>`), Effort, Max tokens (`maxTokens`); a line "Model `<model>` (transport `<llmTransport>`)"; rows for OCR "Available"/"Not available", Name detection (NER) "Available"/"Unavailable" (`nerAvailable`), LLM "Available"/"Unavailable", App version (the same facts over REST are asserted by E2E-112 `UC04_ExplainCandidateScoreTest.systemInfoReportsTheOnlyModel`) |
 | Help | `ActionIcon` (`aria-label="Help"`) + `Popover` | static i18n text | Same position on every screen (WCAG 3.2.6). Content: the 4-step flow "1 Create a posting, 2 Upload CVs, 3 Screen and read the ranking, 4 Open a candidate to see why", and the privacy note "The AI only ever receives anonymized text." |
-| Theme | `ActionIcon` (`aria-label="Theme"`, a palette icon) that opens a `Menu` with one item per theme of 16.13 (`role="menuitem"`, `aria-current="true"` and a check icon on the chosen one, `data-theme-name`): "Lumen", "Ink" | `useThemeChoice()` (16.13) | the choice lasts for the browser tab (session storage key `ecsp.theme`); a new tab starts in Lumen. There is no colour-scheme toggle: the application is light only |
 | Sign out | `Button variant="subtle"` "Sign out" | - | 16.6 |
 
 `SystemInfoBar` states: loading = `Skeleton` width 220 px height 20 px; error = the bar renders only "System info unavailable" (muted text) and the rest of the page works.
@@ -40821,7 +40836,7 @@ The resilience configuration keys of 17.1 (`ecsp.llm.circuit.enabled`, `ecsp.llm
  ---------------------------------------------------------------------
  <Outlet/>  (child pages start with an h2)
 ```
-Data: `useGetPosting(postingId)`. Loading: `Skeleton` for title and nav. 404: Not-found view. The section nav (`.ecsp-posting-head`, `.ecsp-sections`) is a list of links (not ARIA tabs, each section is a route) with `aria-current="page"` on the current one (`.ecsp-section-link`). The tabs of the explanation page (16.12.6) have the same look as these links in each theme (16.13.7). Links between routes pass `viewTransition` (16.13.5). The strategy badge links to `settings`.
+Data: `useGetPosting(postingId)`. Loading: `Skeleton` for title and nav. 404: Not-found view. The section nav (`.ecsp-posting-head`, `.ecsp-sections`) is a list of links (not ARIA tabs, each section is a route) with `aria-current="page"` on the current one (`.ecsp-section-link`). The tabs of the explanation page (16.12.6) have the same look as these links (16.13.7). Links between routes pass `viewTransition` (16.13.5). The strategy badge links to `settings`.
 
 #### 16.10.4 Focus, titles, landmarks
 
@@ -40892,7 +40907,7 @@ Constants in `enumMeta.ts` (shape `{ family, icon, labelKey }`, each `as const s
 |---|---|
 | `JobStatusBadge` (`JobStatus`) | QUEUED neutral IconClock "Queued"; RUNNING progress IconLoader2 (rotates) "Running"; COMPLETED success IconCircleCheck "Completed"; COMPLETED_WITH_FAILURES warning IconAlertTriangle "Completed with failures"; FAILED danger IconCircleX "Failed" |
 | `StageStatusBadge` (`StageStatus` or `null`) | COMPLETED success IconCheck "Completed"; FAILED danger IconX "Failed"; `null` record neutral IconMinus "Not run" |
-| `VerdictBadge` (`Verdict`) | Harvey ball (16 px SVG, `aria-hidden`, one ink colour) plus text label in a `span` with `data-verdict`; no `Badge` and no hue: MET full circle "Met"; PARTIAL outlined circle with the right half filled "Partially met"; NOT_MET outlined empty circle "Not met". Shape and label carry the meaning (`VERDICT_META` in `enumMeta.ts` still names a family and icon per verdict) |
+| `VerdictBadge` (`Verdict`) | Harvey ball (16 px SVG, `aria-hidden`, one colour, the text colour) plus text label in a `span` with `data-verdict`; no `Badge` and no hue: MET full circle "Met"; PARTIAL outlined circle with the right half filled "Partially met"; NOT_MET outlined empty circle "Not met". Shape and label carry the meaning (`VERDICT_META` in `enumMeta.ts` still names a family and icon per verdict) |
 | `RequirementKindBadge` (`RequirementKind`) | REQUIRED info IconAsterisk "Required"; PREFERRED neutral IconStar "Preferred" |
 | `ReviewReason` (text list, no badge) | OCR_LOW_CONFIDENCE "Low OCR confidence"; ANONYMIZATION_UNCERTAIN "Possible personal data left in the text"; PII_BLOCKED_BY_GUARD "Blocked by the privacy guard before an AI call" |
 | `ExtractionMethod` (text) | OFFICE_TEXT "Document text"; PDF_TEXT_LAYER "PDF text"; OCR "OCR"; MIXED "PDF text + OCR" |
@@ -40908,13 +40923,13 @@ Constants in `enumMeta.ts` (shape `{ family, icon, labelKey }`, each `as const s
 | Component | Props | Behaviour |
 |---|---|---|
 | `PageHeader` | `title: string; level?: 1 \| 2; actions?: ReactNode; description?: ReactNode` | Heading with `data-route-heading`; title and actions on one line, the actions at the right edge of the page and below the title on narrow screens; the description under them |
-| `EmptyState` | `title: string; text: string; action?: { label: string; onClick?: () => void; to?: string }` | Text only, no illustration (`.ecsp-empty`: a rule above it in Ink, a sheet with a dashed edge in Lumen, 16.13.7), h3 title, one sentence (max width 60ch), at most one primary action 16 px under the sentence |
+| `EmptyState` | `title: string; text: string; action?: { label: string; onClick?: () => void; to?: string }` | Text only, no illustration (`.ecsp-empty`: a sheet with a dashed edge, 16.13.7), h3 title, one sentence (max width 60ch), at most one primary action 16 px under the sentence |
 | `ErrorState` | `error: unknown; onRetry?: () => void` | `Alert color="red" icon={IconAlertCircle}` title from `problemTitle(error)`, body = `detail` (or transport text); for a 5xx with a problem body also `errorCode` and "Request id: <requestId>" in mono (16.9); Retry button when `onRetry` |
 | `LoadingState` | `rows?: number; variant: 'table' \| 'cards' \| 'text'` | `Skeleton` placeholders (class `ecsp-skeleton`, 16.13.5); container has `aria-busy="true"` and a visually hidden "Loading..." text |
 | `ConfirmModal` | `opened: boolean; title: string; body: ReactNode; confirmLabel: string; cancelLabel?: string; danger?: boolean; loading?: boolean; onConfirm(): void; onCancel(): void` | Mantine `Modal centered`, focus starts on the cancel button for `danger`, Esc = cancel, focus returns to the trigger |
-| `ScoreRing` | `value: number \| null; size?: number` | the number `formatScore(value)` ("86.5", display figures) with a measure of the server value (clamped to 0..100): a meter (`.ecsp-meter`) that fills to the value and, from `size` 96, the display form of the theme (16.13.7: in Lumen a ring around the number, drawn up to the value that the component passes as the CSS variable `--ecsp-score`; in Ink the number at its display size over the meter with a tick every 10 %); below `size` 96 the number is 1.5 rem over the meter; the box has `role="img"` and `aria-label="Score 86.5 out of 100"`; `null` renders "-" without a fill and `aria-label="Not scored"`. The name `ScoreRing` is kept for the component |
+| `ScoreRing` | `value: number \| null; size?: number` | the number `formatScore(value)` ("86.5", display figures) with a measure of the server value (clamped to 0..100): below `size` 96 the number is 1.5 rem over a meter (`.ecsp-meter`) that fills to the value; from `size` 96 the number stands in a ring that is drawn up to the value, which the component passes as the CSS variable `--ecsp-score`, and the meter is not shown (16.13.7); the box has `role="img"` and `aria-label="Score 86.5 out of 100"`; `null` renders "-" without a fill and `aria-label="Not scored"`. The name `ScoreRing` is kept for the component |
 | `JsonPanel` | `title: string; value: unknown \| string; defaultExpandDepth?: number` | Mantine `JsonViewer` (`withCopy`, `rootName={title}` for the ARIA tree name, `defaultExpandDepth` default 2, `collapseStringsAfterLength` 160). A string value is parsed with `JSON.parse` (P5); on failure it is shown in `<Code block>` with the note "Not valid JSON" |
-| `EvidenceQuote` | `text: string` | `<blockquote>` in the reading serif with a wash behind its words (`.ecsp-evidence`, a `span.ecsp-mark`; the iris wash in Lumen, the pale mark in Ink), italic off (inherits `lang="en"` of the document; all CV text is English, DEC-ENGLISH-ONLY); preceded by visually hidden "Evidence quote:" |
+| `EvidenceQuote` | `text: string` | `<blockquote>` in the reading serif with a wash behind its words (`.ecsp-evidence`, a `span.ecsp-mark`; the iris wash, 16.13.7), italic off (inherits `lang="en"` of the document; all CV text is English, DEC-ENGLISH-ONLY); preceded by visually hidden "Evidence quote:" |
 | `CvText` | `text: string; findings?: PiiFinding[]; redactions?: RedactionSpan[]` | Scrollable region (`role="region"`, `aria-label="Anonymized CV text"`, `tabIndex=0`, max-height 60vh), `white-space: pre-wrap`, body font 16 px. With findings: text is split at the server offsets (P6); each finding span is `<mark data-finding-key>` followed by a visually hidden "(personal data: <TokenType label>)". With redactions: each placeholder span is wrapped in `<span data-redaction-index tabIndex=0>` and drawn as a solid chip with the placeholder in it (`.ecsp-redaction`); the text sits on a sheet in the reading serif (`.ecsp-sheet`), and a finding is marked behind its words (16.13.7); hover or focus opens a `Tooltip` listing its `DetectorChip`s ("Redacted by: Rules, NER 0.93"), the same list is the span's `aria-describedby` text. Overlapping finding and redaction spans never occur (a finding lies in unredacted text); if the server ever sends overlapping offsets the finding wins and the redaction tooltip is dropped |
 | `DetectorChip` | `provenance: DetectorProvenance` | Mantine `Badge variant="outline" size="xs"` with the `PiiDetectorId` label (16.11.2) and, when `score` is not null, the score with two decimals ("NER 0.93", P2 formatting of a server value); neutral family, no colour meaning |
 | `ReviewDrawer` | `applicationId: number \| null; onClose(): void` | 16.12.3.4 |
@@ -40938,7 +40953,7 @@ A table that is wider than a tablet does not scroll sideways. Below 62em its row
 | Class | Tables | Layout below 62em |
 |---|---|---|
 | `ecsp-stack` on the `Table`, `ecsp-stack-wrap` on its `Table.ScrollContainer` | postings (16.12.2), upload queue and "Waiting for review" (16.12.3), rubric criteria (16.12.5, also in What-if), the three Evidence tables (16.12.6) | the head is visually hidden; each row is a block; the first cell (`data-lead`) is the name of the row; every other cell carries `data-label` with its column name, shown in front of the value (CSS `content: attr(data-label)`, so no text node is added); from 36em the labelled lines stand in two columns and a cell with `data-wide` (a label, a description, a reason, an evidence quote) takes both; below 36em such a cell has its label above it and the full width; a cell with `data-corner` (the row menu) and the remove control of a criterion sit in the top right corner of the block; an empty cell and a cell with `data-narrow="hide"` (the row number) are not shown |
-| `ecsp-ranking` | ranking (16.12.4) | each row is a grid with the rank at the left. Below 36em: plate and score on the first line, status and actions on the second, justification and "Scored with" under them. From 36em: plate, status, score and actions on one line, justification and "Scored with" on the second. A cell that only holds "-" (`data-empty`) is not shown |
+| `ecsp-ranking` | ranking (16.12.4) | each row is a grid with the rank at the left. Below 36em: id and score on the first line, status and actions on the second, justification and "Scored with" under them. From 36em: id, status, score and actions on one line, justification and "Scored with" on the second. A cell that only holds "-" (`data-empty`) is not shown |
 | `ecsp-fit` on the `Table`, `ecsp-fit-wrap` on its container | contributions, strategy parameters of the Score tab, the What-if comparison | stays a table of numbers: the cells get 6 px side padding and the minimum width is dropped |
 
 ### 16.12 Pages
@@ -40960,7 +40975,7 @@ Purpose: enter the shared access token (16.6) before using the API.
                  |                       [Continue]           |
                  +--------------------------------------------+
 ```
-- Layout: `<main class="ecsp-login">`, full height, two columns from 62em: at the left a sheet of lines, some hidden and some marked (`.ecsp-login-art`, `.ecsp-login-sheet`, `aria-hidden`, decoration only: an anonymized page; its look in each theme is in 16.13.7), at the right the form on the page colour, left-aligned (`.ecsp-login-form`); below 62em the art is a strip above the form that shows the sheet down to its first mark. No card, no AppShell, no header requests.
+- Layout: `<main class="ecsp-login">`, full height, two columns from 62em: at the left a sheet of lines, some hidden and some marked (`.ecsp-login-art`, `.ecsp-login-sheet`, `aria-hidden`, decoration only: an anonymized page; its look is in 16.13.7), at the right the form on the page colour, left-aligned (`.ecsp-login-form`); below 62em the art is a strip above the form that shows the sheet down to its first mark. No card, no AppShell, no header requests.
 - Components: `PasswordInput` label "Access token", `autoComplete="current-password"`, `required`, paste allowed, visibility toggle with `aria-label="Show token"`; `Button type="submit"` "Continue" (loading while verifying).
 - Action: submit -> `writeToken(value.trim())` -> `getSystemInfo()` fetcher. 200 -> `queryClient.clear()`, navigate `safeNext(next)` with `replace`. 401 -> `clearToken()`, field error "The token was not accepted. Check it and try again." and focus the input. Network error -> form-level `Alert` "Cannot reach the ECSP server. Check that it is running, then try again."
 - Validation: empty -> "Enter the access token." (client, required).
@@ -41170,7 +41185,7 @@ Components and rules:
 | Column | Content | Notes |
 |---|---|---|
 | Rank | `rank` or "-" | right-aligned display figure (`.ecsp-rank`, 16.13.4); dimmed when there is no rank |
-| Candidate | `Anchor` `displayId` -> `/applications/<applicationId>` | the id of the candidate (`.ecsp-plate`: a mono chip in Lumen, the plate in Ink, 16.13.7); one line (`white-space: nowrap`), never broken at its hyphen; `viewTransitionName` `plate-<applicationId>`, shared with the h1 of the explanation page |
+| Candidate | `Anchor` `displayId` -> `/applications/<applicationId>` | the id of the candidate (`.ecsp-plate`: a mono chip, 16.13.7); one line (`white-space: nowrap`), never broken at its hyphen; `viewTransitionName` `plate-<applicationId>`, shared with the h1 of the explanation page |
 | Score | `formatScore(score)` or "-" | right-aligned display figure (`.ecsp-score`); a meter (`.ecsp-meter`) filled to the score below the number, `aria-hidden` (number carries the value); a changed score rolls in place (16.13.5) |
 | Status | `StatusBadge size="sm"` | in a `max-content` box, so a narrow table never shortens the label |
 | Justification | `summary` clamped to 2 lines (`lineClamp={2}`), full text available on the explanation page | plain text (R-FE-7) |
@@ -41276,8 +41291,8 @@ Data source: one aggregated `useGetExplanation(applicationId)` -> `ExplanationRe
 
 Header (`ExplanationHeader`):
 - Breadcrumbs: Postings -> `postingTitle` (`/postings/<postingId>/ranking`) -> `displayId` (current, `aria-current="page"`).
-- h1 "Candidate <displayId>" (`.ecsp-plate.ecsp-plate-display`: the candidate has no name here; a plain heading in Lumen, the plate at its display size in Ink), `StatusBadge` (with its hint visible when `score` is null) and "Export Markdown" on one grid (`.ecsp-candidate-head`); below 48em the plate takes the first line.
-- Lead (`.ecsp-lead`): at the left `justification.summary` in the reading serif at its display size (`.ecsp-lead-text`, shown verbatim, only when a justification exists) with the `InfoList` under it, at the right the score; below 48em the score comes first.
+- h1 "Candidate <displayId>" (`.ecsp-plate.ecsp-plate-display`: the candidate has no name here; a plain heading, 16.13.7), `StatusBadge` (with its hint visible when `score` is null) and "Export Markdown" on one grid (`.ecsp-candidate-head`); below 48em the h1 takes the first line.
+- Lead (`.ecsp-lead`): one sheet with the score at the left and beside it `justification.summary` in the reading serif at its display size (`.ecsp-lead-text`, shown verbatim, only when a justification exists) with the `InfoList` under it; below 36em the score stands above them.
 - `ScoreRing value={score?.value ?? null}`; `InfoList`: strategy (`officialRun.strategyLabel`), run (`RunKind` label + " #<runNumber>"), finished (`formatDateTime`), models (`totals.models` joined with ", ", distinct model ids collected in Java), LLM totals (`totals.calls`, `totals.cachedCalls`, `formatUsd(totals.costUsd)`).
 - "Export Markdown" -> `GET /api/applications/{applicationId}/explanation/export` -> `downloadText(text, 'ecsp-explanation-<displayId>.md')` (UC-04 step 8).
 - `gaps` non-empty (then `rescreeningRecommended` is true): `Alert color="orange"` titled "Part of the history is missing or damaged. The application is flagged for re-screening.", followed once (not per gap) by "To repair it, upload the CV again for this posting." (NFR-01, 7.5.3), then listing each gap: "<Stage label>, <subject label>: <message> (<errorCode>)" with subject labels SNAPSHOT_BEFORE "snapshot before the stage", RECORD "stage record", FINAL_SNAPSHOT "final snapshot", PROFILE "scored profile" (UC-04 3a, 7.5.3).
@@ -41410,7 +41425,7 @@ Tabs: Mantine `Tabs` (`keepMounted={false}`, `activateTabWithKeyboard`), value b
  | contribution table                           |   | contribution table                             |
  | justification summary + text                 |   | justification summary + text                   |
  +----------------------------------------------+   +-----------------------------------------------+
- h3 Comparison by criterion   [grouped bars: official (ink) vs what-if (grey)] + table (Criterion | Official | What-if | Change)
+ h3 Comparison by criterion   [grouped bars: official (iris) vs what-if (orange)] + table (Criterion | Official | What-if | Change)
  [Show text differences of the justifications]   (lazy diff viewer)
 ```
 - Shown only when `allowedActions` contains `WHAT_IF` (SCORED, PAT-12).
@@ -41430,163 +41445,155 @@ Tabs: Mantine `Tabs` (`keepMounted={false}`, `activateTabWithKeyboard`), value b
 
 Acceptance mapping: AT-09 (timeline shows each stage's change and record incl. final snapshot; LLM calls show prompt version, model and response; what-if comparison displayed while the official score in the header and in the ranking stays the same), AT-10 (pre-anonymization snapshot shows only the redacted summary).
 
-### 16.13 Design system (Mantine themes and tokens)
+### 16.13 Design system (Mantine theme and tokens)
 
-The viewer chooses between two themes. Both are light; the application has no dark colour scheme (owner decision of 3 December 2026, OQ-61). The two themes share every screen's structure, texts, roles and behaviour and differ only in how the parts look.
+The application has one look, Lumen: a cool canvas with white sheets, one acting colour (iris), a spectrum for the score and a soft hue per status family. Calm, modern and precise. It is light: the application has no dark colour scheme, and the viewer has no choice of theme (owner decisions of 3 December 2026, OQ-61).
 
-- **Lumen** (default): a cool canvas with white sheets, one acting colour (iris), a spectrum for the score, a soft hue per status family. Calm, modern and precise.
-- **Ink**: black on white with one yellow mark under a black band. What is hidden is a solid ink bar, what waits for the reviewer or was quoted from the CV is marked, and nothing else has a colour.
+Rules: verdicts and statuses carry shape, icon and text and never hue alone (AX-3, WCAG 1.4.1); WCAG 2.2 AA everywhere. Lumen is an owner decision of 3 December 2026 and replaces the pine design of change request #151. Contrast ratios below were computed with the WCAG 2.x relative-luminance formula for the token pairs of this section.
 
-Rules for both: verdicts and statuses carry shape, icon and text and never hue alone (AX-3, WCAG 1.4.1); WCAG 2.2 AA everywhere; no theme changes a text, a role, a label or a test id. These two themes are an owner decision of 3 December 2026 and replace the pine design of change request #151. Contrast ratios below were computed with the WCAG 2.x relative-luminance formula for the token pairs of this section.
-
-Theme choice: `src/theme/themes.ts` names the themes (`THEME_NAMES = ['lumen', 'ink']`, `DEFAULT_THEME = 'lumen'`). The choice is kept in `sessionStorage` under `ecsp.theme` (as the access token of 16.6: for the browser tab, with a memory fallback; `localStorage` stays forbidden, FE-AC-02) and is written to the root element as `data-ecsp-theme` before the first render (`main.tsx`), so the page never shows one theme and then the other. `ThemeChoiceProvider` (`src/theme/ThemeChoice.tsx`) renders `MantineProvider` with the Mantine theme and the variables resolver of the chosen theme and `forceColorScheme="light"`; `useThemeChoice()` gives `name` and `choose(name)`, and a change runs in a view transition where the browser has one (16.13.5). The header control is in 16.10.2.
+`main.tsx` renders `MantineProvider` with the Mantine theme (`theme`, `src/theme/theme.ts`), the variables resolver (`cssVariablesResolver`, `src/theme/cssVariables.ts`) and `forceColorScheme="light"` (16.3.1). Nothing about the look is kept in the browser, the root element carries no theme attribute, and the header has no control for the look (16.10.2).
 
 #### 16.13.1 Surface, text and brand tokens
 
-| Token (CSS variable) | Lumen | Ink | Contrast (Lumen / Ink) and use |
-|---|---|---|---|
-| `--ecsp-bg-page` = `--mantine-color-body` | #F6F7FB | #FFFFFF | page background (`body`); in Lumen with two very pale washes behind the top of the page |
-| `--ecsp-bg-sheet` | #FFFFFF | #FFFFFF | Lumen: tables, panels, fields and overlays are white sheets on the canvas |
-| `--ecsp-bg-panel` | #F3F4F9 | #F3F3F1 | table heads (Lumen); fields, the sheet of the CV text, quiet alerts (Ink); code blocks |
-| `--ecsp-bg-subtle` | #E9EBF3 | #E7E7E4 | tracks of meters, tabs and charts, hover of quiet controls; muted text on it 4.96 / 5.15 |
-| `--ecsp-border-subtle` | #E3E6EE | #D6D6D2 | hairline rules and the edge of a sheet (decorative) |
-| `--ecsp-border-strong` | #CDD2DE | - | Lumen: the edge of a default button and of a strategy card |
-| `--mantine-color-default-border` | #8389A0 | #737373 | the edge of a field, radio rings: 3.47 on a sheet / 4.74 on the page (WCAG 1.4.11 >= 3) |
-| `--mantine-color-text` | #0D1220 | #0A0A0A | 17.44 on the canvas, 18.68 on a sheet / 19.80 |
-| `--ecsp-text-secondary` | #3C445A | #3D3D3D | 9.05 / 10.86 |
-| `--mantine-color-dimmed`, `--mantine-color-placeholder` | #5B647C | #5F5F5F | 5.51 on the canvas, 5.90 on a sheet / 6.39 (replaces Mantine's failing default greys) |
-| `--mantine-color-anchor` | #4337C9 | #0A0A0A | Lumen 7.99 on a sheet; Ink: a link is underlined text-colour ink |
-| `--mantine-color-error`, `--ecsp-danger-text` | #B42318 | #0A0A0A | Lumen 6.57 on a sheet; Ink: an error is dark text on the mark (16.13.7) |
-| `--ecsp-ink` | #5448E0 | #000000 | what fills: primary buttons, meter fills, the chosen control (Lumen: iris; Ink: black bars and the thick rules) |
-| `--ecsp-ink-hover` | #473BCB | #2B2B2B | a filled control under the pointer |
-| `--ecsp-on-ink` | #FFFFFF | #FFFFFF | text on the fill: 6.21 / 21.00 |
-| `--ecsp-iris-text`, `--ecsp-iris-wash`, `--ecsp-iris-tint` | #4337C9, #ECEBFF, #F5F5FF | - | Lumen: iris text on the wash 6.81, on the tint 7.38; the wash marks evidence quotes, the tint the chosen strategy |
-| `--ecsp-chip` | #1B2133 | - | Lumen: a redaction in the CV text; white on it 16.01 |
-| `--ecsp-danger-fill`, `--ecsp-danger-fill-hover` | #D92D20, #B42318 | - | Lumen: the confirm of something that cannot be undone; white on it 4.83 |
-| `--ecsp-mark` | #FFC53D | #FFE14D | Lumen: amber for what needs attention; Ink: the one mark |
-| `--ecsp-on-mark` | #2B1B00 | #0A0A0A | text on the mark: 10.56 / 15.21 |
-| `--ecsp-mark-wash` | #FFF4D1 | #FFEE9D | a finding in the CV text (both); evidence quotes and a field with an error (Ink); text on it 17.00 / 16.94 |
-| `--ecsp-band`, `--ecsp-on-band`, `--ecsp-on-band-dim` | rgba(255, 255, 255, 0.78), #0D1220, #5B647C | #000000, #FFFFFF, #BDBDBD | the band (16.10.1): frosted glass in Lumen, black in Ink; dim text on it 5.8 / 11.18 |
-| `--ecsp-spectrum` | #5448E0, #7C3AED, #C026D3, #EA580C | - | Lumen: the gradient of a score ring; every stop keeps 3:1 on a sheet (6.21, 5.70, 4.71, 3.56) |
-| `--ecsp-focus-ring` | #5448E0 | #000000 | 2 px outline, offset 2 px (16.13.6) |
-| `--ecsp-shine` | rgba(255, 255, 255, 0.7) | rgba(255, 255, 255, 0.18) | the sheen that passes over a loading block |
-| `--ecsp-font-reading` | `'Source Serif 4 Variable', Georgia, 'Times New Roman', serif` | same | font of `.ecsp-reading` (16.13.4) |
-| Primary tuple | `iris`: `#F5F5FF #ECEBFF #D9D6FE #BDB8FB #9D95F6 #7B70EE #5448E0 #473BCB #3B31A8 #2F2885`, `primaryShade` 6 | `ink`: `#F4F4F2 #E7E7E4 #D6D6D2 #B8B8B4 #8C8C8C #737373 #5F5F5F #3D3D3D #191919 #000000`, `primaryShade` 9 | the primary colour of each Mantine theme |
+| Token (CSS variable) | Value | Contrast and use |
+|---|---|---|
+| `--ecsp-bg-page` = `--mantine-color-body` | #F6F7FB | page background (`body`), with two very pale washes behind the top of the page |
+| `--ecsp-bg-sheet` | #FFFFFF | tables, panels, fields and overlays are white sheets on the canvas |
+| `--ecsp-bg-panel` | #F3F4F9 | table heads, the total row of a table, a default control under the pointer |
+| `--ecsp-bg-subtle` | #E9EBF3 | tracks of meters, tabs and charts, hover of quiet controls; muted text on it 4.96 |
+| `--ecsp-border-subtle` | #E3E6EE | hairline rules and the edge of a sheet (decorative) |
+| `--ecsp-border-strong` | #CDD2DE | the edge of a default button and of a strategy card |
+| `--mantine-color-default-border` | #8389A0 | the edge of a field, radio rings: 3.47 on a sheet (WCAG 1.4.11 >= 3) |
+| `--mantine-color-text` | #0D1220 | 17.44 on the canvas, 18.68 on a sheet |
+| `--ecsp-text-secondary` | #3C445A | 9.05 on the canvas, 9.69 on a sheet |
+| `--mantine-color-dimmed`, `--mantine-color-placeholder` | #5B647C | 5.51 on the canvas, 5.90 on a sheet (replaces Mantine's failing default greys) |
+| `--mantine-color-anchor` | #4337C9 | 7.99 on a sheet |
+| `--mantine-color-error`, `--ecsp-danger-text` | #B42318 | 6.57 on a sheet |
+| `--ecsp-ink` | #5448E0 | what fills: primary buttons, meter fills, the chosen control (iris) |
+| `--ecsp-ink-hover` | #473BCB | a filled control under the pointer |
+| `--ecsp-on-ink` | #FFFFFF | text on the fill: 6.21 |
+| `--ecsp-iris-text`, `--ecsp-iris-wash`, `--ecsp-iris-tint` | #4337C9, #ECEBFF, #F5F5FF | iris text on the wash 6.81, on the tint 7.38; the wash marks evidence quotes, the tint the chosen strategy |
+| `--ecsp-chip` | #1B2133 | a redaction in the CV text; white on it 16.01 |
+| `--ecsp-danger-fill`, `--ecsp-danger-fill-hover` | #D92D20, #B42318 | the confirm of something that cannot be undone; white on it 4.83 |
+| `--ecsp-mark` | #FFC53D | amber for what needs attention |
+| `--ecsp-on-mark` | #2B1B00 | text on the mark: 10.56 |
+| `--ecsp-mark-wash` | #FFF4D1 | a finding in the CV text; text on it 17.00 |
+| `--ecsp-band`, `--ecsp-on-band`, `--ecsp-on-band-dim` | rgba(255, 255, 255, 0.78), #0D1220, #5B647C | the band (16.10.1): frosted glass over the canvas; dim text on it 5.8 |
+| `--ecsp-spectrum` | #5448E0, #7C3AED, #C026D3, #EA580C | the gradient of a score ring and of the glyph in the band (the favicon has the same four colours); every stop keeps 3:1 on a sheet (6.21, 5.70, 4.71, 3.56) |
+| `--ecsp-focus-ring` | #5448E0 | 2 px outline, offset 2 px (16.13.6) |
+| `--ecsp-shine` | rgba(255, 255, 255, 0.7) | the sheen that passes over a loading block |
+| `--ecsp-font-reading` | `'Source Serif 4 Variable', Georgia, 'Times New Roman', serif` | font of `.ecsp-reading` (16.13.4) |
+| Primary tuple | `iris`: `#F5F5FF #ECEBFF #D9D6FE #BDB8FB #9D95F6 #7B70EE #5448E0 #473BCB #3B31A8 #2F2885`, `primaryShade` 6 | the primary colour of the Mantine theme |
 
 #### 16.13.2 Status colour tokens
 
-Each family defines `--ecsp-status-<family>-fg` and `-bg` (`cssVariables.ts`) and `-border` (Ink: `tokens.css`, `color-mix(in srgb, var(--ecsp-status-<family>-fg) 45%, transparent)`; Lumen: a fixed tint in `lumen.css`). The family names are the keys of `StatusFamily`; what a status means is told by its icon and label in both themes (16.11.1).
+Each family defines `--ecsp-status-<family>-fg` and `-bg` (`cssVariables.ts`) and `-border` (a fixed tint in `lumen.css`). The family names are the keys of `StatusFamily`; what a status means is told by its icon and label (16.11.1).
 
-| Family | Statuses | Lumen fg / bg | Ratio | Ink |
-|---|---|---|---|---|
-| neutral | quiet statuses of 16.11.1 and 16.11.2 | #3C445A / #EEF0F6 | 8.51 | quiet: #0A0A0A on the page (19.80), an ink outline |
-| info | REQUIRED, "Uses AI" | #1257B5 / #E6F0FE | 5.97 | quiet |
-| progress | SCREENING, RUNNING | #4337C9 / #ECEBFF | 6.81 | quiet |
-| success | SCORED, COMPLETED, ANONYMIZED | #0E6B45 / #E4F6EC | 5.83 | quiet |
-| warning | NEEDS_REVIEW, COMPLETED_WITH_FAILURES, fake provider | #8A4B00 / #FFF2CC | 6.10 | needs you: #0A0A0A on the mark #FFE14D (15.21) |
-| danger, alert | failed, rejected and unreadable statuses, "AI service unavailable" | #B42318 / #FDECEA | 5.75 | closed: as quiet, with a hatched left edge 10 px wide, the hatch of the "failed" part of a posting's bar |
+| Family | Statuses | fg / bg | Ratio |
+|---|---|---|---|
+| neutral | quiet statuses of 16.11.1 and 16.11.2 | #3C445A / #EEF0F6 | 8.51 |
+| info | REQUIRED, "Uses AI" | #1257B5 / #E6F0FE | 5.97 |
+| progress | SCREENING, RUNNING | #4337C9 / #ECEBFF | 6.81 |
+| success | SCORED, COMPLETED, ANONYMIZED | #0E6B45 / #E4F6EC | 5.83 |
+| warning | NEEDS_REVIEW, COMPLETED_WITH_FAILURES, fake provider | #8A4B00 / #FFF2CC | 6.10 |
+| danger, alert | failed, rejected and unreadable statuses, "AI service unavailable" | #B42318 / #FDECEA | 5.75 |
 
-`.ecsp-status-badge[data-family=<family>]` maps the family variables to `color`, `background-color` and `border` of the badge (`tokens.css`); a status badge never shrinks and its label is never cut. In Lumen a status badge is a pill. Where a block re-declares the text colour (the black band and the chosen strategy card of Ink), it re-declares the family variables too, because the `-border` mixes are computed once at the root; Lumen takes those re-declarations back (`inherit`). Verdicts do not use a badge (16.11.2).
+`.ecsp-status-badge[data-family=<family>]` maps the family variables to `color`, `background-color` and `border` of the badge (`tokens.css`); a status badge never shrinks and its label is never cut. A status badge is a pill (`lumen.css`). Verdicts do not use a badge (16.11.2).
 
-A component may name a Mantine colour (`color="orange"` on an `Alert`, `color="red"` on a remove button). The name never selects Mantine's own palette: `variantColorResolver` (16.13.6) maps it to a status family in Lumen (`orange`, `yellow` -> warning; `red` -> danger; `blue`, `cyan`, `indigo` -> info; `green`, `teal` -> success; `gray` -> neutral) and to marked (`orange`, `red`, `yellow`) or quiet (the others) in Ink. The one filled control in a marked name, the confirm button of a `ConfirmModal` with `danger`, is `--ecsp-danger-fill` in Lumen and the mark itself in Ink.
+A component may name a Mantine colour (`color="orange"` on an `Alert`, `color="red"` on a remove button). The name never selects Mantine's own palette: `variantColorResolver` (16.13.6) maps it to a status family (`orange`, `yellow` -> warning; `red` -> danger; `blue`, `cyan`, `indigo` -> info; `green`, `teal` -> success; `gray` -> neutral). The one filled control in a named colour, the confirm button of a `ConfirmModal` with `danger`, takes `--ecsp-danger-fill` with white text.
 
 #### 16.13.3 Chart tokens
 
-| Token | Lumen | Ink | Use |
-|---|---|---|---|
-| `--ecsp-chart-1` | #5448E0 (6.21:1 on a sheet, 5.22:1 on the track #E9EBF3) | #000000 (21.00:1, 16.95:1 on the track #E7E7E4) | single-series charts; "Official" |
-| `--ecsp-chart-2` | #E8590C (3.58:1 on a sheet) | #8C8C8C (3.36:1 on the page) | "What-if" |
+| Token | Value | Use |
+|---|---|---|
+| `--ecsp-chart-1` | #5448E0 (6.21:1 on a sheet, 5.22:1 on the track #E9EBF3) | single-series charts; "Official" |
+| `--ecsp-chart-2` | #E8590C (3.58:1 on a sheet) | "What-if" |
 
-Rules: at most two series at once; visible legend for two series; value labels on bars (semibold, tabular figures), with 44 px kept free at the right of the plot so the label of a full bar stays inside the chart; no value axis, because every bar carries its number; an equivalent data table next to every chart; no dual axes; "Official" is always `--ecsp-chart-1`; bar ends have a radius of 4 px in Lumen and are square in Ink (the chart components read the theme with `useThemeChoice()`). A single-series chart draws each bar on a track of `--ecsp-bg-subtle`; a two-series chart has no track, so `--ecsp-chart-2` keeps 3:1 (WCAG 1.4.11). Chart text uses the UI font at the `xs` size (`.mantine-BarChart-root text`, `global.css`).
+Rules: at most two series at once; visible legend for two series; value labels on bars (semibold, tabular figures), with 44 px kept free at the right of the plot so the label of a full bar stays inside the chart; no value axis, because every bar carries its number; an equivalent data table next to every chart; no dual axes; "Official" is always `--ecsp-chart-1`; bar ends have a fixed radius, 4 px in a single-series chart and 3 px in the two-series chart of a what-if. A single-series chart draws each bar on a track of `--ecsp-bg-subtle`; a two-series chart has no track, so `--ecsp-chart-2` keeps 3:1 (WCAG 1.4.11). Chart text uses the UI font at the `xs` size (`.mantine-BarChart-root text`, `global.css`).
 
 #### 16.13.4 Typography
 
-Two voices in both themes. The interface speaks Instrument Sans. Words that come from the CV or from the AI (justifications, evidence quotes, the anonymized text) are set in Source Serif 4. Mono is for machine text only (ids, prompt ids, error codes, hashes, JSON, the keys of a stage record).
+Two voices. The interface speaks Instrument Sans. Words that come from the CV or from the AI (justifications, evidence quotes, the anonymized text) are set in Source Serif 4. Mono is for machine text only (ids, prompt ids, error codes, hashes, JSON, the keys of a stage record).
 
-| Role | Lumen | Ink |
-|---|---|---|
-| UI sizes (`fontSizes` xs, sm, md, lg, xl; rem) | 0.75, 0.875, 0.9375, 1.0625, 1.25; line heights 1.45, 1.5, 1.55, 1.45, 1.35 | 0.8125, 0.9375, 1, 1.25, 1.625; line heights 1.4, 1.45, 1.5, 1.4, 1.3 |
-| Headings | weight 600, normal width, letter-spacing -0.022em (h1, h2), -0.012em (h3); h1 `clamp(1.75rem, 1.35rem + 1.6vw, 2.375rem)` / 1.1; h2 1.375 rem / 1.2; h3 1.0625 rem / 1.3; h4 0.9375 rem / 1.4 | weight 700, condensed (`font-stretch: 80%` for h1 and h2, 86% for h3); h1 `clamp(2rem, 1.2rem + 3.2vw, 3.25rem)` / 1.02; h2 `clamp(1.5rem, 1.2rem + 1.2vw, 1.875rem)` / 1.1; h3 1.375 rem / 1.2; h4 1 rem / 1.4 |
-| Display figures (score, rank, stage number) | weight 650, normal width, letter-spacing -0.03em; the score in its ring 2.625 rem | weight 700, `font-stretch: 76%` to `78%`; the score `clamp(4rem, 2.6rem + 5.5vw, 7rem)` / 0.9 |
-| The id of a candidate (`.ecsp-plate`) | mono chip, 0.8125 rem, weight 500 | the plate: weight 600, `font-stretch: 84%`, in the size of its place |
-| Section links and tabs | `sm`, weight 500, the current one 600 | `lg` (tabs `md` below 48em), weight 500, the current one 700, `font-stretch: 88%` |
-| Reading text (`.ecsp-reading`) | Source Serif 4 Variable, 1.0625 rem / 1.62, max width 68ch, `font-optical-sizing: auto` | same |
-| Lead (`.ecsp-lead-text`) | Source Serif 4, `clamp(1.25rem, 1rem + 1vw, 1.625rem)` / 1.32, max width 46ch | Source Serif 4, `clamp(1.5rem, 1rem + 1.9vw, 2.375rem)` / 1.2, max width 40ch |
-| Mono | JetBrains Mono Variable, then `ui-monospace`, `'SFMono-Regular'`, Menlo, monospace; record keys 0.75 rem | same |
+| Role | Setting |
+|---|---|
+| UI sizes (`fontSizes` xs, sm, md, lg, xl; rem) | 0.75, 0.875, 0.9375, 1.0625, 1.25; line heights 1.45, 1.5, 1.55, 1.45, 1.35 |
+| Headings | weight 600, normal width, letter-spacing -0.022em (h1, h2), -0.012em (h3); h1 `clamp(1.75rem, 1.35rem + 1.6vw, 2.375rem)` / 1.1; h2 1.375 rem / 1.2; h3 1.0625 rem / 1.3; h4 0.9375 rem / 1.4 |
+| Display figures (score, rank, stage number) | weight 650, normal width, letter-spacing -0.03em; the score in its ring 2.625 rem |
+| The id of a candidate (`.ecsp-plate`) | mono chip, 0.8125 rem, weight 500 |
+| Section links and tabs | `sm`, weight 500, the current one 600 |
+| Reading text (`.ecsp-reading`) | Source Serif 4 Variable, 1.0625 rem / 1.62, max width 68ch, `font-optical-sizing: auto` |
+| Lead (`.ecsp-lead-text`) | Source Serif 4, `clamp(1.25rem, 1rem + 1vw, 1.625rem)` / 1.32, max width 46ch |
+| Mono | JetBrains Mono Variable, then `ui-monospace`, `'SFMono-Regular'`, Menlo, monospace; record keys 0.75 rem |
 
-Rules: `font-variant-numeric: tabular-nums` in tables and counters (`table`, `.ecsp-tabular`); rem units everywhere (WCAG 1.4.4); no fixed text container heights (WCAG 1.4.12); no CSS `text-transform: uppercase` anywhere (case is part of the data, and labels are not set in capitals); fonts self-hosted through Fontsource and imported first in `main.tsx` (16.3.1), no third-party font request. Instrument Sans is loaded with its weight and width axes (`wdth.css`, width 75 to 100) and Source Serif 4 with its weight and optical-size axes (`opsz.css`), so both themes use the same two families and no further font file is needed.
+Rules: `font-variant-numeric: tabular-nums` in tables and counters (`table`, `.ecsp-tabular`); rem units everywhere (WCAG 1.4.4); no fixed text container heights (WCAG 1.4.12); no CSS `text-transform: uppercase` anywhere (case is part of the data, and labels are not set in capitals); fonts self-hosted through Fontsource and imported first in `main.tsx` (16.3.1), no third-party font request. Instrument Sans is loaded with its weight and width axes (`wdth.css`, width 75 to 100) and Source Serif 4 with its weight and optical-size axes (`opsz.css`); no further font file is needed.
 
 #### 16.13.5 Spacing, radius, elevation, density, motion, breakpoints
 
-| Aspect | Decision (both themes unless a theme is named) |
+| Aspect | Decision |
 |---|---|
-| Layout | `AppShell` with `padding={0}` and a 56 px header (the band). The band content and the page content (`.ecsp-band-inner`, `.ecsp-page`) share one measure: full width up to 100 rem, then centred; padding-inline `--ecsp-gutter` = 16 px (below 48em), 24 px (from 48em), 40 px (from 75em); the page has padding-block 32 px above and 80 px below. Content hangs from the left edge of the measure and is never centred inside it. A named section of a page (an h3 and what belongs to it: class `ecsp-hang`) starts with a rule (a hairline in Lumen, 2 px ink in Ink); from 75em its name stands in a margin column of 13 rem (`--ecsp-margin`) with the content beside it and stays in view while a long section scrolls (`position: sticky`); below 75em the name stands above the content. Sections with this layout: Files and "Waiting for review" (16.12.3), the parameters and "Re-score existing applications" (16.12.5), the sections of the Evidence, LLM calls and Score tabs and the comparison of a what-if (16.12.6) |
+| Layout | `AppShell` with `padding={0}` and a 56 px header (the band). The band content and the page content (`.ecsp-band-inner`, `.ecsp-page`) share one measure: full width up to 100 rem, then centred; padding-inline `--ecsp-gutter` = 16 px (below 48em), 24 px (from 48em), 40 px (from 75em); the page has padding-block 32 px above and 80 px below. Content hangs from the left edge of the measure and is never centred inside it. A named section of a page (an h3 and what belongs to it: class `ecsp-hang`) starts with a hairline rule; from 75em its name stands in a margin column of 13 rem (`--ecsp-margin`) with the content beside it and stays in view while a long section scrolls (`position: sticky`); below 75em the name stands above the content. Sections with this layout: Files and "Waiting for review" (16.12.3), the parameters and "Re-score existing applications" (16.12.5), the sections of the Evidence, LLM calls and Score tabs and the comparison of a what-if (16.12.6) |
 | Spacing scale (4 px grid) | Mantine keys remapped: `xs` 4 px, `sm` 8 px, `md` 12 px, `lg` 16 px, `xl` 24 px |
-| Radius | Lumen: `xs` 6, `sm` 8, `md` 10, `lg` 14, `xl` 20 px, `defaultRadius: 'md'`; status badges are pills. Ink: every key is 0 (a bar and a mark have square ends) |
-| Elevation | Lumen: layers are told apart by a hairline and a very soft shadow (`shadows.xs` to `xl`, at most 28 % of #0D1220); only overlays rise clearly, on a scrim with a 3 px blur. Ink: no soft shadow; every shadow key is `0 0 0 1px var(--ecsp-ink)`, an ink edge. Both: a modal and a drawer have a title strip and 24 px body padding; a modal opens 88 px from the top (`yOffset: '5.5rem'`), below the band; the actions of the review drawer stay in view at its lower edge while the text scrolls (`.ecsp-drawer-actions`, `position: sticky`) |
-| Table density | `verticalSpacing="md"` and `horizontalSpacing="md"` (12 px); the lists of postings and of ranked candidates use `verticalSpacing="lg"`; `stickyHeaderOffset={56}`, `highlightOnHover`, no zebra striping, numeric columns right-aligned. Lumen: a table is a sheet (a hairline, radius `lg`, its head on the panel tone, 20 px from the edge of the sheet). Ink: the head is small secondary text on a 2 px ink rule, and the first and the last cell of a row have no outer padding, so the text of a table starts and ends on the edges of the headings and rules around it |
+| Radius | `xs` 6, `sm` 8, `md` 10, `lg` 14, `xl` 20 px, `defaultRadius: 'md'`; status badges are pills |
+| Elevation | Layers are told apart by a hairline and a very soft shadow (`shadows.xs` to `xl`, at most 28 % of #0D1220); only overlays rise clearly, on a scrim with a 3 px blur. A modal and a drawer have a title strip and 24 px body padding; a modal opens 88 px from the top (`yOffset: '5.5rem'`), below the band; the actions of the review drawer stay in view at its lower edge while the text scrolls (`.ecsp-drawer-actions`, `position: sticky`) |
+| Table density | `verticalSpacing="md"` and `horizontalSpacing="md"` (12 px); the lists of postings and of ranked candidates use `verticalSpacing="lg"`; `stickyHeaderOffset={56}`, `highlightOnHover`, no zebra striping, numeric columns right-aligned. A table is a sheet (a hairline, radius `lg`, its head on the panel tone, 20 px from the edge of the sheet) |
 | Target size | every interactive control >= 24 x 24 CSS px (ActionIcon `md` = 28 px, Button `sm` = 36 px, a breadcrumb 24 px high) |
-| Loading | skeleton placeholders: `Skeleton` with `animate: false` and class `ecsp-skeleton` (Lumen: the subtle tone; Ink: a solid ink bar); a sheen of `--ecsp-shine` passes over it every 1.6 s, only under `prefers-reduced-motion: no-preference`; `LoadingState` (16.11.3) |
-| Motion | `respectReducedMotion: true`. All motion is in `motion.css` and at the end of `lumen.css`, inside `@media (prefers-reduced-motion: no-preference)`, and in `app/motion.ts`, which checks the same preference; under `reduce` nothing moves. Motion answers only three things. Data arrives: a head or the lead appears once (`.ecsp-uncover`: in Lumen it rises 6 px and fades in, 420 ms; in Ink a bar passes over it and leaves it uncovered, 560 ms; later by `--ecsp-order`), meters and summary bars fill (520 ms), the mark of an evidence quote is drawn from the left (520 ms), and in Lumen a score ring sweeps to its value (900 ms, the registered property `--ecsp-score-shown`). A value changes: a score rolls in place (`.ecsp-roll`, 320 ms, only after the first paint, `useLive`), a meter changes its width (420 ms), a ranking row moves to its new place (`useMoveToNewPlace`, 380 ms). The user acts: hover transitions of 140 ms, and a route change or a change of theme runs in a view transition (cross-fade 180 ms; the candidate's id travels from its ranking row to the page title, 300 ms) where the browser has the View Transition API. Rules: every animation is finite except the rotating SCREENING / RUNNING icon (`ecsp-spin`) and the sheen of a loading block; an animation starts on a value change, never on a poll that brought no change; text is in the DOM at once and is only revealed, never typed or counted up |
+| Loading | skeleton placeholders: `Skeleton` with `animate: false` and class `ecsp-skeleton` (the subtle tone, radius `md`); a sheen of `--ecsp-shine` passes over it every 1.6 s, only under `prefers-reduced-motion: no-preference`; `LoadingState` (16.11.3) |
+| Motion | `respectReducedMotion: true`. All motion is in `motion.css` and at the end of `lumen.css`, inside `@media (prefers-reduced-motion: no-preference)`, and in `app/motion.ts`, which checks the same preference; under `reduce` nothing moves. Motion answers only three things. Data arrives: a head or the lead appears once (`.ecsp-uncover`: it rises 6 px and fades in, 420 ms; later by `--ecsp-order`), meters and summary bars fill (520 ms), the wash of an evidence quote is drawn from the left (520 ms), and a score ring sweeps to its value (900 ms, the registered property `--ecsp-score-shown`). A value changes: a score rolls in place (`.ecsp-roll`, 320 ms, only after the first paint, `useLive`), a meter changes its width (420 ms), a ranking row moves to its new place (`useMoveToNewPlace`, 380 ms). The user acts: hover transitions of 140 ms, and a route change runs in a view transition (cross-fade 180 ms; the candidate's id travels from its ranking row to the page title, 300 ms) where the browser has the View Transition API. Rules: every animation is finite except the rotating SCREENING / RUNNING icon (`ecsp-spin`) and the sheen of a loading block; an animation starts on a value change, never on a poll that brought no change; text is in the DOM at once and is only revealed, never typed or counted up |
 | Breakpoints | Mantine defaults xs 36em, sm 48em, md 62em, lg 75em, xl 88em; reflow to 320 CSS px with no horizontal page scroll. Below 62em a wide table is not scrolled sideways: its rows are laid out as blocks (class `ecsp-stack`; 16.11.4). A table of numbers keeps its columns and tightens its cells (class `ecsp-fit`) |
 | Empty-state illustrations | none: text only (`EmptyState`, the not-found view) |
-| Colour scheme | light only: `forceColorScheme="light"`, `<meta name="color-scheme" content="light">`; the colour scheme of the operating system changes nothing. The header has a theme menu in place of a scheme toggle (16.10.2); both themes are covered by the E2E matrix (18.12.1) |
+| Colour scheme | light only: `forceColorScheme="light"`, `<meta name="color-scheme" content="light">`; the colour scheme of the operating system changes nothing. The header has no scheme toggle and no theme menu (16.10.2) |
 
 #### 16.13.6 Theme files
 
-`src/theme/themes.ts`: `THEME_NAMES`, `ThemeName`, `DEFAULT_THEME`, `readThemeName()`, `writeThemeName(name)` (session storage key `ecsp.theme`, memory fallback) and `markDocument(name)` (the `data-ecsp-theme` attribute of the root element). `src/theme/ThemeChoice.tsx`: `ThemeChoiceProvider` and `useThemeChoice()` (16.13).
+`src/theme/theme.ts` exports `theme: MantineThemeOverride`, the one Mantine theme. It sets `autoContrast: true`, `respectReducedMotion: true`, the fonts, the spacing scale and these component defaults: `Table` (`verticalSpacing: 'md'`, `horizontalSpacing: 'md'`, `highlightOnHover: true`, `stickyHeaderOffset: 56`), `Button` and `TextInput` (`size: 'sm'`), `NumberInput` (`size: 'sm'`, `hideControls: true`: the arrow keys step the value), `ActionIcon` (`size: 'md'`, `variant: 'subtle'`), `Badge` (`size: 'md'`, `radius: 'xs'`, `tt: 'none'`), `Paper` (`withBorder: false`, `shadow: undefined`, `radius: 0`), `Modal` (`yOffset: '5.5rem'`), `Notification` (`withBorder: true`, description class `ecsp-notification-description`), `Skeleton` (`animate: false`, `className: 'ecsp-skeleton'`). It also sets `primaryColor: 'iris'`, `primaryShade: 6` and `colors` (16.13.1), `fontSizes`, `lineHeights` and heading sizes (16.13.4), radius and shadows (16.13.5) and the `variantColorResolver` `softHues`: the variant `default` is a white sheet with a `--ecsp-border-strong` edge; a named colour takes the `fg`, `bg` and `border` of its status family (16.13.2) for `light`, `outline` and `filled`; its other variants are quiet secondary text, and a `red` one turns red under the pointer (`hoverColor`); a filled `red` control takes `--ecsp-danger-fill` with white text. The primary colour `iris` keeps Mantine's own fills; text in iris (`subtle`, `transparent`, `outline`) uses `--ecsp-iris-text`.
 
-`src/theme/theme.ts` exports `themes: Record<ThemeName, MantineThemeOverride>`. Both themes set `autoContrast: true`, `respectReducedMotion: true`, the fonts, the spacing scale and the same component defaults: `Table` (`verticalSpacing: 'md'`, `horizontalSpacing: 'md'`, `highlightOnHover: true`, `stickyHeaderOffset: 56`), `Button` and `TextInput` (`size: 'sm'`), `NumberInput` (`size: 'sm'`, `hideControls: true`: the arrow keys step the value), `ActionIcon` (`size: 'md'`, `variant: 'subtle'`), `Badge` (`size: 'md'`, `radius: 'xs'`, `tt: 'none'`), `Paper` (`withBorder: false`, `shadow: undefined`, `radius: 0`), `Modal` (`yOffset: '5.5rem'`), `Notification` (`withBorder: true`, description class `ecsp-notification-description`), `Skeleton` (`animate: false`, `className: 'ecsp-skeleton'`). Each theme sets its own `primaryColor`, `primaryShade` and `colors` (16.13.1), `fontSizes`, `lineHeights` and heading sizes (16.13.4), radius and shadows (16.13.5) and its `variantColorResolver`:
+`src/theme/cssVariables.ts` exports `cssVariablesResolver: CSSVariablesResolver`: `variables` holds `--ecsp-font-reading`, the mark, the band tokens and the spectrum; `light` holds the other variables of 16.13.1 to 16.13.3 with the values listed there (a helper `status(fg, bg, family)` writes the `--ecsp-status-<family>-fg|bg` pair of each family); `dark` is empty and never applied. The tables above are the values; no listing is repeated.
 
-- Lumen (`softHues`): the variant `default` is a white sheet with a `--ecsp-border-strong` edge; a named colour takes the `fg`, `bg` and `border` of its status family (16.13.2) for `light`, `outline` and `filled`; its other variants are quiet secondary text, and a `red` one turns red under the pointer (`hoverColor`); a filled `red` control takes `--ecsp-danger-fill` with white text. The primary colour `iris` keeps Mantine's own fills; text in iris (`subtle`, `transparent`, `outline`) uses `--ecsp-iris-text`.
-- Ink (`outlinedBar`): the variant `default` is transparent with a `1px solid var(--ecsp-ink)` edge, the outline of a bar; the marked names take the mark wash and the quiet names the panel tone with text-colour ink; the primary colour `ink` in `filled` takes `--ecsp-ink`, `--ecsp-on-ink` and `--ecsp-ink-hover`, `light` the panel tone, `subtle` and `transparent` text-colour ink, `outline` an ink border.
+`src/theme/tokens.css`: the `.ecsp-status-badge[data-family]` rules, `.ecsp-plate` (the id of a candidate), `.ecsp-mark` (a wash behind text, `box-decoration-break: clone`), `.ecsp-meter` (a track with a `span` that fills from the left), `.ecsp-harvey` (16 x 16 px, colour `--mantine-color-text`), `.ecsp-skeleton` with `@keyframes ecsp-shimmer`, `@keyframes ecsp-spin` with `.ecsp-spin` (`animation: none` under `prefers-reduced-motion: reduce`), and the JSON viewer classes (the text colour for the tree, the secondary text colour for strings). The look of the plate, the mark, the meter fill and the skeleton is in `lumen.css`.
 
-`src/theme/cssVariables.ts` exports `cssVariablesResolvers: Record<ThemeName, CSSVariablesResolver>`: `variables` holds `--ecsp-font-reading`, the mark, the band tokens and, for Lumen, the spectrum; `light` holds the other variables of 16.13.1 to 16.13.3 with the values listed there (a helper `status(fg, bg, family)` writes the `--ecsp-status-<family>-fg|bg` pair of each family); `dark` is empty and never applied. The tables above are the values; no listing is repeated.
+`src/theme/global.css`: the structure of every screen: `html { scroll-padding-top: calc(var(--app-shell-header-height, 56px) + 16px); }`; `--ecsp-gutter`, `--ecsp-margin`, `--ecsp-ease`; `table` and `.ecsp-tabular` tabular figures; `.ecsp-reading`; `.ecsp-visually-hidden`; the layout classes (`.ecsp-page`, `.ecsp-band-inner`, `.ecsp-hang`); the grids of the pages (16.12); the table layouts below 62em (16.11.4). A declaration that `lumen.css` sets for the same selector is not written here a second time.
 
-`src/theme/tokens.css`: the `-border` mixes, the `.ecsp-status-badge[data-family]` rules, `.ecsp-plate` (the id of a candidate), `.ecsp-mark` (a mark behind text, `box-decoration-break: clone`), `.ecsp-meter` (a track with a `span` that fills from the left), `.ecsp-harvey` (16 x 16 px, colour `--mantine-color-text`), `.ecsp-skeleton` with `@keyframes ecsp-shimmer`, `@keyframes ecsp-spin` with `.ecsp-spin` (`animation: none` under `prefers-reduced-motion: reduce`), and the JSON viewer classes (one ink for the tree, the secondary ink for strings).
+`src/theme/lumen.css`: the look. Every rule is nested under `:root:root` (postcss nesting). The doubled selector gives a look rule more weight, so it wins over the structural rule in `global.css` and over the Mantine rule of the same part without repeating their selectors; it changes how a part looks (16.13.7) and never its behaviour. It also sets the page background (`--ecsp-bg-page` with the two washes), defines the `-border` tints of the status families (16.13.2) and registers `--ecsp-score-shown` (`@property`, a number) for the sweep of a score ring. The focus mark is `outline: 2px solid var(--ecsp-focus-ring)` with `outline-offset: 2px` and a soft iris glow (`box-shadow: 0 0 0 4px rgba(84, 72, 224, 0.18)`); a field shows it on its own edge. An element with `tabindex="-1"`, which only receives focus from the program, shows no focus mark.
 
-`src/theme/global.css`: the structure of every screen and the look of Ink. Structure: `body` background `--ecsp-bg-page`; `html { scroll-padding-top: calc(var(--app-shell-header-height, 56px) + 16px); }`; `--ecsp-gutter`, `--ecsp-ease`; `table` and `.ecsp-tabular` tabular figures; `.ecsp-reading`; `.ecsp-visually-hidden`; the layout classes (`.ecsp-page`, `.ecsp-band-inner`, `.ecsp-hang`); the grids of the pages (16.12); the table layouts below 62em (16.11.4). Look of Ink: the focus mark (`:focus-visible { outline: 2px solid var(--ecsp-focus-ring); outline-offset: 2px; box-shadow: 0 0 0 7px var(--ecsp-mark); }`), the heading widths, the band, and the rules that give the Mantine parts and the page classes their look (16.13.7). An element with `tabindex="-1"`, which only receives focus from the program, shows no focus mark in either theme.
-
-`src/theme/lumen.css`: the look of Lumen. Every rule is nested under `:root[data-ecsp-theme='lumen']` (postcss nesting), so it wins over the rule of the same part in `global.css`; it changes how a part looks (16.13.7) and never its structure or behaviour. It also registers `--ecsp-score-shown` (`@property`, a number) for the sweep of a score ring. The focus mark of Lumen is `outline: 2px solid var(--ecsp-focus-ring)` with a soft iris glow (`box-shadow: 0 0 0 4px rgba(84, 72, 224, 0.18)`); a field shows it on its own edge.
-
-`src/theme/motion.css`: the animations and transitions that both themes share and those of Ink (16.13.5). `src/app/motion.ts`: `useLive()`, `useMoveToNewPlace(container, order)` and `withViewTransition(update)`; it reads `prefers-reduced-motion` and positions of elements only to play a move, and it never sorts or computes a value (R-FE-2).
+`src/theme/motion.css`: the animations and transitions of 16.13.5; the rise of a head and the sweep of a score ring are at the end of `lumen.css`. `src/app/motion.ts`: `useLive()` and `useMoveToNewPlace(container, order)`; it reads `prefers-reduced-motion` and positions of elements only to play a move, and it never sorts or computes a value (R-FE-2).
 
 `main.tsx` imports `tokens.css` after all Mantine style sheets, then `global.css`, `motion.css` and `lumen.css` (16.3.1).
 
-#### 16.13.7 How the parts look in each theme
+#### 16.13.7 How the parts look
 
 The page notes of 16.12 name the parts and their classes. This table says how each part looks.
 
-| Part (class) | Lumen | Ink |
-|---|---|---|
-| Band (`.ecsp-band` on the header) | frosted glass over the canvas (`backdrop-filter`), a hairline under it; a small glyph in the spectrum with a white point before "ECSP" (`.ecsp-glyph`) | black with white type; no glyph |
-| Link (`Anchor`) | iris, weight 500, a faint rule under it that becomes solid under the pointer | text-colour ink with a thin rule; under the pointer it is marked |
-| Button | filled: iris with a soft top light and shadow; default: a white sheet with an edge; disabled: the subtle tone | filled: an ink bar that shows a 4 px mark at its lower edge under the pointer; default: the outline of the same bar; disabled: its own outline in `--ecsp-border-subtle`, no fill |
-| Field (`Input`) | a white sheet with a 1 px edge, radius `md`; the edge turns iris and glows with the focus; an error turns the edge and the text under it red | the panel tone with a 2 px rule under it (ink when focused); an error: the mark wash, an ink rule and the error text on the mark |
-| Two-way choice (`SegmentedControl`) | a subtle track with the chosen option as a white pill | an ink outline of square boxes with the chosen one as an ink bar |
-| Tabs and section links (16.10.3, 16.12.6) | one subtle track; the chosen one is a white pill on it with iris text | condensed text on a 2 px ink rule; the chosen one bold with a 6 px ink bar under it; the pointer shows the bar in the mark colour |
-| Status badge | a pill in the soft hue of its family | an ink outline, the mark, or an outline with a hatched edge (16.13.2) |
-| `Alert` | a rounded box in the soft hue of its family, the icon and title in the family's text colour | no border, a 4 px left edge: ink for a note, the mark for `role="alert"` |
-| Overlays (modal, drawer, popover, menu, notification) | white sheets with a hairline and a soft shadow; the modal has radius `xl`; the title strip is white with a hairline | cut out with an ink edge; the title strip of a modal and a drawer is in the band colours |
-| The id of a candidate (`.ecsp-plate`) | a mono chip on the subtle tone; under the pointer it turns iris | the plate: an ink bar with the id in it; under the pointer a mark at its lower edge |
-| The title of the candidate page (`.ecsp-plate-display`) | a plain heading | the plate at its display size |
-| Meter, progress (`.ecsp-meter`, `Progress`) | a rounded track with a fill in the first two stops of the spectrum | a square track with an ink fill |
-| The bar of a posting (`.ecsp-summary-bar`) | rounded parts: scored in the spectrum's first stops, needs review amber, pending grey, failed soft red | square parts: scored ink, needs review the mark, pending an outline, failed hatched |
-| Score at its display size (`.ecsp-score-block[data-large]`) | a ring of 152 px drawn in the spectrum up to the server's value (`--ecsp-score`, set by `ScoreRing`), the number inside it | the number over a meter with a tick every 10 % |
-| The lead of the candidate page (`.ecsp-lead`) | one sheet: the ring at the left, the AI's summary and the facts beside it (the ring above them below 36em) | no sheet: the summary at its display size at the left, the score at the right (the score first below 48em) |
-| Stage (`.ecsp-stage`) | the number in a small iris dot on a thin rail | the number as a display figure with a 2 px ink line to the next stage |
-| The anonymized CV (`.ecsp-sheet`, `.ecsp-redaction`, `.ecsp-mark`) | a white sheet; a redaction is a dark mono chip; a finding has the amber wash with an amber rule under it | a sheet of the panel tone; a redaction is an ink bar; a finding is the mark |
-| Evidence quote (`.ecsp-evidence`) | the iris wash behind the words | the pale mark behind the words |
-| Strategy choice (`.ecsp-choice`) | sheets side by side; the chosen one has an iris edge, the iris tint and a filled iris radio | a row on an ink rule; the chosen one is a solid ink bar with its text, radio ring and dot in `--ecsp-on-ink` |
-| Sign-in art (`.ecsp-login-art`) | a sheet of glass with rounded lines in the light of the spectrum | the band with a white sheet of lines under bars and marks |
-| Dropzone (`.ecsp-drop`) | a dashed iris edge on the iris tint; solid iris while files are held over it, red when they are refused | a band; the mark while files are held over it |
-| A running job (`.ecsp-job.ecsp-band`) | a sheet lit in iris | a band with the progress in the mark colour |
-| Empty state (`.ecsp-empty`) | a sheet with a dashed edge | a 2 px ink rule above the text |
-| Focus (`:focus-visible`) | an iris outline with a soft glow | an ink outline with the mark around it |
-| Main navigation (the links in the band) | quiet text; the current item sits on a pill of the subtle tone | text with a thin rule; the current item is semibold |
-| Skip link (`.ecsp-skip`) | iris with white text, radius `md` | the mark with dark text |
-| `Tooltip` | a small white sheet with a hairline and a soft shadow | Mantine's dark tooltip |
-| A control that removes something (`color="red"`, variant `subtle`) | quiet at rest, red under the pointer | text-colour ink |
+| Part (class) | Look |
+|---|---|
+| Band (`.ecsp-band` on the header) | frosted glass over the canvas (`backdrop-filter`), a hairline under it; a small glyph in the spectrum with a white point before "ECSP" (`.ecsp-glyph`) |
+| Link (`Anchor`) | iris, weight 500, a faint rule under it that becomes solid under the pointer |
+| Button | filled: iris with a soft top light and shadow; default: a white sheet with an edge; disabled: the subtle tone |
+| Field (`Input`) | a white sheet with a 1 px edge, radius `md`; the edge turns iris and glows with the focus; an error turns the edge and the text under it red |
+| Two-way choice (`SegmentedControl`) | a subtle track with the chosen option as a white pill |
+| Tabs and section links (16.10.3, 16.12.6) | one subtle track; the chosen one is a white pill on it with iris text |
+| Status badge | a pill in the soft hue of its family |
+| `Alert` | a rounded box in the soft hue of its family, the icon and title in the family's text colour |
+| Overlays (modal, drawer, popover, menu, notification) | white sheets with a hairline and a soft shadow; the modal has radius `xl`; the title strip is white with a hairline |
+| The id of a candidate (`.ecsp-plate`) | a mono chip on the subtle tone; under the pointer it turns iris |
+| The title of the candidate page (`.ecsp-plate-display`) | a plain heading |
+| Meter, progress (`.ecsp-meter`, `Progress`) | a rounded track with a fill in the first two stops of the spectrum |
+| The bar of a posting (`.ecsp-summary-bar`) | rounded parts: scored in the spectrum's first stops, needs review amber, pending grey, failed soft red |
+| Score at its display size (`.ecsp-score-block[data-large]`) | a ring of 152 px drawn in the spectrum up to the server's value (`--ecsp-score`, set by `ScoreRing`), the number inside it |
+| The lead of the candidate page (`.ecsp-lead`) | one sheet: the ring at the left, the AI's summary and the facts beside it (the ring above them below 36em) |
+| Stage (`.ecsp-stage`) | the number in a small iris dot on a thin rail |
+| The anonymized CV (`.ecsp-sheet`, `.ecsp-redaction`, `.ecsp-mark`) | a white sheet; a redaction is a dark mono chip; a finding has the amber wash with an amber rule under it |
+| Evidence quote (`.ecsp-evidence`) | the iris wash behind the words |
+| Strategy choice (`.ecsp-choice`) | sheets side by side; the chosen one has an iris edge, the iris tint and a filled iris radio |
+| Sign-in art (`.ecsp-login-art`) | a sheet of glass with rounded lines in the light of the spectrum |
+| Dropzone (`.ecsp-drop`) | a dashed iris edge on the iris tint; solid iris while files are held over it, red when they are refused |
+| A running job (`.ecsp-job.ecsp-band`) | a sheet lit in iris |
+| Empty state (`.ecsp-empty`) | a sheet with a dashed edge |
+| Focus (`:focus-visible`) | an iris outline with a soft glow |
+| Main navigation (the links in the band) | quiet text; the current item sits on a pill of the subtle tone |
+| Skip link (`.ecsp-skip`) | iris with white text, radius `md` |
+| `Tooltip` | a small white sheet with a hairline and a soft shadow |
+| A control that removes something (`color="red"`, variant `subtle`) | quiet at rest, red under the pointer |
 
 ### 16.14 Accessibility requirements (WCAG 2.2 AA)
 
@@ -41602,7 +41609,7 @@ The page notes of 16.12 name the parts and their classes. This table says how ea
 | 2.1.1 Keyboard / 2.1.2 No keyboard trap | A | everything operable by keyboard; Drawer/Modal trap focus while open and release on close (Esc) |
 | 2.4.1 Bypass blocks | A | "Skip to main content" link |
 | 2.4.2 Page titled | A | titles per 16.7 |
-| 2.4.3 Focus order / 2.4.7 Focus visible | A / AA | DOM order = visual order; the focus mark of the theme (`:focus-visible`, 16.13.7) is never removed from a control the user can reach with the keyboard |
+| 2.4.3 Focus order / 2.4.7 Focus visible | A / AA | DOM order = visual order; the focus mark (`:focus-visible`, 16.13.7) is never removed from a control the user can reach with the keyboard |
 | 2.4.11 Focus not obscured (minimum) | AA | `scroll-padding-top` under the sticky header and sticky table headers; notifications top-right, dismissible, never covering focused inputs |
 | 2.5.7 Dragging movements | AA | Dropzone has "Browse files"; no drag-only interaction (requirements and criteria are added/removed, never dragged) |
 | 2.5.8 Target size (minimum) | AA | interactive targets >= 24 x 24 px |
@@ -41809,7 +41816,7 @@ All user-facing behaviour is verified by Playwright for Java 1.63.0 tests in `ec
 | FE-AC-11 | LLM calls tab shows prompt id + version, model, tokens, cost, cached flag and the JSON response for every LLM stage; after a re-score with the unchanged strategy (Settings rule 6a) the re-run stages' calls show "Served from cache" and the score is identical (AT-06) | E2E |
 | FE-AC-12 | What-if shows the side-by-side comparison under the "What-if result - not saved" banner; afterwards the header score, the ranking and `GET /api/applications/{id}/explanation` are unchanged (FR-04.5, AT-09); no model or provider control exists on the What-if tab or anywhere else in the UI (DEC-LLM-MODEL); with the breaker OPEN the LLM strategy option is disabled with its reason, and a deterministic what-if renders the 200 `failure` alert naming Justification and `ERR-LLM-CIRCUIT-OPEN` (UC-04 7a, AC-07-09) | E2E |
 | FE-AC-13 | 401 from any request leads to `/login?next=<path>`; a valid token returns to that path; an open-redirect `next` (`//evil`) lands on `/postings` | E2E |
-| FE-AC-14 | axe-core reports zero violations for every page and key state in both themes and both viewports; keyboard-only walkthrough of the five-minute flow (create posting, upload, screen, open explanation) succeeds (NFR-01, WCAG 2.2 AA) | E2E (section 18) |
+| FE-AC-14 | axe-core reports zero violations for every page and key state at both viewport widths; keyboard-only walkthrough of the five-minute flow (create posting, upload, screen, open explanation) succeeds (NFR-01, WCAG 2.2 AA) | E2E (section 18) |
 | FE-AC-15 | Supported browsers (NFR-03, 16.2.2): a smoke navigation (login, Postings, Upload of one text PDF, Ranking, Candidate explanation with all five tabs) passes under Playwright `chromium`, `firefox` and `webkit` (Chrome/Edge, Firefox and Safari engines) with no console error; the full E2E suite stays on Chromium. Needs the 02 `playwright-install` execution to install `chromium firefox webkit` for the merge gate C2 (2.7.3, 17.7.3) | E2E (section 18) |
 | FE-AC-16 | The file input's `accept` attribute equals `.pdf,.docx,.odt,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document,application/vnd.oasis.opendocument.text`; the dropzone help text names PDF, DOCX and ODT; a PNG or TXT dropped on the dropzone becomes a client-rejected row that is never sent; the same types forced through `setInputFiles` bypassing `accept` and the negative fixtures (`.doc`, `.docm`, password-protected DOCX, encrypted ODT, image-only DOCX) come back "Not imported" with the server message (DEC-INPUT-FORMATS) | E2E-105 |
 | FE-AC-17 | Uploading the same file twice to one posting shows the second row "Not imported" with the server's duplicate message naming the existing APP id and a "View existing" link to `/applications/<duplicateOfId>`; no new application appears (LLM efficiency rule 3) | E2E-107 `UC01_SubmitAndAnonymizeApplicationTest.duplicateUploadIsRefused` |
@@ -41822,8 +41829,8 @@ All user-facing behaviour is verified by Playwright for Java 1.63.0 tests in `ec
 - **DTO schemas / fields (front-end view of the section 15 contract; section 15 is authoritative):** `RequirementDraft`; `PostingSummary` counts (`requirementCount`, `requiredCount`, `preferredCount`, `applicationCount`, `scoredCount`, `pendingCount`, `needsReviewCount`, `failedCount`, `strategyLabel`); `PostingView` (`strategyLabel`, `applicationCount`, `scoredCount`, `pendingCount`); JSON discriminator `type` = `WEIGHTED` / `RUBRIC` on `StrategyParameters`; `StrategyDescriptor` fields `label`, `description`, `available`, `unavailableReason`, `parametersType`, `defaultParameters`; `ImportItem` (`index`, `created`, `applicationId`, `displayId`, `status`, `documentKind`, `extractionMethod`, `ocrConfidence`, `reviewReasons`, `allowedActions`, `errorCode`, `message`, `duplicateOfId`, `duplicateOfDisplayId`); enum `DocumentKind` (`PDF`, `DOCX`, `ODT`) and `ExtractionMethod` value `OFFICE_TEXT` (sections 5 and 8); `PiiDetectorId` (`RULES`, `SEED`, `NER`, `GAZETTEER`, `PROPAGATION`), `DetectorProvenance` (`detector`, `score`), `PiiFinding.detectors`, `RedactionSpan` (`start`, `end`, `type`, `detectors`) and `ApplicationView.redactions` (DEC-ANON-ENSEMBLE provenance, sections 9, 13, 15); `ImportResult` (`items`, `createdCount`, `rejectedCount`); `ApplicationSummary`; `PiiFinding.start` / `PiiFinding.end`; `FailureView`; `ApplicationView` fields (`postingTitle`, `anonymizedText`, `piiFindings`, `replacementCounts`, `imagesRemoved`, `failure`, `allowedActions`; `reviewDetails` from 13.3 DEC-APP-09); `ReviewDecision` JSON (`kind`, `extraTermsToRedact`, `acknowledgedFindingKeys`); `ScreeningRequest.applicationIds` (null = all pending); `JobView` counters (`totalItems`, `completedItems`, `succeededItems`, `failedItems`, `skippedItems`, `progressPercent`, `current`) and `failures` (13.3, DEC-PAT-26); `JobCurrentItem`; `JobItemFailure` (13.3 `JobView.JobItemFailure` + `displayId`, `message`); `RankingRow`, `RankingCounts`, `RankingView.activeJobId`, `RankingView.postingCostUsd`; `StageRecord.durationMs` (JSON mapping of `Duration`); `SnapshotView`; `StageChange` JSON discriminator `kind` and the fields `presentSections`, `pageCount`, `replacementCounts` (in addition to the 5.6.4 fields `method`, `ocrConfidence`, `replacements`, `imagesRemoved`, `skillNames`, `dropped`, `requiredMet`, `requiredTotal`, `missingIds`, `value`, `strategyName`, `summary`); `StageExplanation` fields (`number`, `record`, `inherited`, `inheritedFromRunNumber`, `snapshotBefore`, `change`, `summary`); `RequirementVerdictView`; `EvidenceView`; `RunSummary`; `ExplanationGap`; `LlmTotals` (incl. `models`); `ExplanationReport` fields (`officialRun`, `stages`, `finalSnapshot`, `evidence`, `gaps`, `totals`); `WhatIfRequest` (`strategyConfig` only; the former `model` field and the former system-info list of selectable what-if models are removed by DEC-LLM-MODEL); `WhatIfSide` (`score`, `justification`); `ComparisonRow`; `WhatIfComparison` fields (`persisted` (always false; the banner stays static UI), `official`, `variant`, `failure`, `scoreDelta`, `rows`, `llmCalls`, `costUsd`); `SystemInfoView` (13.3) with `model`, `llmTransport` (`sync` | `batch` | `offline`), `nerAvailable`, `unavailableDetectors` and nested `StageModelInfo` (`stage`, `promptId`, `promptVersion`, `effort`, `maxTokens`; no per-stage model), the OCR Proxy counters `ocrPagesTotal` / `ocrTimeouts` (13.3, PAT-17 rule 7) and the API fields `maxFilesPerUpload` and `acceptedUploadTypes` (15.4.2); SCORING variant field `strategyLabel` (added by the API from the descriptor label, 7.5.5); fields of 7.5.1 adopted here: `ExplanationReport.rescreeningRecommended`, `ExplanationReport.postingEditedAfterRun`, `ExplanationGap.subject` (`GapSubject`), MATCHING `requiredPartial`, nullable PARSING `pageCount`, nullable `RequirementVerdictView.requirementText` / `kind`; `PiiFinding.hard` (section 9 record; always true in v1, DEC-ANON-09); `Score.llmCalls` (DEC-PAT-12, replaces `llmMetadata`); fields of 15.4.2 mirrored in 16.5 (not new here): `Score.strategyLabel`, MATCHING `metIds` / `notMetIds` and nullable counts, `RunSummary.parentRunId` / `official`, `Skill.id` / `category` / `support`, the `ExperienceEntry` 5.5.3 fields, `EducationEntry`, `ProjectEntry`, `EvidenceView.education` / `projects` / `referenceMonth` / `relevantExperienceIds`, `RequirementVerdictView.evidenceRefs` / `downgraded`, enums `SkillCategory`, `SkillSupport`, `EmploymentType`, `DegreeLevel`, `ProblemDetail.requestId`; query parameter `status` of `GET /api/postings/{postingId}/applications`; `fieldErrors[].field` format = JSON path with dots and `[n]`.
 - **Java (ecsp-app):** `tr.edu.etu.singleton.ecsp.api.SpaForwardController`, `tr.edu.etu.singleton.ecsp.infrastructure.config.SpaResourceConfig` (normative code in 16.16.2 rule 5; listed in 3.4.4), test `tr.edu.etu.singleton.ecsp.api.OpenApiContractTest` (tag `e2e`) with system property `ecsp.openapi.write`; Maven property `frontend.dir` (same spelling in 2.5.4).
 - **Front-end files and modules:** all paths in 16.3 (e.g. `src/api/http.ts` with `httpFetch`, `ApiError` (incl. `requestId`) and type re-exports of the generated `ProblemDetail`, `FieldError`; `src/api/upload.ts` with `importApplicationsNeutral`; `src/app/useJobPolling.ts`, `invalidate.ts`, `problem.ts`, `authToken.ts`, `unauthorized.ts`, `safeNext.ts`, `format.ts`, `download.ts`), `src/app/limits.ts` (`UPLOAD_MAX_REQUEST_BYTES` = 209715200), constants `UPLOAD_MIME_TYPES` and `UPLOAD_ACCEPT` in `src/api/upload.ts`, component `DetectorChip`, i18n keys `help.uploadFormats`, `reviewDetail.DETECTOR_UNAVAILABLE`, `reviewDetail.DETECTOR_DISAGREEMENT`, `reviewDetail.OCR_ORIGIN`, namespaces `documentKind.*` and `piiDetector.*`, Vite dev-container settings (`server.host`, `preview.host`, polling via `CHOKIDAR_USEPOLLING` / `VITE_USE_POLLING`), `src/app/fieldErrors.ts` (`toFormPath`), `applyFieldErrors` option `stripPrefix`, meta tables `JOB_STATUS_META`, `STAGE_STATUS_META`, `VERDICT_META`, `REQUIREMENT_KIND_META`, Settings section "Re-score existing applications" (16.12.5 rule 6a), components of 16.11 (`StatusBadge`, `STATUS_META`, `StatusFamily`, `JobStatusBadge`, `StageStatusBadge`, `VerdictBadge`, `RequirementKindBadge`, `ScoreRing`, `JsonPanel`, `EvidenceQuote`, `CvText`, `ReviewDrawer`, `JobProgressPanel`, `MarkdownPreviewDrawer`, `WeightedParametersForm`, `RubricParametersForm`, `StrategyParametersForm`, `WeightTotal`, `ContributionChart`, `ContributionTable`, `InfoList`, `SystemInfoBar`, `HelpPopover`, `PageHeader`, `EmptyState`, `ErrorState`, `LoadingState`, `ConfirmModal`, `SkipLink`, `RouteFocus`), constant `UI_LOCALE`.
-- **Browser storage / URL contract:** sessionStorage keys `ecsp.accessToken` and `ecsp.theme` (the viewer's theme, 16.13); search params `next`, `new`, `edit`, `review`, `job`, `tab`; upload part names `file-<n>.<ext>`; download names `ecsp-ranking-posting-<id>.md`, `ecsp-explanation-<displayId>.md`.
-- **Design tokens:** `--ecsp-bg-page`, `--ecsp-bg-panel`, `--ecsp-bg-subtle`, `--ecsp-border-subtle`, `--ecsp-text-secondary`, `--ecsp-danger-text`, `--ecsp-focus-ring`, `--ecsp-shine`, `--ecsp-font-reading`, `--ecsp-bg-sheet`, `--ecsp-ink`, `--ecsp-ink-hover`, `--ecsp-on-ink`, `--ecsp-mark`, `--ecsp-on-mark`, `--ecsp-mark-wash`, `--ecsp-band`, `--ecsp-on-band`, `--ecsp-on-band-dim`, the Lumen tokens `--ecsp-border-strong`, `--ecsp-iris-text`, `--ecsp-iris-wash`, `--ecsp-iris-tint`, `--ecsp-chip`, `--ecsp-danger-fill`, `--ecsp-spectrum`, `--ecsp-status-<neutral|info|warning|progress|success|danger|alert>-<fg|bg|border>`, `--ecsp-chart-1`, `--ecsp-chart-2`, the Mantine variables `--mantine-color-body|text|dimmed|placeholder|default-border|anchor` set by the resolver, Mantine colours `iris` and `ink`, theme names `lumen` and `ink`, root attribute `data-ecsp-theme`, CSS classes `ecsp-spin`, `ecsp-status-badge`, `ecsp-harvey`, `ecsp-skeleton`, `ecsp-reading`, `ecsp-tabular`, `ecsp-visually-hidden`, `ecsp-plate`, `ecsp-mark`, `ecsp-meter`, `ecsp-band`, `ecsp-stack`, `ecsp-fit`.
+- **Browser storage / URL contract:** sessionStorage key `ecsp.accessToken`; search params `next`, `new`, `edit`, `review`, `job`, `tab`; upload part names `file-<n>.<ext>`; download names `ecsp-ranking-posting-<id>.md`, `ecsp-explanation-<displayId>.md`.
+- **Design tokens:** `--ecsp-bg-page`, `--ecsp-bg-panel`, `--ecsp-bg-subtle`, `--ecsp-border-subtle`, `--ecsp-text-secondary`, `--ecsp-danger-text`, `--ecsp-focus-ring`, `--ecsp-shine`, `--ecsp-font-reading`, `--ecsp-bg-sheet`, `--ecsp-ink`, `--ecsp-ink-hover`, `--ecsp-on-ink`, `--ecsp-mark`, `--ecsp-on-mark`, `--ecsp-mark-wash`, `--ecsp-band`, `--ecsp-on-band`, `--ecsp-on-band-dim`, `--ecsp-border-strong`, `--ecsp-iris-text`, `--ecsp-iris-wash`, `--ecsp-iris-tint`, `--ecsp-chip`, `--ecsp-danger-fill`, `--ecsp-spectrum`, `--ecsp-status-<neutral|info|warning|progress|success|danger|alert>-<fg|bg|border>`, `--ecsp-chart-1`, `--ecsp-chart-2`, the Mantine variables `--mantine-color-body|text|dimmed|placeholder|default-border|anchor` set by the resolver, Mantine colour `iris`, CSS classes `ecsp-spin`, `ecsp-status-badge`, `ecsp-harvey`, `ecsp-skeleton`, `ecsp-reading`, `ecsp-tabular`, `ecsp-visually-hidden`, `ecsp-plate`, `ecsp-mark`, `ecsp-meter`, `ecsp-band`, `ecsp-stack`, `ecsp-fit`.
 - **E2E locator hooks:** `data-testid` values `upload-input`, `upload-row-<n>`, `redaction`, `status-badge`, `ranking-row-<displayId>`, `job-progress`, `stage-<Stage>`, `snapshot-<Stage>`, `llm-call`, `what-if-result`; attributes `data-status`, `data-error-code`, `data-detectors`, `data-job-status`, `data-stage-status`, `data-redacted`, `data-cached`.
 - **Explanation tab `score`:** fifth tab "Score" (value `score`), added to the four tabs Timeline, Evidence, LLM calls and What-if. Tab URL values `timeline`, `evidence`, `llm`, `score`, `what-if`.
 - **UI-only display state:** stage "Not run" (a `StageExplanation` with `record = null`); it is not a backend enum value.
@@ -41831,7 +41838,7 @@ All user-facing behaviour is verified by Playwright for Java 1.63.0 tests in `ec
 ### Open questions for the owner
 
 1. **Import responsiveness.** UC-01 import is synchronous (13.6) and the UI sends all queued files in one request, capped at `SystemInfoView.maxFilesPerUpload` (60 files, DEC-API-11) and the 200 MB container limit of 17.2.6 (this section's default, so FR-01.6 isolation is shown by Java). A 20-file batch of image-only PDFs can keep the request open for several minutes with only an indeterminate indicator. Options: (a) keep it as specified (default); (b) a lower client-side cap, for example 10 files per request, with the UI sending several requests one after another and merging the per-file results; (c) an asynchronous import job polled like screening jobs (backend change in 13.6 and a new endpoint in 15). **Decided by delegation 2026-10-13: default (a) confirmed (OQ-24, 19.7.2).**
-2. **Dark theme in the deliverable.** Options: (a) keep both colour schemes; (b) ship light only. **Decided by delegation 2026-10-13: (a). Re-decided by the owner on 2026-12-03: light only, with two light themes (Lumen, Ink) that the viewer chooses between; the dark tokens and the scheme toggle are removed and `forceColorScheme="light"` is set (OQ-61, 16.13).**
+2. **Dark theme in the deliverable.** Options: (a) keep both colour schemes; (b) ship light only. **Decided by delegation 2026-10-13: (a). Re-decided by the owner on 2026-12-03: light only; the dark tokens and the scheme toggle are removed and `forceColorScheme="light"` is set. The owner first asked for two light themes that the viewer chooses between and decided again the same day: one look, Lumen, with no choice of theme (OQ-61, 16.13).**
 3. **Active-job guard on Settings.** 16.12.5 reads the posting's active job from `RankingView.activeJobId` (an extra ranking request on the Settings page) to block a second re-score while a job is queued or running. Options: (a) keep the ranking read (default; no backend change); (b) append `JobId activeJobId /* nullable */` to `application.PostingView` (13.3, filled by `jobRunner.activeJob(postingId)` in its own read-only unit before the read unit, as F11 does) and `String activeJobId` (nullable) to `PostingViewDto` (15.4.2), then Settings reads `PostingView.activeJobId`. **Decided by delegation 2026-10-13: default (a) confirmed (OQ-72, 19.7.2).**
 4. **Prompt template view (UC-04 step 4, Candidate explanation page "LLM prompt/response view" of 0.12.13, KF-7).** The LLM calls tab shows prompt id + version, model and the structured response, not the template text. Options: (a) keep id + version only, recorded in the refinements table of section 1.8 as row 45 (earlier design: UC-04 step 4 "prompt template" / page "LLM prompt/response view" -> prompt id and version only, DEC-LLM-PROMPTS) (default); (b) add a read-only `GET /api/prompts/{promptId}/versions/{version}` (section 15) served by a new Facade method `PromptTemplateView promptTemplate(String promptId, int version)` over the existing `PromptTemplateRepository` port (13), returning the unrendered system and user text with `{{placeholders}}` (no CV data), and a "Show prompt template" disclosure in `LlmCallCard`. **Decided by delegation 2026-10-13: default (a) confirmed (OQ-73, 19.7.2).**
 
@@ -42863,7 +42870,7 @@ public class SecurityConfiguration {
 }
 ```
 
-The policy relies on the committed `frontend/index.html` (Front-end section 16.2.5) containing no inline `<script>` and no inline event handlers: the only script is the Vite module bundle, and the colour scheme is set by `MantineProvider` at mount (`defaultColorScheme="auto"`), not by an inline bootstrap script. Adding any inline script later requires its `'sha256-...'` hash in `script-src`.
+The policy relies on the committed `frontend/index.html` (Front-end section 16.2.5) containing no inline `<script>` and no inline event handlers: the only script is the Vite module bundle, and the colour scheme is set by `MantineProvider` at mount (`forceColorScheme="light"`), not by an inline bootstrap script. Adding any inline script later requires its `'sha256-...'` hash in `script-src`.
 
 ```java
 /** Checks the single shared access token on /api/** in constant time (DEC-OPS-05). Not pattern code. */
@@ -43779,7 +43786,7 @@ Branch protection of `main` (repository settings, configured once by the reposit
 **How it was verified**
 - [ ] Merge gate (17.7.3): C2 green in the dev container on the rebased branch: `<BUILD SUCCESS line, date, commit id>`
 - [ ] E2E / acceptance test added or updated: <test class and method>
-- [ ] UI checked in both themes (Lumen, Ink) at 1280x800 and 390x844 (if UI changed)
+- [ ] UI checked at 1280x800 and 390x844 (if UI changed)
 
 **Checklist**
 - [ ] No secrets, real personal data, CV text or LLM payloads in code, logs, fixtures or screenshots
@@ -45493,11 +45500,11 @@ Analysis (`EvalRunner user-study`): a user "rates understandable" iff the median
 
 #### 18.12.1 axe-core matrix
 
-`A11y.assertNoViolations(page, state)` runs `new AxeBuilder(page).withTags(List.of("wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa")).analyze()` (`com.deque.html.axe-core:playwright` 4.13.0) and fails with the rule id, impact and the first three target selectors of every violation (zero violations allowed, FE-AC-14). Matrix = states below x theme {`lumen`, `ink`} (16.13; the test stores the theme under the session storage key `ecsp.theme` with `page.addInitScript` before it navigates, the way `E2ETestBase` stores the access token) x viewport {1280 x 800, 390 x 844}, i.e. 4 runs per state, as `@ParameterizedTest` over `(state, theme, viewport)`. The context keeps `ColorScheme.LIGHT`; the application has no dark scheme. The class also holds E2E-100 (`statusBadgeVocabulary`, 18.5.8).
+`A11y.assertNoViolations(page, state)` runs `new AxeBuilder(page).withTags(List.of("wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa")).analyze()` (`com.deque.html.axe-core:playwright` 4.13.0) and fails with the rule id, impact and the first three target selectors of every violation (zero violations allowed, FE-AC-14). Matrix = states below x viewport {1280 x 800, 390 x 844}, i.e. 2 runs per state, as `@ParameterizedTest` over `(state, width)` (run name `<state>-<width>`). The matrix has no theme dimension, because the application has one look (16.13). The context keeps `ColorScheme.LIGHT`; the application has no dark scheme. The class also holds E2E-100 (`statusBadgeVocabulary`, 18.5.8).
 
 | State id | How it is reached |
 |---|---|
-| `login` | fresh context without the init script, `expectHttpErrors(401)` (EB-6), `/postings` -> redirected to `/login` |
+| `login` | fresh context without the init script that stores the access token, `expectHttpErrors(401)` (EB-6), `/postings` -> redirected to `/login` |
 | `postings-empty`, `postings-loaded`, `posting-dialog` | empty: the shared default database is never empty, so the test installs `page.route("**/api/postings", r -> { if ("GET".equals(r.request().method())) r.fulfill(new Route.FulfillOptions().setStatus(200).setContentType("application/json").setBody("[]")); else r.resume(); })` before navigating to `/postings` (the SPA renders its empty state from the empty `PostingSummary[]`); loaded: no route, at least the 2 postings this test created first; dialog: "New job posting" open over the loaded list |
 | `upload-empty`, `upload-results`, `upload-duplicate` | upload page before and after a batch of CV01, `gate/gate-lowdpi-7pt.pdf` (NEEDS_REVIEW) and `negative/cv.rtf` (rejected in the browser); then CV01 again (row "Not imported" with the `ERR-UPLOAD-DUPLICATE` message, E2E-107) |
 | `review-drawer`, `review-drawer-degraded` | dialog "Review APP-..." open (spans with detector provenance); the same dialog in the degraded context of E2E-110 with the banner "Name detection (NER) unavailable" (run inside `AnonymizationDegradedModeTest`, which reuses `A11y.assertNoViolations`) |
@@ -45515,7 +45522,7 @@ Further checks per run: AX-1 no horizontal scroll (`document.documentElement.scr
 
 #### 18.12.3 Visual review (owner rule: pixel perfection)
 
-Java Playwright has no screenshot comparison, so visuals are reviewed by people: with `-De2e.visual=true` the matrix also saves `target/e2e-artifacts/visual/<state>-<theme>-<width>.png` (full page). Before every release and after every UI pull request the reviewer walks the screenshots with this checklist and files an issue for any finding, even outside the pull request's scope: VC-1 no clipped or overlapping text, no ellipsis on a display id or a score; VC-2 alignment of table columns on the wide width and of the row blocks on the narrow one (16.11.4), every block ending on the page's right edge or on one shared column line; VC-3 the statuses follow 16.13.2 in both themes (Lumen: the soft hue of the family; Ink: the mark on NEEDS_REVIEW, COMPLETED_WITH_FAILURES and the fake provider, a hatched edge on failed, rejected and unreadable, an ink outline on every other status; the SCREENING icon rotates in both); VC-4 each theme shows only its own look (no ink bar, black band or square corner in Lumen; no rounded sheet, soft shadow or hue in Ink), and an operating system set to dark changes nothing; VC-5 accented characters render in the chosen fonts (CV text with `café` and `Zürich` in the review drawer, a posting title with an accented word); VC-6 empty and error states have their text, never a blank area; VC-7 the what-if banner and the redacted-snapshot styling are unmistakable. The checklist result is a section of the test report.
+Java Playwright has no screenshot comparison, so visuals are reviewed by people: with `-De2e.visual=true` the matrix also saves `target/e2e-artifacts/visual/<state>-<width>.png` (full page). Before every release and after every UI pull request the reviewer walks the screenshots with this checklist and files an issue for any finding, even outside the pull request's scope: VC-1 no clipped or overlapping text, no ellipsis on a display id or a score; VC-2 alignment of table columns on the wide width and of the row blocks on the narrow one (16.11.4), every block ending on the page's right edge or on one shared column line; VC-3 the statuses follow 16.13.2 (every status badge is a pill in the soft hue of its family with its icon and label; the SCREENING icon rotates); VC-4 every part has the look of 16.13.7 (no black bar, black band or square corner anywhere), and an operating system set to dark changes nothing; VC-5 accented characters render in the chosen fonts (CV text with `café` and `Zürich` in the review drawer, a posting title with an accented word); VC-6 empty and error states have their text, never a blank area; VC-7 the what-if banner and the redacted-snapshot styling are unmistakable. The checklist result is a section of the test report.
 
 ### 18.13 Test report template (`docs/test-report.md`)
 
@@ -45555,7 +45562,7 @@ NFR-01 .. NFR-08 table with measured values; cost per application (mean, max) an
 ArchUnit A1..A51 (A41, A44 retired) passed; NegativeCompileTest NC-00..NC-08 outcomes; the AR-1 expected-violation drill outputs (three excerpts).
 
 ## 7. Accessibility and visual review
-axe matrix result (states x schemes x widths, violations 0); keyboard walkthrough; VC-1..VC-7 checklist with the initials of the member who checked and issue ids.
+axe matrix result (states x widths, violations 0); keyboard walkthrough; VC-1..VC-7 checklist with the initials of the member who checked and issue ids.
 
 ## 8. Defects and flakiness
 Every defect found during the test phase: id, severity, found by (test / review), status. Flaky-test log: always "none" or the issue that fixed it (ST-6).
@@ -45578,7 +45585,7 @@ Rules RPT-1 the report is written from the merge-gate reports (`target/`) and `e
 | QA-AC-06 | The SC-2 sweep fails when one canary is planted on purpose (positive control) and passes on the clean corpus | E2E-03 step 1 |
 | QA-AC-07 | The coverage gate fails at `-Dcoverage.minimum=0.99` and with missing execution data | S-BLD-08 (section 2) |
 | QA-AC-08 | `NegativeCompileTest` fails when a fixture is changed to compile (e.g. `PipelineFilter` made non-sealed locally) | one-time drill, recorded in the test report section 6 |
-| QA-AC-09 | The axe matrix of 18.12.1 reports zero violations in all 4 runs per state | `AccessibilityAndVisualTest` |
+| QA-AC-09 | The axe matrix of 18.12.1 reports zero violations in both runs per state | `AccessibilityAndVisualTest` |
 | QA-AC-10 | Full `./mvnw -B clean verify` duration inside the dev container <= 20 minutes on a team laptop | merge-gate timing in the test report |
 | QA-AC-11 | Every file of the 20-CV corpus and of the extra sets passes the validation of 18.10.7 and has exactly one manifest entry whose hash matches (MF-1, MF-2); no committed file under `data/` contains the API key pattern `sk-ant-[A-Za-z0-9_-]{20,}` | `validate.py`, `CorpusCheck.java`, the pre-commit hook of 17.7.2 |
 
@@ -46016,7 +46023,7 @@ Every family below is declared in exactly one section; the range is the one in u
 
 | ID | Question | Options | Default assumed | Affects | Sources |
 |---|---|---|---|---|---|
-| OQ-61 | Dark theme in the deliverable | (a) both schemes; (b) light only | **Re-decided by the owner 2026-12-03: light only, two light themes (Lumen, Ink); the decision by delegation of 2026-10-13 was (a)** | 16.13, 18.12 | 16 Q2 |
+| OQ-61 | Dark theme in the deliverable | (a) both schemes; (b) light only | **Re-decided by the owner 2026-12-03: light only, at first with two light themes that the viewer chose between; decided again the same day: one look, Lumen, light only, no choice of theme. The decision by delegation of 2026-10-13 was (a)** | 16.13, 18.12 | 16 Q2 |
 | OQ-62 | Message strategy for a translated UI (former SB-2) | (a) the UI translates only its own strings; server-authored texts (problem details, stage summaries, justifications) stay English (DEC-STG-17), error codes are available for client-side mapping; (b) the server localizes texts by `Accept-Language` | **Decided by delegation 2026-10-13: default (a) confirmed**; moot since DEC-ENGLISH-ONLY (2026-10-14) removed the Turkish UI, the decision only fixes that server texts stay English | 15.3, 16.15 | - |
 | OQ-72 | Active-job guard on the Settings page | (a) Settings reads `RankingView.activeJobId` (one extra ranking request, no backend change); (b) append nullable `JobId activeJobId` to `application.PostingView` (13.3, filled by `jobRunner.activeJob(postingId)` in its own read-only unit) and nullable `String activeJobId` to `PostingViewDto` (15.4.2) | **Decided by delegation 2026-10-13: default (a) confirmed** | 13.3, 15.4.2, 16.12.5 | 16 Q3 |
 | OQ-73 | Prompt template view (UC-04 step 4, page "LLM prompt/response view" of 0.12.13) | (a) the LLM calls tab shows prompt id + version, model and the structured response, not the template text, recorded as 1.8 row 45; (b) a read-only `GET /api/prompts/{promptId}/versions/{version}` (15) served by a new Facade method `PromptTemplateView promptTemplate(String promptId, int version)` over `PromptTemplateRepository` (13), returning the unrendered system and user text with `{{placeholders}}` (no CV data), and a "Show prompt template" disclosure in `LlmCallCard` (16) | **Decided by delegation 2026-10-13: default (a) confirmed** (the refinement is 1.8 row 45) | 1.8, 13, 15, 16.12.6 | 16 Q4 |
@@ -46094,7 +46101,7 @@ Rows are questions raised while the specification was prepared and answered by i
 | Front-end | Screening trigger semantics | asynchronous `202` + polling (15.7) |
 | Front-end | Spring Boot major and springdoc line | Boot 4.1.1, springdoc 3.1.1 (DEC-STACK) |
 | Front-end | Upload file names | never persisted or returned (14.9) |
-| Front-end | Dark theme | decided: OQ-61, light only with two themes (owner, 2026-12-03) |
+| Front-end | Dark theme | decided: OQ-61, light only with one look, Lumen (owner, 2026-12-03) |
 | Testing, quality gates and operations | SC-9 wording; module count | decided: OQ-06 |
 | Testing, quality gates and operations | What E2E runs against | in-JVM `@SpringBootTest` suite; the packaged JAR is checked once through `/actuator/health/readiness` after a manual start (18.1, 17.6) |
 | Testing, quality gates and operations | Authentication UX | token dialog, never baked into the bundle (16.6) |

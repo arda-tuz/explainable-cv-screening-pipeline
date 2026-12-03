@@ -111,7 +111,6 @@ h4 {
 .ecsp-band {
   --mantine-color-text: var(--ecsp-on-band);
   --mantine-color-dimmed: var(--ecsp-on-band-dim);
-  /* every quiet or closed status on the band is white on it; "needs you" keeps the mark */
   color: var(--ecsp-on-band);
   background-color: var(--ecsp-band);
 }
