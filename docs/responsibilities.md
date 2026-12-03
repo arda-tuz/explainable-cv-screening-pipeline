@@ -54,7 +54,7 @@ The owner checks every item before merging and writes `DoD checked` in the pull-
 | DoD-6 | No test outside DEC-TEST-16: behaviour is proven end to end; a non-E2E test is only a pattern-demonstration test that names its pattern; assertion-free tests are rejected. | Owner against 18.7.5. |
 | DoD-7 | Every new configuration key is in `EcspProperties` and 17.1 with its default; every new error code is thrown by code of the same pull request and is a row of 15.3.3 with its `ErrorTexts` entry, or matches `ErrorTexts.INTERNAL_PREFIXES`. Until `ErrorTexts` exists on `main` (change request #101), the row of 15.3.3 is enough and the description lists the codes; the WP that creates `ErrorTexts` writes the entries of every code already on `main` (15.3.5). | Owner against 15.3.3 and 17.1; `ConfigurationFailFastTest`. |
 | DoD-8 | No CV text, raw extracted text, upload file name or LLM payload is logged or persisted outside the audited places (FR-01.5, NFR-06, 14.9). | Owner; `LogLeakTest` (E2E-68) from S4. |
-| DoD-9 | Retired: the Q&A notes file is a document (part 11). | - |
+| DoD-9 | Retired: Q&A notes are a document, not part of this plan (part 11). | - |
 | DoD-10 | Title and branch follow GR-9; the description lists the delivered types, the members added to shared files (GR-5) and links any deviation to a `change-request` issue. | Owner. |
 | DoD-11 | Commits come from the owner's own GitHub account (PO-3); the owner pushes at least twice a week while the WP is open (PO-2). | GitHub history. |
 | DoD-12 | Front-end WPs satisfy the FE-AC items of their screen, show no horizontal scrolling at 390 px, pass the axe-core matrix of 18.12.1 and were reviewed at 1280x800 and 390x844 (the application has one look, Lumen, and no dark scheme, OQ-61), with screenshots in the pull request (pixel perfection, 18.12.3). | Owner; `AccessibilityAndVisualTest` from S4. |
@@ -676,8 +676,8 @@ Ordered by sprint and member. "Builds" lists the types (by package); "Shared-fil
 #### AL3-CORPUS - Corpus tooling: generator, manifest, validate.py, CorpusCheck, labels check
 
 - **Owner:** Ali. **Deadline:** Thu 5 Nov 23:59. **Effort:** 900 EP. **Kind:** test data. **Issue:** [#47](https://github.com/arda-tuz/explainable-cv-screening-pipeline/issues/47).
-- **Delivers:** Corpus generation and checks (18.10, 2.11): the `tools/cv-corpus/` recipe run by the team, the 20 CV files in their formats, `manifest.json`, the `gate/`, `negative/` and `adversarial/` fixtures, `validate.py` and `CorpusCheck`; optional `realworld/` CVs.
-- **Files:** `data/samples/*.pdf|docx|odt` (generated), `manifest.json`, `gate/`, `negative/`, `adversarial/`, optional `realworld/`; `tools/cv-corpus/**`.
+- **Delivers:** Corpus generation and checks (18.10, 2.11): the `tools/cv-corpus/` recipe run by the team, the 20 CV files in their formats, `manifest.json`, the `gate/`, `negative/` and `adversarial/` fixtures, `validate.py` and `CorpusCheck`.
+- **Files:** `data/samples/*.pdf|docx|odt` (generated), `manifest.json`, `gate/`, `negative/`, `adversarial/`; `tools/cv-corpus/**`.
 - **Specification:** 2.11, 8.17, 18.10.1, 18.10.2, 18.10.3, 18.10.7.
 - **Uses:** AL2-CORPUS, MU2-CORPUS.
 - **Used by:** MU4-INTEG.
@@ -1199,7 +1199,7 @@ Java types are listed per WP in part 5. Every other file of the repository tree 
 | `data/postings/P01..P05.json` | BE1-VALUES | 18.10.2 |
 | `data/samples/` content of CV01-CV10, adversarial set; `data/labels/` G1 | AL2-CORPUS | 18.10.1, 18.10.4 |
 | `data/samples/` content of CV11-CV20; `data/labels/` G2 | MU2-CORPUS | 18.10.1, 18.10.4 |
-| `data/samples/*.pdf|docx|odt` (generated), `manifest.json`, `gate/`, `negative/`, `adversarial/`, optional `realworld/` | AL3-CORPUS | 18.10 |
+| `data/samples/*.pdf|docx|odt` (generated), `manifest.json`, `gate/`, `negative/`, `adversarial/` | AL3-CORPUS | 18.10 |
 | `docs/ops/purge-posting.sql` | MU4-OPS | 17.10.4 |
 | `docs/patterns/generic/**` | AR4-SAMPLE-SC, AL4-SAMPLE-VO, BE4-SAMPLE-AS | 4.25-4.27 |
 | `tools/pom.xml`, `tools/src/**` (EvalRunner core, `user-study`) | MU3-EVAL | 2.11 |
@@ -1640,9 +1640,9 @@ Mustafa runs the closure checklist in MU4-OPS on Tuesday 10 Nov. Every member re
 
 Not assigned, by the owner's rule that only the development of the product is planned:
 
-- Course deliverables and documents: D-1..D-8 and D-10 of 0.12.3 (project definition, plan, requirements, architecture overview, pattern matrix, detailed design, presentations, final documentation, live demo), the assignment packages, `docs/meetings/`, the Q&A notes (old DoD-9).
+- Course deliverables and documents: D-1..D-8 and D-10 of 0.12.3 (project definition, plan, requirements, architecture overview, pattern matrix, detailed design, presentations, final documentation, live demo), the assignment packages, meeting minutes, the Q&A notes (old DoD-9).
 - The narrative parts of reports; the repository holds no test report (18.13 is retired). The figures themselves are produced by the WPs of part 10.1 (C2 reports, `EvalRunner` reports).
-- The SC-8 user study as a session: recruiting classmates, running it and the questionnaire file `data/labels/user-study/questionnaire.en.md`. Only the `EvalRunner user-study` analysis is code (MU3-EVAL).
+- The SC-8 user study as a session: recruiting classmates, running it and writing its questionnaire. Only the `EvalRunner user-study` analysis is code (MU3-EVAL).
 - Presentations, demo rehearsals and the instructor communication of 0.12.6.
 - Spike report documents (2.12, 9.22.13). The measurements themselves are planned: day-1 checks in AR1-PLATFORM (17.5.8), NER calibration in AR4-NERCAL.
 - Stretch backlog items SB-3..SB-8 (19.2): not planned; a started item becomes a new WP by change request.
