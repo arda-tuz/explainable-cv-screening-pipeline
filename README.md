@@ -29,6 +29,8 @@ It is the term project of team Singleton for BIL482 Design Patterns (TOBB ETÜ, 
       <p><b>The whole trail of a candidate.</b> Six stages, each with what it found, how long it took, which prompt version and model it used and what it cost. A snapshot of the profile before every stage can be opened.</p>
     </td>
   </tr>
+</table>
+<table>
   <tr>
     <td width="50%" valign="top">
       <img src="docs/readme/shot-review.png" alt="The review drawer with the anonymized text of a CV, every personal detail replaced by a placeholder">
