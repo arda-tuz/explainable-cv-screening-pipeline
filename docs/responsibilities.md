@@ -1,6 +1,6 @@
 # ECSP - Responsibilities and Schedule
 
-Version 1.18, 2026-12-03. Companion of `bil482-spec.md` (version 2.51); both are mirrored by the GitHub issues of the work packages (rule GR-12). The specification says **what** ECSP is; this file says **who** builds each part, **in which sprint**, and **how** the work is handed over. Plain numbers such as 9.22 or 13.5.1 always refer to sections of the specification; this file's own parts are written Part 1 to Part 12 (part 1.2 is the Definition of Done). Identifiers such as PAT-21, AT-03 or E2E-75 are defined in the specification.
+Version 1.19, 2026-12-03. Companion of `bil482-spec.md` (version 2.53). The GitHub issues of the work packages were generated from the two documents and are closed (rule GR-12). The specification says **what** ECSP is; this file says **who** builds each part, **in which sprint**, and **how** the work is handed over. Plain numbers such as 9.22 or 13.5.1 always refer to sections of the specification; this file's own parts are written Part 1 to Part 12 (part 1.2 is the Definition of Done). Identifiers such as PAT-21, AT-03 or E2E-75 are defined in the specification.
 
 Scope: development of the product only. Reports, other documents, presentations and course assignment packages are not part of this plan (part 11).
 
@@ -32,14 +32,13 @@ Scope: development of the product only. Reports, other documents, presentations 
 - **GR-9 Naming.** One GitHub issue per WP, titled `<WP id>: <summary>` and assigned to the owner. Branch `wp/<wp id in lower case>-<short-summary>` (for example `wp/be2-gateway-caching-client`). Pull-request title `<WP id>: <imperative, lower-case summary>`; the squash commit on `main` is the title (17.8.1).
 - **GR-10 Late work.** An owner who sees that a WP will miss its deadline tells the team the same day. The members of the next sprint keep working against the normative code of the specification and rebase when the WP lands. If a WP is more than two days late, the owner and the members who depend on it apply the cut order of 4.3 (first PAT-19, then PAT-17, ...), never a never-cut pattern (PAT-01..PAT-09, PAT-11, PAT-12, PAT-13, PAT-20, PAT-21).
 - **GR-11 Help is not reassignment.** Pairing is welcome (add a `Co-authored-by:` trailer, 17.8.1); ownership and the deadline stay with the owner. Moving a WP to another member is a change request (0.12.6) agreed with that member.
-- **GR-12 Issues mirror the documents.** Every WP has one GitHub issue generated from the specification and this file: title `<WP id>: <summary>`, assignee = owner (GitHub accounts in part 3), labels `work-package`, `sprint-N` and `kind:*`, milestone of the sprint. Two more generated issues are pinned: "READ FIRST" with the binding rules and the index of all WP issues. The descriptions and excerpt comments of these issues are generated views of the two documents (each part starts with a hidden `bil482-update-spec` marker); discussion goes into new comments. When the specification or this file changes on `main`, the author of the change runs the repository skill `bil482-update-spec` (`.claude/skills/bil482-update-spec/`, the same copy under `.agents/skills/` for Codex), which rewrites every affected issue. When a generated issue is edited on GitHub, the same skill carries the edit into the specification (or into this file) through a pull request and then regenerates the issues. If an issue and the documents disagree, the documents prevail (GR-4).
+- **GR-12 Issues and the documents.** Every WP had one GitHub issue generated from the specification and this file: title `<WP id>: <summary>`, assignee = owner (GitHub accounts in part 3). All issues were closed with the project on 3 December 2026 and are not regenerated any more. If an issue and the documents disagree, the documents prevail (GR-4).
 - **GR-13 All CVs are English.** Every CV created or used for this project is English, always: sample corpus, fixtures, test data, demos, evaluations and manual tries (OD-9, DEC-ENGLISH-ONLY, change request #122). Nobody adds a CV, CV text or sample name in Turkish or any other language, and nobody plans tests for them.
 
-### 1.1 Security rules (binding for every member and every AI coding agent)
+### 1.1 Security rules (binding for every member)
 
 - **API key (`.apikey`).** Every developer keeps a file named `.apikey` in the top directory of the repository. The file holds exactly one line: the API key on the first line. The application reads the API key from this file. `.apikey` is listed in `.gitignore`. It is never tracked by git and never pushed under any circumstances. The key is never leaked in any way, including logs, error messages, test output, screenshots and container images. The key is used only in requests to the Anthropic API.
-- **`AGENTS.md` and `CLAUDE.md`.** (1) AI agents never change `AGENTS.md` or `CLAUDE.md` unless the user explicitly asks for it. (2) The `.apikey` file must never be tracked by git and must never leak in any way; before every commit an AI agent checks that `.apikey` is not tracked and not part of the commit.
-- The pre-commit hook of 17.7.2 enforces the mechanical part (key file, key pattern, identical agent files, prompt pins, front-end rules); the owner checks the rest.
+- The pre-commit hook of 17.7.2 enforces the mechanical part (key file, key pattern, prompt pins, front-end rules); the owner checks the rest.
 
 ### 1.2 Definition of Done (every WP)
 
@@ -60,7 +59,7 @@ The owner checks every item before merging and writes `DoD checked` in the pull-
 | DoD-11 | Commits come from the owner's own GitHub account (PO-3); the owner pushes at least twice a week while the WP is open (PO-2). | GitHub history. |
 | DoD-12 | Front-end WPs satisfy the FE-AC items of their screen, show no horizontal scrolling at 390 px, pass the axe-core matrix of 18.12.1 and were reviewed at 1280x800 and 390x844 (the application has one look, Lumen, and no dark scheme, OQ-61), with screenshots in the pull request (pixel perfection, 18.12.3). | Owner; `AccessibilityAndVisualTest` from S4. |
 | DoD-13 | `.apikey` is never tracked, staged, committed or pushed, and its content appears nowhere (part 1.1). | Pre-commit hook (17.7.2); `ApiKeyLeakTest` (E2E-108) from S4. |
-| DoD-14 | `AGENTS.md` and `CLAUDE.md` are byte-identical and unchanged unless the owner asked; AI-agent work followed their rules (part 1.1). | Pre-commit hook; owner. |
+| DoD-14 | Retired (2.53): the repository holds no rule files for AI coding agents. | - |
 | DoD-15 | Code that builds or sends an LLM request follows the LLM efficiency rules of 11.0 and 10.0.1 (gateway only, `claude-haiku-5-5`, effort from configuration, cached prefix, minimal context, per-stage `max_tokens`). | `ClaudeRequestShapeTest`, `ClaudeContract` (18.3.3); owner. |
 
 Extra items by kind of WP:
@@ -164,8 +163,8 @@ Target: 383 EP per working day. Every member-week is within 10 % of it and every
 
 | Sprint | Work packages | EP |
 |---|---|---|
-| S0 | `AR0-SKEL` Repository skeleton: reactor and module POMs, Maven Wrapper, dev container, editor/VCS files, agent files, pre-commit hook | 462 |
-| S1 | `AR1-SANVAL` Sanitized Channel value types; `AR1-PORTS` LLM port contracts + LlmException family; `AR1-SHELL` Application shell: properties, startup guard, profiles/yml, security chain, logging, EcspConfiguration core; `AR1-PLATFORM` Platform completion: dev image with Tesseract/Node/Playwright, 3-OS day-1 checks (2.12), .claude settings; `AR1-APILEAF` API leaf classes, OpenAPI configuration, SPA serving | 2203 |
+| S0 | `AR0-SKEL` Repository skeleton: reactor and module POMs, Maven Wrapper, dev container, editor/VCS files, pre-commit hook | 462 |
+| S1 | `AR1-SANVAL` Sanitized Channel value types; `AR1-PORTS` LLM port contracts + LlmException family; `AR1-SHELL` Application shell: properties, startup guard, profiles/yml, security chain, logging, EcspConfiguration core; `AR1-PLATFORM` Platform completion: dev image with Tesseract/Node/Playwright, 3-OS day-1 checks (2.12); `AR1-APILEAF` API leaf classes, OpenAPI configuration, SPA serving | 2203 |
 | S2 | `AR2-ENSEMBLE` Detector ensemble (Strategy, Null Object, Decorator); `AR2-ANON` Anonymizer + overlap resolution + redaction; `AR2-GATE` PrivacyGate (Sanitized Channel gate) + assembly block 3; `AR2-REQF` LlmRequestFactory (sole minter) + prompt blocks; `AR2-NER` Local English NER adapter, models.lock, fetch script, health; `AR2-LLMOUT` LLM stage output DTOs; `AR2-SCORING` Scoring Strategy contract, deterministic strategies, provider, Scores, StrategyLabels | 2794 |
 | S3 | `AR3-UC01` UC-01 code: page chain, OCR proxy, text adapters, intake, importer, system facts, F5/F7/F8/F19 + endpoints + DTOs + assembly block 2; `AR3-PATTESTS` Pattern evidence of the S2 bricks: ScoringStrategiesTest, NC-02/NC-03/NC-06, rules A22/A23; `AR3-SCORING` Rubric strategy, RubricScoreVerifier, StrategyRegistry (Singleton), F12/F13 + endpoints; `AR3-E2E` E2E scenarios written ATDD-style against the test support (compile only until S4) | 2883 |
 | S4 | `AR4-SAMPLE-SC` PAT-21 Sanitized Channel generic sample + demo; `AR4-E2E` E2E scenarios written and made green; `AR4-SC5` SC-5 extension drill on branch demo/sc5-new-strategy: MinimumExperienceFirstStrategy + one registry line (12.10.2, 18.11.5); `AR4-NERCAL` NER calibration on the corpus (thresholds, per-detector recall artifact) | 1402 |
@@ -203,7 +202,7 @@ Target: 383 EP per working day. Every member-week is within 10 % of it and every
 | Member | Work packages (deadline) | EP |
 |---|---|---|
 | Ali | `AL0-KERNEL` [#3](https://github.com/arda-tuz/explainable-cv-screening-pipeline/issues/3) Shared kernel and Specification core (Sat 17 Oct 21:00) | 387 |
-| Arda | `AR0-SKEL` [#4](https://github.com/arda-tuz/explainable-cv-screening-pipeline/issues/4) Repository skeleton: reactor and module POMs, Maven Wrapper, dev container, editor/VCS files, agent files, pre-commit hook (Sat 17 Oct 15:00) | 462 |
+| Arda | `AR0-SKEL` [#4](https://github.com/arda-tuz/explainable-cv-screening-pipeline/issues/4) Repository skeleton: reactor and module POMs, Maven Wrapper, dev container, editor/VCS files, pre-commit hook (Sat 17 Oct 15:00) | 462 |
 | Berkay | - | 0 |
 | Mustafa | - | 0 |
 
@@ -214,7 +213,7 @@ Planned sequencing (GR-3): AL0-KERNEL is merged on top of AR0-SKEL on the same d
 | Member | Work packages (deadline) | EP |
 |---|---|---|
 | Ali | `AL1-RULES` [#5](https://github.com/arda-tuz/explainable-cv-screening-pipeline/issues/5) Anonymization rule tree (Composite), PII patterns, name rules, dictionaries + BuildDictionaries (Thu 22 Oct 23:59)<br>`AL1-TEXTKEY` [#6](https://github.com/arda-tuz/explainable-cv-screening-pipeline/issues/6) TextKey + InjectionScan (oracle helpers without dependencies) (Thu 22 Oct 23:59) | 1843 |
-| Arda | `AR1-SANVAL` [#7](https://github.com/arda-tuz/explainable-cv-screening-pipeline/issues/7) Sanitized Channel value types (Fri 23 Oct 23:59)<br>`AR1-PORTS` [#8](https://github.com/arda-tuz/explainable-cv-screening-pipeline/issues/8) LLM port contracts + LlmException family (Fri 23 Oct 23:59)<br>`AR1-SHELL` [#9](https://github.com/arda-tuz/explainable-cv-screening-pipeline/issues/9) Application shell: properties, startup guard, profiles/yml, security chain, logging, EcspConfiguration core (Fri 23 Oct 23:59)<br>`AR1-PLATFORM` [#10](https://github.com/arda-tuz/explainable-cv-screening-pipeline/issues/10) Platform completion: dev image with Tesseract/Node/Playwright, 3-OS day-1 checks (2.12), .claude settings (Fri 23 Oct 23:59)<br>`AR1-APILEAF` [#11](https://github.com/arda-tuz/explainable-cv-screening-pipeline/issues/11) API leaf classes, OpenAPI configuration, SPA serving (Fri 23 Oct 23:59) | 2203 |
+| Arda | `AR1-SANVAL` [#7](https://github.com/arda-tuz/explainable-cv-screening-pipeline/issues/7) Sanitized Channel value types (Fri 23 Oct 23:59)<br>`AR1-PORTS` [#8](https://github.com/arda-tuz/explainable-cv-screening-pipeline/issues/8) LLM port contracts + LlmException family (Fri 23 Oct 23:59)<br>`AR1-SHELL` [#9](https://github.com/arda-tuz/explainable-cv-screening-pipeline/issues/9) Application shell: properties, startup guard, profiles/yml, security chain, logging, EcspConfiguration core (Fri 23 Oct 23:59)<br>`AR1-PLATFORM` [#10](https://github.com/arda-tuz/explainable-cv-screening-pipeline/issues/10) Platform completion: dev image with Tesseract/Node/Playwright, 3-OS day-1 checks (2.12) (Fri 23 Oct 23:59)<br>`AR1-APILEAF` [#11](https://github.com/arda-tuz/explainable-cv-screening-pipeline/issues/11) API leaf classes, OpenAPI configuration, SPA serving (Fri 23 Oct 23:59) | 2203 |
 | Berkay | `BE1-VALUES` [#12](https://github.com/arda-tuz/explainable-cv-screening-pipeline/issues/12) Posting, profile and history value types + P01-P05 posting data (Fri 23 Oct 23:59)<br>`BE1-BUILDER` [#13](https://github.com/arda-tuz/explainable-cv-screening-pipeline/issues/13) CandidateProfileBuilder + mementos (Builder, Memento) (Fri 23 Oct 23:59)<br>`BE1-TRAILS` [#14](https://github.com/arda-tuz/explainable-cv-screening-pipeline/issues/14) Audit trails, screening history and runs (Audited Step trail side) (Fri 23 Oct 23:59)<br>`BE1-PORTTEXT` [#15](https://github.com/arda-tuz/explainable-cv-screening-pipeline/issues/15) Text and OCR ports (Fri 23 Oct 23:59)<br>`BE1-ARCH` [#16](https://github.com/arda-tuz/explainable-cv-screening-pipeline/issues/16) ArchUnit suite and NegativeCompile harness with the global rules (Fri 23 Oct 23:59) | 2659 |
 | Mustafa | `MU1-LIFECYCLE` [#17](https://github.com/arda-tuz/explainable-cv-screening-pipeline/issues/17) Application lifecycle (State) (Fri 23 Oct 23:59)<br>`MU1-DB` [#18](https://github.com/arda-tuz/explainable-cv-screening-pipeline/issues/18) Flyway V1 schema + JPA entities (Fri 23 Oct 23:59)<br>`MU1-FE` [#19](https://github.com/arda-tuz/explainable-cv-screening-pipeline/issues/19) Front-end foundation: toolchain, config, design system, app shell, routing, auth + login, shared components, API plumbing (Fri 23 Oct 23:59)<br>`MU1-CONTRACT` [#20](https://github.com/arda-tuz/explainable-cv-screening-pipeline/issues/20) Contract-first openapi.json from 15.4/15.5 so the client is generated before the controllers exist (Fri 23 Oct 23:59)<br>`MU1-FEPAGES` [#21](https://github.com/arda-tuz/explainable-cv-screening-pipeline/issues/21) Pages Postings and Posting settings on the generated client (Fri 23 Oct 23:59) | 2646 |
 
@@ -262,12 +261,12 @@ Ordered by sprint and member. "Builds" lists the types (by package); "Shared-fil
 - **Uses:** AR0-SKEL.
 - **Used by:** AR1-APILEAF, AR1-PORTS, AR1-SANVAL, BE1-BUILDER, BE1-TRAILS, BE1-VALUES, MU1-DB, MU1-LIFECYCLE, AR2-ANON, AR2-ENSEMBLE, AR2-GATE, AR2-LLMOUT, AR2-NER, AR2-REQF, AR2-SCORING, BE2-GATEWAY, BE2-ILLM, MU2-APPVIEWS, MU2-FACADE, MU2-JSON, MU2-PERSIST, MU2-REPO, AR3-SCORING, AR3-UC01, BE3-UC04, MU3-JOBS, AR4-SC5.
 
-#### AR0-SKEL - Repository skeleton: reactor and module POMs, Maven Wrapper, dev container, editor/VCS files, agent files, pre-commit hook
+#### AR0-SKEL - Repository skeleton: reactor and module POMs, Maven Wrapper, dev container, editor/VCS files, pre-commit hook
 
 - **Owner:** Arda. **Deadline:** Sat 17 Oct 15:00. **Effort:** 462 EP. **Kind:** code. **Issue:** [#4](https://github.com/arda-tuz/explainable-cv-screening-pipeline/issues/4).
-- **Delivers:** Kickoff, Saturday 17 Oct, merged by 15:00. Skeleton from the normative files: `backend/pom.xml` and the five module POMs (2.4, 2.5), Maven Wrapper (2.8), `EcspApplication` (2.9.2), the dev container `.devcontainer/*` (2.9.3, 17.5.1), `scripts/dev`, `.editorconfig`, `.gitignore`, `.gitattributes`, `AGENTS.md` = `CLAUDE.md` (2.10), `scripts/git-hooks/pre-commit` and `scripts/check-prompt-lock.sh` (17.7.2) activated by `git config core.hooksPath scripts/git-hooks` in `postCreateCommand`, a first `README.md` (quick start). Exit: `./mvnw -B compile` is green with the empty modules inside the dev container and the hook refuses a staged `.apikey`.
+- **Delivers:** Kickoff, Saturday 17 Oct, merged by 15:00. Skeleton from the normative files: `backend/pom.xml` and the five module POMs (2.4, 2.5), Maven Wrapper (2.8), `EcspApplication` (2.9.2), the dev container `.devcontainer/*` (2.9.3, 17.5.1), `scripts/dev`, `.editorconfig`, `.gitignore`, `.gitattributes` (2.10), `scripts/git-hooks/pre-commit` and `scripts/check-prompt-lock.sh` (17.7.2) activated by `git config core.hooksPath scripts/git-hooks` in `postCreateCommand`, a first `README.md` (quick start). Exit: `./mvnw -B compile` is green with the empty modules inside the dev container and the hook refuses a staged `.apikey`.
 - **Builds (1 type):** `root`: EcspApplication.
-- **Files:** `backend/pom.xml`, the five module POMs, `backend/mvnw`, `mvnw.cmd`, `backend/.mvn/**`; `backend/ecsp-coverage/pom.xml`; `scripts/dev`; `scripts/git-hooks/pre-commit`, `scripts/check-prompt-lock.sh`; `.devcontainer/devcontainer.json`, `compose.yaml`, `Dockerfile`, `Dockerfile.dockerignore`; `.gitignore`, `.gitattributes`, `.editorconfig`; `AGENTS.md`, `CLAUDE.md`; `README.md`.
+- **Files:** `backend/pom.xml`, the five module POMs, `backend/mvnw`, `mvnw.cmd`, `backend/.mvn/**`; `backend/ecsp-coverage/pom.xml`; `scripts/dev`; `scripts/git-hooks/pre-commit`, `scripts/check-prompt-lock.sh`; `.devcontainer/devcontainer.json`, `compose.yaml`, `Dockerfile`, `Dockerfile.dockerignore`; `.gitignore`, `.gitattributes`, `.editorconfig`; `README.md`.
 - **Specification:** 2.1, 2.2.1, 2.3, 2.4, 2.5.1, 2.5.2, 2.5.3, 2.5.4, 2.5.5, 2.6, 2.7.1, 2.7.2, 2.7.3, 2.8, 2.9.1, 2.9.2, 2.9.3, 2.10, 2.13, 3.2, 17.1.11, 17.5.1, 17.5.4, 17.7.2, 17.11, 18.1, 18.9.
 - **Used by:** AL0-KERNEL, BE1-ARCH, MU1-CONTRACT, MU1-FE, AL2-CORPUS, MU2-CORPUS, MU3-EVAL.
 
@@ -319,11 +318,11 @@ Ordered by sprint and member. "Builds" lists the types (by package); "Shared-fil
 - **Specification:** 3.5, 8.15, 10.10, 14.2, 17.0, 17.1.1, 17.1.2, 17.1.3, 17.1.4, 17.1.5, 17.1.6, 17.1.8, 17.1.9, 17.1.10, 17.1.11, 17.2, 17.3.2, 17.3.3, 17.3.4, 17.3.5, 17.3.7, 17.3.8, 17.4, 17.6.3, 17.11.
 - **Used by:** BE2-E2EBASE, BE2-FAKECLAUDE.
 
-#### AR1-PLATFORM - Platform completion: dev image with Tesseract/Node/Playwright, 3-OS day-1 checks (2.12), .claude settings
+#### AR1-PLATFORM - Platform completion: dev image with Tesseract/Node/Playwright, 3-OS day-1 checks (2.12)
 
 - **Owner:** Arda. **Deadline:** Fri 23 Oct 23:59. **Effort:** 300 EP. **Kind:** code. **Issue:** [#10](https://github.com/arda-tuz/explainable-cv-screening-pipeline/issues/10).
-- **Delivers:** Dev image completed with the Tesseract 5.3.4 packages and `eng`/`osd` traineddata (17.5.2), Node and the Playwright browsers; the day-1 checks of 2.12 and 17.5.8 run on Ubuntu, macOS and Windows/WSL and recorded in `docs/qa-notes.md` (17.5.8); `.claude/settings.json` deny rules (17.1.11); `.github/pull_request_template.md` (17.8.1); README section on the dev container (17.5.5).
-- **Files:** `.devcontainer/devcontainer.json`, `compose.yaml`, `Dockerfile`, `Dockerfile.dockerignore`; `.claude/settings.json`; `.github/pull_request_template.md`; `README.md`.
+- **Delivers:** Dev image completed with the Tesseract 5.3.4 packages and `eng`/`osd` traineddata (17.5.2), Node and the Playwright browsers; the day-1 checks of 2.12 and 17.5.8 run on Ubuntu, macOS and Windows/WSL (17.5.8); `.github/pull_request_template.md` (17.8.1); README section on the dev container (17.5.5).
+- **Files:** `.devcontainer/devcontainer.json`, `compose.yaml`, `Dockerfile`, `Dockerfile.dockerignore`; `.github/pull_request_template.md`; `README.md`.
 - **Specification:** 2.9.3, 2.12, 2.13, 8.7, 17.5.2, 17.5.5, 17.5.8, 17.11.
 - **Uses:** AR0-SKEL.
 
@@ -865,7 +864,7 @@ Ordered by sprint and member. "Builds" lists the types (by package); "Shared-fil
 #### AR4-NERCAL - NER calibration on the corpus (thresholds, per-detector recall artifact)
 
 - **Owner:** Arda. **Deadline:** Tue 10 Nov 23:59. **Effort:** 150 EP. **Kind:** code. **Issue:** [#68](https://github.com/arda-tuz/explainable-cv-screening-pipeline/issues/68).
-- **Delivers:** NER thresholds calibrated on the corpus and the per-detector recall artifact (9.22.13). Start from the English CV check in `docs/qa-notes.md`: lower-case and ALL-CAPS names and lone first names or surnames of other people can stay in the text without a warning.
+- **Delivers:** NER thresholds calibrated on the corpus and the per-detector recall artifact (9.22.13). Start from the English CV check: lower-case and ALL-CAPS names and lone first names or surnames of other people can stay in the text without a warning.
 - **Specification:** 9.22.
 - **Uses:** MU4-INTEG.
 
@@ -1212,11 +1211,9 @@ Java types are listed per WP in part 5. Every other file of the repository tree 
 | `scripts/git-hooks/pre-commit`, `scripts/check-prompt-lock.sh` | AR0-SKEL | 17.7.2, 11.3.4 |
 | `scripts/fetch-models`, `models/` (git-ignored) | AR2-NER | 17.5 |
 | `.devcontainer/devcontainer.json`, `compose.yaml`, `Dockerfile`, `Dockerfile.dockerignore` | AR0-SKEL, AR1-PLATFORM | 2.9.3, 17.5 |
-| `.claude/settings.json` | AR1-PLATFORM | 17.1.11 |
 | `.github/pull_request_template.md` | AR1-PLATFORM | 17.8.1 |
 | `.env.example` | AR1-SHELL | 17.1.11 |
 | `.gitignore`, `.gitattributes`, `.editorconfig` | AR0-SKEL | 2.10, 17.1.11 |
-| `AGENTS.md`, `CLAUDE.md` | AR0-SKEL | 2.10.3 |
 | `README.md` | AR0-SKEL, AR1-PLATFORM, MU4-OPS | 2.9, 17.5, 17.6 |
 | `.apikey` (never tracked; every developer keeps their own) | everyone | 17.1.11 |
 
@@ -1594,7 +1591,7 @@ Every section of the specification maps to work packages or to one of these tags
 | 18.11.9 | SC-9 - core line coverage >= 70 % | MU4-OPS |
 | 18.11.10 | NFR spot checks reported with the SC figures | BE4-LIVE, MU4-E2E |
 | 18.12 | Accessibility and visual checks (`AccessibilityAndVisualTest`, E2E-71) | MU4-E2E |
-| 18.13 | Test report template (`docs/test-report.md`) | OUT |
+| 18.13 | Test report template (`docs/test-report.md`), retired in 2.53 | REF |
 | 18.14 | Acceptance criteria of this section | ALL |
 | 18.15 | Requirements on other sections | REF |
 | 19.0 | Decisions taken in this section | MOVED |
@@ -1643,11 +1640,11 @@ Mustafa runs the closure checklist in MU4-OPS on Tuesday 10 Nov. Every member re
 
 Not assigned, by the owner's rule that only the development of the product is planned:
 
-- Course deliverables and documents: D-1..D-8 and D-10 of 0.12.3 (project definition, plan, requirements, architecture overview, pattern matrix, detailed design, presentations, final documentation, live demo), `docs/assignment-N/`, `docs/meetings/`, the Q&A notes of `docs/qa-notes.md` (old DoD-9; the day-1 check records that 17.5.8 keeps there are part of AR1-PLATFORM).
-- The test report `docs/test-report.md` (18.13) and the narrative parts of reports. The figures themselves are produced by the WPs of part 10.1 (C2 reports, `EvalRunner` reports).
+- Course deliverables and documents: D-1..D-8 and D-10 of 0.12.3 (project definition, plan, requirements, architecture overview, pattern matrix, detailed design, presentations, final documentation, live demo), the assignment packages, `docs/meetings/`, the Q&A notes (old DoD-9).
+- The narrative parts of reports; the repository holds no test report (18.13 is retired). The figures themselves are produced by the WPs of part 10.1 (C2 reports, `EvalRunner` reports).
 - The SC-8 user study as a session: recruiting classmates, running it and the questionnaire file `data/labels/user-study/questionnaire.en.md`. Only the `EvalRunner user-study` analysis is code (MU3-EVAL).
 - Presentations, demo rehearsals and the instructor communication of 0.12.6.
-- Spike report documents (2.12, 9.22.13). The measurements themselves are planned: day-1 checks in AR1-PLATFORM (recorded as 17.5.8 asks), NER calibration in AR4-NERCAL.
+- Spike report documents (2.12, 9.22.13). The measurements themselves are planned: day-1 checks in AR1-PLATFORM (17.5.8), NER calibration in AR4-NERCAL.
 - Stretch backlog items SB-3..SB-8 (19.2): not planned; a started item becomes a new WP by change request.
 - Maintenance of `bil482-spec.md` itself: changes follow the change request of 0.12.6.
 
