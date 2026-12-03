@@ -1,0 +1,1019 @@
+/* Lumen (16.13): the look of the default theme. The structure of every screen (layout, the margin column, table
+   blocks below 62em, roles) is shared with Ink and lives in global.css; a rule here only changes how a part looks
+   while the root element carries data-ecsp-theme="lumen". Every rule is nested under that attribute, so it wins
+   over the base rule of the same part. */
+
+/* The share of a score ring that is drawn; registered as a number so that it can be animated (motion below). */
+@property --ecsp-score-shown {
+  syntax: '<number>';
+  inherits: true;
+  initial-value: 0;
+}
+
+:root[data-ecsp-theme='lumen'] {
+  --ecsp-status-neutral-border: #d9dde8;
+  --ecsp-status-info-border: #b9d4fa;
+  --ecsp-status-warning-border: #f2d38a;
+  --ecsp-status-progress-border: #cfcbfa;
+  --ecsp-status-success-border: #b7e4cb;
+  --ecsp-status-danger-border: #f5c2bc;
+  --ecsp-status-alert-border: #f5c2bc;
+  --ecsp-hairline: 1px solid var(--ecsp-border-subtle);
+  --ecsp-sheet-shadow: 0 1px 1px rgba(13, 18, 32, 0.04), 0 10px 28px -14px rgba(13, 18, 32, 0.12);
+  --ecsp-fill: linear-gradient(90deg, #5448e0, #7c3aed);
+  --ecsp-glow: 0 0 0 4px rgba(84, 72, 224, 0.18);
+
+  /* ---- Canvas, selection, focus ---------------------------------------------------------------------------- */
+
+  /* Daylight on the canvas: two very pale washes behind the top of the page. */
+  & body {
+    background-color: var(--ecsp-bg-page);
+    background-image:
+      radial-gradient(56rem 26rem at 10% -9rem, rgba(84, 72, 224, 0.1), transparent 62%),
+      radial-gradient(46rem 22rem at 92% -7rem, rgba(234, 88, 12, 0.06), transparent 62%);
+    background-repeat: no-repeat;
+  }
+
+  & ::selection {
+    color: var(--mantine-color-text);
+    background-color: var(--ecsp-iris-wash);
+  }
+
+  & :focus-visible {
+    outline: 2px solid var(--ecsp-focus-ring);
+    outline-offset: 2px;
+    box-shadow: var(--ecsp-glow);
+  }
+  /* A field shows its focus on its own edge. */
+  & .mantine-Input-input:focus-visible,
+  & .mantine-PillsInputField-field:focus-visible {
+    outline: none;
+  }
+  /* the typing field of a tags input: a rule under the text, inside the lit edge of its field */
+  & .mantine-PillsInputField-field:focus-visible {
+    box-shadow: 0 1.5px 0 var(--ecsp-ink);
+  }
+  & [tabindex='-1']:focus-visible {
+    outline: none;
+    box-shadow: none;
+  }
+  & .ecsp-scroll-region:focus-visible {
+    outline-offset: -2px;
+    box-shadow: none;
+  }
+
+  /* ---- Type ------------------------------------------------------------------------------------------------- */
+
+  & h1,
+  & h2 {
+    font-stretch: 100%;
+    letter-spacing: -0.022em;
+  }
+  & h3 {
+    font-stretch: 100%;
+    letter-spacing: -0.012em;
+  }
+  /* semibold text with tight tracking keeps the room between its words */
+  & h1,
+  & h2,
+  & h3,
+  & h4,
+  & .mantine-Button-label,
+  & .mantine-Modal-title,
+  & .mantine-Drawer-title,
+  & .mantine-Alert-title,
+  & .ecsp-drop-title,
+  & .ecsp-choice-name,
+  & .ecsp-posting-title,
+  & .ecsp-brand {
+    word-spacing: 0.09em;
+  }
+
+  /* ---- The band: frosted glass over the canvas -------------------------------------------------------------- */
+
+  & .ecsp-band {
+    --ecsp-status-neutral-fg: inherit;
+    --ecsp-status-neutral-border: inherit;
+    --ecsp-status-info-fg: inherit;
+    --ecsp-status-info-border: inherit;
+    --ecsp-status-progress-fg: inherit;
+    --ecsp-status-progress-border: inherit;
+    --ecsp-status-success-fg: inherit;
+    --ecsp-status-success-border: inherit;
+    --ecsp-status-danger-fg: inherit;
+    --ecsp-status-danger-border: inherit;
+    --ecsp-status-alert-fg: inherit;
+    --ecsp-status-alert-border: inherit;
+    --mantine-color-anchor: var(--mantine-color-text);
+    --ecsp-focus-ring: inherit;
+    border-bottom: var(--ecsp-hairline);
+    -webkit-backdrop-filter: saturate(180%) blur(14px);
+    backdrop-filter: saturate(180%) blur(14px);
+  }
+  & .ecsp-band .mantine-ActionIcon-root,
+  & .ecsp-band .mantine-Button-root {
+    --ai-color: var(--ecsp-text-secondary) !important;
+    --ai-hover: var(--ecsp-bg-subtle) !important;
+    --button-hover: var(--ecsp-bg-subtle) !important;
+  }
+  & .ecsp-band .mantine-Button-root[data-variant='filled'] {
+    --button-color: #ffffff !important;
+    --button-hover: var(--ecsp-ink-hover) !important;
+  }
+  & .ecsp-band .mantine-Button-root[data-variant='default'] {
+    --button-bd: 1px solid var(--ecsp-border-strong) !important;
+    --button-hover: var(--ecsp-bg-panel) !important;
+  }
+  & .ecsp-band .mantine-Burger-root {
+    --burger-color: var(--mantine-color-text);
+  }
+  & .ecsp-band .mantine-Skeleton-root {
+    background-color: var(--ecsp-bg-subtle);
+  }
+  & .ecsp-band .mantine-Anchor-root:hover {
+    color: var(--ecsp-iris-text);
+  }
+  /* the main navigation: the current item sits on a pill */
+  & .ecsp-band nav .mantine-Anchor-root {
+    padding: 0.3125rem 0.625rem;
+    color: var(--ecsp-text-secondary);
+    text-decoration: none;
+    border-radius: 0.5rem;
+  }
+  & .ecsp-band nav .mantine-Anchor-root[aria-current='page'] {
+    color: var(--mantine-color-text);
+    background-color: var(--ecsp-bg-subtle);
+  }
+  & .ecsp-skip {
+    color: #ffffff;
+    background-color: var(--ecsp-ink);
+    border-radius: var(--mantine-radius-md);
+  }
+  & .ecsp-brand {
+    font-size: 1.0625rem;
+    font-stretch: 100%;
+    font-weight: 650;
+    letter-spacing: -0.02em;
+  }
+  /* The product mark: a point of light in the spectrum. */
+  & .ecsp-glyph {
+    position: relative;
+    display: block;
+    width: 1.375rem;
+    height: 1.375rem;
+    background: conic-gradient(from 210deg, var(--ecsp-spectrum), #5448e0);
+    border-radius: 0.4375rem;
+    box-shadow:
+      inset 0 0 0 1px rgba(255, 255, 255, 0.3),
+      0 1px 3px rgba(84, 72, 224, 0.35);
+  }
+  & .ecsp-glyph::after {
+    content: '';
+    position: absolute;
+    inset: 0.4375rem;
+    background-color: #ffffff;
+    border-radius: 50%;
+  }
+
+  /* ---- Mantine parts ---------------------------------------------------------------------------------------- */
+
+  /* A link is iris with a faint rule that becomes solid under the pointer. */
+  & .mantine-Anchor-root:not([data-underline='never']):not(.ecsp-plate) {
+    font-weight: 500;
+    text-decoration-color: color-mix(in srgb, currentcolor 32%, transparent);
+    text-underline-offset: 0.2em;
+  }
+  & .mantine-Anchor-root:not([data-underline='never']):not(.ecsp-plate):hover {
+    color: var(--ecsp-ink-hover);
+    background-color: transparent;
+    text-decoration-color: currentcolor;
+  }
+
+  & .mantine-Button-root {
+    font-weight: 550;
+    letter-spacing: -0.005em;
+  }
+  & .mantine-Button-root[data-variant='filled']:not([data-disabled]),
+  & .mantine-Button-root[data-variant='filled']:not([data-disabled]):hover {
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.22),
+      0 1px 2px rgba(47, 40, 133, 0.32);
+  }
+  & .mantine-Button-root[data-variant='default']:not([data-disabled]) {
+    box-shadow: var(--mantine-shadow-xs);
+  }
+  & .mantine-Button-root[data-disabled],
+  & .mantine-Button-root:disabled {
+    color: var(--mantine-color-dimmed);
+    background-color: var(--ecsp-bg-subtle);
+    border: 1px solid transparent;
+    box-shadow: none;
+  }
+
+  /* A field is a white sheet with an edge; the edge turns iris and glows when the field has the focus. */
+  & .mantine-Input-input,
+  & .mantine-PillsInput-input {
+    --input-bd: var(--mantine-color-default-border);
+    --input-bg: var(--ecsp-bg-sheet);
+    border-width: 1px;
+    border-color: var(--mantine-color-default-border);
+    border-radius: var(--mantine-radius-md);
+    box-shadow: 0 1px 2px rgba(13, 18, 32, 0.04);
+  }
+  & .mantine-Input-input:focus,
+  & .mantine-Input-input:focus-within,
+  & .mantine-PillsInput-input:focus-within {
+    border-color: var(--ecsp-ink);
+    box-shadow: var(--ecsp-glow);
+  }
+  & .mantine-Input-input[data-error] {
+    color: var(--mantine-color-text);
+    background-color: var(--ecsp-bg-sheet);
+    border-color: var(--ecsp-danger-text);
+  }
+  & .mantine-Input-input[data-error]:focus {
+    box-shadow: 0 0 0 4px rgba(180, 35, 24, 0.16);
+  }
+  & .mantine-InputWrapper-label {
+    font-weight: 550;
+  }
+  & .mantine-InputWrapper-error {
+    display: block;
+    padding: 0;
+    color: var(--ecsp-danger-text);
+    background-color: transparent;
+  }
+
+  /* A table is a sheet: a hairline, a soft radius, its head on the panel tone. */
+  & .mantine-TableScrollContainer-scrollContainer {
+    margin-inline: 0;
+    background-color: var(--ecsp-bg-sheet);
+    border: var(--ecsp-hairline);
+    border-radius: var(--mantine-radius-lg);
+    box-shadow: var(--ecsp-sheet-shadow);
+  }
+  & .mantine-TableScrollContainer-scrollContainer .mantine-ScrollArea-viewport {
+    padding: 0;
+  }
+  & .mantine-Table-table {
+    --table-hover-color: var(--ecsp-iris-tint);
+  }
+  /* a table inside its sheet: 20 px from the edge (a table laid out as blocks takes its own insets below) */
+  & .mantine-Table-table:not([data-with-table-border]):not(.ecsp-stack):not(.ecsp-ranking)
+    > *
+    > tr
+    > :first-child {
+    padding-inline-start: 1.25rem;
+  }
+  & .mantine-Table-table:not([data-with-table-border]):not(.ecsp-stack):not(.ecsp-ranking)
+    > *
+    > tr
+    > :last-child {
+    padding-inline-end: 1.25rem;
+  }
+  @media (min-width: 62em) {
+    & .ecsp-stack > * > tr > :first-child,
+    & .ecsp-ranking > * > tr > :first-child {
+      padding-inline-start: 1.25rem;
+    }
+    & .ecsp-stack > * > tr > :last-child,
+    & .ecsp-ranking > * > tr > :last-child {
+      padding-inline-end: 1.25rem;
+    }
+  }
+  & .mantine-Table-th {
+    color: var(--mantine-color-dimmed);
+    font-weight: 550;
+    background-color: var(--ecsp-bg-panel);
+  }
+  & .mantine-Table-thead .mantine-Table-tr {
+    border-bottom: var(--ecsp-hairline);
+  }
+  & .mantine-Table-tbody > .mantine-Table-tr:last-of-type {
+    border-bottom: 0;
+  }
+  /* the total row of a table of numbers: one tone across the row */
+  & .mantine-Table-tfoot > .mantine-Table-tr > * {
+    color: var(--mantine-color-text);
+    font-size: var(--mantine-font-size-sm);
+    font-weight: 600;
+    background-color: var(--ecsp-bg-panel);
+  }
+  & .mantine-Table-tfoot > .mantine-Table-tr {
+    border-top: var(--ecsp-hairline);
+  }
+  & .ecsp-page-head {
+    margin-bottom: 1rem;
+  }
+  @media (min-width: 62em) {
+    & .ecsp-criteria > tbody > tr > td {
+      padding-block: 0.625rem;
+    }
+    /* every column name starts where the text of its field starts */
+    & .ecsp-criteria > thead > tr > th:first-child {
+      padding-inline-start: 2rem;
+    }
+    & .ecsp-criteria-foot {
+      padding-right: 0;
+    }
+  }
+
+  /* Tabs and the section links of a posting: one track, the chosen one a white pill on it. */
+  & .ecsp-posting-head {
+    padding-bottom: 1.25rem;
+    border-bottom: 0;
+  }
+  & .ecsp-sections,
+  & .mantine-Tabs-list {
+    display: inline-flex;
+    flex-wrap: nowrap;
+    gap: 0.125rem;
+    max-width: 100%;
+    padding: 0.1875rem;
+    overflow-x: auto;
+    background-color: var(--ecsp-bg-subtle);
+    border-radius: 0.75rem;
+    scrollbar-width: none;
+  }
+  & .mantine-Tabs-list::before {
+    display: none;
+  }
+  & .ecsp-section-link,
+  & .mantine-Tabs-list > .mantine-Tabs-tab {
+    flex: none;
+    padding: 0.375rem 0.875rem;
+    margin: 0;
+    color: var(--ecsp-text-secondary);
+    font-size: var(--mantine-font-size-sm);
+    font-stretch: 100%;
+    font-weight: 500;
+    border: 0;
+    border-radius: 0.5625rem;
+  }
+  & .ecsp-section-link:hover,
+  & .mantine-Tabs-list > .mantine-Tabs-tab:hover {
+    color: var(--mantine-color-text);
+    background-color: rgba(255, 255, 255, 0.6);
+  }
+  & .ecsp-section-link[aria-current='page'],
+  & .mantine-Tabs-list > .mantine-Tabs-tab[data-active],
+  & .mantine-Tabs-list > .mantine-Tabs-tab[data-active]:hover {
+    color: var(--ecsp-iris-text);
+    font-weight: 600;
+    background-color: var(--ecsp-bg-sheet);
+    box-shadow: var(--mantine-shadow-xs);
+  }
+  & .mantine-Tabs-list > .mantine-Tabs-tab:focus-visible {
+    outline-offset: -2px;
+    box-shadow: none;
+  }
+  @media (max-width: 47.99em) {
+    & .mantine-Tabs-list > .mantine-Tabs-tab {
+      padding-inline: 0.4375rem;
+    }
+  }
+
+  /* A status is a pill in the soft hue of its family; icon and text still carry the meaning. */
+  & .ecsp-status-badge {
+    padding-inline: 0.5rem 0.625rem;
+    font-weight: 550;
+    border-radius: 999px;
+  }
+  & .ecsp-status-badge[data-family='danger'],
+  & .ecsp-status-badge[data-family='alert'] {
+    padding-left: 0.5rem;
+    background-image: none;
+  }
+  & .ecsp-status-badge[data-family='warning'] {
+    --ecsp-status-family-border: var(--ecsp-status-warning-border);
+  }
+
+  & .mantine-Alert-root {
+    padding: 0.875rem 1rem;
+    border: var(--alert-bd);
+    border-radius: var(--mantine-radius-lg);
+  }
+  & .mantine-Alert-root[role='alert'] {
+    background-color: var(--alert-bg);
+  }
+  & .mantine-Alert-icon {
+    color: var(--alert-color);
+  }
+  & .mantine-Alert-title {
+    color: var(--alert-color);
+    font-weight: 600;
+  }
+
+  /* Overlays are the lightest and highest layer. */
+  & .mantine-Modal-content,
+  & .mantine-Drawer-content,
+  & .mantine-Popover-dropdown,
+  & .mantine-Menu-dropdown {
+    background-color: var(--ecsp-bg-sheet);
+    border: var(--ecsp-hairline);
+    box-shadow: var(--mantine-shadow-lg);
+  }
+  & .mantine-Modal-content {
+    border-radius: var(--mantine-radius-xl);
+    box-shadow: var(--mantine-shadow-xl);
+  }
+  & .mantine-Drawer-content {
+    box-shadow: var(--mantine-shadow-xl);
+  }
+  & .mantine-Popover-dropdown,
+  & .mantine-Menu-dropdown {
+    border-radius: var(--mantine-radius-lg);
+  }
+  & .mantine-Modal-overlay,
+  & .mantine-Drawer-overlay {
+    background-color: rgba(13, 18, 32, 0.34);
+    -webkit-backdrop-filter: blur(3px);
+    backdrop-filter: blur(3px);
+  }
+  & .mantine-Modal-header,
+  & .mantine-Drawer-header {
+    color: var(--mantine-color-text);
+    background-color: var(--ecsp-bg-sheet);
+    border-bottom: var(--ecsp-hairline);
+  }
+  & .mantine-Modal-title,
+  & .mantine-Drawer-title {
+    font-size: var(--mantine-font-size-lg);
+    font-stretch: 100%;
+    font-weight: 600;
+    letter-spacing: -0.015em;
+  }
+  & .mantine-Modal-close,
+  & .mantine-Drawer-close {
+    color: var(--ecsp-text-secondary);
+  }
+  & .mantine-Modal-close:hover,
+  & .mantine-Drawer-close:hover {
+    background-color: var(--ecsp-bg-subtle);
+  }
+  & .ecsp-drawer-actions {
+    background-color: var(--ecsp-bg-sheet);
+    border-top: var(--ecsp-hairline);
+  }
+  & .mantine-Menu-dropdown {
+    min-width: 11.25rem;
+    padding: 0.375rem;
+  }
+  & .mantine-Menu-item {
+    padding: 0.5rem 0.75rem;
+    font-size: var(--mantine-font-size-sm);
+    border-radius: var(--mantine-radius-sm);
+  }
+  /* a tooltip is a small white sheet, never a dark box */
+  & .mantine-Tooltip-tooltip {
+    color: var(--mantine-color-text);
+    background-color: var(--ecsp-bg-sheet);
+    border: var(--ecsp-hairline);
+    border-radius: var(--mantine-radius-sm);
+    box-shadow: var(--mantine-shadow-md);
+  }
+  & .mantine-List-item::marker {
+    color: var(--mantine-color-dimmed);
+  }
+  & .mantine-Notification-root {
+    --notification-color: var(--ecsp-ink) !important;
+    border: var(--ecsp-hairline);
+    border-radius: var(--mantine-radius-lg);
+    box-shadow: var(--mantine-shadow-lg);
+  }
+  & .mantine-Progress-root {
+    --progress-radius: 999px;
+  }
+  & .mantine-Progress-section {
+    background: var(--ecsp-fill);
+  }
+
+  & .mantine-SegmentedControl-root {
+    --sc-color: var(--ecsp-bg-sheet) !important;
+    --sc-label-color: var(--mantine-color-text) !important;
+    --sc-shadow: var(--mantine-shadow-xs) !important;
+    padding: 0.1875rem;
+    background-color: var(--ecsp-bg-subtle);
+    box-shadow: none;
+  }
+  & .mantine-SegmentedControl-label {
+    color: var(--ecsp-text-secondary);
+    font-weight: 500;
+  }
+  & .mantine-SegmentedControl-label[data-active] {
+    color: var(--mantine-color-text);
+    font-weight: 600;
+  }
+  & .mantine-Code-root {
+    background-color: var(--ecsp-bg-subtle);
+    border-radius: 0.375rem;
+  }
+
+  /* ---- Sections, empty states ------------------------------------------------------------------------------- */
+
+  & .ecsp-hang {
+    padding-top: 1.5rem;
+    border-top: var(--ecsp-hairline);
+  }
+  & .ecsp-empty {
+    padding: 2rem;
+    background-color: var(--ecsp-bg-sheet);
+    border: 1px dashed var(--ecsp-border-strong);
+    border-radius: var(--mantine-radius-xl);
+  }
+  & .ecsp-skeleton {
+    background-color: var(--ecsp-bg-subtle);
+    border-radius: var(--mantine-radius-md);
+  }
+
+  /* ---- The id of a candidate, meters, the bar of a posting --------------------------------------------------- */
+
+  & .ecsp-plate {
+    padding: 0.125rem 0.5rem;
+    color: var(--mantine-color-text);
+    background-color: var(--ecsp-bg-subtle);
+    font-family: var(--mantine-font-family-monospace);
+    font-size: 0.8125rem;
+    font-stretch: 100%;
+    font-weight: 500;
+    letter-spacing: 0;
+    border-radius: 0.375rem;
+  }
+  & a.ecsp-plate:hover {
+    color: var(--ecsp-iris-text);
+    background-color: var(--ecsp-iris-wash);
+    box-shadow: none;
+  }
+  & .ecsp-board .ecsp-plate {
+    font-size: 0.8125rem;
+  }
+  & .ecsp-meter {
+    height: 0.3125rem;
+    overflow: hidden;
+    border-radius: 999px;
+  }
+  & .ecsp-meter > span {
+    background: var(--ecsp-fill);
+    border-radius: 999px;
+  }
+  & .ecsp-meter-scale::after {
+    display: none;
+  }
+  & .ecsp-weight-total[data-ok='false'] .ecsp-meter > span {
+    background: var(--ecsp-mark);
+  }
+
+  & .ecsp-summary-bar {
+    gap: 3px;
+    height: 0.5rem;
+  }
+  & .ecsp-summary-bar > span {
+    border-radius: 999px;
+  }
+  & .ecsp-summary-bar > [data-kind='scored'] {
+    background: var(--ecsp-fill);
+  }
+  & .ecsp-summary-bar > [data-kind='pending'] {
+    background-color: var(--ecsp-border-strong);
+    box-shadow: none;
+  }
+  & .ecsp-summary-bar > [data-kind='failed'] {
+    background: #f1a39b;
+    box-shadow: none;
+  }
+  & .ecsp-summary-list > li[data-kind]::before {
+    border-radius: 50%;
+  }
+  & .ecsp-summary-list > li[data-kind='pending']::before {
+    background-color: var(--ecsp-border-strong);
+    box-shadow: none;
+  }
+  & .ecsp-summary-list > li[data-kind='failed']::before {
+    background: #f1a39b;
+    box-shadow: none;
+  }
+  & .ecsp-posting-title {
+    font-size: var(--mantine-font-size-lg);
+    font-stretch: 100%;
+    font-weight: 600;
+    letter-spacing: -0.015em;
+    text-decoration: none;
+  }
+  & .ecsp-posting-bar {
+    height: 0.25rem;
+  }
+
+  /* ---- Ranking ------------------------------------------------------------------------------------------------ */
+
+  & .ecsp-rank {
+    font-size: var(--mantine-font-size-lg);
+    font-stretch: 100%;
+    font-weight: 600;
+  }
+  & .ecsp-score {
+    font-size: 1.25rem;
+    font-stretch: 100%;
+    font-weight: 650;
+    letter-spacing: -0.02em;
+  }
+
+  /* A job: a sheet; while it runs, the sheet is lit in iris. */
+  & .ecsp-job {
+    padding: 1.25rem 1.5rem;
+    margin-inline: 0;
+    background-color: var(--ecsp-bg-sheet);
+    border: var(--ecsp-hairline);
+    border-radius: var(--mantine-radius-xl);
+    box-shadow: var(--ecsp-sheet-shadow);
+  }
+  & .ecsp-job.ecsp-band {
+    background: linear-gradient(180deg, var(--ecsp-iris-tint), var(--ecsp-bg-sheet));
+    border: 1px solid var(--ecsp-status-progress-border);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+  & .ecsp-job.ecsp-band .mantine-Progress-root {
+    background-color: var(--ecsp-bg-subtle);
+  }
+  & .ecsp-job .mantine-Progress-section,
+  & .ecsp-job.ecsp-band .mantine-Progress-section {
+    background: var(--ecsp-fill);
+  }
+  & .ecsp-stage-ticks {
+    background:
+      repeating-linear-gradient(
+        90deg,
+        transparent 0 calc(var(--ecsp-tick) - 3px),
+        var(--ecsp-bg-sheet) calc(var(--ecsp-tick) - 3px) var(--ecsp-tick)
+      ),
+      linear-gradient(
+        90deg,
+        var(--ecsp-ink) 0 calc(var(--ecsp-ticks-done) * var(--ecsp-tick)),
+        var(--ecsp-border-strong) calc(var(--ecsp-ticks-done) * var(--ecsp-tick)) 100%
+      );
+    border-radius: 999px;
+  }
+
+  /* ---- Candidate explanation --------------------------------------------------------------------------------- */
+
+  /* The title is the candidate's id as a heading; the id chip stays in lists. */
+  & .ecsp-plate.ecsp-plate-display {
+    padding: 0;
+    color: var(--mantine-color-text);
+    background-color: transparent;
+    font-family: var(--mantine-font-family-headings);
+    font-size: var(--mantine-h1-font-size);
+    font-weight: 600;
+    letter-spacing: -0.022em;
+    line-height: 1.1;
+    border-radius: 0;
+  }
+  /* The lead is one sheet: what the AI says at the left, the score ring at the right. */
+  & .ecsp-lead {
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: 1.5rem 2.5rem;
+    align-items: center;
+    padding: 1.75rem;
+    background-color: var(--ecsp-bg-sheet);
+    border: var(--ecsp-hairline);
+    border-radius: var(--mantine-radius-xl);
+    box-shadow: var(--ecsp-sheet-shadow);
+  }
+  /* the ring stands before the words at every width; below 36em it stands above them */
+  & .ecsp-lead > .ecsp-score-block {
+    order: -1;
+  }
+  @media (max-width: 35.99em) {
+    & .ecsp-lead {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+  & .ecsp-lead-text {
+    max-width: 46ch;
+    font-size: clamp(1.25rem, 1rem + 1vw, 1.625rem);
+    line-height: 1.32;
+    letter-spacing: -0.008em;
+  }
+  & .ecsp-score-display {
+    font-stretch: 100%;
+    font-weight: 650;
+    letter-spacing: -0.03em;
+  }
+  /* A score at its display size is a ring in the spectrum, drawn up to the server's value. */
+  & .ecsp-score-block[data-large='true'] {
+    --ecsp-score-shown: var(--ecsp-score);
+    position: relative;
+    display: grid;
+    place-items: center;
+    width: 9.5rem;
+    aspect-ratio: 1;
+  }
+  & .ecsp-score-block[data-large='true']::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background:
+      conic-gradient(transparent calc(var(--ecsp-score-shown) * 1%), var(--ecsp-bg-subtle) 0),
+      conic-gradient(var(--ecsp-spectrum));
+    border-radius: 50%;
+    -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 0.625rem), #000 calc(100% - 0.5625rem));
+    mask: radial-gradient(farthest-side, transparent calc(100% - 0.625rem), #000 calc(100% - 0.5625rem));
+  }
+  & .ecsp-score-block[data-large='true'] .ecsp-score-display {
+    font-size: 2.625rem;
+    line-height: 1;
+  }
+  & .ecsp-score-block[data-large='true'] .ecsp-meter {
+    display: none;
+  }
+
+  & .ecsp-facts-dense > div {
+    border-bottom: var(--ecsp-hairline);
+  }
+
+  /* The six stages: a numbered dot on a thin rail. */
+  & .ecsp-stage {
+    grid-template-columns: 2.25rem minmax(0, 1fr);
+    column-gap: 1rem;
+  }
+  & .ecsp-stage-number {
+    display: grid;
+    place-items: center;
+    width: 1.875rem;
+    height: 1.875rem;
+    color: var(--ecsp-iris-text);
+    background-color: var(--ecsp-iris-wash);
+    font-size: var(--mantine-font-size-sm);
+    font-stretch: 100%;
+    font-weight: 600;
+    line-height: 1;
+    border-radius: 50%;
+  }
+  & .ecsp-stage[data-kept='true'] .ecsp-stage-number {
+    color: var(--ecsp-text-secondary);
+    background-color: var(--ecsp-bg-subtle);
+  }
+  & .ecsp-stage:not([data-last='true']) .ecsp-stage-rail::after {
+    top: 2.375rem;
+    left: 0.875rem;
+    border-left: 1.5px solid var(--ecsp-status-progress-border);
+  }
+  & .ecsp-stage[data-kept='true'] .ecsp-stage-rail::after {
+    border-left-style: dotted;
+    border-left-color: var(--ecsp-border-strong);
+  }
+  & .ecsp-stage-final {
+    padding-left: 3.25rem;
+  }
+  @media (max-width: 36em) {
+    & .ecsp-stage {
+      grid-template-columns: 1.875rem minmax(0, 1fr);
+      column-gap: 0.75rem;
+    }
+    & .ecsp-stage-final {
+      padding-left: 2.625rem;
+    }
+  }
+
+  /* The anonymized CV: a sheet of paper; what was removed is a dark chip, what still looks personal is marked. */
+  & .ecsp-sheet {
+    background-color: var(--ecsp-bg-sheet);
+    border: var(--ecsp-hairline);
+    border-radius: var(--mantine-radius-lg);
+  }
+  & .ecsp-redaction {
+    color: #ffffff;
+    background-color: var(--ecsp-chip);
+    font-family: var(--mantine-font-family-monospace);
+    font-size: 0.75em;
+    font-stretch: 100%;
+    font-weight: 500;
+    letter-spacing: 0;
+    border-radius: 0.3125rem;
+  }
+  & .ecsp-mark {
+    color: var(--mantine-color-text);
+    background-color: var(--ecsp-mark-wash);
+    border-radius: 0.25rem;
+    box-shadow: inset 0 -2px 0 var(--ecsp-mark);
+  }
+  & .ecsp-evidence .ecsp-mark {
+    background-color: var(--ecsp-iris-wash);
+    box-shadow: none;
+  }
+  & .ecsp-markdown th {
+    color: var(--mantine-color-dimmed);
+    border-bottom: var(--ecsp-hairline);
+  }
+  & .ecsp-json {
+    background-color: var(--ecsp-bg-sheet);
+    border: var(--ecsp-hairline);
+    border-radius: var(--mantine-radius-lg);
+  }
+  /* The two sides of a what-if are sheets. */
+  & section[aria-labelledby^='what-if-'] {
+    background-color: var(--ecsp-bg-sheet) !important;
+    border: var(--ecsp-hairline);
+    border-radius: var(--mantine-radius-xl);
+    box-shadow: var(--ecsp-sheet-shadow);
+  }
+
+  /* ---- Choices (strategy picker): sheets side by side; the chosen one is edged and tinted in iris ------------ */
+
+  & .ecsp-choices {
+    gap: 0.75rem;
+    border: 0;
+  }
+  & .ecsp-choice {
+    background-color: var(--ecsp-bg-sheet);
+    border: 1px solid var(--ecsp-border-strong);
+    border-radius: var(--mantine-radius-lg);
+    box-shadow: var(--ecsp-sheet-shadow);
+  }
+  & .ecsp-choice:hover {
+    background-color: var(--ecsp-bg-sheet);
+    border-color: var(--mantine-color-default-border);
+  }
+  & .ecsp-choice-name {
+    font-size: var(--mantine-font-size-md);
+    font-stretch: 100%;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+  }
+  & .ecsp-choice[data-selected='true'] {
+    --mantine-color-text: inherit;
+    --mantine-color-dimmed: inherit;
+    --ecsp-status-neutral-fg: inherit;
+    --ecsp-status-neutral-border: inherit;
+    --ecsp-status-info-fg: inherit;
+    --ecsp-status-info-border: inherit;
+    color: var(--mantine-color-text);
+    background-color: var(--ecsp-iris-tint);
+    border-color: var(--ecsp-ink);
+    box-shadow:
+      0 0 0 1px var(--ecsp-ink),
+      var(--ecsp-sheet-shadow);
+  }
+  & .ecsp-choice .mantine-RadioIndicator-indicator {
+    background-color: var(--ecsp-bg-sheet);
+  }
+  & .ecsp-choice[data-selected='true'] .mantine-RadioIndicator-indicator {
+    --radio-icon-color: #ffffff;
+    background-color: var(--ecsp-ink);
+    border-color: var(--ecsp-ink);
+  }
+
+  /* ---- Sign in: a sheet of glass in the spectrum's light ------------------------------------------------------ */
+
+  & .ecsp-login-art {
+    background-color: #eef0fb;
+    background-image:
+      radial-gradient(38rem 30rem at 12% 8%, rgba(84, 72, 224, 0.38), transparent 62%),
+      radial-gradient(34rem 28rem at 92% 28%, rgba(192, 38, 211, 0.22), transparent 62%),
+      radial-gradient(40rem 30rem at 48% 112%, rgba(234, 88, 12, 0.26), transparent 62%);
+    border-bottom: 0;
+  }
+  & .ecsp-login-sheet {
+    background-color: rgba(255, 255, 255, 0.84);
+    border: 1px solid rgba(255, 255, 255, 0.9);
+    border-radius: var(--mantine-radius-xl) var(--mantine-radius-xl) 0 0;
+    box-shadow: var(--mantine-shadow-xl);
+    -webkit-backdrop-filter: blur(14px);
+    backdrop-filter: blur(14px);
+  }
+  & .ecsp-login-sheet > span {
+    background-color: #d9dde8;
+    border-radius: 999px;
+  }
+  & .ecsp-login-sheet > [data-kind='bar'] {
+    background-color: var(--ecsp-chip);
+  }
+  & .ecsp-login-sheet > [data-kind='mark'] {
+    background-color: var(--ecsp-mark);
+  }
+  & .ecsp-login-sheet > [data-kind='head'] {
+    background-color: var(--mantine-color-default-border);
+  }
+  & .ecsp-login-sheet > [data-kind='gap'] {
+    background: none;
+  }
+  @media (min-width: 62em) {
+    & .ecsp-login-sheet {
+      border-radius: var(--mantine-radius-xl);
+    }
+  }
+  /* below 62em the sheet is cut by the form: it fades out before the cut */
+  @media (max-width: 61.99em) {
+    & .ecsp-login-sheet {
+      -webkit-mask-image: linear-gradient(to bottom, #000 62%, transparent);
+      mask-image: linear-gradient(to bottom, #000 62%, transparent);
+    }
+  }
+  & .ecsp-req-row .mantine-SegmentedControl-label {
+    padding-block: 0.3125rem;
+  }
+
+  /* ---- Upload: a dashed sheet that lights up when files are held over it -------------------------------------- */
+
+  & .ecsp-drop {
+    padding: 1.75rem 2rem;
+    margin-inline: 0;
+    color: var(--mantine-color-text);
+    background-color: var(--ecsp-iris-tint);
+    border: 1.5px dashed #bdb8fb;
+    border-radius: var(--mantine-radius-xl);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+  & .ecsp-drop-title {
+    font-size: var(--mantine-font-size-lg);
+    font-stretch: 100%;
+    font-weight: 600;
+    letter-spacing: -0.012em;
+  }
+  & .ecsp-drop[data-accept] {
+    --mantine-color-text: inherit;
+    --mantine-color-dimmed: inherit;
+    color: var(--mantine-color-text);
+    background-color: var(--ecsp-iris-wash);
+    border-color: var(--ecsp-ink);
+    border-style: solid;
+  }
+  & .ecsp-drop[data-reject] {
+    --mantine-color-text: inherit;
+    --mantine-color-dimmed: inherit;
+    color: var(--mantine-color-text);
+    background-color: var(--ecsp-status-danger-bg);
+    border-color: var(--ecsp-danger-text);
+    border-style: solid;
+  }
+
+  /* ---- Table blocks below 62em sit inside their sheet ---------------------------------------------------------- */
+
+  @media (max-width: 61.99em) {
+    & .ecsp-stack > tbody > tr,
+    & .ecsp-ranking > tbody > tr {
+      padding-inline: 1rem;
+    }
+    & .ecsp-stack > tbody > tr > td[data-label]:first-child:not([data-wide]) {
+      padding-inline-start: 7.5rem;
+    }
+    & .ecsp-stack > tbody > tr > td[data-corner],
+    & .ecsp-stack.ecsp-criteria > tbody > tr > td[data-end] {
+      right: 1rem;
+    }
+    & .ecsp-stack > tbody > tr > td[data-label]::before {
+      left: 0;
+    }
+  }
+
+}
+
+/* ---- Motion in Lumen (16.13.5): content rises and fades in once; the ring sweeps to its value ----------------- */
+
+@media (prefers-reduced-motion: no-preference) {
+  :root[data-ecsp-theme='lumen'] .ecsp-uncover,
+  :root[data-ecsp-theme='lumen'] .ecsp-draw {
+    animation: ecsp-rise 420ms var(--ecsp-ease) both;
+    animation-delay: calc(var(--ecsp-order, 0) * 60ms);
+  }
+  :root[data-ecsp-theme='lumen'] .ecsp-uncover::after {
+    display: none;
+  }
+  :root[data-ecsp-theme='lumen'] .ecsp-score-block[data-large='true'] {
+    animation: ecsp-ring 900ms var(--ecsp-ease) both;
+  }
+  :root[data-ecsp-theme='lumen'] .ecsp-score-block[data-large='true'] .ecsp-score-display {
+    animation: ecsp-rise 420ms var(--ecsp-ease) both;
+  }
+  :root[data-ecsp-theme='lumen'] .ecsp-evidence .ecsp-mark {
+    background-image: linear-gradient(var(--ecsp-iris-wash), var(--ecsp-iris-wash));
+  }
+  :root[data-ecsp-theme='lumen'] .mantine-TableScrollContainer-scrollContainer,
+  :root[data-ecsp-theme='lumen'] .ecsp-choice,
+  :root[data-ecsp-theme='lumen'] .mantine-Input-input {
+    transition:
+      border-color 140ms ease,
+      box-shadow 140ms ease,
+      background-color 140ms ease;
+  }
+}
+
+@keyframes ecsp-rise {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+@keyframes ecsp-ring {
+  from {
+    --ecsp-score-shown: 0;
+  }
+  to {
+    --ecsp-score-shown: var(--ecsp-score);
+  }
+}

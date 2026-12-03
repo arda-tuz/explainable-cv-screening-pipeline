@@ -1,20 +1,26 @@
 /* Status families (16.13.2): fg/bg come from cssVariablesResolver, the border is a decorative mix. */
 :root {
-  --ecsp-status-neutral-border: color-mix(in srgb, var(--ecsp-status-neutral-fg) 30%, transparent);
-  --ecsp-status-info-border: color-mix(in srgb, var(--ecsp-status-info-fg) 30%, transparent);
+  --ecsp-status-neutral-border: color-mix(in srgb, var(--ecsp-status-neutral-fg) 45%, transparent);
+  --ecsp-status-info-border: color-mix(in srgb, var(--ecsp-status-info-fg) 45%, transparent);
   --ecsp-status-warning-border: color-mix(in srgb, var(--ecsp-status-warning-fg) 30%, transparent);
-  --ecsp-status-progress-border: color-mix(in srgb, var(--ecsp-status-progress-fg) 30%, transparent);
-  --ecsp-status-success-border: color-mix(in srgb, var(--ecsp-status-success-fg) 30%, transparent);
-  --ecsp-status-danger-border: color-mix(in srgb, var(--ecsp-status-danger-fg) 30%, transparent);
-  --ecsp-status-alert-border: color-mix(in srgb, var(--ecsp-status-alert-fg) 30%, transparent);
+  --ecsp-status-progress-border: color-mix(in srgb, var(--ecsp-status-progress-fg) 45%, transparent);
+  --ecsp-status-success-border: color-mix(in srgb, var(--ecsp-status-success-fg) 45%, transparent);
+  --ecsp-status-danger-border: color-mix(in srgb, var(--ecsp-status-danger-fg) 45%, transparent);
+  --ecsp-status-alert-border: color-mix(in srgb, var(--ecsp-status-alert-fg) 45%, transparent);
 }
 
-/* Enum badges (16.11): the family is the data-family attribute; the icon and the label carry the meaning. */
+/* Enum badges (16.11): the family is the data-family attribute; the icon and the label carry the meaning. Three
+   steps, no hues: quiet (an outline), "needs you" (the mark) and closed (an outline with a hatched edge). */
 .ecsp-status-badge[data-family] {
+  height: auto;
+  min-height: 1.5rem;
+  padding: 0.125rem 0.5rem;
   color: var(--ecsp-status-family-fg);
   background-color: var(--ecsp-status-family-bg);
   border: 1px solid var(--ecsp-status-family-border);
+  font-size: var(--mantine-font-size-xs);
   font-weight: 600;
+  letter-spacing: 0;
 }
 .ecsp-status-badge[data-family='neutral'] {
   --ecsp-status-family-fg: var(--ecsp-status-neutral-fg);
@@ -29,7 +35,7 @@
 .ecsp-status-badge[data-family='warning'] {
   --ecsp-status-family-fg: var(--ecsp-status-warning-fg);
   --ecsp-status-family-bg: var(--ecsp-status-warning-bg);
-  --ecsp-status-family-border: var(--ecsp-status-warning-border);
+  --ecsp-status-family-border: transparent;
 }
 .ecsp-status-badge[data-family='progress'] {
   --ecsp-status-family-fg: var(--ecsp-status-progress-fg);
@@ -41,15 +47,61 @@
   --ecsp-status-family-bg: var(--ecsp-status-success-bg);
   --ecsp-status-family-border: var(--ecsp-status-success-border);
 }
-.ecsp-status-badge[data-family='danger'] {
+.ecsp-status-badge[data-family='danger'],
+.ecsp-status-badge[data-family='alert'] {
   --ecsp-status-family-fg: var(--ecsp-status-danger-fg);
   --ecsp-status-family-bg: var(--ecsp-status-danger-bg);
   --ecsp-status-family-border: var(--ecsp-status-danger-border);
+  /* closed (failed, rejected): the hatched edge of the "failed" part of the posting's bar */
+  padding-left: 1.125rem;
+  background-image: repeating-linear-gradient(
+    135deg,
+    var(--mantine-color-default-border) 0 1px,
+    transparent 1px 4px
+  );
+  background-repeat: no-repeat;
+  background-size: 0.625rem 100%;
 }
-.ecsp-status-badge[data-family='alert'] {
-  --ecsp-status-family-fg: var(--ecsp-status-alert-fg);
-  --ecsp-status-family-bg: var(--ecsp-status-alert-bg);
-  --ecsp-status-family-border: var(--ecsp-status-alert-border);
+
+/* The bar (16.13.5): what stands for something hidden. A candidate is the bar with the application number in it. */
+.ecsp-plate {
+  display: inline-block;
+  padding: 0.1em 0.55em 0.12em;
+  color: var(--ecsp-on-ink);
+  background-color: var(--ecsp-ink);
+  font-stretch: 84%;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.02em;
+  line-height: 1.35;
+  white-space: nowrap;
+  text-decoration: none;
+}
+a.ecsp-plate:hover {
+  box-shadow: inset 0 -0.22em 0 var(--ecsp-mark);
+  text-decoration: none;
+}
+
+/* The mark (16.13.5): the highlighter behind dark text. It has the square shape of the bar and the one accent. */
+.ecsp-mark {
+  padding: 0.05em 0.3em;
+  margin-inline: -0.3em;
+  color: var(--ecsp-on-mark);
+  background-color: var(--ecsp-mark);
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+}
+
+/* A horizontal bar that fills from the left: score meters, the job's progress, the weight total. */
+.ecsp-meter {
+  position: relative;
+  height: 0.375rem;
+  background-color: var(--ecsp-bg-subtle);
+}
+.ecsp-meter > span {
+  position: absolute;
+  inset: 0 auto 0 0;
+  background-color: var(--ecsp-ink);
 }
 
 /* Harvey balls (verdicts): one ink colour, the fill level is the meaning (met, partly met, not met). */
@@ -60,11 +112,12 @@
   color: var(--mantine-color-text);
 }
 
-/* Skeleton placeholders with a soft shimmer; static under reduced motion (16.11.3 LoadingState). */
+/* Loading content is under bars (16.11.3 LoadingState): solid ink, a slow sheen that runs only when motion is
+   allowed. */
 .ecsp-skeleton {
   position: relative;
   overflow: hidden;
-  background-color: var(--ecsp-bg-subtle);
+  background-color: var(--ecsp-ink);
 }
 .ecsp-skeleton::before,
 .ecsp-skeleton::after {
@@ -78,7 +131,7 @@
     inset: 0;
     transform: translateX(-100%);
     background: linear-gradient(90deg, transparent, var(--ecsp-shine), transparent);
-    animation: ecsp-shimmer 1.3s ease-in-out infinite;
+    animation: ecsp-shimmer 1.6s ease-in-out infinite;
   }
 }
 @keyframes ecsp-shimmer {
@@ -106,9 +159,11 @@
   }
 }
 
-/* JSON viewer (16.11.3): one ink for the tree, the brand tone for string values. The stock rainbow palette of
+/* JSON viewer (16.11.3): one ink for the tree, the secondary ink for string values. The stock rainbow palette of
    @mantine/code-highlight misses 4.5:1 on its background in both schemes (axe color-contrast). */
 .ecsp-json {
+  /* room at the right for the copy button, so that it never sits on the first line of the tree */
+  padding-right: 2.25rem;
   background-color: var(--ecsp-bg-panel);
 }
 .ecsp-json-key,
@@ -117,10 +172,20 @@
   color: var(--mantine-color-text);
 }
 .ecsp-json-value[data-value-type='string'] {
-  color: var(--mantine-color-anchor);
+  color: var(--ecsp-text-secondary);
 }
 .ecsp-json-muted {
   color: var(--ecsp-text-secondary);
+}
+/* The copy button of a JSON panel is a working control: full strength, not Mantine's half opacity. */
+.ecsp-json .mantine-JsonViewer-copyAllButton {
+  color: var(--ecsp-text-secondary);
+  background-color: transparent;
+  opacity: 1;
+}
+.ecsp-json .mantine-JsonViewer-copyAllButton:hover {
+  color: var(--mantine-color-text);
+  background-color: var(--ecsp-bg-subtle);
 }
 .ecsp-json-type[data-value-type],
 .ecsp-json-control {
@@ -131,4 +196,13 @@
 /* Notification text under a title: Mantine's grey misses 4.5:1 on the notification surface in both schemes. */
 .ecsp-notification-description {
   color: var(--ecsp-text-secondary);
+}
+
+/* A status label is never cut: the badge keeps its width and the cell around it gives way. */
+.ecsp-status-badge {
+  flex: none;
+  max-width: none;
+}
+.ecsp-status-badge .mantine-Badge-label {
+  overflow: visible;
 }

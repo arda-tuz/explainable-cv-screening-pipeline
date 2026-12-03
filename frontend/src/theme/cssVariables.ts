@@ -1,69 +1,127 @@
 import type { CSSVariablesResolver } from '@mantine/core';
+import type { ThemeName } from './themes';
 
-// 16.13.1: the reading area is the plain surface; side regions and table heads use the panel tone. Status
-// families (16.13.2) keep a quiet tint: meaning is carried by icon and label, never by hue alone.
+// Ink (16.13.1): paper, ink and one mark. What is hidden is a solid ink bar, what waits for the reviewer or was
+// quoted from the CV carries the mark, everything else is quiet. Status families (16.13.2): meaning is carried by
+// icon and label, never by hue.
 const status = (fg: string, bg: string, family: string) => ({
   [`--ecsp-status-${family}-fg`]: fg,
   [`--ecsp-status-${family}-bg`]: bg,
 });
 
-export const cssVariablesResolver: CSSVariablesResolver = () => ({
+const QUIET = ['neutral', 'info', 'progress', 'success'] as const;
+const CLOSED = ['danger', 'alert'] as const;
+
+// quiet and closed statuses are ink on the page (a closed one adds a hatched edge, tokens.css); "needs you" is the mark
+const families = (text: string, mark: string, onMark: string) => ({
+  ...Object.assign(
+    {},
+    ...[...QUIET, ...CLOSED].map((family) => status(text, 'transparent', family)),
+  ),
+  ...status(onMark, mark, 'warning'),
+});
+
+const inkVariables: CSSVariablesResolver = () => ({
   variables: {
     '--ecsp-font-reading': "'Source Serif 4 Variable', Georgia, 'Times New Roman', serif",
+    '--ecsp-mark': '#FFE14D',
+    '--ecsp-on-mark': '#0A0A0A', // 15.21 on the mark
+    // The band at the top: black with white type.
+    '--ecsp-band': '#000000',
+    '--ecsp-on-band': '#FFFFFF',
+    '--ecsp-on-band-dim': '#BDBDBD', // 11.18 on the band
   },
   light: {
     '--mantine-color-body': '#FFFFFF',
-    '--mantine-color-text': '#22302D',
-    '--mantine-color-dimmed': '#58655F',
-    '--mantine-color-placeholder': '#58655F',
-    '--mantine-color-default-border': '#7A8A84',
-    '--mantine-color-anchor': '#1E5C55',
+    '--mantine-color-text': '#0A0A0A',
+    '--mantine-color-dimmed': '#5F5F5F',
+    '--mantine-color-placeholder': '#5F5F5F',
+    '--mantine-color-default-border': '#737373',
+    '--mantine-color-anchor': '#0A0A0A',
+    '--mantine-color-error': '#0A0A0A',
     '--ecsp-bg-page': '#FFFFFF',
-    '--ecsp-bg-panel': '#F1F3EF',
-    '--ecsp-bg-subtle': '#E4E9E4',
-    '--ecsp-border-subtle': '#D9DFDA',
-    '--ecsp-text-secondary': '#3F4B47',
-    '--ecsp-danger-text': '#A12A2A',
-    '--ecsp-focus-ring': '#1E5C55',
-    '--ecsp-on-primary': '#FFFFFF', // 7.73 on pine 7
-    '--ecsp-shine': 'rgba(255, 255, 255, 0.65)',
-    '--ecsp-chart-1': '#1E5C55',
-    '--ecsp-chart-2': '#B0632B',
-    '--ecsp-orange-light-fg': '#9A3D00', // 6.3 on the light-orange tint (Alert color="orange" variant="light")
-    // One ink for every family; only "needs your action" (warning) carries the brand tint.
-    ...status('#3F4B47', '#F1F3EF', 'neutral'),
-    ...status('#3F4B47', '#F1F3EF', 'info'),
-    ...status('#1E5C55', '#EAF4F2', 'warning'),
-    ...status('#3F4B47', '#F1F3EF', 'progress'),
-    ...status('#3F4B47', '#F1F3EF', 'success'),
-    ...status('#3F4B47', '#F1F3EF', 'danger'),
-    ...status('#3F4B47', '#F1F3EF', 'alert'),
+    '--ecsp-bg-sheet': '#FFFFFF',
+    '--ecsp-bg-panel': '#F3F3F1',
+    '--ecsp-bg-subtle': '#E7E7E4',
+    '--ecsp-border-subtle': '#D6D6D2',
+    '--ecsp-text-secondary': '#3D3D3D',
+    '--ecsp-danger-text': '#0A0A0A',
+    '--ecsp-focus-ring': '#000000',
+    '--ecsp-ink': '#000000',
+    '--ecsp-ink-hover': '#2B2B2B',
+    '--ecsp-on-ink': '#FFFFFF',
+    '--ecsp-mark-wash': '#FFEE9D', // text 16.94, secondary 9.29, dimmed 5.46 on it
+    '--ecsp-shine': 'rgba(255, 255, 255, 0.18)',
+    '--ecsp-chart-1': '#000000',
+    '--ecsp-chart-2': '#8C8C8C', // 3.36 on the page
+    ...families('#0A0A0A', '#FFE14D', '#0A0A0A'),
   },
-  dark: {
-    '--mantine-color-body': '#161D1B',
-    '--mantine-color-text': '#E3EAE7',
-    '--mantine-color-dimmed': '#9DAAA5',
-    '--mantine-color-placeholder': '#9DAAA5',
-    '--mantine-color-default-border': '#6F7E78',
-    '--mantine-color-anchor': '#7CCFC2',
-    '--ecsp-bg-page': '#161D1B',
-    '--ecsp-bg-panel': '#1C2522',
-    '--ecsp-bg-subtle': '#263230',
-    '--ecsp-border-subtle': '#2E3A36',
-    '--ecsp-text-secondary': '#C2CCC8',
-    '--ecsp-danger-text': '#F2A3A0',
-    '--ecsp-focus-ring': '#7CCFC2',
-    '--ecsp-on-primary': '#161D1B', // 9.43 on pine 3 (16.13.1)
-    '--ecsp-shine': 'rgba(255, 255, 255, 0.07)',
-    '--ecsp-chart-1': '#7CCFC2',
-    '--ecsp-chart-2': '#E0A06E',
-    '--ecsp-orange-light-fg': 'var(--mantine-color-orange-4)', // Mantine's dark default, 7.1 on its tint
-    ...status('#C2CCC8', '#1C2522', 'neutral'),
-    ...status('#C2CCC8', '#1C2522', 'info'),
-    ...status('#7CCFC2', '#1D3632', 'warning'),
-    ...status('#C2CCC8', '#1C2522', 'progress'),
-    ...status('#C2CCC8', '#1C2522', 'success'),
-    ...status('#C2CCC8', '#1C2522', 'danger'),
-    ...status('#C2CCC8', '#1C2522', 'alert'),
-  },
+  dark: {}, // never applied: the colour scheme is forced to light (ThemeChoice)
 });
+
+// Lumen (16.13.1): a cool canvas, white sheets, iris for what acts, a soft hue per status family.
+const HUES = {
+  neutral: ['#3C445A', '#EEF0F6'], // 8.51
+  info: ['#1257B5', '#E6F0FE'], // 5.97
+  warning: ['#8A4B00', '#FFF2CC'], // 6.10
+  progress: ['#4337C9', '#ECEBFF'], // 6.81
+  success: ['#0E6B45', '#E4F6EC'], // 5.83
+  danger: ['#B42318', '#FDECEA'], // 5.75
+  alert: ['#B42318', '#FDECEA'],
+} as const;
+
+const lumenVariables: CSSVariablesResolver = () => ({
+  variables: {
+    '--ecsp-font-reading': "'Source Serif 4 Variable', Georgia, 'Times New Roman', serif",
+    '--ecsp-mark': '#FFC53D',
+    '--ecsp-on-mark': '#2B1B00', // 10.56 on the mark
+    // The band at the top is frosted glass over the canvas (lumen.css).
+    '--ecsp-band': 'rgba(255, 255, 255, 0.78)',
+    '--ecsp-on-band': '#0D1220',
+    '--ecsp-on-band-dim': '#5B647C',
+    // The spectrum of a score ring; every stop keeps 3:1 on a white sheet.
+    '--ecsp-spectrum': '#5448E0, #7C3AED 34%, #C026D3 67%, #EA580C',
+  },
+  light: {
+    '--mantine-color-body': '#F6F7FB',
+    '--mantine-color-text': '#0D1220', // 17.44 on the canvas, 18.68 on a sheet
+    '--mantine-color-dimmed': '#5B647C', // 5.51 / 5.90
+    '--mantine-color-placeholder': '#5B647C',
+    '--mantine-color-default-border': '#8389A0', // 3.47 on a sheet (WCAG 1.4.11)
+    '--mantine-color-anchor': '#4337C9', // 7.99 on a sheet
+    '--mantine-color-error': '#B42318',
+    '--ecsp-bg-page': '#F6F7FB',
+    '--ecsp-bg-sheet': '#FFFFFF',
+    '--ecsp-bg-panel': '#F3F4F9',
+    '--ecsp-bg-subtle': '#E9EBF3',
+    '--ecsp-border-subtle': '#E3E6EE',
+    '--ecsp-border-strong': '#CDD2DE',
+    '--ecsp-text-secondary': '#3C445A', // 9.05 / 9.69
+    '--ecsp-danger-text': '#B42318',
+    '--ecsp-danger-fill': '#D92D20', // white text 4.83
+    '--ecsp-danger-fill-hover': '#B42318',
+    '--ecsp-focus-ring': '#5448E0',
+    '--ecsp-ink': '#5448E0', // what fills: primary buttons, meters, the chosen tab
+    '--ecsp-ink-hover': '#473BCB',
+    '--ecsp-on-ink': '#FFFFFF',
+    '--ecsp-iris-text': '#4337C9',
+    '--ecsp-iris-wash': '#ECEBFF',
+    '--ecsp-iris-tint': '#F5F5FF',
+    '--ecsp-chip': '#1B2133', // a redaction in the CV text; white on it 16.01
+    '--ecsp-mark-wash': '#FFF4D1',
+    '--ecsp-shine': 'rgba(255, 255, 255, 0.7)',
+    '--ecsp-chart-1': '#5448E0',
+    '--ecsp-chart-2': '#E8590C', // 3.58 on a sheet
+    ...Object.assign(
+      {},
+      ...Object.entries(HUES).map(([family, [fg, bg]]) => status(fg, bg, family)),
+    ),
+  },
+  dark: {}, // never applied: the colour scheme is forced to light (ThemeChoice)
+});
+
+/** One resolver per look of 16.13. */
+export const cssVariablesResolvers: Record<ThemeName, CSSVariablesResolver> = {
+  lumen: lumenVariables,
+  ink: inkVariables,
+};

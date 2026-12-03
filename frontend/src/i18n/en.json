@@ -11,8 +11,11 @@
     "openMenu": "Open menu",
     "menuTitle": "Menu",
     "signOut": "Sign out",
-    "switchToDark": "Switch to dark theme",
-    "switchToLight": "Switch to light theme",
+    "theme": {
+      "label": "Theme",
+      "lumen": "Lumen",
+      "ink": "Ink"
+    },
     "pageNotReady": "This page is not available yet.",
     "title": {
       "suffix": "{{title}} - ECSP",

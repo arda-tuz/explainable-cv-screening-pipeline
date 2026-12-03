@@ -8,13 +8,12 @@ import {
   Button,
   Drawer,
   Group,
+  Menu,
   Stack,
   Text,
-  useComputedColorScheme,
-  useMantineColorScheme,
 } from '@mantine/core';
 import { useDisclosure } from '@mantine/hooks';
-import { IconAlertTriangle, IconMoon, IconSun } from '@tabler/icons-react';
+import { IconAlertTriangle, IconCheck, IconPalette } from '@tabler/icons-react';
 import { useQueryClient } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import { Link, Outlet, useLocation, useNavigate } from 'react-router';
@@ -23,20 +22,43 @@ import { HelpPopover } from '@/components/HelpPopover';
 import { RouteFocus } from '@/components/RouteFocus';
 import { SkipLink } from '@/components/SkipLink';
 import { SystemInfoBar, SystemInfoButton, useSystemInfo } from '@/components/SystemInfoBar';
+import { useThemeChoice } from '@/theme/ThemeChoice';
+import { THEME_NAMES } from '@/theme/themes';
 import { clearToken } from './authToken';
 
-function ColorSchemeToggle() {
+/** The viewer picks one of the looks of 16.13; the choice lasts for the browser tab (ThemeChoice). */
+function ThemeSwitch() {
   const { t } = useTranslation();
-  const { setColorScheme } = useMantineColorScheme();
-  const scheme = useComputedColorScheme('light', { getInitialValueInEffect: true });
-  const dark = scheme === 'dark';
+  const { name, choose } = useThemeChoice();
   return (
-    <ActionIcon
-      aria-label={dark ? t('app.switchToLight') : t('app.switchToDark')}
-      onClick={() => setColorScheme(dark ? 'light' : 'dark')}
-    >
-      {dark ? <IconSun size={18} aria-hidden="true" /> : <IconMoon size={18} aria-hidden="true" />}
-    </ActionIcon>
+    <Menu position="bottom-end" withinPortal>
+      <Menu.Target>
+        <ActionIcon aria-label={t('app.theme.label')}>
+          <IconPalette size={18} aria-hidden="true" />
+        </ActionIcon>
+      </Menu.Target>
+      <Menu.Dropdown>
+        <Menu.Label>{t('app.theme.label')}</Menu.Label>
+        {THEME_NAMES.map((theme) => (
+          <Menu.Item
+            key={theme}
+            // Mantine fixes the role of a menu item, so the chosen theme is named with aria-current
+            aria-current={theme === name ? 'true' : undefined}
+            data-theme-name={theme}
+            leftSection={
+              <IconCheck
+                size={16}
+                aria-hidden="true"
+                style={{ visibility: theme === name ? 'visible' : 'hidden' }}
+              />
+            }
+            onClick={() => choose(theme)}
+          >
+            {t(`app.theme.${theme}`)}
+          </Menu.Item>
+        ))}
+      </Menu.Dropdown>
+    </Menu>
   );
 }
 
@@ -81,19 +103,27 @@ export function AppLayout() {
 
   return (
     <AppShell header={{ height: 56 }} padding={0}>
-      <AppShell.Header>
+      <AppShell.Header className="ecsp-band" withBorder={false}>
         <SkipLink />
-        <Group h="100%" px={{ base: 'lg', xs: 'xl' }} justify="space-between" wrap="nowrap">
+        <Group
+          className="ecsp-band-inner"
+          h="100%"
+          px="var(--ecsp-gutter)"
+          justify="space-between"
+          wrap="nowrap"
+        >
           <Group gap="xl" wrap="nowrap">
             <Anchor
               component={Link}
               to="/postings"
+              viewTransition
               aria-label={t('app.homeLabel')}
               underline="never"
               c="inherit"
             >
               <Group gap="sm" wrap="nowrap">
-                <Text fw={700} size="lg">
+                <span className="ecsp-glyph" aria-hidden="true" />
+                <Text className="ecsp-brand" lh={1}>
                   {t('app.name')}
                 </Text>
                 <Text size="sm" c="dimmed" visibleFrom="md">
@@ -105,6 +135,7 @@ export function AppLayout() {
               <Anchor
                 component={Link}
                 to="/postings"
+                viewTransition
                 aria-current={onPostings ? 'page' : undefined}
                 fw={onPostings ? 600 : 400}
                 size="sm"
@@ -117,8 +148,13 @@ export function AppLayout() {
             <SystemInfoBar />
             <SystemInfoButton />
             <HelpPopover />
-            <ColorSchemeToggle />
-            <Button variant="subtle" onClick={signOut}>
+            <ThemeSwitch />
+            <Button
+              variant="subtle"
+              onClick={signOut}
+              // its label ends on the right edge of the page, like everything under the band
+              style={{ marginInlineEnd: 'calc(var(--button-padding-x) * -1)' }}
+            >
               {t('app.signOut')}
             </Button>
           </Group>
@@ -144,7 +180,7 @@ export function AppLayout() {
           <Group gap="sm">
             <SystemInfoButton />
             <HelpPopover />
-            <ColorSchemeToggle />
+            <ThemeSwitch />
           </Group>
           <Button variant="subtle" onClick={signOut}>
             {t('app.signOut')}
@@ -154,7 +190,7 @@ export function AppLayout() {
       <AppShell.Main id="main" tabIndex={-1} style={{ outline: 'none' }}>
         <DegradedBanner />
         {/* Full width (16.10.1): pages place their own regions; reading text keeps ~68ch (.ecsp-reading). */}
-        <Box px={{ base: 'lg', sm: 'xl', lg: '2.5rem' }} py="xl">
+        <Box className="ecsp-page">
           <Outlet />
         </Box>
       </AppShell.Main>

@@ -1,0 +1,157 @@
+/* Motion (16.13.5). Three kinds only: bars lift when data arrives, a value that changes rolls in place, a row moves
+   to its new rank. Everything here is finite (the a11y scan waits for it) and sits inside the no-preference query,
+   so nothing moves under prefers-reduced-motion: reduce. Text is never animated: it is in the DOM at once and only
+   uncovered. */
+
+@media (prefers-reduced-motion: no-preference) {
+  /* ---- A bar passes over a block and leaves it uncovered -------------------------------------------------- */
+  .ecsp-uncover {
+    position: relative;
+    animation: ecsp-under-bar 560ms step-end both;
+    animation-delay: calc(var(--ecsp-order, 0) * 70ms);
+  }
+  .ecsp-uncover::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background-color: var(--ecsp-ink);
+    transform: scaleX(0);
+    animation: ecsp-bar-pass 560ms var(--ecsp-ease) both;
+    animation-delay: calc(var(--ecsp-order, 0) * 70ms);
+  }
+  /* A bar itself is drawn from the left. */
+  .ecsp-draw {
+    animation: ecsp-draw 420ms var(--ecsp-ease) both;
+    animation-delay: calc(var(--ecsp-order, 0) * 70ms);
+  }
+  .ecsp-meter > span,
+  .ecsp-summary-bar,
+  .ecsp-posting-bar {
+    transform-origin: left center;
+    animation: ecsp-fill 520ms var(--ecsp-ease) both;
+    animation-delay: calc(var(--ecsp-order, 0) * 40ms + 120ms);
+  }
+  .ecsp-meter > span {
+    transition: width 420ms var(--ecsp-ease);
+  }
+
+  /* ---- A quote is marked from left to right ---------------------------------------------------------------- */
+  .ecsp-evidence .ecsp-mark {
+    background-color: transparent;
+    background-image: linear-gradient(var(--ecsp-mark-wash), var(--ecsp-mark-wash));
+    background-repeat: no-repeat;
+    background-size: 100% 100%;
+    animation: ecsp-mark-draw 520ms var(--ecsp-ease) both;
+  }
+
+  /* ---- A value that changed rolls in place (only after the table is on screen: [data-live]) ----------------- */
+  [data-live='true'] .ecsp-roll {
+    display: inline-block;
+    animation: ecsp-roll 320ms var(--ecsp-ease) both;
+  }
+
+  /* ---- Controls answer the pointer --------------------------------------------------------------------------- */
+  .mantine-Button-root,
+  .ecsp-plate,
+  .ecsp-section-link,
+  .mantine-Anchor-root,
+  .mantine-Tabs-tab,
+  .ecsp-choice {
+    transition:
+      background-color 140ms ease,
+      border-color 140ms ease,
+      box-shadow 140ms ease,
+      color 140ms ease;
+  }
+  .mantine-Table-tr {
+    transition: background-color 120ms ease;
+  }
+
+  /* ---- The sign-in sheet: bars cover the lines one after another, then the marks are drawn ------------------ */
+  .ecsp-login-sheet > [data-kind='bar'],
+  .ecsp-login-sheet > [data-kind='mark'] {
+    transform-origin: left center;
+    animation: ecsp-fill 460ms var(--ecsp-ease) both;
+    animation-delay: calc(var(--ecsp-order, 0) * 90ms + 250ms);
+  }
+
+  /* ---- Route changes and the colour scheme: a short cross-fade; the candidate's bar travels with the route -- */
+  ::view-transition-old(root),
+  ::view-transition-new(root) {
+    animation-duration: 180ms;
+  }
+  ::view-transition-group(*) {
+    animation-duration: 300ms;
+    animation-timing-function: var(--ecsp-ease);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation: none !important;
+  }
+}
+
+@keyframes ecsp-under-bar {
+  from {
+    color: transparent;
+  }
+  50% {
+    color: inherit;
+  }
+}
+@keyframes ecsp-bar-pass {
+  0% {
+    transform: scaleX(0);
+    transform-origin: left center;
+  }
+  50% {
+    transform: scaleX(1);
+    transform-origin: left center;
+  }
+  50.01% {
+    transform: scaleX(1);
+    transform-origin: right center;
+  }
+  100% {
+    transform: scaleX(0);
+    transform-origin: right center;
+  }
+}
+@keyframes ecsp-draw {
+  from {
+    clip-path: inset(0 100% 0 0);
+  }
+  to {
+    clip-path: inset(0 0 0 0);
+  }
+}
+@keyframes ecsp-fill {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+@keyframes ecsp-mark-draw {
+  from {
+    background-size: 0% 100%;
+  }
+  to {
+    background-size: 100% 100%;
+  }
+}
+@keyframes ecsp-roll {
+  from {
+    opacity: 0;
+    transform: translateY(55%);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
