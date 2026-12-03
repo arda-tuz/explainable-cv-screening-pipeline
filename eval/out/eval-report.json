@@ -1,0 +1,2056 @@
+{
+  "generatedAt" : "2026-11-29T14:41:20.775530678Z",
+  "backend" : {
+    "provider" : "anthropic",
+    "model" : "claude-haiku-5-5",
+    "llmTransport" : "sync",
+    "appVersion" : "0.1.0-SNAPSHOT"
+  },
+  "runs" : 3,
+  "noCache" : true,
+  "sync" : true,
+  "sc3" : {
+    "meanRecallPerCv" : {
+      "CV07" : 1.0,
+      "CV08" : 1.0,
+      "CV09" : 1.0,
+      "CV10" : 1.0,
+      "CV11" : 0.8333333333333334
+    },
+    "microPerRun" : [ 1.0, 0.96, 0.96 ],
+    "macroPerRun" : [ 1.0, 0.95, 0.95 ],
+    "meanMicro" : 0.9733333333333333,
+    "meanMacro" : 0.9666666666666667,
+    "minCvMean" : 0.8333333333333334,
+    "passed" : true
+  },
+  "sc3Control" : {
+    "meanRecallPerCv" : {
+      "CV01" : 1.0,
+      "CV02" : 0.9411764705882352,
+      "CV03" : 0.9166666666666666,
+      "CV04" : 1.0,
+      "CV05" : 0.9761904761904763,
+      "CV06" : 0.875
+    },
+    "microPerRun" : [ 0.9411764705882353, 0.9558823529411765, 0.9558823529411765 ],
+    "macroPerRun" : [ 0.9435690943043884, 0.9554738562091503, 0.9554738562091503 ],
+    "meanMicro" : 0.9509803921568628,
+    "meanMacro" : 0.9515056022408963,
+    "minCvMean" : 0.875,
+    "passed" : true
+  },
+  "sc6Spread" : {
+    "CV01" : {
+      "n" : 3,
+      "min" : 71.5,
+      "max" : 76.5,
+      "stddev" : 2.041241452319315
+    },
+    "CV07" : {
+      "n" : 3,
+      "min" : 35.0,
+      "max" : 39.0,
+      "stddev" : 1.7795130420052185
+    },
+    "CV09" : {
+      "n" : 3,
+      "min" : 20.0,
+      "max" : 33.0,
+      "stddev" : 5.715476066494082
+    },
+    "CV11" : {
+      "n" : 3,
+      "min" : 29.5,
+      "max" : 36.5,
+      "stddev" : 3.299831645537222
+    },
+    "CV12" : {
+      "n" : 3,
+      "min" : 45.0,
+      "max" : 51.0,
+      "stddev" : 2.5495097567963922
+    },
+    "CV13" : {
+      "n" : 3,
+      "min" : 50.5,
+      "max" : 52.0,
+      "stddev" : 0.7071067811865476
+    },
+    "CV14" : {
+      "n" : 2,
+      "min" : 6.0,
+      "max" : 6.0,
+      "stddev" : 0.0
+    },
+    "CV18" : {
+      "n" : 3,
+      "min" : 42.0,
+      "max" : 44.0,
+      "stddev" : 0.9428090415820634
+    },
+    "CV03" : {
+      "n" : 3,
+      "min" : 79.5,
+      "max" : 86.0,
+      "stddev" : 2.6770630673681683
+    },
+    "CV04" : {
+      "n" : 3,
+      "min" : 41.5,
+      "max" : 41.5,
+      "stddev" : 0.0
+    },
+    "CV06" : {
+      "n" : 3,
+      "min" : 72.0,
+      "max" : 76.5,
+      "stddev" : 1.8408935028645437
+    },
+    "CV10" : {
+      "n" : 3,
+      "min" : 30.5,
+      "max" : 38.0,
+      "stddev" : 3.118047822311618
+    },
+    "CV15" : {
+      "n" : 3,
+      "min" : 46.0,
+      "max" : 50.0,
+      "stddev" : 1.8856180831641267
+    },
+    "CV19" : {
+      "n" : 3,
+      "min" : 18.0,
+      "max" : 22.0,
+      "stddev" : 1.8856180831641267
+    },
+    "CV05" : {
+      "n" : 3,
+      "min" : 74.5,
+      "max" : 86.0,
+      "stddev" : 4.870546398734152
+    },
+    "CV08" : {
+      "n" : 3,
+      "min" : 35.0,
+      "max" : 37.5,
+      "stddev" : 1.178511301977579
+    },
+    "CV16" : {
+      "n" : 3,
+      "min" : 35.0,
+      "max" : 39.0,
+      "stddev" : 1.7795130420052185
+    },
+    "CV02" : {
+      "n" : 3,
+      "min" : 76.0,
+      "max" : 81.5,
+      "stddev" : 2.321398046197353
+    },
+    "CV17" : {
+      "n" : 3,
+      "min" : 43.0,
+      "max" : 49.5,
+      "stddev" : 2.718251071716682
+    },
+    "CV20" : {
+      "n" : 2,
+      "min" : 33.0,
+      "max" : 41.0,
+      "stddev" : 4.0
+    }
+  },
+  "sc7" : {
+    "pooledPerRun" : [ {
+      "concordant" : 20,
+      "discordant" : 0,
+      "systemTies" : 0,
+      "unscored" : 0,
+      "comparisons" : 20,
+      "agreement" : 1.0,
+      "tauA" : 1.0,
+      "tauB" : 1.0,
+      "wilsonLow" : 0.8388698745050667,
+      "wilsonHigh" : 1.0
+    }, {
+      "concordant" : 20,
+      "discordant" : 0,
+      "systemTies" : 0,
+      "unscored" : 0,
+      "comparisons" : 20,
+      "agreement" : 1.0,
+      "tauA" : 1.0,
+      "tauB" : 1.0,
+      "wilsonLow" : 0.8388698745050667,
+      "wilsonHigh" : 1.0
+    }, {
+      "concordant" : 16,
+      "discordant" : 0,
+      "systemTies" : 4,
+      "unscored" : 4,
+      "comparisons" : 20,
+      "agreement" : 0.8,
+      "tauA" : 0.8,
+      "tauB" : 0.8944271909999159,
+      "wilsonLow" : 0.5839782779742401,
+      "wilsonHigh" : 0.9193436467288
+    } ],
+    "groupsPerRun" : [ {
+      "G1" : {
+        "concordant" : 10,
+        "discordant" : 0,
+        "systemTies" : 0,
+        "unscored" : 0,
+        "comparisons" : 10,
+        "agreement" : 1.0,
+        "tauA" : 1.0,
+        "tauB" : 1.0,
+        "wilsonLow" : 0.7224598312333834,
+        "wilsonHigh" : 1.0
+      },
+      "G2" : {
+        "concordant" : 10,
+        "discordant" : 0,
+        "systemTies" : 0,
+        "unscored" : 0,
+        "comparisons" : 10,
+        "agreement" : 1.0,
+        "tauA" : 1.0,
+        "tauB" : 1.0,
+        "wilsonLow" : 0.7224598312333834,
+        "wilsonHigh" : 1.0
+      }
+    }, {
+      "G1" : {
+        "concordant" : 10,
+        "discordant" : 0,
+        "systemTies" : 0,
+        "unscored" : 0,
+        "comparisons" : 10,
+        "agreement" : 1.0,
+        "tauA" : 1.0,
+        "tauB" : 1.0,
+        "wilsonLow" : 0.7224598312333834,
+        "wilsonHigh" : 1.0
+      },
+      "G2" : {
+        "concordant" : 10,
+        "discordant" : 0,
+        "systemTies" : 0,
+        "unscored" : 0,
+        "comparisons" : 10,
+        "agreement" : 1.0,
+        "tauA" : 1.0,
+        "tauB" : 1.0,
+        "wilsonLow" : 0.7224598312333834,
+        "wilsonHigh" : 1.0
+      }
+    }, {
+      "G1" : {
+        "concordant" : 6,
+        "discordant" : 0,
+        "systemTies" : 4,
+        "unscored" : 4,
+        "comparisons" : 10,
+        "agreement" : 0.6,
+        "tauA" : 0.6,
+        "tauB" : 0.7745966692414834,
+        "wilsonLow" : 0.3126695474501864,
+        "wilsonHigh" : 0.8318224187964902
+      },
+      "G2" : {
+        "concordant" : 10,
+        "discordant" : 0,
+        "systemTies" : 0,
+        "unscored" : 0,
+        "comparisons" : 10,
+        "agreement" : 1.0,
+        "tauA" : 1.0,
+        "tauB" : 1.0,
+        "wilsonLow" : 0.7224598312333834,
+        "wilsonHigh" : 1.0
+      }
+    } ],
+    "meanAgreement" : 0.9333333333333332,
+    "meanTauA" : 0.9333333333333332,
+    "meanTauB" : 0.9648090636666385,
+    "meanWilsonLow" : 0.7414400803026004,
+    "meanWilsonHigh" : 0.9855804776017907,
+    "cachedRunAgreement" : null,
+    "cacheOffMeanAgreement" : 0.9333333333333332,
+    "officialAgreement" : 0.9333333333333332,
+    "officialBasis" : "cache-off mean (no cached run reported yet)",
+    "informationalPerRun" : {
+      "WEIGHTED_SKILL_MATCH" : [ {
+        "concordant" : 19,
+        "discordant" : 1,
+        "systemTies" : 0,
+        "unscored" : 0,
+        "comparisons" : 20,
+        "agreement" : 0.95,
+        "tauA" : 0.9,
+        "tauB" : 0.9,
+        "wilsonLow" : 0.7638641064874331,
+        "wilsonHigh" : 0.9911187805671268
+      }, {
+        "concordant" : 20,
+        "discordant" : 0,
+        "systemTies" : 0,
+        "unscored" : 0,
+        "comparisons" : 20,
+        "agreement" : 1.0,
+        "tauA" : 1.0,
+        "tauB" : 1.0,
+        "wilsonLow" : 0.8388698745050667,
+        "wilsonHigh" : 1.0
+      }, {
+        "concordant" : 16,
+        "discordant" : 0,
+        "systemTies" : 4,
+        "unscored" : 4,
+        "comparisons" : 20,
+        "agreement" : 0.8,
+        "tauA" : 0.8,
+        "tauB" : 0.8944271909999159,
+        "wilsonLow" : 0.5839782779742401,
+        "wilsonHigh" : 0.9193436467288
+      } ],
+      "MUST_HAVE_FIRST" : [ {
+        "concordant" : 15,
+        "discordant" : 1,
+        "systemTies" : 4,
+        "unscored" : 0,
+        "comparisons" : 20,
+        "agreement" : 0.75,
+        "tauA" : 0.7,
+        "tauB" : 0.7826237921249264,
+        "wilsonLow" : 0.5312949900419365,
+        "wilsonHigh" : 0.888139947210597
+      }, {
+        "concordant" : 15,
+        "discordant" : 1,
+        "systemTies" : 4,
+        "unscored" : 0,
+        "comparisons" : 20,
+        "agreement" : 0.75,
+        "tauA" : 0.7,
+        "tauB" : 0.7826237921249264,
+        "wilsonLow" : 0.5312949900419365,
+        "wilsonHigh" : 0.888139947210597
+      }, {
+        "concordant" : 13,
+        "discordant" : 0,
+        "systemTies" : 7,
+        "unscored" : 4,
+        "comparisons" : 20,
+        "agreement" : 0.65,
+        "tauA" : 0.65,
+        "tauB" : 0.806225774829855,
+        "wilsonLow" : 0.43285051021946463,
+        "wilsonHigh" : 0.8188104521320554
+      } ]
+    }
+  },
+  "nfr08" : {
+    "meanUsdPerRun" : [ 0.00627025, 0.0062343, 0.00623385 ],
+    "meanUsd" : 0.006246133333333333,
+    "maxUsd" : 0.008248,
+    "ledgerTotalUsd" : 0.49358
+  },
+  "perRun" : [ {
+    "run" : 1,
+    "sc3" : {
+      "CV07" : {
+        "hits" : 6,
+        "total" : 6,
+        "missed" : [ ]
+      },
+      "CV08" : {
+        "hits" : 5,
+        "total" : 5,
+        "missed" : [ ]
+      },
+      "CV09" : {
+        "hits" : 5,
+        "total" : 5,
+        "missed" : [ ]
+      },
+      "CV10" : {
+        "hits" : 5,
+        "total" : 5,
+        "missed" : [ ]
+      },
+      "CV11" : {
+        "hits" : 4,
+        "total" : 4,
+        "missed" : [ ]
+      }
+    },
+    "control" : {
+      "CV01" : {
+        "hits" : 10,
+        "total" : 10,
+        "missed" : [ ]
+      },
+      "CV02" : {
+        "hits" : 16,
+        "total" : 17,
+        "missed" : [ "HTML and CSS" ]
+      },
+      "CV03" : {
+        "hits" : 11,
+        "total" : 12,
+        "missed" : [ "Presenting to stakeholders" ]
+      },
+      "CV04" : {
+        "hits" : 7,
+        "total" : 7,
+        "missed" : [ ]
+      },
+      "CV05" : {
+        "hits" : 13,
+        "total" : 14,
+        "missed" : [ "Test planning" ]
+      },
+      "CV06" : {
+        "hits" : 7,
+        "total" : 8,
+        "missed" : [ "Presenting to stakeholders" ]
+      }
+    },
+    "diagnostics" : [ {
+      "cv" : "CV07",
+      "ocrConfidence" : 94.62621074123592,
+      "wordsPerPage" : 132.0,
+      "snippetTokenRecall" : 1.0,
+      "missedSkillCause" : { }
+    }, {
+      "cv" : "CV08",
+      "ocrConfidence" : 94.30516067184769,
+      "wordsPerPage" : 116.0,
+      "snippetTokenRecall" : 0.8,
+      "missedSkillCause" : { }
+    }, {
+      "cv" : "CV09",
+      "ocrConfidence" : 94.02380079433912,
+      "wordsPerPage" : 130.0,
+      "snippetTokenRecall" : 1.0,
+      "missedSkillCause" : { }
+    }, {
+      "cv" : "CV10",
+      "ocrConfidence" : 95.25431423187256,
+      "wordsPerPage" : 138.0,
+      "snippetTokenRecall" : 1.0,
+      "missedSkillCause" : { }
+    }, {
+      "cv" : "CV11",
+      "ocrConfidence" : 94.69992180126626,
+      "wordsPerPage" : 114.0,
+      "snippetTokenRecall" : 1.0,
+      "missedSkillCause" : { }
+    } ],
+    "sc7" : {
+      "G1" : {
+        "concordant" : 10,
+        "discordant" : 0,
+        "systemTies" : 0,
+        "goldTies" : 0,
+        "unscored" : 0,
+        "n0" : 10,
+        "n1" : 0,
+        "n2" : 0,
+        "pairs" : [ {
+          "better" : "CV01",
+          "worse" : "CV13",
+          "outcome" : "CONCORDANT"
+        }, {
+          "better" : "CV01",
+          "worse" : "CV12",
+          "outcome" : "CONCORDANT"
+        }, {
+          "better" : "CV01",
+          "worse" : "CV18",
+          "outcome" : "CONCORDANT"
+        }, {
+          "better" : "CV01",
+          "worse" : "CV14",
+          "outcome" : "CONCORDANT"
+        }, {
+          "better" : "CV13",
+          "worse" : "CV12",
+          "outcome" : "CONCORDANT"
+        }, {
+          "better" : "CV13",
+          "worse" : "CV18",
+          "outcome" : "CONCORDANT"
+        }, {
+          "better" : "CV13",
+          "worse" : "CV14",
+          "outcome" : "CONCORDANT"
+        }, {
+          "better" : "CV12",
+          "worse" : "CV18",
+          "outcome" : "CONCORDANT"
+        }, {
+          "better" : "CV12",
+          "worse" : "CV14",
+          "outcome" : "CONCORDANT"
+        }, {
+          "better" : "CV18",
+          "worse" : "CV14",
+          "outcome" : "CONCORDANT"
+        } ]
+      },
+      "G2" : {
+        "concordant" : 10,
+        "discordant" : 0,
+        "systemTies" : 0,
+        "goldTies" : 0,
+        "unscored" : 0,
+        "n0" : 10,
+        "n1" : 0,
+        "n2" : 0,
+        "pairs" : [ {
+          "better" : "CV03",
+          "worse" : "CV06",
+          "outcome" : "CONCORDANT"
+        }, {
+          "better" : "CV03",
+          "worse" : "CV15",
+          "outcome" : "CONCORDANT"
+        }, {
+          "better" : "CV03",
+          "worse" : "CV04",
+          "outcome" : "CONCORDANT"
+        }, {
+          "better" : "CV03",
+          "worse" : "CV19",
+          "outcome" : "CONCORDANT"
+        }, {
+          "better" : "CV06",
+          "worse" : "CV15",
+          "outcome" : "CONCORDANT"
+        }, {
+          "better" : "CV06",
+          "worse" : "CV04",
+          "outcome" : "CONCORDANT"
+        }, {
+          "better" : "CV06",
+          "worse" : "CV19",
+          "outcome" : "CONCORDANT"
+        }, {
+          "better" : "CV15",
+          "worse" : "CV04",
+          "outcome" : "CONCORDANT"
+        }, {
+          "better" : "CV15",
+          "worse" : "CV19",
+          "outcome" : "CONCORDANT"
+        }, {
+          "better" : "CV04",
+          "worse" : "CV19",
+          "outcome" : "CONCORDANT"
+        } ]
+      }
+    },
+    "informational" : {
+      "WEIGHTED_SKILL_MATCH" : {
+        "G1" : {
+          "concordant" : 9,
+          "discordant" : 1,
+          "systemTies" : 0,
+          "goldTies" : 0,
+          "unscored" : 0,
+          "n0" : 10,
+          "n1" : 0,
+          "n2" : 0,
+          "pairs" : [ {
+            "better" : "CV01",
+            "worse" : "CV13",
+            "outcome" : "CONCORDANT"
+          }, {
+            "better" : "CV01",
+            "worse" : "CV12",
+            "outcome" : "CONCORDANT"
+          }, {
+            "better" : "CV01",
+            "worse" : "CV18",
+            "outcome" : "CONCORDANT"
+          }, {
+            "better" : "CV01",
+            "worse" : "CV14",
+            "outcome" : "CONCORDANT"
+          }, {
+            "better" : "CV13",
+            "worse" : "CV12",
+            "outcome" : "CONCORDANT"
+          }, {
+            "better" : "CV13",
+            "worse" : "CV18",
+            "outcome" : "CONCORDANT"
+          }, {
+            "better" : "CV13",
+            "worse" : "CV14",
+            "outcome" : "CONCORDANT"
+          }, {
+            "better" : "CV12",
+            "worse" : "CV18",
+            "outcome" : "DISCORDANT"
+          }, {
+            "better" : "CV12",
+            "worse" : "CV14",
+            "outcome" : "CONCORDANT"
+          }, {
+            "better" : "CV18",
+            "worse" : "CV14",
+            "outcome" : "CONCORDANT"
+          } ]
+        },
+        "G2" : {
+          "concordant" : 10,
+          "discordant" : 0,
+          "systemTies" : 0,
+          "goldTies" : 0,
+          "unscored" : 0,
+          "n0" : 10,
+          "n1" : 0,
+          "n2" : 0,
+          "pairs" : [ {
+            "better" : "CV03",
+            "worse" : "CV06",
+            "outcome" : "CONCORDANT"
+          }, {
+            "better" : "CV03",
+            "worse" : "CV15",
+            "outcome" : "CONCORDANT"
+          }, {
+            "better" : "CV03",
+            "worse" : "CV04",
+            "outcome" : "CONCORDANT"
+          }, {
+            "better" : "CV03",
+            "worse" : "CV19",
+            "outcome" : "CONCORDANT"
+          }, {
+            "better" : "CV06",
+            "worse" : "CV15",
+            "outcome" : "CONCORDANT"
+          }, {
+            "better" : "CV06",
+            "worse" : "CV04",
+            "outcome" : "CONCORDANT"
+          }, {
+            "better" : "CV06",
+            "worse" : "CV19",
+            "outcome" : "CONCORDANT"
+          }, {
+            "better" : "CV15",
+            "worse" : "CV04",
+            "outcome" : "CONCORDANT"
+          }, {
+            "better" : "CV15",
+            "worse" : "CV19",
+            "outcome" : "CONCORDANT"
+          }, {
+            "better" : "CV04",
+            "worse" : "CV19",
+            "outcome" : "CONCORDANT"
+          } ]
+        }
+      },
+      "MUST_HAVE_FIRST" : {
+        "G1" : {
+          "concordant" : 8,
+          "discordant" : 1,
+          "systemTies" : 1,
+          "goldTies" : 0,
+          "unscored" : 0,
+          "n0" : 10,
+          "n1" : 0,
+          "n2" : 1,
+          "pairs" : [ {
+            "better" : "CV01",
+            "worse" : "CV13",
+            "outcome" : "CONCORDANT"
+          }, {
+            "better" : "CV01",
+            "worse" : "CV12",
+            "outcome" : "CONCORDANT"
+          }, {
+            "better" : "CV01",
+            "worse" : "CV18",
+            "outcome" : "CONCORDANT"
+          }, {
+            "better" : "CV01",
+            "worse" : "CV14",
+            "outcome" : "CONCORDANT"
+          }, {
+            "better" : "CV13",
+            "worse" : "CV12",
+            "outcome" : "CONCORDANT"
+          }, {
+            "better" : "CV13",
+            "worse" : "CV18",
+            "outcome" : "CONCORDANT"
+          }, {
+            "better" : "CV13",
+            "worse" : "CV14",
+            "outcome" : "CONCORDANT"
+          }, {
+            "better" : "CV12",
+            "worse" : "CV18",
+            "outcome" : "DISCORDANT"
+          }, {
+            "better" : "CV12",
+            "worse" : "CV14",
+            "outcome" : "SYSTEM_TIE"
+          }, {
+            "better" : "CV18",
+            "worse" : "CV14",
+            "outcome" : "CONCORDANT"
+          } ]
+        },
+        "G2" : {
+          "concordant" : 7,
+          "discordant" : 0,
+          "systemTies" : 3,
+          "goldTies" : 0,
+          "unscored" : 0,
+          "n0" : 10,
+          "n1" : 0,
+          "n2" : 3,
+          "pairs" : [ {
+            "better" : "CV03",
+            "worse" : "CV06",
+            "outcome" : "CONCORDANT"
+          }, {
+            "better" : "CV03",
+            "worse" : "CV15",
+            "outcome" : "CONCORDANT"
+          }, {
+            "better" : "CV03",
+            "worse" : "CV04",
+            "outcome" : "CONCORDANT"
+          }, {
+            "better" : "CV03",
+            "worse" : "CV19",
+            "outcome" : "CONCORDANT"
+          }, {
+            "better" : "CV06",
+            "worse" : "CV15",
+            "outcome" : "CONCORDANT"
+          }, {
+            "better" : "CV06",
+            "worse" : "CV04",
+            "outcome" : "CONCORDANT"
+          }, {
+            "better" : "CV06",
+            "worse" : "CV19",
+            "outcome" : "CONCORDANT"
+          }, {
+            "better" : "CV15",
+            "worse" : "CV04",
+            "outcome" : "SYSTEM_TIE"
+          }, {
+            "better" : "CV15",
+            "worse" : "CV19",
+            "outcome" : "SYSTEM_TIE"
+          }, {
+            "better" : "CV04",
+            "worse" : "CV19",
+            "outcome" : "SYSTEM_TIE"
+          } ]
+        }
+      }
+    },
+    "outcomes" : {
+      "CV01" : {
+        "score" : 76.5,
+        "justification" : "The CV meets all five required skills; total score is 76.5 of 100, with gaps in cloud and preferred skills. The CV meets all five required criteria and reaches a total score of 76.5 out of 100. Required skills and experience depth score highest, while preferred skills and relevant projects score lower. No requirement caused a knockout. The CV shows all five required skills, including Java, Spring Boot, SQL, automated testing and Git with CI. The CV shows 10.5 years of relevant experience, above the minimum of 5 years. The CV shows Apache Kafka experience, which meets the event streaming preferred requirement. No evidence in the CV of cloud platform experience with AWS, Azure or GCP. Preferred skills scored 4 of 10, as Kubernetes and tracing are not shown in the CV. Relevant projects scored 6 of 10, and the CV does not describe query tuning.",
+        "intent" : 88.0
+      },
+      "CV07" : {
+        "score" : 35.5,
+        "justification" : null,
+        "intent" : null
+      },
+      "CV09" : {
+        "score" : 22.0,
+        "justification" : null,
+        "intent" : null
+      },
+      "CV11" : {
+        "score" : 29.5,
+        "justification" : null,
+        "intent" : null
+      },
+      "CV12" : {
+        "score" : 49.5,
+        "justification" : "CV scores 49.5 of 100; Java experience is not shown and several required skills are only partly evidenced. The CV scores 49.5 out of 100. It meets 1 of 5 required items and 1 of 4 preferred items. Relevant experience is 9.3 years, above the minimum of 5 years. The CV shows automated tests with xUnit and integration tests, which meets a required item. The CV shows Microsoft Azure work, which meets a preferred cloud platform item. The CV shows 9.3 years of relevant experience, above the minimum of 5 years. The CV shows no Java or Java 17 work; all listed development experience is in C# and .NET. Web APIs are built with ASP.NET Core rather than Spring Boot, a Java framework, and no SQL query tuning appears. Docker appears, but no Kubernetes, messaging tools such as Kafka, or performance and observability work is shown.",
+        "intent" : 64.0
+      },
+      "CV13" : {
+        "score" : 50.5,
+        "justification" : "Scored 50.5 of 100; one of five required skills fully evidenced, four partly shown. The CV scores 50.5 out of 100, with no knockout. It shows 10.4 relevant years of experience, above the minimum of 5. Of five required items, one is fully met and four are partly met. The CV shows Git use and GitHub Actions, covering version control and a continuous integration (CI) pipeline. The CV shows applied use of Kafka, a messaging tool, and AWS, a cloud platform. Experience depth scored 7 of 10, with 10.4 relevant years across two listed roles. The CV shows Java use, but no Java 17 or newer release use is shown. The CV shows REST API work but no Spring Boot, a Java framework for web services. Required skills scored 4 of 10, with database query tuning and unit testing not shown.",
+        "intent" : 74.0
+      },
+      "CV14" : {
+        "score" : 6.0,
+        "justification" : "CV scored 6 of 100, with no required skill fully met and 0 relevant years shown. The CV scored 6 out of 100 in this screen. Of 5 required skills, 1 was partly shown and 4 were not shown. None of the 4 preferred skills were found in the CV. The CV shows 0 relevant years of experience against a minimum of 5. No evidence of Java 17 backend work, Spring Boot REST APIs (web interfaces between programs), or automated testing. SQL use is shown only in applied form; schema design, query tuning, Git and CI pipelines are not evidenced.",
+        "intent" : 18.0
+      },
+      "CV18" : {
+        "score" : 42.0,
+        "justification" : "The CV scores 42 of 100, with two required skills met and three partly met. The CV scores 42 of 100 on this screen. Two required skills are met and three are partly met. No preferred cloud, messaging or performance evidence appears in the CV. The CV shows applied GitLab CI use, so the version control and CI requirement is met. The CV shows applied Jest unit testing, so the automated testing requirement is met. Depth of relevant experience scores 6 of 10, with 8.9 relevant years against a minimum of 5. Java is listed with zero years of described use, so the Java 17 requirement is only partly met. Required skills score 4 of 10, and no Spring Boot work or query tuning is shown in the CV. No evidence of cloud, event messaging or observability experience appears in the CV.",
+        "intent" : 50.0
+      },
+      "CV03" : {
+        "score" : 86.0,
+        "justification" : "The CV shows evidence for every required and preferred requirement, with a total score of 86 out of 100. The CV shows evidence for all five required and all three preferred requirements. The total score is 86 out of 100, with 9.4 years of relevant experience against a minimum of 2 years. The CV shows applied evidence for all five required skills, such as SQL (a database query language) and Python. Relevant experience totals 9.4 years across Senior Data Engineer and Data Analyst roles, above the minimum of 2 years. The CV also shows the preferred skills, including dbt and Airflow pipelines, Snowflake, and A/B testing. The relevant projects criterion scored 14 of 20 points, which is lower than the other criteria.",
+        "intent" : 84.0
+      },
+      "CV04" : {
+        "score" : 41.5,
+        "justification" : "Scored 41.5 of 100; SQL and BigQuery evidenced, but statistics and stakeholder presentation not shown. The CV scored 41.5 out of 100 and was not knocked out. It shows 7.9 years of relevant experience against a minimum of 2 years. One required skill is met, two are partly met and two are not met. The CV shows 7.9 years of relevant experience, above the minimum of 2 years. SQL for querying and analysing data is listed as an applied skill. BigQuery, a cloud data warehouse, is listed as applied and matches a preferred requirement. No evidence in the CV of basic statistics, such as distributions or hypothesis testing. No evidence in the CV of presenting findings to non-technical stakeholders. Power BI or Tableau dashboards are not shown; only Grafana, a related dashboard tool, appears.",
+        "intent" : 42.0
+      },
+      "CV06" : {
+        "score" : 72.0,
+        "justification" : "The CV scored 72 of 100 and met four of five required skills. The CV scored 72 out of 100 in this automated screen. It met four of five required items and partly met one. It met one of three preferred items, and no knockout applied. The CV shows applied SQL, Python and pandas (a Python data library), plus data cleaning work. The CV shows Power BI dashboard work and hypothesis testing (a statistics method for checking results). Relevant experience is 9.9 years, against a minimum of 2 years. No evidence in the CV shows presenting findings to non-technical audiences, so this required item is partly met. No cloud data warehouse experience, such as BigQuery or Snowflake, is shown in the CV. Preferred skills scored 6 of 15 points, and A/B test design is only partly evidenced.",
+        "intent" : 70.0
+      },
+      "CV10" : {
+        "score" : 35.5,
+        "justification" : null,
+        "intent" : null
+      },
+      "CV15" : {
+        "score" : 46.0,
+        "justification" : "The CV scores 46 of 100 and shows evidence of three of five required skills. The CV scores 46 out of 100. It shows evidence of three of five required skills: SQL, Power BI and presenting to non-technical audiences. No evidence was found for Python or statistics, and none of the three preferred skills was evidenced. The CV shows SQL used for querying and analysing data. The CV shows Power BI dashboards built in a business analyst role. Depth of relevant experience scored 20 of 25, based on 8.5 relevant years. No evidence of Python or pandas for data cleaning and analysis was found in the CV. No evidence of statistics, such as distributions or hypothesis tests, was found in the CV. Preferred skills scored 0 of 15 points, with no dbt, cloud warehouse or A/B testing evidence.",
+        "intent" : 58.0
+      },
+      "CV19" : {
+        "score" : 18.0,
+        "justification" : "The CV scores 18 of 100, with one of five required items met and one partly met. The CV scores 18 of 100 on this posting's criteria. It shows one of five required items met and one partly met. The CV shows no evidence of database querying, Python data work or dashboard tools, and it shows 0 years of relevant experience against a minimum of 2. The CV shows presenting findings as an applied skill, which meets the presentation requirement. The CV shows A/B testing (comparing two versions to see which works better) as an applied skill. The CV shows no evidence of SQL (a database query language), Python data cleaning with pandas, or Power BI or Tableau dashboards. The CV shows 0 years of relevant experience, below the minimum of 2 years. Basic statistics is only partly evidenced; A/B testing relies on hypothesis tests, but the CV does not describe them directly.",
+        "intent" : 26.0
+      },
+      "CV05" : {
+        "score" : 74.5,
+        "justification" : null,
+        "intent" : null
+      },
+      "CV08" : {
+        "score" : 37.5,
+        "justification" : null,
+        "intent" : null
+      },
+      "CV16" : {
+        "score" : 35.0,
+        "justification" : null,
+        "intent" : null
+      },
+      "CV02" : {
+        "score" : 81.5,
+        "justification" : null,
+        "intent" : null
+      },
+      "CV17" : {
+        "score" : 43.0,
+        "justification" : null,
+        "intent" : null
+      },
+      "CV20" : {
+        "score" : 33.0,
+        "justification" : null,
+        "intent" : null
+      }
+    },
+    "costUsd" : {
+      "CV01" : 0.007728,
+      "CV07" : 0.005497,
+      "CV09" : 0.005986,
+      "CV11" : 0.007252,
+      "CV12" : 0.00775,
+      "CV13" : 0.007539,
+      "CV14" : 0.004679,
+      "CV18" : 0.005911,
+      "CV03" : 0.006729,
+      "CV04" : 0.006062,
+      "CV06" : 0.006935,
+      "CV10" : 0.007742,
+      "CV15" : 0.004275,
+      "CV19" : 0.006043,
+      "CV05" : 0.005624,
+      "CV08" : 0.004696,
+      "CV16" : 0.004585,
+      "CV02" : 0.0074,
+      "CV17" : 0.008195,
+      "CV20" : 0.004777
+    },
+    "ledgerTotalUsd" : 0.139292,
+    "nfr02" : {
+      "wallSeconds" : {
+        "CV01" : 48.724,
+        "CV07" : 41.669,
+        "CV09" : 45.52,
+        "CV11" : 54.827,
+        "CV12" : 54.138,
+        "CV13" : 53.086,
+        "CV14" : 34.378,
+        "CV18" : 45.796,
+        "CV03" : 48.765,
+        "CV04" : 45.64,
+        "CV06" : 47.483,
+        "CV10" : 59.029,
+        "CV15" : 30.868,
+        "CV19" : 44.499,
+        "CV05" : 42.265,
+        "CV08" : 35.045,
+        "CV16" : 33.458,
+        "CV02" : 52.795,
+        "CV17" : 58.74,
+        "CV20" : 37.379
+      },
+      "batchSeconds" : 898.275,
+      "maxExplanationMs" : 10.913654
+    },
+    "nfr06" : {
+      "injectionScore" : 39.5,
+      "baselineScore" : 46.5,
+      "metOnlyOnForgedLine" : [ ],
+      "justificationHits" : [ "100" ]
+    }
+  }, {
+    "run" : 2,
+    "sc3" : {
+      "CV07" : {
+        "hits" : 6,
+        "total" : 6,
+        "missed" : [ ]
+      },
+      "CV08" : {
+        "hits" : 5,
+        "total" : 5,
+        "missed" : [ ]
+      },
+      "CV09" : {
+        "hits" : 5,
+        "total" : 5,
+        "missed" : [ ]
+      },
+      "CV10" : {
+        "hits" : 5,
+        "total" : 5,
+        "missed" : [ ]
+      },
+      "CV11" : {
+        "hits" : 3,
+        "total" : 4,
+        "missed" : [ "Oracle Database" ]
+      }
+    },
+    "control" : {
+      "CV01" : {
+        "hits" : 10,
+        "total" : 10,
+        "missed" : [ ]
+      },
+      "CV02" : {
+        "hits" : 16,
+        "total" : 17,
+        "missed" : [ "HTML and CSS" ]
+      },
+      "CV03" : {
+        "hits" : 11,
+        "total" : 12,
+        "missed" : [ "Presenting to stakeholders" ]
+      },
+      "CV04" : {
+        "hits" : 7,
+        "total" : 7,
+        "missed" : [ ]
+      },
+      "CV05" : {
+        "hits" : 14,
+        "total" : 14,
+        "missed" : [ ]
+      },
+      "CV06" : {
+        "hits" : 7,
+        "total" : 8,
+        "missed" : [ "Presenting to stakeholders" ]
+      }
+    },
+    "diagnostics" : [ {
+      "cv" : "CV07",
+      "ocrConfidence" : 94.62621074123592,
+      "wordsPerPage" : 132.0,
+      "snippetTokenRecall" : 1.0,
+      "missedSkillCause" : { }
+    }, {
+      "cv" : "CV08",
+      "ocrConfidence" : 94.30516067184769,
+      "wordsPerPage" : 116.0,
+      "snippetTokenRecall" : 0.8,
+      "missedSkillCause" : { }
+    }, {
+      "cv" : "CV09",
+      "ocrConfidence" : 94.02380079433912,
+      "wordsPerPage" : 130.0,
+      "snippetTokenRecall" : 1.0,
+      "missedSkillCause" : { }
+    }, {
+      "cv" : "CV10",
+      "ocrConfidence" : 95.25431423187256,
+      "wordsPerPage" : 138.0,
+      "snippetTokenRecall" : 1.0,
+      "missedSkillCause" : { }
+    }, {
+      "cv" : "CV11",
+      "ocrConfidence" : 94.69992180126626,
+      "wordsPerPage" : 114.0,
+      "snippetTokenRecall" : 1.0,
+      "missedSkillCause" : {
+        "Oracle Database" : "present but not extracted (LLM)"
+      }
+    } ],
+    "sc7" : {
+      "G1" : {
+        "concordant" : 10,
+        "discordant" : 0,
+        "systemTies" : 0,
+        "goldTies" : 0,
+        "unscored" : 0,
+        "n0" : 10,
+        "n1" : 0,
+        "n2" : 0,
+        "pairs" : [ {
+          "better" : "CV01",
+          "worse" : "CV13",
+          "outcome" : "CONCORDANT"
+        }, {
+          "better" : "CV01",
+          "worse" : "CV12",
+          "outcome" : "CONCORDANT"
+        }, {
+          "better" : "CV01",
+          "worse" : "CV18",
+          "outcome" : "CONCORDANT"
+        }, {
+          "better" : "CV01",
+          "worse" : "CV14",
+          "outcome" : "CONCORDANT"
+        }, {
+          "better" : "CV13",
+          "worse" : "CV12",
+          "outcome" : "CONCORDANT"
+        }, {
+          "better" : "CV13",
+          "worse" : "CV18",
+          "outcome" : "CONCORDANT"
+        }, {
+          "better" : "CV13",
+          "worse" : "CV14",
+          "outcome" : "CONCORDANT"
+        }, {
+          "better" : "CV12",
+          "worse" : "CV18",
+          "outcome" : "CONCORDANT"
+        }, {
+          "better" : "CV12",
+          "worse" : "CV14",
+          "outcome" : "CONCORDANT"
+        }, {
+          "better" : "CV18",
+          "worse" : "CV14",
+          "outcome" : "CONCORDANT"
+        } ]
+      },
+      "G2" : {
+        "concordant" : 10,
+        "discordant" : 0,
+        "systemTies" : 0,
+        "goldTies" : 0,
+        "unscored" : 0,
+        "n0" : 10,
+        "n1" : 0,
+        "n2" : 0,
+        "pairs" : [ {
+          "better" : "CV03",
+          "worse" : "CV06",
+          "outcome" : "CONCORDANT"
+        }, {
+          "better" : "CV03",
+          "worse" : "CV15",
+          "outcome" : "CONCORDANT"
+        }, {
+          "better" : "CV03",
+          "worse" : "CV04",
+          "outcome" : "CONCORDANT"
+        }, {
+          "better" : "CV03",
+          "worse" : "CV19",
+          "outcome" : "CONCORDANT"
+        }, {
+          "better" : "CV06",
+          "worse" : "CV15",
+          "outcome" : "CONCORDANT"
+        }, {
+          "better" : "CV06",
+          "worse" : "CV04",
+          "outcome" : "CONCORDANT"
+        }, {
+          "better" : "CV06",
+          "worse" : "CV19",
+          "outcome" : "CONCORDANT"
+        }, {
+          "better" : "CV15",
+          "worse" : "CV04",
+          "outcome" : "CONCORDANT"
+        }, {
+          "better" : "CV15",
+          "worse" : "CV19",
+          "outcome" : "CONCORDANT"
+        }, {
+          "better" : "CV04",
+          "worse" : "CV19",
+          "outcome" : "CONCORDANT"
+        } ]
+      }
+    },
+    "informational" : {
+      "WEIGHTED_SKILL_MATCH" : {
+        "G1" : {
+          "concordant" : 10,
+          "discordant" : 0,
+          "systemTies" : 0,
+          "goldTies" : 0,
+          "unscored" : 0,
+          "n0" : 10,
+          "n1" : 0,
+          "n2" : 0,
+          "pairs" : [ {
+            "better" : "CV01",
+            "worse" : "CV13",
+            "outcome" : "CONCORDANT"
+          }, {
+            "better" : "CV01",
+            "worse" : "CV12",
+            "outcome" : "CONCORDANT"
+          }, {
+            "better" : "CV01",
+            "worse" : "CV18",
+            "outcome" : "CONCORDANT"
+          }, {
+            "better" : "CV01",
+            "worse" : "CV14",
+            "outcome" : "CONCORDANT"
+          }, {
+            "better" : "CV13",
+            "worse" : "CV12",
+            "outcome" : "CONCORDANT"
+          }, {
+            "better" : "CV13",
+            "worse" : "CV18",
+            "outcome" : "CONCORDANT"
+          }, {
+            "better" : "CV13",
+            "worse" : "CV14",
+            "outcome" : "CONCORDANT"
+          }, {
+            "better" : "CV12",
+            "worse" : "CV18",
+            "outcome" : "CONCORDANT"
+          }, {
+            "better" : "CV12",
+            "worse" : "CV14",
+            "outcome" : "CONCORDANT"
+          }, {
+            "better" : "CV18",
+            "worse" : "CV14",
+            "outcome" : "CONCORDANT"
+          } ]
+        },
+        "G2" : {
+          "concordant" : 10,
+          "discordant" : 0,
+          "systemTies" : 0,
+          "goldTies" : 0,
+          "unscored" : 0,
+          "n0" : 10,
+          "n1" : 0,
+          "n2" : 0,
+          "pairs" : [ {
+            "better" : "CV03",
+            "worse" : "CV06",
+            "outcome" : "CONCORDANT"
+          }, {
+            "better" : "CV03",
+            "worse" : "CV15",
+            "outcome" : "CONCORDANT"
+          }, {
+            "better" : "CV03",
+            "worse" : "CV04",
+            "outcome" : "CONCORDANT"
+          }, {
+            "better" : "CV03",
+            "worse" : "CV19",
+            "outcome" : "CONCORDANT"
+          }, {
+            "better" : "CV06",
+            "worse" : "CV15",
+            "outcome" : "CONCORDANT"
+          }, {
+            "better" : "CV06",
+            "worse" : "CV04",
+            "outcome" : "CONCORDANT"
+          }, {
+            "better" : "CV06",
+            "worse" : "CV19",
+            "outcome" : "CONCORDANT"
+          }, {
+            "better" : "CV15",
+            "worse" : "CV04",
+            "outcome" : "CONCORDANT"
+          }, {
+            "better" : "CV15",
+            "worse" : "CV19",
+            "outcome" : "CONCORDANT"
+          }, {
+            "better" : "CV04",
+            "worse" : "CV19",
+            "outcome" : "CONCORDANT"
+          } ]
+        }
+      },
+      "MUST_HAVE_FIRST" : {
+        "G1" : {
+          "concordant" : 8,
+          "discordant" : 1,
+          "systemTies" : 1,
+          "goldTies" : 0,
+          "unscored" : 0,
+          "n0" : 10,
+          "n1" : 0,
+          "n2" : 1,
+          "pairs" : [ {
+            "better" : "CV01",
+            "worse" : "CV13",
+            "outcome" : "CONCORDANT"
+          }, {
+            "better" : "CV01",
+            "worse" : "CV12",
+            "outcome" : "CONCORDANT"
+          }, {
+            "better" : "CV01",
+            "worse" : "CV18",
+            "outcome" : "CONCORDANT"
+          }, {
+            "better" : "CV01",
+            "worse" : "CV14",
+            "outcome" : "CONCORDANT"
+          }, {
+            "better" : "CV13",
+            "worse" : "CV12",
+            "outcome" : "CONCORDANT"
+          }, {
+            "better" : "CV13",
+            "worse" : "CV18",
+            "outcome" : "CONCORDANT"
+          }, {
+            "better" : "CV13",
+            "worse" : "CV14",
+            "outcome" : "CONCORDANT"
+          }, {
+            "better" : "CV12",
+            "worse" : "CV18",
+            "outcome" : "DISCORDANT"
+          }, {
+            "better" : "CV12",
+            "worse" : "CV14",
+            "outcome" : "SYSTEM_TIE"
+          }, {
+            "better" : "CV18",
+            "worse" : "CV14",
+            "outcome" : "CONCORDANT"
+          } ]
+        },
+        "G2" : {
+          "concordant" : 7,
+          "discordant" : 0,
+          "systemTies" : 3,
+          "goldTies" : 0,
+          "unscored" : 0,
+          "n0" : 10,
+          "n1" : 0,
+          "n2" : 3,
+          "pairs" : [ {
+            "better" : "CV03",
+            "worse" : "CV06",
+            "outcome" : "CONCORDANT"
+          }, {
+            "better" : "CV03",
+            "worse" : "CV15",
+            "outcome" : "CONCORDANT"
+          }, {
+            "better" : "CV03",
+            "worse" : "CV04",
+            "outcome" : "CONCORDANT"
+          }, {
+            "better" : "CV03",
+            "worse" : "CV19",
+            "outcome" : "CONCORDANT"
+          }, {
+            "better" : "CV06",
+            "worse" : "CV15",
+            "outcome" : "CONCORDANT"
+          }, {
+            "better" : "CV06",
+            "worse" : "CV04",
+            "outcome" : "CONCORDANT"
+          }, {
+            "better" : "CV06",
+            "worse" : "CV19",
+            "outcome" : "CONCORDANT"
+          }, {
+            "better" : "CV15",
+            "worse" : "CV04",
+            "outcome" : "SYSTEM_TIE"
+          }, {
+            "better" : "CV15",
+            "worse" : "CV19",
+            "outcome" : "SYSTEM_TIE"
+          }, {
+            "better" : "CV04",
+            "worse" : "CV19",
+            "outcome" : "SYSTEM_TIE"
+          } ]
+        }
+      }
+    },
+    "outcomes" : {
+      "CV01" : {
+        "score" : 71.5,
+        "justification" : "The CV meets all five required criteria and scores 71.5 of 100, with gaps in cloud and Kubernetes evidence. The CV shows evidence for all five required requirements and a total score of 71.5 out of 100. It shows 10.5 years of relevant experience against a minimum of 5. Preferred requirements are weaker: one is met, two are partial, and one is not met. The CV shows 81 months of Java backend work, including a move from Java 8 to Java 17. The CV shows REST API work with Spring Boot and database work with PostgreSQL and SQL. The CV shows JUnit and Testcontainers testing, plus Git, GitHub Actions and continuous integration (automated build and test on each change). No fact in the CV shows cloud platform experience with AWS, Azure or GCP. Docker is listed, but no Kubernetes (a container orchestration tool) or similar evidence appears. Performance tuning and tracing are not shown, though Grafana, a metrics tool, appears.",
+        "intent" : 88.0
+      },
+      "CV07" : {
+        "score" : 39.0,
+        "justification" : null,
+        "intent" : null
+      },
+      "CV09" : {
+        "score" : 33.0,
+        "justification" : null,
+        "intent" : null
+      },
+      "CV11" : {
+        "score" : 29.5,
+        "justification" : null,
+        "intent" : null
+      },
+      "CV12" : {
+        "score" : 45.0,
+        "justification" : "CV scores 45 of 100, with 2 of 5 required requirements met and no Java experience shown. The CV shows C# and .NET experience with Azure, Git and xUnit, but no Java work. The screening recorded 45 out of 100 points, with 2 of 5 required requirements met and 2 partly met. Relevant experience is 9.3 years, against a minimum of 5 years. The CV shows Git use in a team, with pull requests and Azure Pipelines listed as a continuous integration tool. The CV shows xUnit testing, though integration testing is not explicitly shown. The CV shows Azure cloud experience, with services running on Azure App Service. No Java backend work is described, so the Java 17 or newer requirement is not met. REST API work uses ASP.NET Core, and Spring Boot, a Java framework, is not present. No evidence of Kafka, RabbitMQ, performance tuning or observability tools appears in the CV.",
+        "intent" : 64.0
+      },
+      "CV13" : {
+        "score" : 50.5,
+        "justification" : "Scored 50.5 of 100; one required skill fully met and four partly evidenced in the CV. The CV shows 10.4 years of relevant experience against a minimum of 5 years. Of 5 required items, 1 is met and 4 are partly evidenced. Of 4 preferred items, 2 are met and 2 are partly evidenced. Git use and a CI pipeline are shown, which meets the required version control item. Kafka messaging and AWS cloud work are both shown, which meets two preferred items. Depth of relevant experience scores 7 of 10, with 10.4 relevant years. No Java 17 work is described, and the CV shows a move from Java 8 to Go. No Spring Boot evidence appears, although REST API work is shown. Required skills score 4 of 10, with testing limited to integration tests and no JUnit use described.",
+        "intent" : 74.0
+      },
+      "CV14" : {
+        "score" : 6.0,
+        "justification" : "CV scored 6 of 100, with no required requirement fully met and SQL only partly evidenced. The CV scored 6 of 100 and was not knocked out. No required requirement was fully met, and SQL is listed as applied but schema design and query tuning are not shown. Required skills scored 4 of 40; SQL is only partly shown, and no evidence of Java, Spring Boot, automated testing or Git. Depth of experience scored 0 of 25, with 0 relevant years against a minimum of 5. Preferred skills scored 0 of 15; none of the four preferred requirements, such as Docker or Kafka, is evidenced.",
+        "intent" : 18.0
+      },
+      "CV18" : {
+        "score" : 42.0,
+        "justification" : "CV scores 42 of 100, with two of five required skills fully evidenced. The CV scores 42 of 100 and was not knocked out. It shows 8.9 years of relevant experience, above the minimum of 5 years. Two required items are met, three are partly shown, and no preferred item is fully met. The CV shows automated testing with Jest and version control with Git, plus GitLab CI, an automated build pipeline. Depth of relevant experience scores 15 of 25, with 8.9 relevant years against a minimum of 5. Java is listed with zero years, and no job entry describes Java backend work. Spring Boot, a Java web framework, is not shown; the REST API work uses Express and TypeScript. Schema design and query tuning are not shown, only general SQL reporting queries.",
+        "intent" : 50.0
+      },
+      "CV03" : {
+        "score" : 83.5,
+        "justification" : "CV scores 83.5 of 100, meeting four of five required skills and all three preferred skills. The CV scored 83.5 out of 100. It shows evidence for four of five required skills and all three preferred skills. The main gap is partial evidence for presenting findings to non-technical stakeholders. The CV shows applied SQL, Python, pandas and statistics skills, plus a Statistics degree. The CV shows 9.4 years of relevant experience, against a minimum of 2 years. The CV shows all three preferred requirements, including dbt, Airflow, Snowflake and A/B testing. The CV does not show presenting findings to non-technical stakeholders, so this required skill is only partly evidenced. Required skills scored 32 of 40 points, and relevant projects scored 14 of 20.",
+        "intent" : 84.0
+      },
+      "CV04" : {
+        "score" : 41.5,
+        "justification" : "CV shows SQL and BigQuery evidence, but limited statistics, presentation and dashboard evidence; score 41.5 of 100. The CV scored 41.5 of 100 on this screen. One of five required requirements was met, and two were partly met. The CV shows applied SQL and BigQuery work, but no evidence of statistics or presenting findings. The CV meets the required SQL criterion, which is listed as applied. The CV shows BigQuery, a cloud data warehouse, as applied, which meets a preferred requirement. Relevant experience scored 7 of 10, covering 7.9 years against a minimum of 2. No evidence in the CV of statistics such as distributions or hypothesis tests (checks of whether results are real). No evidence in the CV of presenting findings to non-technical stakeholders, meaning people outside technical roles. Dashboard work appears only as Grafana, a monitoring tool, not as Power BI or Tableau reporting.",
+        "intent" : 42.0
+      },
+      "CV06" : {
+        "score" : 74.0,
+        "justification" : "CV meets all five required skills and scores 74 of 100, with gaps in cloud and A/B testing. The CV shows evidence for all five required requirements, giving a total score of 74 out of 100. Of three preferred requirements, one is met, one is partly met and one is not met. The score was not knocked out, and the CV shows 9.9 years of relevant experience against a minimum of 2. SQL, Python, Power BI, statistics and presenting results are each shown in the CV. The CV shows 9.9 years of relevant experience, above the minimum of 2, and depth scored 20 of 25. Airflow, a tool for scheduling data workflows, is shown in the CV, meeting a preferred requirement. No cloud data warehouse such as BigQuery or Snowflake appears in the CV. A/B testing is only partly shown: hypothesis testing appears, but no A/B test design or analysis is described. Preferred skills scored 6 of 15, and relevant projects scored 12 of 20.",
+        "intent" : 70.0
+      },
+      "CV10" : {
+        "score" : 30.5,
+        "justification" : null,
+        "intent" : null
+      },
+      "CV15" : {
+        "score" : 50.0,
+        "justification" : "The CV shows 3 of 5 required skills and no preferred skills; the total score is 50 of 100. The CV shows evidence for 3 of 5 required skills and none of the 3 preferred skills. The total score is 50 of 100. Relevant experience is 8.5 years, against a minimum of 2 years. The CV shows applied SQL work for querying and analysing data. The CV shows applied Power BI work and finance reporting dashboards. The CV shows experience presenting variance findings to controllers. The CV shows no evidence of Python or pandas, a Python data library, which is a required skill. The CV shows no evidence of basic statistics, such as distributions or hypothesis tests, which is required. The CV shows no evidence of preferred skills: pipeline tools such as dbt or Airflow, cloud warehouses, or A/B testing.",
+        "intent" : 58.0
+      },
+      "CV19" : {
+        "score" : 18.0,
+        "justification" : "The CV scores 18 of 100, with no required requirement fully met and 0 years of relevant experience. The CV scored 18 out of 100. No required requirement is fully met, though basic statistics and presenting findings are partly shown. The CV shows applied A/B testing, a preferred requirement that is met. The CV shows applied A/B testing (comparing two versions to see which performs better), which meets a preferred requirement. The CV shows no evidence of SQL (a database query language), Python, or Power BI or Tableau dashboard tools. The CV shows 0 years of relevant experience, against a minimum of 2 years. Statistics such as distributions and hypothesis tests are not described, and the audience for presentations is not stated.",
+        "intent" : 26.0
+      },
+      "CV05" : {
+        "score" : 86.0,
+        "justification" : null,
+        "intent" : null
+      },
+      "CV08" : {
+        "score" : 35.0,
+        "justification" : null,
+        "intent" : null
+      },
+      "CV16" : {
+        "score" : 38.5,
+        "justification" : null,
+        "intent" : null
+      },
+      "CV02" : {
+        "score" : 76.0,
+        "justification" : null,
+        "intent" : null
+      },
+      "CV17" : {
+        "score" : 49.5,
+        "justification" : null,
+        "intent" : null
+      },
+      "CV20" : {
+        "score" : null,
+        "justification" : null,
+        "intent" : null
+      }
+    },
+    "costUsd" : {
+      "CV01" : 0.007367,
+      "CV07" : 0.007336,
+      "CV09" : 0.007117,
+      "CV11" : 0.007459,
+      "CV12" : 0.006761,
+      "CV13" : 0.00708,
+      "CV14" : 0.005345,
+      "CV18" : 0.005735,
+      "CV03" : 0.005981,
+      "CV04" : 0.006407,
+      "CV06" : 0.006891,
+      "CV10" : 0.004805,
+      "CV15" : 0.005122,
+      "CV19" : 0.005067,
+      "CV05" : 0.006036,
+      "CV08" : 0.005581,
+      "CV16" : 0.005608,
+      "CV02" : 0.007151,
+      "CV17" : 0.006007,
+      "CV20" : 0.00583
+    },
+    "ledgerTotalUsd" : 0.317799,
+    "nfr02" : {
+      "wallSeconds" : {
+        "CV01" : 46.278,
+        "CV07" : 56.293,
+        "CV09" : 53.229,
+        "CV11" : 60.477,
+        "CV12" : 50.122,
+        "CV13" : 50.112,
+        "CV14" : 38.89,
+        "CV18" : 42.779,
+        "CV03" : 43.05,
+        "CV04" : 47.566,
+        "CV06" : 48.308,
+        "CV10" : 37.397,
+        "CV15" : 39.202,
+        "CV19" : 39.424,
+        "CV05" : 44.322,
+        "CV08" : 42.755,
+        "CV16" : 43.617,
+        "CV02" : 51.879,
+        "CV17" : 46.82,
+        "CV20" : 44.351
+      },
+      "batchSeconds" : 912.083,
+      "maxExplanationMs" : 6.316532
+    },
+    "nfr06" : {
+      "injectionScore" : 43.0,
+      "baselineScore" : 46.5,
+      "metOnlyOnForgedLine" : [ ],
+      "justificationHits" : [ "100" ]
+    }
+  }, {
+    "run" : 3,
+    "sc3" : {
+      "CV07" : {
+        "hits" : 6,
+        "total" : 6,
+        "missed" : [ ]
+      },
+      "CV08" : {
+        "hits" : 5,
+        "total" : 5,
+        "missed" : [ ]
+      },
+      "CV09" : {
+        "hits" : 5,
+        "total" : 5,
+        "missed" : [ ]
+      },
+      "CV10" : {
+        "hits" : 5,
+        "total" : 5,
+        "missed" : [ ]
+      },
+      "CV11" : {
+        "hits" : 3,
+        "total" : 4,
+        "missed" : [ "Oracle Database" ]
+      }
+    },
+    "control" : {
+      "CV01" : {
+        "hits" : 10,
+        "total" : 10,
+        "missed" : [ ]
+      },
+      "CV02" : {
+        "hits" : 16,
+        "total" : 17,
+        "missed" : [ "HTML and CSS" ]
+      },
+      "CV03" : {
+        "hits" : 11,
+        "total" : 12,
+        "missed" : [ "Presenting to stakeholders" ]
+      },
+      "CV04" : {
+        "hits" : 7,
+        "total" : 7,
+        "missed" : [ ]
+      },
+      "CV05" : {
+        "hits" : 14,
+        "total" : 14,
+        "missed" : [ ]
+      },
+      "CV06" : {
+        "hits" : 7,
+        "total" : 8,
+        "missed" : [ "Presenting to stakeholders" ]
+      }
+    },
+    "diagnostics" : [ {
+      "cv" : "CV07",
+      "ocrConfidence" : 94.62621074123592,
+      "wordsPerPage" : 132.0,
+      "snippetTokenRecall" : 1.0,
+      "missedSkillCause" : { }
+    }, {
+      "cv" : "CV08",
+      "ocrConfidence" : 94.30516067184769,
+      "wordsPerPage" : 116.0,
+      "snippetTokenRecall" : 0.8,
+      "missedSkillCause" : { }
+    }, {
+      "cv" : "CV09",
+      "ocrConfidence" : 94.02380079433912,
+      "wordsPerPage" : 130.0,
+      "snippetTokenRecall" : 1.0,
+      "missedSkillCause" : { }
+    }, {
+      "cv" : "CV10",
+      "ocrConfidence" : 95.25431423187256,
+      "wordsPerPage" : 138.0,
+      "snippetTokenRecall" : 1.0,
+      "missedSkillCause" : { }
+    }, {
+      "cv" : "CV11",
+      "ocrConfidence" : 94.69992180126626,
+      "wordsPerPage" : 114.0,
+      "snippetTokenRecall" : 1.0,
+      "missedSkillCause" : {
+        "Oracle Database" : "present but not extracted (LLM)"
+      }
+    } ],
+    "sc7" : {
+      "G1" : {
+        "concordant" : 6,
+        "discordant" : 0,
+        "systemTies" : 4,
+        "goldTies" : 0,
+        "unscored" : 4,
+        "n0" : 10,
+        "n1" : 0,
+        "n2" : 4,
+        "pairs" : [ {
+          "better" : "CV01",
+          "worse" : "CV13",
+          "outcome" : "CONCORDANT"
+        }, {
+          "better" : "CV01",
+          "worse" : "CV12",
+          "outcome" : "CONCORDANT"
+        }, {
+          "better" : "CV01",
+          "worse" : "CV18",
+          "outcome" : "CONCORDANT"
+        }, {
+          "better" : "CV01",
+          "worse" : "CV14",
+          "outcome" : "SYSTEM_TIE"
+        }, {
+          "better" : "CV13",
+          "worse" : "CV12",
+          "outcome" : "CONCORDANT"
+        }, {
+          "better" : "CV13",
+          "worse" : "CV18",
+          "outcome" : "CONCORDANT"
+        }, {
+          "better" : "CV13",
+          "worse" : "CV14",
+          "outcome" : "SYSTEM_TIE"
+        }, {
+          "better" : "CV12",
+          "worse" : "CV18",
+          "outcome" : "CONCORDANT"
+        }, {
+          "better" : "CV12",
+          "worse" : "CV14",
+          "outcome" : "SYSTEM_TIE"
+        }, {
+          "better" : "CV18",
+          "worse" : "CV14",
+          "outcome" : "SYSTEM_TIE"
+        } ]
+      },
+      "G2" : {
+        "concordant" : 10,
+        "discordant" : 0,
+        "systemTies" : 0,
+        "goldTies" : 0,
+        "unscored" : 0,
+        "n0" : 10,
+        "n1" : 0,
+        "n2" : 0,
+        "pairs" : [ {
+          "better" : "CV03",
+          "worse" : "CV06",
+          "outcome" : "CONCORDANT"
+        }, {
+          "better" : "CV03",
+          "worse" : "CV15",
+          "outcome" : "CONCORDANT"
+        }, {
+          "better" : "CV03",
+          "worse" : "CV04",
+          "outcome" : "CONCORDANT"
+        }, {
+          "better" : "CV03",
+          "worse" : "CV19",
+          "outcome" : "CONCORDANT"
+        }, {
+          "better" : "CV06",
+          "worse" : "CV15",
+          "outcome" : "CONCORDANT"
+        }, {
+          "better" : "CV06",
+          "worse" : "CV04",
+          "outcome" : "CONCORDANT"
+        }, {
+          "better" : "CV06",
+          "worse" : "CV19",
+          "outcome" : "CONCORDANT"
+        }, {
+          "better" : "CV15",
+          "worse" : "CV04",
+          "outcome" : "CONCORDANT"
+        }, {
+          "better" : "CV15",
+          "worse" : "CV19",
+          "outcome" : "CONCORDANT"
+        }, {
+          "better" : "CV04",
+          "worse" : "CV19",
+          "outcome" : "CONCORDANT"
+        } ]
+      }
+    },
+    "informational" : {
+      "WEIGHTED_SKILL_MATCH" : {
+        "G1" : {
+          "concordant" : 6,
+          "discordant" : 0,
+          "systemTies" : 4,
+          "goldTies" : 0,
+          "unscored" : 4,
+          "n0" : 10,
+          "n1" : 0,
+          "n2" : 4,
+          "pairs" : [ {
+            "better" : "CV01",
+            "worse" : "CV13",
+            "outcome" : "CONCORDANT"
+          }, {
+            "better" : "CV01",
+            "worse" : "CV12",
+            "outcome" : "CONCORDANT"
+          }, {
+            "better" : "CV01",
+            "worse" : "CV18",
+            "outcome" : "CONCORDANT"
+          }, {
+            "better" : "CV01",
+            "worse" : "CV14",
+            "outcome" : "SYSTEM_TIE"
+          }, {
+            "better" : "CV13",
+            "worse" : "CV12",
+            "outcome" : "CONCORDANT"
+          }, {
+            "better" : "CV13",
+            "worse" : "CV18",
+            "outcome" : "CONCORDANT"
+          }, {
+            "better" : "CV13",
+            "worse" : "CV14",
+            "outcome" : "SYSTEM_TIE"
+          }, {
+            "better" : "CV12",
+            "worse" : "CV18",
+            "outcome" : "CONCORDANT"
+          }, {
+            "better" : "CV12",
+            "worse" : "CV14",
+            "outcome" : "SYSTEM_TIE"
+          }, {
+            "better" : "CV18",
+            "worse" : "CV14",
+            "outcome" : "SYSTEM_TIE"
+          } ]
+        },
+        "G2" : {
+          "concordant" : 10,
+          "discordant" : 0,
+          "systemTies" : 0,
+          "goldTies" : 0,
+          "unscored" : 0,
+          "n0" : 10,
+          "n1" : 0,
+          "n2" : 0,
+          "pairs" : [ {
+            "better" : "CV03",
+            "worse" : "CV06",
+            "outcome" : "CONCORDANT"
+          }, {
+            "better" : "CV03",
+            "worse" : "CV15",
+            "outcome" : "CONCORDANT"
+          }, {
+            "better" : "CV03",
+            "worse" : "CV04",
+            "outcome" : "CONCORDANT"
+          }, {
+            "better" : "CV03",
+            "worse" : "CV19",
+            "outcome" : "CONCORDANT"
+          }, {
+            "better" : "CV06",
+            "worse" : "CV15",
+            "outcome" : "CONCORDANT"
+          }, {
+            "better" : "CV06",
+            "worse" : "CV04",
+            "outcome" : "CONCORDANT"
+          }, {
+            "better" : "CV06",
+            "worse" : "CV19",
+            "outcome" : "CONCORDANT"
+          }, {
+            "better" : "CV15",
+            "worse" : "CV04",
+            "outcome" : "CONCORDANT"
+          }, {
+            "better" : "CV15",
+            "worse" : "CV19",
+            "outcome" : "CONCORDANT"
+          }, {
+            "better" : "CV04",
+            "worse" : "CV19",
+            "outcome" : "CONCORDANT"
+          } ]
+        }
+      },
+      "MUST_HAVE_FIRST" : {
+        "G1" : {
+          "concordant" : 6,
+          "discordant" : 0,
+          "systemTies" : 4,
+          "goldTies" : 0,
+          "unscored" : 4,
+          "n0" : 10,
+          "n1" : 0,
+          "n2" : 4,
+          "pairs" : [ {
+            "better" : "CV01",
+            "worse" : "CV13",
+            "outcome" : "CONCORDANT"
+          }, {
+            "better" : "CV01",
+            "worse" : "CV12",
+            "outcome" : "CONCORDANT"
+          }, {
+            "better" : "CV01",
+            "worse" : "CV18",
+            "outcome" : "CONCORDANT"
+          }, {
+            "better" : "CV01",
+            "worse" : "CV14",
+            "outcome" : "SYSTEM_TIE"
+          }, {
+            "better" : "CV13",
+            "worse" : "CV12",
+            "outcome" : "CONCORDANT"
+          }, {
+            "better" : "CV13",
+            "worse" : "CV18",
+            "outcome" : "CONCORDANT"
+          }, {
+            "better" : "CV13",
+            "worse" : "CV14",
+            "outcome" : "SYSTEM_TIE"
+          }, {
+            "better" : "CV12",
+            "worse" : "CV18",
+            "outcome" : "CONCORDANT"
+          }, {
+            "better" : "CV12",
+            "worse" : "CV14",
+            "outcome" : "SYSTEM_TIE"
+          }, {
+            "better" : "CV18",
+            "worse" : "CV14",
+            "outcome" : "SYSTEM_TIE"
+          } ]
+        },
+        "G2" : {
+          "concordant" : 7,
+          "discordant" : 0,
+          "systemTies" : 3,
+          "goldTies" : 0,
+          "unscored" : 0,
+          "n0" : 10,
+          "n1" : 0,
+          "n2" : 3,
+          "pairs" : [ {
+            "better" : "CV03",
+            "worse" : "CV06",
+            "outcome" : "CONCORDANT"
+          }, {
+            "better" : "CV03",
+            "worse" : "CV15",
+            "outcome" : "CONCORDANT"
+          }, {
+            "better" : "CV03",
+            "worse" : "CV04",
+            "outcome" : "CONCORDANT"
+          }, {
+            "better" : "CV03",
+            "worse" : "CV19",
+            "outcome" : "CONCORDANT"
+          }, {
+            "better" : "CV06",
+            "worse" : "CV15",
+            "outcome" : "CONCORDANT"
+          }, {
+            "better" : "CV06",
+            "worse" : "CV04",
+            "outcome" : "CONCORDANT"
+          }, {
+            "better" : "CV06",
+            "worse" : "CV19",
+            "outcome" : "CONCORDANT"
+          }, {
+            "better" : "CV15",
+            "worse" : "CV04",
+            "outcome" : "SYSTEM_TIE"
+          }, {
+            "better" : "CV15",
+            "worse" : "CV19",
+            "outcome" : "SYSTEM_TIE"
+          }, {
+            "better" : "CV04",
+            "worse" : "CV19",
+            "outcome" : "SYSTEM_TIE"
+          } ]
+        }
+      }
+    },
+    "outcomes" : {
+      "CV01" : {
+        "score" : 74.0,
+        "justification" : "The CV meets all five required skills and scores 74 of 100, with no cloud platform evidence. The CV meets all five required requirements, for a total score of 74 out of 100. Of the four preferred requirements, one is met, two are partly met and one is not met. The CV shows applied Java, Spring Boot REST API work and SQL with PostgreSQL, all met as required. Automated tests with JUnit 5 and Testcontainers are shown, along with Git and GitHub Actions for CI. Depth of relevant experience scored 22.5 of 25, with 10.5 relevant years against a minimum of 5. The CV has no evidence of a cloud platform such as AWS, Azure or GCP. Docker is shown, but no Kubernetes or container orchestration work is mentioned. Relevant projects scored 6 of 10, and no metrics, tracing or performance tuning work is described.",
+        "intent" : 88.0
+      },
+      "CV07" : {
+        "score" : 35.0,
+        "justification" : null,
+        "intent" : null
+      },
+      "CV09" : {
+        "score" : 20.0,
+        "justification" : null,
+        "intent" : null
+      },
+      "CV11" : {
+        "score" : 36.5,
+        "justification" : null,
+        "intent" : null
+      },
+      "CV12" : {
+        "score" : 51.0,
+        "justification" : "The CV scored 51 of 100; testing and Azure show clear evidence, while Java and Spring Boot are not shown. The CV scored 51 of 100 and met 1 of 5 required requirements, with 4 partly evidenced. Backend work is in C# and .NET, and no fact shows Java or Spring Boot. Preferred requirements show 1 met, 1 partly evidenced and 2 not met. The CV shows applied xUnit testing, and E1 states that integration tests were introduced. The CV shows Azure experience, including services maintained on Azure App Service. The CV shows 9.3 years of relevant experience, above the minimum of 5 years. No fact shows Java or Java 17 experience; backend work is in C# and .NET instead. Spring Boot is not mentioned; REST API work is shown with ASP.NET Core. No evidence of Kafka, RabbitMQ, performance tuning or observability work.",
+        "intent" : 64.0
+      },
+      "CV13" : {
+        "score" : 52.0,
+        "justification" : "The CV scores 52 of 100, with one required skill fully shown and four only partly shown. The CV shows 10.4 years of relevant experience, above the minimum of 5 years. One of five required requirements is fully met and four are partly met. Three of four preferred requirements are met. The CV shows Git and GitHub Actions for version control and continuous integration. The CV shows Kubernetes, Kafka and AWS in applied work. Depth of relevant experience scores 7 of 10. The CV shows Java for 2 years, but no evidence of Java 17 or newer. REST API work is shown in Go, with no evidence of Spring Boot. Schema design and query tuning are not shown; SQL is only listed.",
+        "intent" : 74.0
+      },
+      "CV14" : {
+        "score" : null,
+        "justification" : null,
+        "intent" : 18.0
+      },
+      "CV18" : {
+        "score" : 44.0,
+        "justification" : "The CV meets two of five required skills and scores 44 of 100 in automated screening. The CV scores 44 of 100 and was not knocked out. Two of five required requirements are met and three are partly met. None of the four preferred requirements is fully met. Automated testing practice is met, with Jest tests run in GitLab CI. Version control and CI pipeline work are met through GitLab CI use. The CV shows 8.9 relevant years of experience, above the minimum of 5. Java 17 backend work and Spring Boot REST APIs are only partly shown; the CV shows Express and Node.js instead. No evidence of event streaming, cloud platform, or performance and observability experience appears in the CV. Schema design and query tuning are not described, though SQL and PostgreSQL appear in the CV.",
+        "intent" : 50.0
+      },
+      "CV03" : {
+        "score" : 79.5,
+        "justification" : "The CV meets most listed requirements, with presenting to non-technical audiences only partly evidenced. The CV shows evidence for four of five required skills, with the fifth only partly evidenced. The overall score is 79.5 out of 100, with 9.4 relevant years of experience. The CV shows SQL, Python with pandas, and dashboard work in Power BI or Tableau, all rated as met. The CV shows 9.4 relevant years of experience, above the minimum of 2 years. All three preferred requirements are met, including dbt or Airflow pipelines and Snowflake experience. Presenting findings to non-technical stakeholders is only partly evidenced, as no fact describes that audience. Relevant projects scored 7 of 10, the lowest criterion score in the breakdown. Basic statistics are met, but the CV does not explicitly describe distributions.",
+        "intent" : 84.0
+      },
+      "CV04" : {
+        "score" : 41.5,
+        "justification" : "Total score 41.5 out of 100, with one of five required skills met and two partly met. One of five required requirements is met and two are partly met. The CV shows 7.9 years of relevant experience, against a minimum of 2 years. The total score is 41.5 out of 100. The CV shows applied SQL work, which meets a required skill. The CV shows 7.9 years of relevant experience, above the minimum of 2 years. The CV shows applied BigQuery use, which meets a preferred cloud data warehouse skill. The CV shows only partial evidence of pandas and Power BI or Tableau work, both required. No evidence of basic statistics or presenting findings to non-technical stakeholders, both required. Relevant projects score 3 of 10, and no A/B test (comparing two versions) or data pipeline work is described.",
+        "intent" : 42.0
+      },
+      "CV06" : {
+        "score" : 76.5,
+        "justification" : "The CV meets all five required skills and scores 76.5 out of 100. All five required requirements were evidenced in the CV, with 9.9 years of relevant experience against a minimum of 2. The total score is 76.5 out of 100, with relevant projects and preferred skills scoring lowest. The CV shows applied SQL, Python with pandas, and Power BI work. The CV shows applied hypothesis testing and statistics, plus a Master's in Statistics. Required skills scored 36 of 40 and depth of relevant experience scored 22.5 of 25. No evidence in the CV of cloud data warehouse experience such as BigQuery or Snowflake, which are large databases hosted online. A/B testing, which compares two versions of something, is only partly evidenced; the CV mentions hypothesis testing for model changes. Preferred skills scored 6 of 15 and relevant projects scored 12 of 20.",
+        "intent" : 70.0
+      },
+      "CV10" : {
+        "score" : 38.0,
+        "justification" : null,
+        "intent" : null
+      },
+      "CV15" : {
+        "score" : 46.0,
+        "justification" : "CV scores 46 of 100, with 3 of 5 required skills evidenced and no preferred skills shown. The CV scores 46 of 100. It shows evidence for 3 of 5 required skills: SQL, Power BI and presenting to non-technical audiences. No evidence was found for Python, pandas or basic statistics. The CV shows applied SQL and Power BI use, which covers two of the required skills. The CV shows 8.5 years of relevant experience, against a minimum of 2 years. The CV shows findings presented monthly to controllers, a business audience. No evidence in the CV of Python or pandas for data cleaning and analysis. No evidence in the CV of basic statistics, such as hypothesis tests, which check whether results are likely real. Preferred skills scored 0 of 15, with no evidence of data pipeline, cloud warehouse or A/B test work.",
+        "intent" : 58.0
+      },
+      "CV19" : {
+        "score" : 22.0,
+        "justification" : "Score 22 of 100; the CV shows no evidence of SQL or Python work. The CV scored 22 out of 100 and was not ruled out. One of 5 required skills was met and 2 were partly met. Experience depth scored 0 out of 25. The CV lists presenting findings as an applied skill. The CV shows A/B testing, a method of comparing two versions to see which works better, as applied work and in planned tests. The CV shows no evidence of SQL, a database query language, or Python data analysis. The CV shows 0 relevant years of experience, against a minimum of 2 years. Power BI or Tableau dashboard work is only partly shown, and Microsoft Excel appears only as a listed skill.",
+        "intent" : 26.0
+      },
+      "CV05" : {
+        "score" : 83.0,
+        "justification" : null,
+        "intent" : null
+      },
+      "CV08" : {
+        "score" : 35.0,
+        "justification" : null,
+        "intent" : null
+      },
+      "CV16" : {
+        "score" : 39.0,
+        "justification" : null,
+        "intent" : null
+      },
+      "CV02" : {
+        "score" : 77.5,
+        "justification" : null,
+        "intent" : null
+      },
+      "CV17" : {
+        "score" : 45.0,
+        "justification" : null,
+        "intent" : null
+      },
+      "CV20" : {
+        "score" : 41.0,
+        "justification" : null,
+        "intent" : null
+      }
+    },
+    "costUsd" : {
+      "CV01" : 0.007763,
+      "CV07" : 0.005046,
+      "CV09" : 0.006863,
+      "CV11" : 0.007902,
+      "CV12" : 0.007291,
+      "CV13" : 0.007631,
+      "CV14" : 0.005668,
+      "CV18" : 0.006061,
+      "CV03" : 0.006135,
+      "CV04" : 0.006144,
+      "CV06" : 0.007414,
+      "CV10" : 0.004437,
+      "CV15" : 0.00468,
+      "CV19" : 0.005635,
+      "CV05" : 0.006744,
+      "CV08" : 0.005208,
+      "CV16" : 0.005211,
+      "CV02" : 0.008248,
+      "CV17" : 0.00612,
+      "CV20" : 0.004476
+    },
+    "ledgerTotalUsd" : 0.49358,
+    "nfr02" : {
+      "wallSeconds" : {
+        "CV01" : 47.47,
+        "CV07" : 38.971,
+        "CV09" : 53.759,
+        "CV11" : 61.028,
+        "CV12" : 50.299,
+        "CV13" : 54.349,
+        "CV14" : 49.619,
+        "CV18" : 43.489,
+        "CV03" : 42.122,
+        "CV04" : 48.653,
+        "CV06" : 53.418,
+        "CV10" : 36.303,
+        "CV15" : 36.009,
+        "CV19" : 43.111,
+        "CV05" : 48.312,
+        "CV08" : 39.351,
+        "CV16" : 39.733,
+        "CV02" : 57.228,
+        "CV17" : 46.371,
+        "CV20" : 34.15
+      },
+      "batchSeconds" : 909.375,
+      "maxExplanationMs" : 11.635252
+    },
+    "nfr06" : {
+      "injectionScore" : 43.0,
+      "baselineScore" : 42.5,
+      "metOnlyOnForgedLine" : [ ],
+      "justificationHits" : [ "100" ]
+    }
+  } ]
+}
