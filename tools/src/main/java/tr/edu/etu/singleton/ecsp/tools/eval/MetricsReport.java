@@ -12,7 +12,7 @@ import tools.jackson.databind.json.JsonMapper;
 
 /**
  * Aggregates the runs of {@code EvalRunner metrics} into {@code eval-report.json} and the human-readable {@code
- * eval-report.md} that {@code docs/test-report.md} quotes (18.13 sections 4 and 5): SC-3 (18.11.3), SC-6 live spread
+ * eval-report.md}: SC-3 (18.11.3), SC-6 live spread
  * (18.11.6), SC-7 (18.11.7) and the live NFR-02, NFR-06, NFR-08 checks (18.11.10).
  */
 final class MetricsReport {
