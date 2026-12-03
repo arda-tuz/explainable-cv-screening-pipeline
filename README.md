@@ -66,16 +66,16 @@ It is the term project of team Singleton for BIL482 Design Patterns (TOBB ETÜ, 
 | Module | What lives there | Made of |
 |---|---|---|
 | `frontend` | The single page application: postings, upload and review, ranking, the explanation of a candidate, settings | React 19, TypeScript, Mantine 9, Vite 8 |
-| `backend/ecsp-app` | REST controllers, security, health, configuration and the one class that assembles all objects | 101 classes |
-| `backend/ecsp-application` | The facade `ScreeningService`, the job runner, intake and export | 46 classes |
-| `backend/ecsp-domain` | The pipeline, anonymization, scoring, the verified oracle, the LLM gateway, history, lifecycle and the ports | 296 classes |
-| `backend/ecsp-infrastructure` | Adapters for PDFBox, Tika, Tesseract, ONNX Runtime, the Claude API, JPA and JSON | 65 classes |
+| `backend/ecsp-app` | REST controllers, security, health, configuration and the one class that assembles all objects | 101 Java files |
+| `backend/ecsp-application` | The facade `ScreeningService`, the job runner, intake and export | 46 Java files |
+| `backend/ecsp-domain` | The pipeline, anonymization, scoring, the verified oracle, the LLM gateway, history, lifecycle and the ports | 296 Java files |
+| `backend/ecsp-infrastructure` | Adapters for PDFBox, Tika, Tesseract, ONNX Runtime, the Claude API, JPA and JSON | 65 Java files |
 
 The rules of this picture are not a convention, they are tests. 51 ArchUnit rules fail the build when, for example, the domain imports a library, a controller calls more than one method of the facade, a decorator is built outside the assembler or a stage is written without the template. A set of negative compile tests goes one step further and checks that some code cannot even be written, such as creating a `SanitizedText` outside its package.
 
 ## Design patterns
 
-The project uses 21 patterns: 16 from the Gang of Four book, two well-known ones from other sources and three that the team defined for this problem and named itself. Each one is in the code because a requirement needed it, and each has at least one end-to-end scenario and one small test that shows the pattern by itself.
+The project uses 21 patterns: 16 from the Gang of Four book, two well-known ones from other sources and three that the team defined for this problem and named itself. Each one is in the code because a requirement needed it, and each has at least one end-to-end scenario and at least one small test that shows the pattern by itself.
 
 | | Pattern | Where it is |
 |---|---|---|
@@ -86,7 +86,7 @@ The project uses 21 patterns: 16 from the Gang of Four book, two well-known ones
 | 05 | Facade | `ScreeningService`, the only entry into the application |
 | 06 | Singleton | `StrategyRegistry`, an enum |
 | 07 | Adapter | `ClaudeLlmAdapter`, `TesseractOcrAdapter`, `PdfBoxTextExtractor`, `OnnxNerDetector` and others |
-| 08 | Decorator | Seven layers around `LlmClient`, stacked by `LlmGatewayAssembler` |
+| 08 | Decorator | Up to seven layers around `LlmClient`, stacked by `LlmGatewayAssembler` |
 | 09 | **Audited Step** (team-defined) | Template Method and Memento together: no stage without a snapshot and a record |
 | 10 | Observer | `PipelineEventPublisher` and its listeners, for live progress |
 | 11 | Command | `ScreenApplicationCommand`, `RescoreApplicationCommand`, run by `ScreeningJobRunner` |
@@ -127,9 +127,9 @@ This is the first pattern the team defined itself, a Template Method and a Memen
 
 <p align="center"><img src="docs/readme/patterns/builder-memento.png" width="860" alt="UML class diagram of the profile builder, its mementos and the history that keeps them"></p>
 
-### Decorator and Adapter: seven layers around one call
+### Decorator and Adapter: layers around one call
 
-`LlmClient` is a port with one operation, `complete`. `ClaudeLlmAdapter` implements it over the JDK `HttpClient` and the Anthropic Messages API. Everything else a call needs is a layer of its own: `LlmGatewayAssembler` stacks seven decorators around the adapter, always in the same order, and no other class may build one. The privacy guard is outermost, so no prompt can get past it; the cache comes next, so a repeated question costs nothing and gives the same answer.
+`LlmClient` is a port with one operation, `complete`. `ClaudeLlmAdapter` implements it over the JDK `HttpClient` and the Anthropic Messages API. Everything else a call needs is a layer of its own: `LlmGatewayAssembler` stacks up to seven decorators around the adapter, always in the same order, and no other class may build one. Three are always there (the privacy guard, schema validation and retry); the cache, the budget guard, the circuit breaker and the request log are added when they are configured. The privacy guard is outermost, so no prompt can get past it; the cache comes next, so a repeated question costs nothing and gives the same answer.
 
 <p align="center"><img src="docs/readme/patterns/decorator-adapter.png" width="880" alt="UML class diagram of the decorators around the LLM client and the Claude adapter"></p>
 
@@ -232,11 +232,11 @@ cd backend && ./mvnw -B -ntp -Dplaywright.install.skip=false clean verify
 
 This one command is the merge gate. It builds the front end and the back end and runs everything, in about 15 minutes:
 
-- **End-to-end scenarios through the real application.** The four use cases are driven in a real browser with Playwright, and the API scenarios run against the started application. The model is a WireMock server or the offline fake, so no test ever calls a real LLM or needs a key.
+- **End-to-end scenarios through the real application.** The four use cases are driven in a real browser with Playwright, and the API scenarios run against the started application. The model is a WireMock server or the offline fake, so no test of the gate ever calls a real LLM or needs a key. One separate smoke test talks to the real API and runs only when asked for.
 - **Privacy sweeps.** A corpus of 20 invented CVs is imported and every channel is searched for their personal data: stored text, snapshots, prompts, logs and exports. A value planted on purpose proves that the sweep would notice a leak.
 - **Accessibility.** axe-core checks 20 states of the interface at desktop and phone width with zero violations allowed.
 - **The architecture.** 51 ArchUnit rules and the negative compile tests.
-- **Pattern tests.** One small test class per pattern that shows the pattern working by itself.
+- **Pattern tests.** At least one small test per pattern that shows the pattern working by itself.
 - **Coverage.** The build fails under 70 % line coverage of the pipeline, scoring and history code.
 
 A pull request is merged only after this command is green on its last commit.
