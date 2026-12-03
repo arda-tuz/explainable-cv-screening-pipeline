@@ -3,112 +3,13 @@ import {
   defaultVariantColorsResolver,
   type MantineColorsTuple,
   type MantineThemeOverride,
-  parseThemeColor,
   type VariantColorsResolver,
 } from '@mantine/core';
-import type { ThemeName } from './themes';
-
-// Ink: shade 9 (#000000) is the light-scheme primary, shade 0 (#F4F4F2) the dark-scheme primary (16.13.1).
-const inkShades: MantineColorsTuple = [
-  '#F4F4F2',
-  '#E7E7E4',
-  '#D6D6D2',
-  '#B8B8B4',
-  '#8C8C8C',
-  '#737373',
-  '#5F5F5F',
-  '#3D3D3D',
-  '#191919',
-  '#000000',
-];
-
-// The colours a component may ask for by name. They are not hues here: a warning or an error is the mark, the rest
-// is ink on the panel tone (16.13.2), so no Alert, Badge or Notification brings a second accent.
-const MARKED = new Set(['orange', 'red', 'yellow']);
-const QUIET = new Set(['gray', 'blue', 'green', 'teal', 'cyan', 'indigo']);
-
-const variantColorResolver: VariantColorsResolver = (input) => {
-  const colors = defaultVariantColorsResolver(input);
-  const name = input.color ?? input.theme.primaryColor;
-  // A filled control in a marked colour is the confirm of something that cannot be undone: the mark itself.
-  if (input.variant === 'filled' && MARKED.has(name))
-    return {
-      ...colors,
-      background: 'var(--ecsp-mark)',
-      hover: 'color-mix(in srgb, var(--ecsp-mark) 84%, #000000)',
-      color: 'var(--ecsp-on-mark)',
-      border: '1px solid transparent',
-    };
-  if (input.variant === 'light' || input.variant === 'outline' || input.variant === 'filled') {
-    if (MARKED.has(name))
-      return {
-        ...colors,
-        background: 'var(--ecsp-mark-wash)',
-        hover: 'var(--ecsp-mark-wash)',
-        color: 'var(--mantine-color-text)',
-        border: '1px solid transparent',
-      };
-    if (QUIET.has(name))
-      return {
-        ...colors,
-        background: 'var(--ecsp-bg-panel)',
-        hover: 'var(--ecsp-bg-subtle)',
-        color: 'var(--mantine-color-text)',
-        border: '1px solid transparent',
-      };
-  }
-  if ((MARKED.has(name) || QUIET.has(name)) && input.variant !== 'white')
-    return { ...colors, color: 'var(--mantine-color-text)', hover: 'var(--ecsp-bg-subtle)' };
-  const parsed = parseThemeColor({ color: name, theme: input.theme });
-  const isInk = parsed.isThemeColor && parsed.color === 'ink' && parsed.shade === undefined;
-  if (!isInk) return colors;
-  // Mantine picks the label of a filled control once, from the light-scheme shade. The ink fill flips with the
-  // colour scheme (black bar, white bar), so its label takes --ecsp-on-ink, which flips with it.
-  if (input.variant === 'filled')
-    return {
-      ...colors,
-      background: 'var(--ecsp-ink)',
-      hover: 'var(--ecsp-ink-hover)',
-      color: 'var(--ecsp-on-ink)',
-    };
-  if (input.variant === 'light')
-    return {
-      ...colors,
-      background: 'var(--ecsp-bg-panel)',
-      hover: 'var(--ecsp-bg-subtle)',
-      color: 'var(--mantine-color-text)',
-    };
-  if (input.variant === 'subtle' || input.variant === 'transparent')
-    return {
-      ...colors,
-      hover: input.variant === 'subtle' ? 'var(--ecsp-bg-subtle)' : 'transparent',
-      color: 'var(--mantine-color-text)',
-    };
-  if (input.variant === 'outline')
-    return {
-      ...colors,
-      hover: 'var(--ecsp-bg-panel)',
-      color: 'var(--mantine-color-text)',
-      border: '1px solid var(--ecsp-ink)',
-    };
-  return colors;
-};
-
-// A default button is the outline of a bar: same shape as the filled one, ink edge, no fill.
-const outlinedBar: VariantColorsResolver = (input) =>
-  input.variant === 'default'
-    ? {
-        background: 'transparent',
-        hover: 'var(--ecsp-bg-panel)',
-        color: 'var(--mantine-color-text)',
-        border: '1px solid var(--ecsp-ink)',
-      }
-    : variantColorResolver(input);
 
 const SANS = "'Instrument Sans Variable', 'Segoe UI', system-ui, sans-serif";
 const MONO = "'JetBrains Mono Variable', ui-monospace, 'SFMono-Regular', Menlo, monospace";
 
-// Component defaults that both looks share.
+// Component defaults.
 const components: MantineThemeOverride['components'] = {
   Table: {
     defaultProps: {
@@ -134,51 +35,6 @@ const components: MantineThemeOverride['components'] = {
   },
   Skeleton: { defaultProps: { animate: false, className: 'ecsp-skeleton' } },
 };
-
-// ---- Ink (16.13): black bars on white paper, one yellow mark ---------------------------------------------------
-
-const ink = createTheme({
-  primaryColor: 'ink',
-  primaryShade: 9,
-  colors: { ink: inkShades },
-  autoContrast: true,
-  variantColorResolver: outlinedBar,
-  respectReducedMotion: true,
-  fontFamily: SANS,
-  fontFamilyMonospace: MONO,
-  fontSizes: {
-    xs: '0.8125rem',
-    sm: '0.9375rem',
-    md: '1rem',
-    lg: '1.25rem',
-    xl: '1.625rem',
-  },
-  lineHeights: { xs: '1.4', sm: '1.45', md: '1.5', lg: '1.4', xl: '1.3' },
-  headings: {
-    fontFamily: SANS,
-    fontWeight: '700',
-    // Display steps of 16.13.4: each one clearly larger than the next; h1 to h3 are set condensed (global.css).
-    sizes: {
-      h1: { fontSize: 'clamp(2rem, 1.2rem + 3.2vw, 3.25rem)', lineHeight: '1.02' },
-      h2: { fontSize: 'clamp(1.5rem, 1.2rem + 1.2vw, 1.875rem)', lineHeight: '1.1' },
-      h3: { fontSize: '1.375rem', lineHeight: '1.2' },
-      h4: { fontSize: '1rem', lineHeight: '1.4' },
-    },
-  },
-  spacing: { xs: '0.25rem', sm: '0.5rem', md: '0.75rem', lg: '1rem', xl: '1.5rem' },
-  // A bar and a mark have square ends: every radius token is 0 (16.13.5).
-  radius: { xs: '0', sm: '0', md: '0', lg: '0', xl: '0' },
-  defaultRadius: 'xs',
-  // Overlays are cut out with an ink edge, not lifted with a soft shadow.
-  shadows: {
-    xs: '0 0 0 1px var(--ecsp-ink)',
-    sm: '0 0 0 1px var(--ecsp-ink)',
-    md: '0 0 0 1px var(--ecsp-ink)',
-    lg: '0 0 0 1px var(--ecsp-ink)',
-    xl: '0 0 0 1px var(--ecsp-ink)',
-  },
-  components,
-});
 
 // ---- Lumen (16.13): cool canvas, white sheets, iris for what acts ------------------------------------------------
 
@@ -222,7 +78,7 @@ const softHues: VariantColorsResolver = (input) => {
     };
   const family = FAMILY[input.color ?? input.theme.primaryColor];
   if (family === undefined) {
-    // the primary colour: text in iris uses the one iris text ink of 16.13.1
+    // the primary colour: text in iris uses the one iris text colour of 16.13.1
     if (
       input.variant === 'subtle' ||
       input.variant === 'transparent' ||
@@ -262,7 +118,8 @@ const softHues: VariantColorsResolver = (input) => {
   };
 };
 
-const lumen = createTheme({
+/** The Mantine theme of the one look of 16.13, Lumen. */
+export const theme: MantineThemeOverride = createTheme({
   primaryColor: 'iris',
   primaryShade: 6,
   colors: { iris: irisShades },
@@ -302,6 +159,3 @@ const lumen = createTheme({
   },
   components,
 });
-
-/** One Mantine theme per look of 16.13, chosen by the viewer (ThemeChoice). */
-export const themes: Record<ThemeName, MantineThemeOverride> = { lumen, ink };

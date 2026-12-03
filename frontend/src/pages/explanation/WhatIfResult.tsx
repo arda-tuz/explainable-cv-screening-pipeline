@@ -21,7 +21,6 @@ import { keyed } from '@/components/keyed';
 import { ScoreRing } from '@/components/ScoreRing';
 import { StatusBadge } from '@/components/StatusBadge';
 import { scrollRegionProps } from '@/components/scrollRegion';
-import { useThemeChoice } from '@/theme/ThemeChoice';
 import { LlmCallCard } from './LlmCallCard';
 import { JustificationView, ScoreBreakdown } from './ScoreTab';
 
@@ -72,7 +71,6 @@ function Side({
 /** The what-if answer, component state only (R-FE-8); the banner is static UI shown with every result (16.12.6). */
 export function WhatIfResult({ result }: { result: WhatIfComparison }) {
   const { t } = useTranslation();
-  const { name: theme } = useThemeChoice();
   const [showDiff, setShowDiff] = useState(false);
   const variant = result.variant;
   const chartData = result.rows.map((r) => ({
@@ -140,7 +138,7 @@ export function WhatIfResult({ result }: { result: WhatIfComparison }) {
               gridAxis="none"
               barChartProps={{ margin: { right: 44 } }}
               tickLine="none"
-              barProps={{ radius: theme === 'lumen' ? 3 : 0, barSize: 14 }}
+              barProps={{ radius: 3, barSize: 14 }}
               series={[
                 { name: 'official', label: t('whatIf.official'), color: 'var(--ecsp-chart-1)' },
                 { name: 'whatIf', label: t('whatIf.variantShort'), color: 'var(--ecsp-chart-2)' },

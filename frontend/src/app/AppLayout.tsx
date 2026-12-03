@@ -1,5 +1,4 @@
 import {
-  ActionIcon,
   Alert,
   Anchor,
   AppShell,
@@ -8,12 +7,11 @@ import {
   Button,
   Drawer,
   Group,
-  Menu,
   Stack,
   Text,
 } from '@mantine/core';
 import { useDisclosure } from '@mantine/hooks';
-import { IconAlertTriangle, IconCheck, IconPalette } from '@tabler/icons-react';
+import { IconAlertTriangle } from '@tabler/icons-react';
 import { useQueryClient } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import { Link, Outlet, useLocation, useNavigate } from 'react-router';
@@ -22,45 +20,7 @@ import { HelpPopover } from '@/components/HelpPopover';
 import { RouteFocus } from '@/components/RouteFocus';
 import { SkipLink } from '@/components/SkipLink';
 import { SystemInfoBar, SystemInfoButton, useSystemInfo } from '@/components/SystemInfoBar';
-import { useThemeChoice } from '@/theme/ThemeChoice';
-import { THEME_NAMES } from '@/theme/themes';
 import { clearToken } from './authToken';
-
-/** The viewer picks one of the looks of 16.13; the choice lasts for the browser tab (ThemeChoice). */
-function ThemeSwitch() {
-  const { t } = useTranslation();
-  const { name, choose } = useThemeChoice();
-  return (
-    <Menu position="bottom-end" withinPortal>
-      <Menu.Target>
-        <ActionIcon aria-label={t('app.theme.label')}>
-          <IconPalette size={18} aria-hidden="true" />
-        </ActionIcon>
-      </Menu.Target>
-      <Menu.Dropdown>
-        <Menu.Label>{t('app.theme.label')}</Menu.Label>
-        {THEME_NAMES.map((theme) => (
-          <Menu.Item
-            key={theme}
-            // Mantine fixes the role of a menu item, so the chosen theme is named with aria-current
-            aria-current={theme === name ? 'true' : undefined}
-            data-theme-name={theme}
-            leftSection={
-              <IconCheck
-                size={16}
-                aria-hidden="true"
-                style={{ visibility: theme === name ? 'visible' : 'hidden' }}
-              />
-            }
-            onClick={() => choose(theme)}
-          >
-            {t(`app.theme.${theme}`)}
-          </Menu.Item>
-        ))}
-      </Menu.Dropdown>
-    </Menu>
-  );
-}
 
 function useSignOut() {
   const qc = useQueryClient();
@@ -148,7 +108,6 @@ export function AppLayout() {
             <SystemInfoBar />
             <SystemInfoButton />
             <HelpPopover />
-            <ThemeSwitch />
             <Button
               variant="subtle"
               onClick={signOut}
@@ -180,7 +139,6 @@ export function AppLayout() {
           <Group gap="sm">
             <SystemInfoButton />
             <HelpPopover />
-            <ThemeSwitch />
           </Group>
           <Button variant="subtle" onClick={signOut}>
             {t('app.signOut')}

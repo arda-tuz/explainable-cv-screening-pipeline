@@ -7,7 +7,7 @@ export interface EmptyStateProps {
   action?: { label: string; onClick?: () => void; to?: string };
 }
 
-/** Text-only empty state with at most one primary action (16.11.3, 16.13.5); an ink rule above, no card. */
+/** Text-only empty state with at most one primary action (16.11.3, 16.13.5). */
 export function EmptyState({ title, text, action }: EmptyStateProps) {
   return (
     <Box className="ecsp-empty">
