@@ -1,4 +1,6 @@
 <picture>
+
+[Product quality model — attributes, measurable constraints and verification](docs/quality/QUALITY_MODEL.md)
   <source media="(prefers-color-scheme: dark)" srcset="docs/readme/hero-dark.png">
   <img src="docs/readme/hero-light.png" width="100%" alt="ECSP, the Explainable CV Screening Pipeline. Every score comes with its reasons. The ranking of a job posting and the score card of one candidate.">
 </picture>
